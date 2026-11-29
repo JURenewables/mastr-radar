@@ -1090,7 +1090,7 @@ grids, so their group headcount is not comparable with developers.
   Utilities are placed only by their renewables segment (EnBW: 7,354 MW
   renewables, no thermal). `group_mw_per_employee` = segment MW / group staff.
 
-## v1.16 (draft, not approved): energy outlook and data centres
+## v1.16: energy outlook and data centres (approved 29 Nov 2026)
 
 Requested by the user on 29 Nov 2026. All files are new; no existing file
 changes, except the page move from `/outlook` to `/repowering` (website only).
@@ -1122,6 +1122,21 @@ changes, except the page move from `/outlook` to `/repowering` (website only).
 - **Checks:** every row has a source; years and units are valid; sites
   without coordinates are not mapped; no natural persons; scenario totals are
   within ±2 % of the study's published total.
+- **As built (29 Nov 2026):** the user asked not to rely on the NEP alone, so
+  `supply.scenarios` benchmarks NEP A/B/C with Agora, Climate Action Tracker
+  and Climate Analytics, and `supply.shares` carries the IEA (its open report
+  gives Germany only as shares; the country dataset is paid). Demand
+  benchmarks for 2030: EEG basis 750 TWh, monitoring 2025 600–700 TWh, Agora
+  726 TWh. Demand adds `by_use_2024` (AGEB application balance) and
+  `industry_notes`. Data centres: `sites.json` holds announced projects
+  (config) plus OpenStreetMap sites (`pipeline/assets/datacentres_osm.json`,
+  ODbL) and Bitkom state figures; `siting.json` uses the substation distance
+  and renewables density of `hubs/siting.json`, DE-CIX and other exchange
+  points, Natural Earth rivers (`pipeline/assets/rivers_de.json`) and BKG
+  population; `economics.json` as specified, with a `capex.announced` list
+  (investment per MW of announced projects). Configs:
+  `pipeline/config/energy_outlook.yaml`, `pipeline/config/datacentres.yaml`.
+  Website: `/outlook` (new), `/repowering` (was `/outlook`), `/datacentres`.
 
 ## Version history
 
@@ -1142,4 +1157,5 @@ changes, except the page move from `/outlook` to `/repowering` (website only).
 | 1.12 | 2026-11-25 | Profitability of awarded wind and solar projects (`costs/profitability.json`, `config/profitability.yaml`, SMARD market values), co-location of wind with batteries and solar (`auctions/colocation.json`); profitability on the cost pages, co-location on the wind page. Approved by the user. |
 | 1.13 | 2026-11-26 | Champions scores and filled financials (`players.json`), technology combinations (`colocation.json`), other assets extract (gas plants, electrolysers, gas storage, large consumers), multi-asset hubs, siting screen and infrastructure layers (power grid OSM/ODbL, gas SciGRID, hydrogen core network schematic); new page `/hubs`. Approved by the user. |
 | 1.14 | 2026-11-26 | Champions without corporate finance (efficiency = MW per employee instead), scale relative to the leader, breadth = renewable auction types; lean vs heavy segments; battery builders. Approved by the user. |
+| 1.16 | 2026-11-29 | Energy outlook (`outlook/supply.json`, `outlook/demand.json`: targets, scenarios and benchmarks vs register trend; demand by sector; adoption) and data centres (`datacentres/sites.json`, `siting.json`, `economics.json`). Approved by the user. |
 | 1.15 | 2026-11-26 | Renewables segment staff and capacity for utilities (RWE, Vattenfall, EnBW); group vs segment in the lean-vs-heavy matrix; revenue per employee. Approved by the user. |

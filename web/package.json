@@ -13,6 +13,7 @@
     "pretest": "node scripts/copy-docs.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@duckdb/duckdb-wasm": "1.32.0",
     "@duckdb/node-api": "2.0.0-r.1",
     "@observablehq/plot": "^0.6.17",
