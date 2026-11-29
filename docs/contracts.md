@@ -1090,6 +1090,39 @@ grids, so their group headcount is not comparable with developers.
   Utilities are placed only by their renewables segment (EnBW: 7,354 MW
   renewables, no thermal). `group_mw_per_employee` = segment MW / group staff.
 
+## v1.16 (draft, not approved): energy outlook and data centres
+
+Requested by the user on 29 Nov 2026. All files are new; no existing file
+changes, except the page move from `/outlook` to `/repowering` (website only).
+
+- `outlook/supply.json`: `targets[]` (source, law, year, technology, gw);
+  `scenarios[]` (source, study, scenario, year, technology, gw, twh|null);
+  `trend[]` (technology, year, gw: our register history plus a linear
+  extrapolation of the last 3 years); `on_track[]` per technology (gw needed
+  per year to reach the 2030 target vs added in the last 12 months).
+- `outlook/demand.json`: `history[]` (year, sector, twh; source); `scenarios[]`
+  (source, scenario, year, sector, subsector|null, twh); `adoption[]`
+  (indicator: ev_stock, heat_pumps_stock, heat_pumps_sales,
+  district_heat_share, …; year, value, unit, source). Sectors: households,
+  commerce, industry, transport, heat, electrolysis, data_centres, grid_losses.
+  Industry subsectors where a source gives them.
+- `datacentres/sites.json`: `sites[]` (id, name, operator: companies only,
+  status: operating|construction|planned, it_mw|null, grid_mw|null, year|null,
+  lat, lon, state, district, cluster|null, source, confidence:
+  register|announced|osm); `by_cluster[]`, `by_state[]`; `register`
+  (official aggregates: count, power, PUE, waste heat; as published).
+- `datacentres/siting.json`: per district: factors (grid_km, ixp_km,
+  water_index, green_mw_50km, heat_sink_index, cluster_mw) as raw value and
+  percentile, `score` with default weights, `weights`.
+- `datacentres/economics.json`: `needs_per_mw` (power, water m³/year, land
+  m², staff; low/mid/high; source), `capex[]` and `opex[]` (component,
+  share or €/MW, low/high, source, year), `permits[]` (step, law, authority,
+  typical months, note, source), `workforce` (construction peak, operation,
+  per 100 MW; source).
+- **Checks:** every row has a source; years and units are valid; sites
+  without coordinates are not mapped; no natural persons; scenario totals are
+  within ±2 % of the study's published total.
+
 ## Version history
 
 | Version | Date | Change |

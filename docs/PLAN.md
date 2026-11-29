@@ -317,6 +317,49 @@ real stress signals (line loading itself is not published).
 
 ---
 
+## Phase 13: Energy outlook and data centres (draft, awaiting approval)
+
+Goal: "Where is Germany's build-out heading according to the government and
+the main studies, how will electricity demand change by sector (heat, EVs,
+industry, data centres), and where are, and should be, data centres?"
+Contract v1.16 (draft).
+
+- [ ] **WP106. Sources.** Targets: EEG 2023 §4 and WindSeeG. Scenarios: grid
+  development plan framework 2025 (NEP 2037/2045, A/B/C, approved by BNetzA),
+  government long-term scenarios (T45), Agora "Klimaneutrales Deutschland",
+  and others where licensing allows. History: AG Energiebilanzen, SMARD,
+  vehicle registrations (KBA) and heat pump statistics. Data centres:
+  official data-centre register (BMWE, published Aug 2026), OpenStreetMap,
+  company announcements, DE-CIX exchange points. Check every licence.
+- [ ] **WP107. Build-out projections.** Our register trend against targets
+  and scenarios, per technology, in GW and TWh for 2030, 2037, 2040 and 2045:
+  "on track or not".
+- [ ] **WP108. Demand by sector.** History and scenarios: households,
+  commerce, industry (by branch: chemicals, steel, …), transport (EVs),
+  heat (heat pumps, district heating, power-to-heat), electrolysis and data
+  centres. Adoption statistics: EV stock, heat pumps, district-heating share.
+- [ ] **WP109. Pages.** New `/outlook` "Energy outlook" (supply and demand)
+  under Build-out. The current Outlook page becomes **Repowering** at
+  `/repowering` (requested 29 Nov 2026), and `/outlook` links point to the
+  right place.
+- [ ] **WP110. Data centres: where.** Operating, under construction and
+  planned sites, with IT MW, operator (companies only), status and source;
+  clusters (Frankfurt, Berlin, Munich, Rhenish mining area, Hamburg).
+- [ ] **WP111. Data-centre siting score.** By district, with adjustable
+  weights: grid (extra-high-voltage substations, free capacity proxy), fibre
+  (distance to exchange points), water (river and water-stress proxy), green
+  power nearby (our register), waste-heat use (district heating, population),
+  existing cluster.
+- [ ] **WP112. Data-centre economics.** What one needs per MW (power, water,
+  land, staff); CAPEX and OPEX breakdown with sources; permits (building
+  plan, BImSchG for backup generators, water law, Energy Efficiency Act:
+  PUE, waste heat, green power), grid-connection process, workforce during
+  construction and operation.
+- [ ] **WP113. Page.** New `/datacentres` under Grid & hubs: map, siting,
+  economics, permits.
+
+---
+
 ## Phase 12: Champions, technology combinations, multi-asset hubs
 
 Goal: "Who are the champions of the energy transition, how do players
