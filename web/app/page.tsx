@@ -4,6 +4,7 @@ import { AskBox } from "@/components/home/AskBox";
 import { Header } from "@/components/layout/Header";
 import { loadExplorerData } from "@/lib/data";
 import { loadFindings } from "@/lib/findings";
+import { PLAIN_TEXT } from "@/lib/plainIntro";
 import { formatDate, formatPower } from "@/lib/format";
 import { BRAND, NAV } from "@/lib/nav";
 import { SITE_URL } from "@/lib/site";
@@ -54,6 +55,7 @@ export default async function Home() {
                   Germany&rsquo;s energy transition, <span className="text-lime">mapped and measured.</span>
                 </h1>
                 <p className="mt-4 max-w-xl text-base text-brand-muted sm:text-lg">{BRAND.description}</p>
+                <p className="mt-3 max-w-xl text-sm text-brand-muted"><span className="font-semibold text-lime">In plain words: </span>{PLAIN_TEXT["/"]}</p>
               </div>
               <AskBox />
             </div>
