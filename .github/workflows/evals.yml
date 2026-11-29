@@ -1,0 +1,49 @@
+name: Evals
+
+# Weekly evals of the AI features (WP115): MCP tools and Ask routing (no model),
+# and Claude via the live /api/ask (only answers when the site has an API key).
+# Results are published to web/public/evals/ and shown on /built#evals.
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Tools and routing (no model)
+        run: EVAL_WRITE=1 npx vitest run lib/evals/tools.test.ts
+      - name: Claude via the live Ask endpoint (skipped while it is not enabled)
+        run: |
+          if curl -fsS https://mastr-radar.vercel.app/api/ask | grep -q '"enabled":true'; then
+            ASK_EVAL_URL=https://mastr-radar.vercel.app/api/ask EVAL_WRITE=1 npx vitest run lib/evals/ask.test.ts
+          else
+            echo "Ask is not enabled on the live site; skipping the Claude eval." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Commit results
+        working-directory: .
+        run: |
+          if git diff --quiet -- web/public/evals && [ -z "$(git status --porcelain web/public/evals)" ]; then
+            echo "No change."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/evals
+          git commit -m "Update eval results"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

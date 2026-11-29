@@ -33,6 +33,8 @@ export function AskBox() {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<AskEntry[] | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
+  const [trace, setTrace] = useState<{ name: string; input: Record<string, unknown> }[]>([]);
+  const [files, setFiles] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -46,14 +48,19 @@ export function AskBox() {
     setQ(t);
     setHits(matchAsk(t));
     setAnswer(null);
+    setTrace([]);
+    setFiles([]);
     setNote(null);
     if (!enabled) return;
     setBusy(true);
     try {
       const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: t }) });
       const d = await r.json();
-      if (r.ok) setAnswer(d.answer);
-      else setNote(r.status === 429 ? "Too many questions in a minute; try again shortly." : "Claude is not available right now; here are the matching analyses.");
+      if (r.ok) {
+        setAnswer(d.answer);
+        setTrace(d.trace ?? []);
+        setFiles(d.files ?? []);
+      } else setNote(d.error === "daily_limit" ? "Today's question budget is used up; here are the matching analyses." : r.status === 429 ? "Too many questions in a minute; try again shortly." : "Claude is not available right now; here are the matching analyses.");
     } catch {
       setNote("Claude is not available right now; here are the matching analyses.");
     } finally {
@@ -99,6 +106,44 @@ export function AskBox() {
         <div className="mt-4 rounded-[18px] bg-black/25 p-4 text-sm leading-relaxed text-brand-ink" aria-live="polite">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-lime">Claude, with live Wattlas data</p>
           {busy ? <p className="text-brand-muted">Looking it up in the data…</p> : <p className="whitespace-pre-line">{render(answer!)}</p>}
+          {!busy && (
+            <details className="mt-3 text-xs text-brand-muted">
+              <summary className="cursor-pointer select-none">
+                How Claude got this: {trace.length ? `${trace.length} data ${trace.length === 1 ? "lookup" : "lookups"}` : "no data lookup (treat with care)"}
+              </summary>
+              <ul className="mt-2 space-y-1">
+                {trace.map((t, i) => (
+                  <li key={i} className="font-mono text-[11px]">
+                    {t.name}({Object.entries(t.input ?? {}).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")})
+                  </li>
+                ))}
+              </ul>
+              {files.length > 0 && (
+                <p className="mt-2">
+                  Data read:{" "}
+                  {files.map((f, i) => (
+                    <span key={f}>
+                      {i > 0 && ", "}
+                      <a href={f.replace("https://mastr-radar.vercel.app", "")} className="underline">{f.split("/data/")[1]}</a>
+                    </span>
+                  ))}
+                </p>
+              )}
+              <p className="mt-2">
+                Answers can be wrong.{" "}
+                <a
+                  href={`https://github.com/JURenewables/mastr-radar/issues/new?title=${encodeURIComponent("Ask: wrong answer")}&body=${encodeURIComponent(`Question: ${q}\n\nWhat was wrong:\n`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline"
+                >
+                  Report a wrong answer
+                </a>
+                {" · "}
+                <a href="/built#evals" className="underline">How we test this</a>
+              </p>
+            </details>
+          )}
         </div>
       )}
       {note && <p className="mt-3 text-xs text-brand-muted">{note}</p>}

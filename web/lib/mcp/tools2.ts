@@ -166,9 +166,40 @@ export const TOOLS_V2 = [
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
+  {
+    name: "energy_outlook",
+    title: "Energy outlook",
+    description: "Germany's renewable targets in law, the on-track check for 2030 (installed, needed and trend GW per year), capacity scenarios and benchmarks (NEP 2025 A/B/C, Agora, Climate Action Tracker, Climate Analytics, IEA shares), and electricity demand: history by sector, 2030 benchmarks and NEP sector/sub-sector demand (heat pumps, EVs, trucks, data centres, electrolysis) for 2037 and 2045, plus EV stock and heat pump sales.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        part: { type: "string", enum: ["supply", "demand", "all"], description: "Which part (default: all)." },
+        technology: { type: "string", enum: ["solar", "wind_onshore", "wind_offshore", "biomass"], description: "Limit supply rows to one technology." },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "data_centres",
+    title: "Data centres",
+    description: "German data centres: IT capacity by state (operating 2026, under construction), national figures (capacity, electricity use, AI share, forecasts), announced large projects (operator, town, MW, status, investment), the best districts in the siting screen, and needs and costs per MW, permits and workforce.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        part: { type: "string", enum: ["market", "projects", "siting", "economics", "all"], description: "Which part (default: all)." },
+        state: { type: "string", description: "Limit to one German state, e.g. 'Hessen'." },
+        top: { type: "integer", minimum: 1, maximum: 50, default: 10, description: "Number of siting districts." },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
 ] as const;
 
 export const V2_NAMES = new Set<string>(TOOLS_V2.map((t) => t.name));
+
+const readData = (f: string) => JSON.parse(readFileSync(path.join(DATA_DIR, ...f.split("/")), "utf8"));
 
 const sel = async (sql: string, max = 500) => (await runSelect(sql, max)).rows;
 
@@ -328,6 +359,47 @@ export async function callV2(name: string, a: Record<string, unknown>, asOf: str
       const totals = await sel(`SELECT technology, status, count(*) AS units, round(sum(capacity_kw)/1000, 1) AS mw FROM units WHERE ${w} GROUP BY 1, 2 ORDER BY mw DESC`);
       const largest = await sel(`SELECT name, technology, status, round(capacity_kw/1000, 2) AS mw, registration_date, commissioning_date, planned_commissioning_date, state, district, operator_name FROM units WHERE ${w} ORDER BY capacity_kw DESC LIMIT 25`, 25);
       return { files: ["units.parquet"], data: { since: a.since, totals, largest }, caveats: ["Units of 100 kW and more, by the date they were registered; registrations can come weeks after commissioning, and planned units can be withdrawn."] };
+    }
+    case "energy_outlook": {
+      const part = str(a.part, "part") ?? "all";
+      if (!["supply", "demand", "all"].includes(part)) throw new InputError("'part' must be supply, demand or all.");
+      const tech = str(a.technology, "technology");
+      const data: Record<string, unknown> = {};
+      const files: string[] = [];
+      if (part !== "demand") {
+        const s = readData("outlook/supply.json");
+        const f = <T extends { technology: string }>(rows: T[]) => (tech ? rows.filter((r) => r.technology === tech) : rows);
+        data.supply = { targets: f(s.targets), on_track: f(s.on_track), scenarios: f(s.scenarios), shares: s.shares, trend_2030_plus: f(s.trend as { technology: string; kind: string }[]).filter((t) => t.kind === "trend"), trend_rule: s.trend_rule };
+        files.push("outlook/supply.json");
+      }
+      if (part !== "supply") {
+        const d = readData("outlook/demand.json");
+        data.demand = { history_totals: d.history_totals, history_by_sector: d.history, totals_benchmarks: d.totals, scenario_totals: d.scenario_totals, scenarios_by_sector: d.scenarios, drivers: d.drivers, adoption: d.adoption, goals: d.goals };
+        files.push("outlook/demand.json");
+      }
+      return { files, data, caveats: ["Targets are law; scenarios and benchmarks are studies with different dates and assumptions, not forecasts by Wattlas. The trend is a straight line of the last three full years' net additions.", "TWh = energy per year; GW = capacity."] };
+    }
+
+    case "data_centres": {
+      const part = str(a.part, "part") ?? "all";
+      if (!["market", "projects", "siting", "economics", "all"].includes(part)) throw new InputError("'part' must be market, projects, siting, economics or all.");
+      const st = str(a.state, "state");
+      const top = num(a.top, "top", 1, 50) ?? 10;
+      const sites = readData("datacentres/sites.json");
+      const data: Record<string, unknown> = {};
+      const files = ["datacentres/sites.json"];
+      if (part === "market" || part === "all") data.market = { by_state: st ? sites.by_state.filter((r: { state: string }) => r.state.toLowerCase() === st.toLowerCase()) : sites.by_state, national: sites.national, totals: sites.totals };
+      if (part === "projects" || part === "all") data.projects = sites.sites.filter((x: { confidence: string; state: string | null }) => x.confidence === "announced" && (!st || (x.state ?? "").toLowerCase() === st.toLowerCase()));
+      if (part === "siting" || part === "all") {
+        const si = readData("datacentres/siting.json");
+        data.siting = { weights: si.weights, labels: si.labels, method: si.method, top_districts: si.districts.slice(0, top) };
+        files.push("datacentres/siting.json");
+      }
+      if (part === "economics" || part === "all") {
+        data.economics = readData("datacentres/economics.json");
+        files.push("datacentres/economics.json");
+      }
+      return { files, data, caveats: ["State capacities are Bitkom/Borderstep estimates; project capacities are as announced; OpenStreetMap sites carry no capacity.", "Cost ranges are European benchmarks (KPMG, USD); the siting score is a first screen, not site advice."] };
     }
   }
   throw new InputError(`Unknown tool '${name}'.`);

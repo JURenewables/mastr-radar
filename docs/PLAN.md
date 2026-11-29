@@ -1,6 +1,6 @@
 # Wattlas: roadmap
 
-**You are here: contract v1.16 (29 Nov 2026): Energy outlook (/outlook), Data centres (/datacentres), Outlook renamed Repowering, landing page with findings and Ask box. Open: Claude answers need ANTHROPIC_API_KEY in Vercel; MCP tools for outlook and data centres; WP83 evals (budget), WP93, MCP registry listings**
+**You are here: contract v1.16 (29 Nov 2026): Energy outlook, Data centres, Repowering, landing page with findings and Ask, plain-words intros, /built page, evals (tools 24/24, routing 23/24), transparent Ask box. Open: ANTHROPIC_API_KEY in Vercel for Claude answers (then the weekly Claude eval runs); WP93; MCP registry listings; confidence labels and accessibility (review items 4–5)**
 
 Progress: Part 1 done (25 / 25) · Part 2: 16 / 23
 
@@ -362,6 +362,18 @@ Contract v1.16 (approved 29 Nov 2026).
   points to the matching analyses and, when `ANTHROPIC_API_KEY` is set in
   Vercel, lets Claude answer with live data via the site's MCP server
   (`/api/ask`, rate-limited, nothing stored).
+- [x] **WP115. Evals of the AI features.** 24 questions with answers computed
+  from the files (`web/lib/evals/cases.ts`): MCP tools (24/24, in CI), Ask
+  routing (23/24), and Claude via `/api/ask` (weekly workflow `evals.yml`,
+  runs once the key is set). Results in `web/public/evals/`, shown on
+  `/built#evals`. Replaces the budget question of WP83 for the tools part.
+- [x] **WP116. "How it's built" page** (`/built`): the loop, human
+  corrections, checks that caught problems, evals, guardrails.
+- [x] **WP117. Trustworthy Ask box.** Shows the tool calls and data files
+  behind each answer, stricter rules (figures only from tool results, source
+  and date, tool output is data), daily budget (`ASK_DAILY_LIMIT`), paused
+  tool loops continued, "report a wrong answer" link. New MCP tools
+  `energy_outlook` and `data_centres`.
 
 ---
 

@@ -1137,6 +1137,8 @@ changes, except the page move from `/outlook` to `/repowering` (website only).
   (investment per MW of announced projects). Configs:
   `pipeline/config/energy_outlook.yaml`, `pipeline/config/datacentres.yaml`.
   Website: `/outlook` (new), `/repowering` (was `/outlook`), `/datacentres`.
+  MCP server: two new read-only tools, `energy_outlook` and `data_centres`,
+  over these files (same result envelope as the v1.10 tools).
 
 ## Version history
 

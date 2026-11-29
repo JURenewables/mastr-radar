@@ -226,7 +226,7 @@ export async function callTool(name: string, args: Args): Promise<Envelope> {
 
 export const INSTRUCTIONS = `Wattlas: Germany's renewable energy units (Marktstammdatenregister), auctions, grid redispatch and cross-border flows, as published at ${SITE_URL}. Read-only, updated daily.
 How to answer well:
-- For common questions use the typed tools: find_units, auction_round, auction_winners, company_profile, region_profile, grid_redispatch, cross_border_flows, whats_new, get_kpis.
+- For common questions use the typed tools: find_units, auction_round, auction_winners, company_profile, region_profile, grid_redispatch, cross_border_flows, whats_new, energy_outlook, data_centres, get_kpis.
 - For anything else: list_datasets, describe_dataset for the fields, then run_sql (DuckDB SELECT over the views).
 - Capacity is stored in kW; report MW or GW with units, and say whether you mean installed (operating) or added in a period.
 - Units below 100 kW are only in 'summary' (totals by technology, status, size class, district and commissioning month); 'units' lists units of 100 kW or more.

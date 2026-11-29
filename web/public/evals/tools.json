@@ -1,0 +1,344 @@
+{
+ "run_at": "2026-11-29T17:41:20.462Z",
+ "data_as_of": "2026-11-29",
+ "cases": 24,
+ "tool_correct": 24,
+ "router_correct": 23,
+ "rows": [
+  {
+   "id": "won-installed",
+   "question": "How much onshore wind capacity did Germany have at the end of last year?",
+   "tool": "energy_outlook",
+   "truth": 68.1,
+   "got": 68.1,
+   "tool_ok": true,
+   "router_top3": [
+    "/monitor",
+    "/costs/wind#capex",
+    "/wind#price"
+   ],
+   "router_ok": false
+  },
+  {
+   "id": "won-needed",
+   "question": "How many GW of onshore wind per year does Germany need to build to reach its 2030 target?",
+   "tool": "energy_outlook",
+   "truth": 9.4,
+   "got": 9.4,
+   "tool_ok": true,
+   "router_top3": [
+    "/outlook#buildout",
+    "/monitor",
+    "/costs/wind#capex"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "solar-target",
+   "question": "What is Germany's solar target for 2030 in law?",
+   "tool": "energy_outlook",
+   "truth": 215,
+   "got": 215,
+   "tool_ok": true,
+   "router_top3": [
+    "/outlook#buildout",
+    "/monitor",
+    "/costs/solar#capex"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "solar-trend",
+   "question": "How much solar has Germany been adding per year on trend, compared with what the 2030 target needs?",
+   "tool": "energy_outlook",
+   "truth": 16.8,
+   "got": 16.8,
+   "tool_ok": true,
+   "router_top3": [
+    "/outlook#buildout",
+    "/datacentres#needs",
+    "/monitor"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "off-target",
+   "question": "What is the offshore wind target for 2030?",
+   "tool": "energy_outlook",
+   "truth": 30,
+   "got": 30,
+   "tool_ok": true,
+   "router_top3": [
+    "/outlook#buildout",
+    "/costs/wind#capex",
+    "/monitor"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "nep-solar-2045",
+   "question": "How much solar capacity does grid-plan scenario NEP B assume for 2045?",
+   "tool": "energy_outlook",
+   "truth": 400,
+   "got": 400,
+   "tool_ok": true,
+   "router_top3": [
+    "/outlook#buildout",
+    "/monitor",
+    "/outlook#demand"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "gross-2024",
+   "question": "What was Germany's gross electricity consumption in 2024?",
+   "tool": "energy_outlook",
+   "truth": 527.4,
+   "got": 527.4,
+   "tool_ok": true,
+   "router_top3": [
+    "/outlook#demand",
+    "/outlook#industry",
+    "/datacentres#needs"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "industry-2024",
+   "question": "How much electricity did German industry use in 2024?",
+   "tool": "energy_outlook",
+   "truth": 188.1,
+   "got": 188.1,
+   "tool_ok": true,
+   "router_top3": [
+    "/outlook#industry",
+    "/outlook#demand",
+    "/grid#flows"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "dc-2037-c",
+   "question": "How much electricity will data centres need in 2037 in grid-plan scenario C?",
+   "tool": "energy_outlook",
+   "truth": 116.2,
+   "got": 116.2,
+   "tool_ok": true,
+   "router_top3": [
+    "/datacentres#where",
+    "/outlook#demand",
+    "/outlook#buildout"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "bev-2026",
+   "question": "How many battery-electric cars were registered in Germany on 1 January 2026?",
+   "tool": "energy_outlook",
+   "truth": 2.03426,
+   "got": 2.03426,
+   "tool_ok": true,
+   "router_top3": [
+    "/outlook#electrification",
+    "/outlook#drivers",
+    "/monitor"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "hp-2025",
+   "question": "How many heat pumps were sold in Germany in 2025?",
+   "tool": "energy_outlook",
+   "truth": 299,
+   "got": 299,
+   "tool_ok": true,
+   "router_top3": [
+    "/outlook#electrification",
+    "/outlook#drivers"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "district-heat",
+   "question": "What share of German homes is heated with district heating?",
+   "tool": "energy_outlook",
+   "truth": 15.5,
+   "got": 15.5,
+   "tool_ok": true,
+   "router_top3": [
+    "/outlook#electrification",
+    "/monitor",
+    "/datacentres#needs"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "dc-hesse",
+   "question": "How much data-centre IT capacity is operating in Hesse?",
+   "tool": "data_centres",
+   "truth": 1241,
+   "got": 1241,
+   "tool_ok": true,
+   "router_top3": [
+    "/datacentres#where",
+    "/outlook#drivers",
+    "/datacentres#siting"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "dc-bb-build",
+   "question": "How much data-centre capacity is under construction in Brandenburg?",
+   "tool": "data_centres",
+   "truth": 1301,
+   "got": 1301,
+   "tool_ok": true,
+   "router_top3": [
+    "/datacentres#where",
+    "/outlook#drivers",
+    "/datacentres#siting"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "dc-power",
+   "question": "How much electricity do German data centres use per year?",
+   "tool": "data_centres",
+   "truth": 23,
+   "got": 23,
+   "tool_ok": true,
+   "router_top3": [
+    "/datacentres#where",
+    "/outlook#drivers",
+    "/datacentres#siting"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "dc-microsoft",
+   "question": "How big is Microsoft's data-centre project in the Rhenish mining area?",
+   "tool": "data_centres",
+   "truth": 520,
+   "got": 520,
+   "tool_ok": true,
+   "router_top3": [
+    "/datacentres#where",
+    "/outlook#drivers",
+    "/datacentres#siting"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "dc-top-district",
+   "question": "Which German district scores best for a new data centre?",
+   "tool": "data_centres",
+   "truth": "Düsseldorf",
+   "got": "Düsseldorf",
+   "tool_ok": true,
+   "router_top3": [
+    "/datacentres#where",
+    "/outlook#drivers",
+    "/datacentres#siting"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "wind-avg",
+   "question": "What was the average award price in the latest onshore wind auction?",
+   "tool": "auction_round",
+   "truth": 4.79,
+   "got": 4.79,
+   "tool_ok": true,
+   "router_top3": [
+    "/wind#price",
+    "/costs/wind#capex",
+    "/wind#winners"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "wind-awarded",
+   "question": "How much capacity was awarded in the latest onshore wind auction round?",
+   "tool": "auction_round",
+   "truth": 2523.346,
+   "got": 2523.346,
+   "tool_ok": true,
+   "router_top3": [
+    "/wind#price",
+    "/monitor",
+    "/wind#winners"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "wind-ceiling",
+   "question": "What was the ceiling price in the latest onshore wind auction?",
+   "tool": "auction_round",
+   "truth": 7.25,
+   "got": 7.25,
+   "tool_ok": true,
+   "router_top3": [
+    "/wind#price",
+    "/costs/wind#capex",
+    "/wind#winners"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "uka-total",
+   "question": "How much onshore wind capacity has UKA won in German auctions in total?",
+   "tool": "auction_winners",
+   "truth": 2728.2,
+   "got": 2728.2,
+   "tool_ok": true,
+   "router_top3": [
+    "/wind#winners",
+    "/monitor",
+    "/costs/wind#capex"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "solar-avg",
+   "question": "What was the average award price in the latest ground-mounted solar auction?",
+   "tool": "auction_round",
+   "truth": 4.79,
+   "got": 4.79,
+   "tool_ok": true,
+   "router_top3": [
+    "/solar#solar-prices",
+    "/wind#price",
+    "/monitor"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "solar-installed",
+   "question": "How much solar capacity is installed in Germany?",
+   "tool": "get_kpis",
+   "truth": 133.747078169,
+   "got": 133.747078169,
+   "tool_ok": true,
+   "router_top3": [
+    "/monitor",
+    "/wind#colocation",
+    "/solar#solar-prices"
+   ],
+   "router_ok": true
+  },
+  {
+   "id": "won-ytd",
+   "question": "How much onshore wind capacity went online in Germany this year so far?",
+   "tool": "get_kpis",
+   "truth": 5.055591280000001,
+   "got": 5.055591280000001,
+   "tool_ok": true,
+   "router_top3": [
+    "/monitor",
+    "/costs/wind#capex",
+    "/explore"
+   ],
+   "router_ok": true
+  }
+ ]
+}
