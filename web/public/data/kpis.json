@@ -1,10 +1,10 @@
 [
   {
     "technology": "biomass",
-    "installed_capacity_kw": 9050507.065,
+    "installed_capacity_kw": 9050699.065,
     "installed_units": 21693,
     "planned_capacity_kw": 680057.84,
-    "added_capacity_kw_ytd": 142223.3
+    "added_capacity_kw_ytd": 142415.3
   },
   {
     "technology": "hydro",
@@ -15,17 +15,17 @@
   },
   {
     "technology": "solar",
-    "installed_capacity_kw": 133735641.074,
-    "installed_units": 6537076,
-    "planned_capacity_kw": 9966843.575,
-    "added_capacity_kw_ytd": 15790684.64
+    "installed_capacity_kw": 133747078.169,
+    "installed_units": 6538417,
+    "planned_capacity_kw": 9967025.286,
+    "added_capacity_kw_ytd": 15801814.996
   },
   {
     "technology": "storage",
-    "installed_capacity_kw": 32776376.015,
-    "installed_units": 2936062,
-    "planned_capacity_kw": 13559909.564,
-    "added_capacity_kw_ytd": 5933854.317
+    "installed_capacity_kw": 32795294.546,
+    "installed_units": 2937145,
+    "planned_capacity_kw": 13560050.48,
+    "added_capacity_kw_ytd": 5952321.819
   },
   {
     "technology": "wind_offshore",
