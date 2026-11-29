@@ -1,0 +1,63 @@
+// Site index: one place for the header menu, the landing page and the sitemap.
+export const BRAND = {
+  name: "Wattlas",
+  tagline: "The atlas of Germany's energy transition",
+  description:
+    "Renewables, auctions, costs, grid and markets in Germany, from official registers and open data. Updated daily, free, with sources and method on every chart.",
+};
+
+export interface NavItem {
+  href: string;
+  title: string;
+  text: string;
+}
+export interface NavGroup {
+  id: string;
+  title: string;
+  question: string;
+  items: NavItem[];
+}
+
+export const NAV: NavGroup[] = [
+  {
+    id: "buildout",
+    title: "Build-out",
+    question: "What is being built, where, and how fast?",
+    items: [
+      { href: "/monitor", title: "Energy transition", text: "37 years of build-out on a map, the 2030 targets, this year so far and a day of generation." },
+      { href: "/wind", title: "Wind & auctions", text: "Who wins onshore wind auctions and at what price, where projects go, turbines and co-location." },
+      { href: "/solar", title: "Solar & auctions", text: "Ground-mounted solar auctions, winners, batteries on site, yield, rooftops and balconies." },
+      { href: "/outlook", title: "Outlook", text: "Repowering of the ageing wind fleet and what the next auction rounds are likely to bring." },
+    ],
+  },
+  {
+    id: "economics",
+    title: "Economics",
+    question: "What does it cost, and who earns from it?",
+    items: [
+      { href: "/costs/wind", title: "Wind costs", text: "CAPEX and OPEX by component, sources compared, turbine prices, project returns by round." },
+      { href: "/costs/solar", title: "Solar costs", text: "Investment by component and segment, the trend since 2010, award prices and returns." },
+      { href: "/players", title: "Players", text: "Developers, IPPs and utilities compared: champions, lean vs heavy, staff, capacity worldwide." },
+    ],
+  },
+  {
+    id: "infrastructure",
+    title: "Grid & hubs",
+    question: "Can the system take it?",
+    items: [
+      { href: "/grid", title: "Grid", text: "Grid operators, TSO areas, large consumers, redispatch costs and cross-border flows." },
+      { href: "/hubs", title: "Multi-asset hubs", text: "Where wind, solar, batteries, gas and hydrogen meet; power, gas and H₂ networks; siting score." },
+    ],
+  },
+  {
+    id: "data",
+    title: "Data & AI",
+    question: "Dig in yourself, or let your AI do it.",
+    items: [
+      { href: "/explore", title: "Explorer", text: "Filter all 9.6 million units by technology, status, size, region and date. Map, charts, CSV." },
+      { href: "/connect", title: "Connect your AI", text: "A free, read-only MCP server: ask Claude or any MCP client about Germany's renewables." },
+      { href: "/open-data", title: "Open data", text: "Every file behind the site, with licence and schema, ready to download or query." },
+      { href: "/methodology", title: "Methodology", text: "Sources, definitions, models, known gaps and how each figure is checked." },
+    ],
+  },
+];

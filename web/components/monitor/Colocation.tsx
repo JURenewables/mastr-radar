@@ -61,7 +61,7 @@ export function Colocation({ version }: { version: string }) {
   const dots = sites.filter((s) => s.lat != null).map((s) => ({ lon: s.lon!, lat: s.lat!, color, r: Math.max(2.2, Math.min(9, Math.sqrt(s.partner_mw) * 0.9)), ring: s.partner_status === "planned" }));
   const top = sites.filter((s) => s.operator || s.tier === "same_location").slice(0, 10);
   const years = d.by_year.filter((y) => y.kind === kind && y.year >= 2015 && y.year <= 2030);
-  const src = <>Source: Marktstammdatenregister, Bundesnetzagentur auction results, as of {day(d.as_of)}. Data processed by MaStR Radar.</>;
+  const src = <>Source: Marktstammdatenregister, Bundesnetzagentur auction results, as of {day(d.as_of)}. Data processed by Wattlas.</>;
   return (
     <Section
       id="colocation"

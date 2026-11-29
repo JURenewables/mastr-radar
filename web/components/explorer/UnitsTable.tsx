@@ -40,7 +40,7 @@ function csvCell(v: unknown): string {
 
 function download(name: string, header: string[], rows: unknown[][], asOf: string) {
   const lines = [
-    `# Source: Marktstammdatenregister, © Bundesnetzagentur, DL-DE-BY-2.0 (https://www.govdata.de/dl-de/by-2-0). Data as of ${asOf}, processed by MaStR Radar.`,
+    `# Source: Marktstammdatenregister, © Bundesnetzagentur, DL-DE-BY-2.0 (https://www.govdata.de/dl-de/by-2-0). Data as of ${asOf}, processed by Wattlas.`,
     header.join(","),
     ...rows.map((r) => r.map(csvCell).join(",")),
   ];
@@ -69,7 +69,7 @@ export function UnitsTable({ version, filters, asOf }: { version: string; filter
     try {
       const rows = await query<Row>(version, `SELECT ${COLUMNS} FROM 'units.parquet' ${where} ORDER BY capacity_kw DESC`);
       download(
-        `mastr-radar-units-${asOf}.csv`,
+        `wattlas-units-${asOf}.csv`,
         ["unit_id", "name", "technology", "status", "capacity_kw", "commissioning_date", "state", "municipality", "operator_name"],
         rows.map((r) => [r.unit_id, r.name, r.technology, r.status, r.capacity_kw, dateText(r.commissioning_date), r.state, r.municipality, r.operator_name]),
         asOf,
@@ -88,7 +88,7 @@ export function UnitsTable({ version, filters, asOf }: { version: string; filter
          FROM 'summary.parquet' ${summaryWhere(filters)} GROUP BY 1, 2, 3 ORDER BY 1, 2, 3`,
       );
       download(
-        `mastr-radar-district-totals-${asOf}.csv`,
+        `wattlas-district-totals-${asOf}.csv`,
         ["state_key", "district_key", "technology", "units", "capacity_kw"],
         rows.map((r) => [r.state_key, r.district_key, r.technology, r.units, r.capacity_kw]),
         asOf,

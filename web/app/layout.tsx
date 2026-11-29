@@ -11,10 +11,10 @@ const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "MaStR Radar",
+  title: "Wattlas · The atlas of Germany's energy transition",
   description:
-    "Explore Germany's renewable energy units from the Marktstammdatenregister: maps, charts and tables, updated daily.",
-  openGraph: { siteName: "MaStR Radar", type: "website", locale: "en_GB" },
+    "Renewables, auctions, costs, grid and markets in Germany, from the Marktstammdatenregister and other open data. Maps, charts and an MCP server for AI, updated daily.",
+  openGraph: { siteName: "Wattlas", type: "website", locale: "en_GB" },
   twitter: { card: "summary_large_image" },
 };
 

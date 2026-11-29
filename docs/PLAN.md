@@ -1,6 +1,6 @@
-# MaStR Radar: roadmap
+# Wattlas: roadmap
 
-**You are here: contract v1.15 (26 Nov 2026): utility renewables-segment staff; lean-vs-heavy matrix uses worldwide renewable MW only (no auction fallback). Next: better auction attribution from press releases. Open: WP83 evals (budget), WP93, MCP registry listings**
+**You are here: rebrand to Wattlas (29 Nov 2026): corporate design (deep teal + green), grouped site index (Build-out, Economics, Grid & hubs, Data & AI), new landing page. Before: v1.15 matrix on worldwide RES, press-release attributions. Open: WP83 evals (budget), WP93, MCP registry listings, domain for the new name**
 
 Progress: Part 1 done (25 / 25) · Part 2: 16 / 23
 
@@ -383,7 +383,7 @@ what is it made of, and how do the main sources compare?" Contract v1.11.
 
 ## Phase 9: Open data for AI agents (MCP)
 
-Goal: "Point your AI at MaStR Radar and it finds the answer." A public,
+Goal: "Point your AI at Wattlas and it finds the answer." A public,
 read-only MCP server plus the context an agent needs to use the data
 correctly. Design and decisions: `docs/platform-plan.md`.
 

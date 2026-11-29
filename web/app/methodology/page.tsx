@@ -7,7 +7,7 @@ import { formatDate, TECHNOLOGY_LABELS } from "@/lib/format";
 import { TECHNOLOGIES } from "@/lib/theme";
 
 export const metadata: Metadata = {
-  title: "Methodology · MaStR Radar",
+  title: "Methodology · Wattlas",
   description:
     "Where the data comes from, how it is processed and checked, definitions, privacy rules and known limitations.",
 };
@@ -37,7 +37,7 @@ export default async function Methodology() {
       <main className="mx-auto w-full max-w-3xl px-5 py-10 sm:py-14">
         <h1 className="font-serif text-4xl">Methodology</h1>
         <p className="mt-4 text-lg text-ink-muted">
-          How MaStR Radar turns the official register into the numbers, maps and charts on this
+          How Wattlas turns the official register into the numbers, maps and charts on this
           site, and what to keep in mind when reading them.
         </p>
 
@@ -55,7 +55,7 @@ export default async function Methodology() {
             <A href="https://www.govdata.de/dl-de/by-2-0">
               Datenlizenz Deutschland – Namensnennung – Version 2.0
             </A>{" "}
-            (DL-DE-BY-2.0). The data has been processed by MaStR Radar as described on this page.
+            (DL-DE-BY-2.0). The data has been processed by Wattlas as described on this page.
             State and district boundaries: © GeoBasis-DE / BKG (2026), dl-de/by-2-0. Basemap:
             OpenFreeMap, © OpenMapTiles, data from OpenStreetMap.
           </p>

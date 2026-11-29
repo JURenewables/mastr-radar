@@ -98,7 +98,7 @@ export function RedispatchSection({ r, date }: { r: RedispatchFile; date: string
       title={`The TSOs curtailed ${twh(reDown)} of renewables in the last 12 months, ${Math.round((top4 / Math.max(reDown, 1)) * 100)} % of it at four substations where North Sea wind comes ashore`}
       subtitle="Every redispatch measure the four transmission system operators ordered since 2021: which plants they turned down to relieve the grid, which they turned up instead, and where."
       asOf={date}
-      source={<>Source: <a href={NT} className="underline" target="_blank" rel="noreferrer">Netztransparenz.de</a> (German TSOs), redispatch measures {r.first.slice(0, 7)} to {r.last.slice(0, 7)}. Aggregated and processed by MaStR Radar.</>}
+      source={<>Source: <a href={NT} className="underline" target="_blank" rel="noreferrer">Netztransparenz.de</a> (German TSOs), redispatch measures {r.first.slice(0, 7)} to {r.last.slice(0, 7)}. Aggregated and processed by Wattlas.</>}
       takeaways={[
         `To replace the curtailed power, ${twh(convUp)} of conventional generation was ramped up, mostly gas and coal plants in the west and south-west.`,
         `Turned down: lignite and coal in the east and on the coast (${l.reduced_plants.slice(0, 3).map((x) => x.asset).join(", ")}). Turned up: ${l.increased_plants.slice(0, 3).map((x) => x.asset).join(", ")}. That is the north-south bottleneck in one picture.`,
@@ -165,7 +165,7 @@ export function FlowsSection({ f, date }: { f: FlowsFile; date: string }) {
       title={`Germany ${imp >= exp ? "imported" : "exported"} ${gwhTxt(Math.abs(imp - exp))} net over the last 12 months: most from ${topImp.name}, most out to ${topExp.map((x) => x.name).join(" and ")}`}
       subtitle="Physical electricity flows between Germany (with Luxembourg) and each neighbour, from the European TSOs' transparency platform."
       asOf={date}
-      source={<>Source: <a href={ENTSOE} className="underline" target="_blank" rel="noreferrer">ENTSO-E Transparency Platform</a>, physical flows {f.first} to {f.last}. Processed by MaStR Radar.</>}
+      source={<>Source: <a href={ENTSOE} className="underline" target="_blank" rel="noreferrer">ENTSO-E Transparency Platform</a>, physical flows {f.first} to {f.last}. Processed by Wattlas.</>}
       takeaways={[
         `Imports ${gwhTxt(imp)}, exports ${gwhTxt(exp)} in the last 12 months.`,
         `Around ${minH.h}:00 UTC Germany exports ${gwhTxt(Math.abs(minH.mw) / 1000).replace("GWh", "GW")} net on average, at ${maxH.h}:00 UTC it imports ${gwhTxt(maxH.mw / 1000).replace("GWh", "GW")}: solar makes Germany an exporter at noon, the evening and night bring imports.`,

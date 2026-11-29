@@ -70,7 +70,7 @@ export function Champions({ c, asOf }: { c: ChampionsBlock; asOf: string }) {
       title={`${leaders.join(", ")} lead the German energy transition on overall score; among the larger winners, ${fastest?.group ?? "–"} builds fastest`}
       subtitle="A management-consulting view of every company group active in the German wind and solar auctions: five scores, a total you can re-weight, and a 2×2 matrix of scale against speed of execution."
       asOf={asOf}
-      source={<>Source: Bundesnetzagentur auction results, Marktstammdatenregister, company reports (financials, linked on the cards below), as of {asOf}. Scores by MaStR Radar.</>}
+      source={<>Source: Bundesnetzagentur auction results, Marktstammdatenregister, company reports (financials, linked on the cards below), as of {asOf}. Scores by Wattlas.</>}
       takeaways={[
         "A champion wins a lot (scale, relative to the leader), builds fast (execution) and with few people (MW on the ground per employee). Specialised developers and IPPs dominate; the big utilities win comparatively little in German onshore wind and solar auctions.",
         "Utilities such as RWE and EnBW are large investors elsewhere (offshore wind, batteries, grids), but their German renewable auction wins are modest, so they score low here. Batteries are shown separately below.",
@@ -210,7 +210,7 @@ export function Segments({ c, asOf }: { c: ChampionsBlock; asOf: string }) {
       title={`Counting only their renewables staff, utilities reach ${med(util.map((x) => x.mw_per_employee)).toFixed(1)} MW per employee, close to lean developers at ${med(lean.map((x) => x.mw_per_employee)).toFixed(1)} MW`}
       subtitle="Renewable MW on the ground worldwide (built or in operation, as reported by each company) against staff. Utilities are placed with the staff of their renewables segment; the faint dot and arrow show the same MW set against the whole group's staff. Diagonal lines mark equal MW per employee."
       asOf={asOf}
-      source={<>Sources: company reports and websites (staff, capacity), Bundesnetzagentur auction results and Marktstammdatenregister, as of {asOf}. Categories by MaStR Radar.</>}
+      source={<>Sources: company reports and websites (staff, capacity), Bundesnetzagentur auction results and Marktstammdatenregister, as of {asOf}. Categories by Wattlas.</>}
       takeaways={[
         "Most utility staff work outside renewables: RWE has about 3,800 of 20,100 staff in onshore wind and solar, Vattenfall about 1,800 of 20,900 in wind. Measured on the whole group, utilities look two to four times heavier than they are in renewables.",
         "On a like-for-like basis the renewables arms of RWE and Vattenfall are nearly as lean as developers; the gap that remains reflects owning and operating large fleets.",
@@ -273,7 +273,7 @@ export function Batteries({ b, asOf }: { b: BatteryBuilder[]; asOf: string }) {
       title={`${top[0]?.owner} and ${top[1]?.owner} lead the battery build-out: a different race from the renewable auctions`}
       subtitle="Large batteries (1 MW and more) in operation and planned, by owner name in the register. Batteries earn on the power market, not in EEG auctions, so utilities and specialist storage companies lead here."
       asOf={asOf}
-      source={<>Source: Marktstammdatenregister, as of {asOf}. Data processed by MaStR Radar.</>}
+      source={<>Source: Marktstammdatenregister, as of {asOf}. Data processed by Wattlas.</>}
       takeaways={[
         "Utilities convert old power-plant sites and grid connections into battery parks; specialist storage developers build many mid-sized projects through project companies.",
         "Most of the pipeline is still planned: registration in the register comes early, and not every planned battery will be built.",

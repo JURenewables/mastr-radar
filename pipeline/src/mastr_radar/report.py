@@ -23,7 +23,7 @@ def markdown_summary(output_dir: Path, crosscheck_path: Path) -> str:
     manifest = json.loads((output_dir / "manifest.json").read_text())
     kpis = json.loads((output_dir / "kpis.json").read_text())
     lines = [
-        f"## MaStR Radar: data as of {manifest['as_of']}",
+        f"## Wattlas: data as of {manifest['as_of']}",
         "",
         "| Technology | Installed | Units | Added this year | Planned |",
         "|---|---|---|---|---|",

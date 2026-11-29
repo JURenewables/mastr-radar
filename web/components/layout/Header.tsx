@@ -1,60 +1,79 @@
 import Link from "next/link";
 
+import { Logo } from "@/components/layout/Logo";
+import { NAV } from "@/lib/nav";
+
+// Brand bar: logo, the site index in four groups, and the as-of date (always visible).
+// Desktop: menus open on hover or keyboard focus. Phone: one "Menu" disclosure.
 export function Header({ asOf, wide = false }: { asOf?: string; wide?: boolean }) {
   return (
-    <header className="border-b border-rule">
-      <div
-        className={`mx-auto flex ${wide ? "max-w-6xl" : "max-w-3xl"} flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-4`}
-      >
-        <div className="flex min-w-0 max-w-full items-baseline gap-5">
-          <Link href="/" className="font-serif text-lg">
-            MaStR Radar
-          </Link>
-          <nav className="scroll-row flex min-w-0 gap-4 overflow-x-auto whitespace-nowrap text-sm text-ink-muted">
-            <Link href="/monitor" className="hover:text-ink">
-              Monitor
-            </Link>
-            <Link href="/solar" className="hover:text-ink">
-              Solar
-            </Link>
-            <Link href="/wind" className="hover:text-ink">
-              Wind
-            </Link>
-            <Link href="/costs/wind" className="hover:text-ink">
-              Wind costs
-            </Link>
-            <Link href="/costs/solar" className="hover:text-ink">
-              Solar costs
-            </Link>
-            <Link href="/hubs" className="hover:text-ink">
-              Hubs
-            </Link>
-            <Link href="/outlook" className="hover:text-ink">
-              Outlook
-            </Link>
-            <Link href="/grid" className="hover:text-ink">
-              Grid
-            </Link>
-            <Link href="/players" className="hover:text-ink">
-              Players
-            </Link>
-            <Link href="/explore" className="hover:text-ink">
-              Explore
-            </Link>
-            <Link href="/open-data" className="hover:text-ink">
-              Data
-            </Link>
-            <Link href="/methodology" className="hover:text-ink">
-              Methodology
-            </Link>
-          </nav>
+    <header className="sticky top-0 z-40 bg-brand text-brand-ink">
+      <div className={`mx-auto flex ${wide ? "max-w-6xl" : "max-w-5xl"} items-center justify-between gap-4 px-4 py-2.5 sm:px-5`}>
+        <Link href="/" aria-label="Wattlas home" className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-lime">
+          <Logo />
+        </Link>
+
+        <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
+          {NAV.map((g) => (
+            <div key={g.id} className="group relative">
+              <button
+                type="button"
+                aria-haspopup="true"
+                className="flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-brand-muted transition-colors hover:bg-white/10 hover:text-brand-ink focus-visible:bg-white/10 focus-visible:text-brand-ink focus-visible:outline-none"
+              >
+                {g.title}
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="opacity-70 transition-transform group-hover:rotate-180 group-focus-within:rotate-180">
+                  <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+              </button>
+              <div className="invisible absolute left-0 top-full z-50 pt-2 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                <div className="w-[22rem] rounded-[20px] border border-rule bg-paper p-2 text-ink shadow-[0_12px_40px_-12px_rgba(7,40,38,0.35)]">
+                  <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">{g.question}</p>
+                  {g.items.map((it) => (
+                    <Link key={it.href} href={it.href} className="block rounded-xl px-3 py-2.5 hover:bg-surface focus-visible:bg-surface focus-visible:outline-none">
+                      <span className="block text-sm font-bold">{it.title}</span>
+                      <span className="block text-xs leading-snug text-ink-muted">{it.text}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {asOf && (
+            <p className="figures whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-xs text-brand-muted">
+              <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-lime align-middle" aria-hidden />
+              <span className="hidden sm:inline">Data as of </span>
+              <span className="font-semibold text-brand-ink">{asOf}</span>
+            </p>
+          )}
+          <details className="group/menu lg:hidden">
+            <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+                <path d="M2 4h10M2 7h10M2 10h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+              Menu
+            </summary>
+            <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-60px)] overflow-y-auto border-t border-white/10 bg-brand-deep px-4 pb-6 pt-3">
+              {NAV.map((g) => (
+                <div key={g.id} className="py-2">
+                  <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-lime">{g.title}</p>
+                  <div className="grid grid-cols-2 gap-1">
+                    {g.items.map((it) => (
+                      <Link key={it.href} href={it.href} className="rounded-xl px-2 py-2 text-sm font-semibold text-brand-ink hover:bg-white/10">
+                        {it.title}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </details>
         </div>
-        {asOf && (
-          <p className="figures text-sm text-ink-muted">
-            Data as of <span className="text-ink">{asOf}</span>
-          </p>
-        )}
       </div>
+      <div className="brand-line h-[3px]" aria-hidden />
     </header>
   );
 }

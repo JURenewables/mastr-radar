@@ -39,7 +39,7 @@ const dataUrl = (file: string) => `${SITE_URL}/data/${file}`;
 
 export function llmsFull(d: Dictionary, asOf: string): string {
   const out: string[] = [
-    "# MaStR Radar: full data reference for AI agents",
+    "# Wattlas: full data reference for AI agents",
     "",
     `> Germany's renewables, auctions and grid from the official Marktstammdatenregister and related public sources. Data as of ${asOf}, updated daily. Short guide: ${SITE_URL}/llms.txt. Machine-readable: ${SITE_URL}/schema.json, ${SITE_URL}/data/dictionary.json, ${SITE_URL}/catalog.json.`,
     "",
@@ -80,8 +80,8 @@ const TYPE_MAP: Record<string, string> = { string: "string", double: "number", i
 export function jsonSchema(d: Dictionary, asOf: string) {
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
-    title: "MaStR Radar datasets",
-    description: `Fields of every published MaStR Radar file. Data as of ${asOf}. Full reference: ${SITE_URL}/llms-full.txt`,
+    title: "Wattlas datasets",
+    description: `Fields of every published Wattlas file. Data as of ${asOf}. Full reference: ${SITE_URL}/llms-full.txt`,
     as_of: asOf,
     datasets: Object.fromEntries(
       d.datasets.map((ds) => [

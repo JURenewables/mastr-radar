@@ -187,7 +187,7 @@ on MaStR.
 
 **Installed capacity (GW)**
 
-| | MaStR Radar (gross, operating) | Energy-Charts (Oct 2026) | Difference |
+| | Wattlas (gross, operating) | Energy-Charts (Oct 2026) | Difference |
 |---|---|---|---|
 | Onshore wind | 71.544 | 71.618 | −0.074 (−0.1%) |
 | Offshore wind | 11.644 | 11.644 | 0 |

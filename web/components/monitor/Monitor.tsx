@@ -33,7 +33,7 @@ export function SectionNav({ sections }: { sections: readonly (readonly [string,
   return (
     <nav
       aria-label="Monitor sections"
-      className="sticky top-0 z-20 -mx-5 border-b border-rule bg-paper/90 px-5 backdrop-blur"
+      className="sticky top-[54px] z-20 -mx-5 border-b border-rule bg-paper/90 px-5 backdrop-blur"
     >
       <div className="scroll-row flex gap-1 overflow-x-auto py-2">
         {sections.map(([id, label]) => (

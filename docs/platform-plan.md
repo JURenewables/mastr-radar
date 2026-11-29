@@ -1,6 +1,6 @@
 # Open data for AI agents: design (Phase 9)
 
-Goal: anyone can point an AI agent at MaStR Radar and get correct, sourced
+Goal: anyone can point an AI agent at Wattlas and get correct, sourced
 answers about Germany's renewables, auctions and grid, without reading our
 code.
 

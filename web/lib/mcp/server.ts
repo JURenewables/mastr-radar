@@ -53,13 +53,13 @@ function readResource(uri: string): { uri: string; mimeType: string; text: strin
 
 function methodology(d: Dictionary, asOf: string): string {
   return [
-    "# MaStR Radar methodology (short)",
+    "# Wattlas methodology (short)",
     "",
     `Data as of ${asOf}. Full page: ${SITE_URL}/methodology`,
     "",
     "## Processing",
     "",
-    "- The Bundesnetzagentur publishes the full Marktstammdatenregister export daily. MaStR Radar downloads it, decodes it into one table of units with English column names, checks it, and builds the published files. Each step is checked against a written data contract; a failed check stops the update.",
+    "- The Bundesnetzagentur publishes the full Marktstammdatenregister export daily. Wattlas downloads it, decodes it into one table of units with English column names, checks it, and builds the published files. Each step is checked against a written data contract; a failed check stops the update.",
     "- Auctions come from the Bundesnetzagentur award lists; redispatch from Netztransparenz (aggregates only); cross-border flows from ENTSO-E; boundaries from BKG.",
     "",
     "## Privacy",
@@ -111,9 +111,9 @@ const PROMPTS = [
 
 function getPrompt(name: string, a: Record<string, string>) {
   const text: Record<string, string> = {
-    commissioned_in_period: `Using the MaStR Radar tools, find which ${a.technologies || "renewable"} units went online (commissioning date) in ${a.period}. Give totals in MW by technology and by state (use 'summary' for all sizes), list the largest units (≥ 1 MW, from 'units') with district and municipality, state the as-of date and source, and warn that the most recent months are incomplete because of late registrations.`,
-    auction_round_summary: `Using the MaStR Radar tools, summarise the ${a.technology} auction round ${a.bid_date ? `with bid date ${a.bid_date}` : "with the latest bid date"}: volume, bids and oversubscription, awarded MW, average and highest award price against the ceiling, and the largest winners by company group (wind_rounds/solar_rounds, wind_awards/solar_awards). Cite the source and as-of date.`,
-    company_profile: `Using the MaStR Radar tools, build a short profile of ${a.company}: auction awards by year and technology (wind_awards, solar_awards, players), operating capacity it holds in the register (units ≥ 1 MW, operator_name), and checked company facts if listed. Match on the group and operator fields carefully and say when a name match may be ambiguous. Cite sources and the as-of date.`,
+    commissioned_in_period: `Using the Wattlas tools, find which ${a.technologies || "renewable"} units went online (commissioning date) in ${a.period}. Give totals in MW by technology and by state (use 'summary' for all sizes), list the largest units (≥ 1 MW, from 'units') with district and municipality, state the as-of date and source, and warn that the most recent months are incomplete because of late registrations.`,
+    auction_round_summary: `Using the Wattlas tools, summarise the ${a.technology} auction round ${a.bid_date ? `with bid date ${a.bid_date}` : "with the latest bid date"}: volume, bids and oversubscription, awarded MW, average and highest award price against the ceiling, and the largest winners by company group (wind_rounds/solar_rounds, wind_awards/solar_awards). Cite the source and as-of date.`,
+    company_profile: `Using the Wattlas tools, build a short profile of ${a.company}: auction awards by year and technology (wind_awards, solar_awards, players), operating capacity it holds in the register (units ≥ 1 MW, operator_name), and checked company facts if listed. Match on the group and operator fields carefully and say when a name match may be ambiguous. Cite sources and the as-of date.`,
   };
   const t = text[name];
   if (!t) throw new ToolError("not_found", `No prompt '${name}'.`);
@@ -135,7 +135,7 @@ async function handle(req: RpcRequest): Promise<RpcResponse | null> {
         return ok(id, {
           protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
           capabilities: { tools: { listChanged: false }, resources: { listChanged: false, subscribe: false }, prompts: { listChanged: false } },
-          serverInfo: { name: "mastr-radar", title: "MaStR Radar", version: m.pipeline_version ?? "0", websiteUrl: SITE_URL },
+          serverInfo: { name: "mastr-radar", title: "Wattlas", version: m.pipeline_version ?? "0", websiteUrl: SITE_URL },
           instructions: `${INSTRUCTIONS}\nData as of ${m.as_of}.`,
         });
       }

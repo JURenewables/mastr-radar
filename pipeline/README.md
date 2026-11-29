@@ -1,4 +1,4 @@
-# MaStR Radar pipeline
+# Wattlas pipeline
 
 Python pipeline that downloads the Marktstammdatenregister bulk export and
 writes the aggregated files the website reads. See `../CLAUDE.md` for the

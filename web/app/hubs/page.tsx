@@ -6,7 +6,7 @@ import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Multi-asset hubs · MaStR Radar",
+  title: "Multi-asset hubs · Wattlas",
   description: "Where wind, solar, batteries, gas and hydrogen plants, electrolysers and large consumers come together in Germany, the power, gas and hydrogen networks around them, and a siting screen by district.",
 };
 

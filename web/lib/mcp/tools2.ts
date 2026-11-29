@@ -266,7 +266,7 @@ export async function callV2(name: string, a: Record<string, unknown>, asOf: str
         : `programme, bid_date, bidder, "group", category, kw, state, district, specific_yield_kwh_kwp, co_located, kw_operating`;
       const rows = await sel(`SELECT ${cols} FROM ${view} WHERE ${w.join(" AND ")} ORDER BY bid_date DESC, kw DESC LIMIT ${limit}`);
       const sum = await sel(`SELECT count(*) AS awards, round(sum(kw)/1000, 1) AS mw FROM ${view} WHERE ${w.join(" AND ")}`, 1);
-      return { files: [tech === "wind" ? "auctions/awards.json" : "auctions/solar_awards.json"], data: { total: sum[0], awards: rows }, caveats: ["Bidder groups are attributed by MaStR Radar from the award lists and the register; 'unattributed' means the owner behind the project company is unknown."] };
+      return { files: [tech === "wind" ? "auctions/awards.json" : "auctions/solar_awards.json"], data: { total: sum[0], awards: rows }, caveats: ["Bidder groups are attributed by Wattlas from the award lists and the register; 'unattributed' means the owner behind the project company is unknown."] };
     }
 
     case "company_profile": {

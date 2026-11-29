@@ -1,4 +1,4 @@
-# MaStR Radar
+# Wattlas
 
 A public exploration suite for the Bundesnetzagentur's **Marktstammdatenregister
 (MaStR)**: maps, charts and tables of every solar, wind, storage, biomass and
@@ -52,5 +52,5 @@ npm test && npm run lint && npm run build
 ## Licence and attribution
 
 Data: © Bundesnetzagentur, [DL-DE-BY-2.0](https://www.govdata.de/dl-de/by-2-0),
-processed by MaStR Radar. Boundaries: © GeoBasis-DE / BKG (2026), dl-de/by-2-0.
+processed by Wattlas. Boundaries: © GeoBasis-DE / BKG (2026), dl-de/by-2-0.
 Basemap: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap.

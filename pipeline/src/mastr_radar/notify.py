@@ -40,7 +40,7 @@ def daily_text(out_dir: Path, previous_kpis: list[dict] | None) -> str:
     prev = {k["technology"]: k for k in previous_kpis or []}
     order = list(LABELS)
     rank = lambda k: order.index(k["technology"]) if k["technology"] in order else 99  # noqa: E731
-    lines = [f"⚡ MaStR Radar · data as of {manifest['as_of']}", ""]
+    lines = [f"⚡ Wattlas · data as of {manifest['as_of']}", ""]
     for k in sorted(kpis, key=rank):
         t, kw = k["technology"], k["installed_capacity_kw"]
         p = prev.get(t)

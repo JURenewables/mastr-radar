@@ -79,7 +79,7 @@ const TOOLS_V1 = [
     name: "list_datasets",
     title: "List datasets",
     description:
-      "List every MaStR Radar dataset (German renewables register, auctions, grid) with its SQL view name, file, grain, row count and licence. Start here, then use describe_dataset and run_sql.",
+      "List every Wattlas dataset (German renewables register, auctions, grid) with its SQL view name, file, grain, row count and licence. Start here, then use describe_dataset and run_sql.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -224,7 +224,7 @@ export async function callTool(name: string, args: Args): Promise<Envelope> {
   throw new ToolError("not_found", `Unknown tool '${name}'.`);
 }
 
-export const INSTRUCTIONS = `MaStR Radar: Germany's renewable energy units (Marktstammdatenregister), auctions, grid redispatch and cross-border flows, as published at ${SITE_URL}. Read-only, updated daily.
+export const INSTRUCTIONS = `Wattlas: Germany's renewable energy units (Marktstammdatenregister), auctions, grid redispatch and cross-border flows, as published at ${SITE_URL}. Read-only, updated daily.
 How to answer well:
 - For common questions use the typed tools: find_units, auction_round, auction_winners, company_profile, region_profile, grid_redispatch, cross_border_flows, whats_new, get_kpis.
 - For anything else: list_datasets, describe_dataset for the fields, then run_sql (DuckDB SELECT over the views).

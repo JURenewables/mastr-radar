@@ -231,7 +231,7 @@ Values: `unit_count`, `capacity_kw`.
 The website must always:
 - show `as_of` from `manifest.json` on every page;
 - show the footer `© Bundesnetzagentur, DL-DE-BY-2.0` (linked to the
-  licence), "Data processed by MaStR Radar" and, where maps are used,
+  licence), "Data processed by Wattlas" and, where maps are used,
   `© GeoBasis-DE / BKG`;
 - mark periods after a technology's `incomplete_after` date as possibly
   incomplete in charts;
