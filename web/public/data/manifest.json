@@ -148,9 +148,34 @@
       "bytes": 55632
     },
     {
+      "name": "outlook/supply.json",
+      "rows": 181,
+      "bytes": 18815
+    },
+    {
+      "name": "outlook/demand.json",
+      "rows": 145,
+      "bytes": 23162
+    },
+    {
+      "name": "datacentres/sites.json",
+      "rows": 287,
+      "bytes": 76424
+    },
+    {
+      "name": "datacentres/siting.json",
+      "rows": 401,
+      "bytes": 148399
+    },
+    {
+      "name": "datacentres/economics.json",
+      "rows": 13,
+      "bytes": 8860
+    },
+    {
       "name": "dictionary.json",
-      "rows": 28,
-      "bytes": 36333
+      "rows": 33,
+      "bytes": 44628
     }
   ]
 }

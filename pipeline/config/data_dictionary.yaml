@@ -26,6 +26,8 @@ licences:
   entsoe: {name: "ENTSO-E Transparency Platform terms", id: ENTSOE-terms, url: "https://transparency.entsoe.eu/", attribution: "ENTSO-E Transparency Platform; processed by Wattlas"}
   odbl: {name: "Open Database License 1.0 (power grid from OpenStreetMap); gas: CC BY 4.0 (SciGRID_gas); hydrogen: Datenlizenz Deutschland – Namensnennung (BNetzA)", id: ODbL-1.0, url: "https://opendatacommons.org/licenses/odbl/1-0/", attribution: "© OpenStreetMap contributors (ODbL), via PyPSA-Eur; SciGRID_gas, DLR (CC BY 4.0); Bundesnetzagentur, Wasserstoff-Kernnetz; processed by Wattlas"}
   studies: {name: "Cited study figures (DEA: CC BY 4.0; IRENA: free use with acknowledgement; WindGuard, Fraunhofer ISE: figures cited with source)", id: cited-figures, url: "https://mastr-radar.vercel.app/methodology", attribution: "Deutsche WindGuard (2024); Fraunhofer ISE (2024, 2021, 2018); Danish Energy Agency Technology Data (CC BY 4.0); IRENA (2025). Compiled by Wattlas"}
+  outlook: {name: "Laws and official decisions (public domain, § 5 UrhG); IEA (CC BY 4.0); other study figures cited with source", id: cited-figures, url: "https://mastr-radar.vercel.app/methodology", attribution: "EEG 2023, WindSeeG; BNetzA Szenariorahmen 2025 (NEP); IEA Renewables 2025 (CC BY 4.0); Agora Energiewende; Climate Action Tracker; Climate Analytics; AG Energiebilanzen; KBA; BWP; BDEW. Compiled by Wattlas"}
+  datacentres: {name: "OpenStreetMap (ODbL 1.0) for existing sites; laws (public domain); Bitkom, KPMG and press figures cited with source; Natural Earth (public domain); BKG (DL-DE-BY-2.0)", id: cited-figures, url: "https://mastr-radar.vercel.app/methodology", attribution: "© OpenStreetMap contributors (ODbL); Bitkom/Borderstep; KPMG; Natural Earth; © GeoBasis-DE / BKG; compiled by Wattlas"}
   own: {name: "Creative Commons Attribution 4.0 (compiled by Wattlas from linked sources)", id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/", attribution: "Wattlas, compiled from the linked sources"}
 
 glossary:
@@ -346,6 +348,89 @@ datasets:
       wind_onshore: "lead source and note; capex_breakdown (WindGuard: groups with components in €/kW and shares), capex_breakdown_alt (DEA), opex_breakdown (€/kW/yr, decade 1 and 2), capex_compare and opex_compare (one row per source: value or low/high in native unit, price_basis, method, eur_value/eur_low/eur_high, conversion), capex_trend (series per source), projections (DEA to 2050), lcoe (ct/kWh), auction_link (average award price per year from auctions/onshore.json)"
       solar: "Same structure for ground-mounted PV (lead: DEA, €/kWp DC), plus segments (ground-mounted, rooftop, agri-PV by source); auction_link from the solar rounds of auctions/solar.json"
     questions: ["What does an onshore wind project cost to build in Germany?", "How are the investment costs of a solar park split?", "How do WindGuard, Fraunhofer ISE, the Danish Energy Agency and IRENA compare?"]
+
+  - file: outlook/supply.json
+    title: Build-out targets, scenarios and trend
+    grain: one row per target, scenario value (source, scenario, year, technology) and trend point
+    licence: outlook
+    caveats: ["Targets are law (EEG 2023, WindSeeG); scenarios are benchmarks from studies with different assumptions and dates, not forecasts by Wattlas.", "The trend extends the average net additions of the last three full years in a straight line; it is a simple yardstick, not a forecast.", "The IEA open report gives Germany only as shares of generation, so IEA appears in shares, not in GW."]
+    fields:
+      as_of: "Data date of the register series used for the trend"
+      sources: "Source id → name and url"
+      targets: "Capacity targets in law: technology, year, gw, source"
+      scenarios: "Scenario and benchmark values: source, scenario, year, technology (wind = onshore + offshore, renewables = all), gw, twh (generation, where given), note"
+      shares: "Shares of generation or demand: source, scenario, year, metric, pct, qualifier"
+      trend: "technology, year, gw, kind (actual from the register, trend = straight-line extension)"
+      trend_rule: "How the trend was computed"
+      on_track: "Per technology with a 2030 target: installed_gw, needed_gw_per_year, trend_gw_per_year, on_track, trend_2030_gw"
+    questions: ["Is Germany on track for 215 GW of solar and 115 GW of onshore wind by 2030?", "How much solar and wind do the grid plan scenarios assume for 2045?", "How do IEA, Agora and 1.5 °C benchmarks compare with the targets?"]
+
+  - file: outlook/demand.json
+    title: Electricity demand by sector, history and scenarios
+    grain: one row per year and sector (history) or per scenario, year, sector and subsector
+    licence: outlook
+    caveats: ["History is net electricity consumption by sector from AG Energiebilanzen; scenarios are the BNetzA-approved grid plan framework 2025 (NEP A, B, C) and other studies' totals.", "Data centres are part of commerce in the NEP; they are shown as a subsector.", "Adoption figures (EVs, heat pumps, heating mix) come from KBA, BWP and BDEW as published."]
+    fields:
+      as_of: "Data date of the site"
+      sources: "Source id → name and url"
+      history: "year, sector (industry, households, commerce, transport, energy_sector), twh, source"
+      history_totals: "year, net_twh, gross_twh (gross domestic consumption)"
+      totals: "Gross demand benchmarks: source, scenario, year, twh"
+      scenarios: "NEP scenario demand: scenario, year, sector, subsector (null for the sector total), twh"
+      scenario_source: "Source id of the sector scenarios"
+      scenario_totals: "Published net and gross totals per scenario and year (checked against the sector sum)"
+      drivers: "Sector-coupling drivers per column (2024 reference and scenarios): ev_million, heat_pumps_million, electrolysis_gw, power_to_heat_gw"
+      by_use_2024: "Electricity by use in 2024 for industry, commerce and households (twh): process heat, space heat and hot water, cooling, mechanical, ICT, lighting"
+      by_use_source: "Source id of by_use_2024"
+      adoption: "indicator (bev_stock, heat_pump_sales, heat_pump_stock, heating_share_2025), unit, key (year or category), value, source, note"
+      goals: "Government goals: indicator, year, value, text, source"
+      industry_notes: "Short findings on industry demand, with source"
+    questions: ["How will Germany's electricity demand change by sector to 2045?", "How much electricity will data centres, heat pumps and EVs need?", "How fast are electric cars and heat pumps coming in?"]
+
+  - file: datacentres/sites.json
+    title: Data centres in Germany, sites and market
+    grain: one row per site (announced projects and OpenStreetMap sites), plus capacity by state
+    licence: datacentres
+    caveats: ["Announced projects come from company and press reports (capacity as announced, IT or connection capacity, see note); town coordinates, not plots.", "Existing sites come from OpenStreetMap and carry no capacity; OSM is incomplete.", "State figures are Bitkom/Borderstep estimates of IT connection capacity; the official register (RZReg) lists only 319 sites so far."]
+    fields:
+      as_of: "Data date of the site"
+      sources: "Source id → name and url"
+      osm_note: "Licence and data date of the OpenStreetMap sites"
+      sites: "id, name, operator (companies only), town, state, lat, lon, status (operating, construction, planned), it_mw, invest_eur_bn, year, source, confidence (announced, osm), note"
+      by_state: "state, mw_2026, mw_2025, construction_mw (IT connection capacity)"
+      by_state_source: "Source id of by_state"
+      national: "metric, year, value, source, note (capacity, electricity, AI share, investment, register facts, NEP demand)"
+      totals: "announced_mw, osm_sites, state_mw_2026, state_construction_mw"
+    questions: ["Where are Germany's data centres and which big ones are planned?", "Which states are building the most data-centre capacity?", "How much electricity will data centres need by 2030?"]
+
+  - file: datacentres/siting.json
+    title: Data-centre siting screen by district
+    grain: one row per district
+    licence: datacentres
+    caveats: ["A first screen from distances and densities at the district centre; free grid capacity, land, water permits and fibre routes decide in the end.", "Rivers from Natural Earth (public domain); internet exchange points as listed; population BKG VG250-EW."]
+    fields:
+      as_of: "Data date of the site"
+      sources: "Source id → name and url"
+      weights: "Default weight per factor"
+      labels: "Plain-language label per factor"
+      method: "How the screen is built"
+      districts: "key, name, lon, lat, substation_km, ixp_km, ixp, frankfurt_km, river_km, mid_river_km, renewables_mw_km2, area_km2, people_km2, dc_sites_30km, s_grid, s_fibre, s_water, s_green, s_heat, s_cluster (percentiles 0–100), score"
+    questions: ["Which German districts suit a new data centre?", "Where do grid, fibre and water come together outside Frankfurt?"]
+
+  - file: datacentres/economics.json
+    title: What a data centre needs and costs; permits and workforce
+    grain: rows per need, cost component, permit step and workforce note
+    licence: datacentres
+    caveats: ["Cost ranges are European benchmarks from KPMG (USD); Germany lies within them. Announced investments per MW often include IT hardware.", "Electricity cost is an own illustration with stated prices.", "Permit durations are typical ranges or statutory periods, not guarantees."]
+    fields:
+      as_of: "Data date of the site"
+      sources: "Source id → name and url"
+      needs_per_mw: "item, label, unit, low, mid, high, source, note (grid, electricity, water, land, staff per MW IT)"
+      capex: "basis, rows (component, low, high, unit, source, note), announced (project, operator, eur_bn, mw, eur_m_per_mw, source), usd_per_eur"
+      opex: "rows (component, low, high, unit, source, note), electricity_eur_mwh, electricity_note, electricity_eur_m_per_mw"
+      permits: "step, law, authority, months, note"
+      workforce: "phase, text, source"
+    questions: ["What does a data centre cost to build and run per MW?", "Which permits does a data centre need in Germany?", "How much water and power does a data centre need?"]
 
   - file: costs/profitability.json
     title: Profitability of awarded wind and solar projects (model)
