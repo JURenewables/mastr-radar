@@ -33,18 +33,6 @@ export default async function WindPage() {
         <section className="py-10 sm:py-14">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Germany · Onshore wind</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Germany&rsquo;s wind &amp; auctions</h1>
-          <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-            Germany&rsquo;s onshore wind auctions: what prices were awarded and on how windy sites,
-            who wins, which turbines they build, where the projects go, why developers keep winning,
-            and the strain on an overheating market.
-          </p>
-          <p className="mt-3 max-w-2xl text-sm text-ink-muted">
-            Everything on this page covers Germany only. For the same companies worldwide (size,
-            debt, markets abroad, generation mix), see{" "}
-            <a href="/players" className="text-accent underline underline-offset-2">Players worldwide</a>. What onshore wind
-            projects cost to build and run:{" "}
-            <a href="/costs/wind" className="text-accent underline underline-offset-2">Onshore wind costs</a>.
-          </p>
         </section>
         <Monitor asOf={data.manifest.as_of} part="wind" />
         <Colocation version={data.manifest.as_of} />

@@ -28,11 +28,6 @@ export default async function OutlookPage() {
         <section className="py-10 sm:py-14">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Germany · Energy outlook</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Where the energy transition is heading</h1>
-          <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-            Supply and demand to 2045: our register trend against the targets in law and the main
-            scenarios, and how much electricity heat pumps, electric cars, industry, hydrogen and
-            data centres will need.
-          </p>
           <nav className="scroll-row mt-6 flex gap-2 overflow-x-auto text-sm" aria-label="Sections">
             {CHAPTERS.map(([id, t]) => (
               <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-full border border-rule px-3 py-1.5 font-semibold text-ink-muted hover:bg-surface hover:text-ink">

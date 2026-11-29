@@ -20,10 +20,6 @@ export default async function RepoweringPage() {
         <section className="py-10 sm:py-14">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Germany · Repowering</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Repowering and the next rounds</h1>
-          <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-            The other pages look back. This one looks forward: which wind sites are due for
-            repowering, and what the next auction rounds are likely to bring.
-          </p>
         </section>
         {data.ok ? <Outlook version={data.manifest.as_of} /> : <p className="pb-10 text-ink-muted">{data.reason}</p>}
       </main>

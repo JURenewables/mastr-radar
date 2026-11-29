@@ -20,10 +20,6 @@ export default async function HubsPage() {
         <section className="py-10 sm:py-14">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Germany · Hubs</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Multi-asset hubs</h1>
-          <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-            Flexible energy sites that combine several parts: wind, solar, batteries, gas or hydrogen plants, electrolysers, gas storage and large
-            consumers. Where they already exist, the networks around them, and where the next ones would fit.
-          </p>
         </section>
         <Hubs version={data.ok ? data.manifest.as_of : "0"} />
       </main>

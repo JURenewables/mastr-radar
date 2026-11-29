@@ -28,11 +28,6 @@ export default async function DataCentresPage() {
         <section className="py-10 sm:py-14">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Germany · Grid &amp; hubs · Data centres</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Data centres: where they go, what they need</h1>
-          <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-            The AI boom brings gigawatts of new demand to the grid. Where data centres are and are
-            planned, how much power and water they need, which districts suit new ones, what they
-            cost, and which permits they need.
-          </p>
           <nav className="scroll-row mt-6 flex gap-2 overflow-x-auto text-sm" aria-label="Sections">
             {CHAPTERS.map(([id, t]) => (
               <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-full border border-rule px-3 py-1.5 font-semibold text-ink-muted hover:bg-surface hover:text-ink">

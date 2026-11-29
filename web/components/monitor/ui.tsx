@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 /** One monitor section: eyebrow, finding as headline, subtitle, content, source. */
 export function Section({
@@ -31,7 +31,7 @@ export function Section({
     <section id={id} className="scroll-mt-28 border-t border-rule py-12 sm:py-16">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
       <h2 className="mt-3 max-w-3xl text-3xl leading-[1.08] sm:text-[2.6rem]">{title}</h2>
-      {subtitle && <p className="mt-3 max-w-2xl text-ink-muted">{subtitle}</p>}
+      {subtitle && <Clamp className="mt-3 max-w-2xl text-ink-muted">{subtitle}</Clamp>}
       <div className="mt-7">{children}</div>
       <Takeaways points={takeaways} caveats={caveats} />
       <p className="mt-5 text-xs text-ink-muted">
@@ -105,35 +105,51 @@ export function Loading({ height = 280 }: { height?: number }) {
   );
 }
 
-/** Key takeaways and caveats under a chart. */
-export function Takeaways({ points, caveats = [] }: { points: ReactNode[]; caveats?: ReactNode[] }) {
-  if (!points.length && !caveats.length) return null;
+/** Two lines of text with a "more" link (keeps pages scannable). */
+export function Clamp({ children, className = "", lines = 2 }: { children: ReactNode; className?: string; lines?: 2 | 3 }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="mt-6 grid gap-3 sm:grid-cols-[3fr_2fr]">
-      {points.length > 0 && (
-        <div className="rounded-[20px] border border-rule p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Key takeaways</p>
-          <ul className="mt-2 space-y-2 text-sm">
-            {points.map((p, i) => (
+    <div className={className}>
+      <p className={open ? "" : lines === 2 ? "line-clamp-2" : "line-clamp-3"}>{children}</p>
+      <button type="button" onClick={() => setOpen(!open)} className="mt-0.5 text-xs font-semibold text-accent hover:underline">
+        {open ? "less" : "more"}
+      </button>
+    </div>
+  );
+}
+
+/** Key points and caveats under a chart, folded away by default: the headline
+ * states the finding, the chart shows it; details are one tap away. */
+export function Takeaways({ points, caveats = [] }: { points: ReactNode[]; caveats?: ReactNode[] }) {
+  const pts = points.filter(Boolean);
+  if (!pts.length && !caveats.length) return null;
+  const label = [pts.length ? `${pts.length} key ${pts.length === 1 ? "point" : "points"}` : "", caveats.length ? `${caveats.length} ${caveats.length === 1 ? "caveat" : "caveats"}` : ""].filter(Boolean).join(" · ");
+  return (
+    <details className="group mt-5 rounded-[16px] border border-rule">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+        <span>Details: {label}</span>
+        <span aria-hidden className="transition-transform group-open:rotate-180">⌄</span>
+      </summary>
+      <div className="grid gap-4 px-4 pb-4 sm:grid-cols-[3fr_2fr]">
+        {pts.length > 0 && (
+          <ul className="space-y-2 text-sm">
+            {pts.map((p, i) => (
               <li key={i} className="flex gap-2">
                 <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                 <span>{p}</span>
               </li>
             ))}
           </ul>
-        </div>
-      )}
-      {caveats.length > 0 && (
-        <div className="rounded-[20px] bg-surface p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Caveats</p>
-          <ul className="mt-2 space-y-2 text-sm text-ink-muted">
+        )}
+        {caveats.length > 0 && (
+          <ul className="space-y-2 text-sm text-ink-muted">
             {caveats.map((c, i) => (
               <li key={i}>{c}</li>
             ))}
           </ul>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -143,7 +159,7 @@ export function Chapter({ id, n, title, children }: { id: string; n: number; tit
     <div id={id} className="scroll-mt-28 border-t-4 border-ink pt-10 pb-2 sm:pt-14">
       <p className="figures text-sm font-bold text-accent">Chapter {n}</p>
       <h2 className="mt-2 max-w-3xl text-4xl leading-[1.02] sm:text-6xl">{title}</h2>
-      <div className="mt-4 max-w-2xl text-lg text-ink-muted">{children}</div>
+      <Clamp className="mt-4 max-w-2xl text-lg text-ink-muted">{children}</Clamp>
     </div>
   );
 }

@@ -21,11 +21,6 @@ export default async function PlayersPage() {
         <section className="py-10 sm:py-14">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Worldwide · Market participants</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Players worldwide</h1>
-          <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-            The companies that compete for Germany&rsquo;s wind and solar auctions, and what they are
-            beyond them: how big, how indebted, where else they operate, what they burn or split, and
-            who is moving forward or stuck.
-          </p>
         </section>
         {data.ok ? <Players version={data.manifest.as_of} /> : <p className="pb-10 text-ink-muted">{data.reason}</p>}
       </main>
