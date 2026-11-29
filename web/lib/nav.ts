@@ -27,7 +27,8 @@ export const NAV: NavGroup[] = [
       { href: "/monitor", title: "Energy transition", text: "37 years of build-out on a map, the 2030 targets, this year so far and a day of generation." },
       { href: "/wind", title: "Wind & auctions", text: "Who wins onshore wind auctions and at what price, where projects go, turbines and co-location." },
       { href: "/solar", title: "Solar & auctions", text: "Ground-mounted solar auctions, winners, batteries on site, yield, rooftops and balconies." },
-      { href: "/outlook", title: "Outlook", text: "Repowering of the ageing wind fleet and what the next auction rounds are likely to bring." },
+      { href: "/outlook", title: "Energy outlook", text: "Targets, scenarios and our trend to 2045; electricity demand by sector: heat pumps, EVs, industry, data centres." },
+      { href: "/repowering", title: "Repowering", text: "Where the ageing wind fleet is due for repowering, and what the next auction rounds are likely to bring." },
     ],
   },
   {
@@ -47,6 +48,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/grid", title: "Grid", text: "Grid operators, TSO areas, large consumers, redispatch costs and cross-border flows." },
       { href: "/hubs", title: "Multi-asset hubs", text: "Where wind, solar, batteries, gas and hydrogen meet; power, gas and H₂ networks; siting score." },
+      { href: "/datacentres", title: "Data centres", text: "Where they are and are planned, what they need and cost, permits, and where new ones fit best." },
     ],
   },
   {
