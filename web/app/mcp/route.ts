@@ -57,7 +57,7 @@ export async function POST(req: Request) {
 
 // Stateless server: no server-initiated stream and no sessions to end.
 export function GET() {
-  return new Response("MaStR Radar MCP server. Send JSON-RPC over POST. Setup: https://mastr-radar.vercel.app/open-data", {
+  return new Response("Wattlas MCP server. Send JSON-RPC over POST. Setup: https://mastr-radar.vercel.app/open-data", {
     status: 405,
     headers: { ...CORS, Allow: "POST, OPTIONS", "Content-Type": "text/plain; charset=utf-8" },
   });

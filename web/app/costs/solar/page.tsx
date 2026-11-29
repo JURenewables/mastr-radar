@@ -8,7 +8,7 @@ import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Solar PV costs and profitability · MaStR Radar",
+  title: "Solar PV costs and profitability · Wattlas",
   description: "What a solar park or rooftop system costs to build and run: investment by component, segments, sources compared (Danish Energy Agency, Fraunhofer ISE, IRENA), trends and award prices.",
 };
 

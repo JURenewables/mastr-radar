@@ -8,7 +8,7 @@ import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Onshore wind costs and profitability · MaStR Radar",
+  title: "Onshore wind costs and profitability · Wattlas",
   description: "What an onshore wind farm in Germany costs to build and run: investment and operating costs by component, four sources compared (Deutsche WindGuard, Fraunhofer ISE, Danish Energy Agency, IRENA), trends and award prices.",
 };
 

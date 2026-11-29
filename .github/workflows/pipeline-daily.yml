@@ -81,7 +81,7 @@ jobs:
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             tar --zstd -cf "data-$AS_OF.tar.zst" --exclude=./days -C web/public/data .
             gh release create "$TAG" "data-$AS_OF.tar.zst" --title "Data $AS_OF (contract $CV)" \
-              --notes "Explorer files of MaStR Radar as of $AS_OF. Licences: see catalog.json inside and https://mastr-radar.vercel.app/open-data" --latest=false
+              --notes "Explorer files of Wattlas as of $AS_OF. Licences: see catalog.json inside and https://mastr-radar.vercel.app/open-data" --latest=false
           fi
           gh release list --limit 1000 --json tagName,name,publishedAt > /tmp/releases.json
           cd pipeline && uv run mastr-radar snapshots-index /tmp/releases.json --repo "$GITHUB_REPOSITORY"
@@ -109,7 +109,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: uv run mastr-radar notify --message "⚠️ MaStR Radar daily update failed. The site keeps the last good data. $RUN_URL" || true
+        run: uv run mastr-radar notify --message "⚠️ Wattlas daily update failed. The site keeps the last good data. $RUN_URL" || true
 
       - name: Open or update an issue on failure
         if: failure() && github.event_name != 'push'

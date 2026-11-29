@@ -7,7 +7,7 @@ import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Germany: wind & auctions · MaStR Radar",
+  title: "Germany: wind & auctions · Wattlas",
   description:
     "Germany's onshore wind industry: turbine makers and models, repowering, and every onshore wind auction since 2019 with prices, winners, a map of awarded projects and estimated site quality.",
 };

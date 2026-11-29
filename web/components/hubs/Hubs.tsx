@@ -189,7 +189,7 @@ export function Hubs({ version }: { version: string }) {
       return acc;
     }, {}),
   ).map(([y, km]) => ({ y, km })).sort((a, b) => a.y.localeCompare(b.y));
-  const src = <>Sources: Marktstammdatenregister (© Bundesnetzagentur, DL-DE-BY-2.0); power grid © OpenStreetMap contributors (ODbL) via PyPSA-Eur; gas pipelines SciGRID_gas, DLR (CC BY 4.0); hydrogen core network Bundesnetzagentur (approval annexes); as of {day(h.as_of)}. Data processed by MaStR Radar.</>;
+  const src = <>Sources: Marktstammdatenregister (© Bundesnetzagentur, DL-DE-BY-2.0); power grid © OpenStreetMap contributors (ODbL) via PyPSA-Eur; gas pipelines SciGRID_gas, DLR (CC BY 4.0); hydrogen core network Bundesnetzagentur (approval annexes); as of {day(h.as_of)}. Data processed by Wattlas.</>;
   const custom = FACTORS.some((k) => w[k] !== s.weights[k]);
   const top = ranked.slice(0, 15);
 
@@ -321,7 +321,7 @@ export function Hubs({ version }: { version: string }) {
         title={`About ${Math.round(h2km / 100) * 100} km of hydrogen pipelines are planned for ${byYear[0]?.y ?? ""}–${byYear.at(-1)?.y ?? ""}; ${Math.round((100 * h2conv) / h2km)} % are converted gas pipes`}
         subtitle="Kilometres by planned start of operation, from the segments in the Bundesnetzagentur approval, and the hydrogen projects that applied to connect."
         asOf={day(s.as_of)}
-        source={<>Source: Bundesnetzagentur, Wasserstoff-Kernnetz approval and annexes (Datenlizenz Deutschland – Namensnennung). Processed by MaStR Radar.</>}
+        source={<>Source: Bundesnetzagentur, Wasserstoff-Kernnetz approval and annexes (Datenlizenz Deutschland – Namensnennung). Processed by Wattlas.</>}
         takeaways={[
           "Converting existing gas pipelines is the backbone: cheaper and faster than new pipes, which close the gaps.",
           `${inf.hydrogen.projects.length} projects applied to connect: electrolysers that feed in (${mw(elec)}) and industrial users that take hydrogen off (${mw(take)}). Demand far exceeds planned domestic production, so imports and storage matter.`,

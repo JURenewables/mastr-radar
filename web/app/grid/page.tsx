@@ -6,7 +6,7 @@ import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Germany: grid · MaStR Radar",
+  title: "Germany: grid · Wattlas",
   description:
     "Germany's power grid and the energy transition: which grid operators connect wind, solar and storage, the four TSO control areas, large consumers and the demand wave, redispatch costs and the new connection rules.",
 };

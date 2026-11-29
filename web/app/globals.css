@@ -1,41 +1,52 @@
 @import "tailwindcss";
 
-/* "Product" design (WP26): white, light grey-blue panels, near-black ink, one
-   vivid blue accent, fixed technology colours, Manrope throughout.
+/* Wattlas corporate design (29 Nov 2026): white paper, light green-grey panels,
+   near-black ink, deep teal brand bar, one fresh green accent with lime touches,
+   fixed technology colours, Manrope throughout.
    Variable names are shared with the explorer, so everything restyles at once. */
 :root {
   --paper: #ffffff;
-  --surface: #f3f5f8;
-  --ink: #0d1520;
-  --ink-muted: #5a6574;
-  --rule: #e3e7ed;
-  --accent: #0a62ff;
+  --surface: #f1f6f4;
+  --ink: #0c1716;
+  --ink-muted: #56645f;
+  --rule: #e0e9e5;
+  --accent: #0e9f6e;
+  --brand: #0b3d3a;
+  --brand-deep: #072826;
+  --brand-ink: #ffffff;
+  --brand-muted: #a9c7c1;
+  --lime: #a3e635;
   --tech-solar: #f2a300;
   --tech-wind-onshore: #0a62ff;
   --tech-wind-offshore: #0b2f7a;
   --tech-storage: #8b5cf6;
   --tech-biomass: #3f9b4f;
   --tech-hydro: #0f9fa8;
-  --map-base: #eef1f5;
+  --map-base: #edf2f0;
   --map-line: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0b0f16;
-    --surface: #141a24;
-    --ink: #e8edf5;
-    --ink-muted: #95a0b2;
-    --rule: #232b38;
-    --accent: #4d8dff;
+    --paper: #0a1110;
+    --surface: #121c1b;
+    --ink: #e6efec;
+    --ink-muted: #93a5a0;
+    --rule: #1f2c2a;
+    --accent: #34d399;
+    --brand: #0a2f2c;
+    --brand-deep: #051d1b;
+    --brand-ink: #ffffff;
+    --brand-muted: #9dbdb7;
+    --lime: #b5f05a;
     --tech-solar: #ffb53d;
     --tech-wind-onshore: #4d8dff;
     --tech-wind-offshore: #8ea6ff;
     --tech-storage: #b493ff;
     --tech-biomass: #6cc27b;
     --tech-hydro: #3cc7cf;
-    --map-base: #141a24;
-    --map-line: #0b0f16;
+    --map-base: #121c1b;
+    --map-line: #0a1110;
     color-scheme: dark;
   }
 }
@@ -47,6 +58,11 @@
   --color-ink-muted: var(--ink-muted);
   --color-rule: var(--rule);
   --color-accent: var(--accent);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-muted: var(--brand-muted);
+  --color-lime: var(--lime);
   --color-wind-onshore: var(--tech-wind-onshore);
   --color-wind-offshore: var(--tech-wind-offshore);
   --font-serif: var(--font-manrope), system-ui, sans-serif;
@@ -89,4 +105,16 @@ h3,
 }
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 7rem; /* sticky brand bar + chapter tabs */
+}
+
+/* Brand gradient line under the top bar and on the hero. */
+.brand-line {
+  background: linear-gradient(90deg, var(--brand) 0%, var(--accent) 55%, var(--lime) 100%);
+}
+.brand-hero {
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 35%, transparent) 0%, transparent 55%),
+    radial-gradient(80% 70% at 0% 100%, color-mix(in srgb, var(--lime) 14%, transparent) 0%, transparent 60%),
+    linear-gradient(160deg, var(--brand) 0%, var(--brand-deep) 100%);
 }

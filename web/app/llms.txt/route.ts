@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 export async function GET() {
   const c = await buildCatalog();
   const lines = [
-    "# MaStR Radar",
+    "# Wattlas",
     "",
     `> ${c.description}`,
     "",

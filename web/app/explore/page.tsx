@@ -7,7 +7,7 @@ import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Explore · MaStR Radar",
+  title: "Explore · Wattlas",
   description:
     "Filter Germany's renewable energy register by technology, status, size, region and commissioning date. Map, charts, table and CSV download.",
 };

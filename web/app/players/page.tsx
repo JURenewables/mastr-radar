@@ -6,7 +6,7 @@ import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Players worldwide · MaStR Radar",
+  title: "Players worldwide · Wattlas",
   description:
     "The utilities, IPPs, investors and developers that compete in Germany's wind and solar auctions: staff, earnings, debt, capacity, markets abroad, generation mix and who is moving forward or stuck.",
 };

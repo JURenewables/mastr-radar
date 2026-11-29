@@ -83,11 +83,6 @@
       "bytes": 15388
     },
     {
-      "name": "auctions/players.json",
-      "rows": 18,
-      "bytes": 56652
-    },
-    {
       "name": "costs/costs.json",
       "rows": 18,
       "bytes": 15592
@@ -148,9 +143,14 @@
       "bytes": 1195
     },
     {
+      "name": "auctions/players.json",
+      "rows": 18,
+      "bytes": 55632
+    },
+    {
       "name": "dictionary.json",
       "rows": 28,
-      "bytes": 36229
+      "bytes": 36333
     }
   ]
 }

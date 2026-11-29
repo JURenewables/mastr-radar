@@ -7,8 +7,8 @@ import { formatDate } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Connect your AI · MaStR Radar",
-  description: "Point Claude or any MCP client at MaStR Radar: a free, read-only MCP server for Germany's renewables register, auctions, costs and grid data.",
+  title: "Connect your AI · Wattlas",
+  description: "Point Claude or any MCP client at Wattlas: a free, read-only MCP server for Germany's renewables register, auctions, costs and grid data.",
 };
 
 const MCP = `${SITE_URL}/mcp`;
@@ -51,7 +51,7 @@ export default async function ConnectPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Open data · AI</p>
           <h1 className="mt-4 text-[2.4rem] leading-[1.04] sm:text-6xl">Connect your AI</h1>
           <p className="mt-5 text-lg text-ink-muted">
-            MaStR Radar runs a free, read-only MCP server. Connect Claude or any other MCP client and ask in plain language:
+            Wattlas runs a free, read-only MCP server. Connect Claude or any other MCP client and ask in plain language:
             &ldquo;Which wind and solar projects went online in March 2026, and where?&rdquo; Every answer carries the data date, the source and the licence line.
           </p>
           <div className="mt-6 rounded-2xl border border-rule bg-surface p-4">
@@ -62,7 +62,7 @@ export default async function ConnectPage() {
         </section>
 
         <Step n={1} title="Claude (web, desktop, mobile)">
-          <p>Settings → Connectors → Add custom connector. Name: MaStR Radar. URL:</p>
+          <p>Settings → Connectors → Add custom connector. Name: Wattlas. URL:</p>
           <Code>{MCP}</Code>
           <p>No login needed. Then enable the connector in a chat and ask your question.</p>
         </Step>

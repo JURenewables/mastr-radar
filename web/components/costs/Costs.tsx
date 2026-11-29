@@ -284,7 +284,7 @@ function sourceLine(d: CostsFile, ids: SourceId[], extra = "") {
   return (
     <>
       Source: {ids.map((i) => d.sources[i].attribution).join("; ")}
-      {extra}. Compiled by MaStR Radar; newest source edition {day(d.as_of)}.
+      {extra}. Compiled by Wattlas; newest source edition {day(d.as_of)}.
     </>
   );
 }

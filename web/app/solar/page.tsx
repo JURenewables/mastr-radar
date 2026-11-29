@@ -6,7 +6,7 @@ import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Germany: solar & auctions · MaStR Radar",
+  title: "Germany: solar & auctions · Wattlas",
   description:
     "Germany's ground-mounted solar: every solar and innovation auction since 2019 with prices, winners, portfolios, batteries on site, estimated yield and a map of awarded parks.",
 };

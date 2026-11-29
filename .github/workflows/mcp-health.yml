@@ -39,4 +39,4 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           uv sync --python 3.12
-          uv run mastr-radar notify --message "⚠️ MaStR Radar MCP server is not answering. $RUN_URL" || true
+          uv run mastr-radar notify --message "⚠️ Wattlas MCP server is not answering. $RUN_URL" || true

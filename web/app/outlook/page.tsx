@@ -6,7 +6,7 @@ import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Germany: outlook · MaStR Radar",
+  title: "Germany: outlook · Wattlas",
   description: "Looking ahead: repowering potential of Germany's ageing wind fleet on a map, and what the next wind and solar auction rounds are likely to bring.",
 };
 

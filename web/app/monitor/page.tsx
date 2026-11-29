@@ -11,7 +11,7 @@ import type { Kpi } from "@/lib/types";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Germany: energy transition · MaStR Radar",
+  title: "Germany: energy transition · Wattlas",
   description: "Germany's renewable build-out from the official register, updated daily: maps, 2030 targets, this year so far, storage and co-location, states and the pipeline.",
 };
 

@@ -1,4 +1,7 @@
-# MaStR Radar
+# Wattlas
+
+*The atlas of Germany's energy transition.* (Brand since 29 Nov 2026; formerly
+"MaStR Radar". Repository, package and URL keep the old name for now.)
 
 A public, free-to-use **exploration suite** for the Bundesnetzagentur's
 **Marktstammdatenregister (MaStR)**: maps, charts and tables to explore
@@ -97,8 +100,10 @@ page). Reference mock-up: https://claude.ai/artifact/Eoju75aXD7jXJAvgMh7Evq (tab
 - **Typography:** one modern sans (Manrope) for headings and body. Big, bold,
   tight headings and numbers (weight 800, negative letter spacing). Tabular
   numerals for all figures.
-- **Colour:** white background, light grey-blue panels, near-black ink, one
-  vivid blue accent. Fixed technology colours everywhere: solar amber, onshore
+- **Colour (Wattlas corporate design, 29 Nov 2026):** white background, light
+  green-grey panels, near-black ink, deep teal brand bar (`--brand` #0B3D3A)
+  with a teal→green→lime line, one fresh green accent (`--accent` #0E9F6E),
+  lime (`--lime` #A3E635) only for small touches on dark. Fixed technology colours everywhere: solar amber, onshore
   wind blue, offshore navy, storage violet, biomass green, hydro teal.
   Automatic dark version when the device is in dark mode. Colour is never the
   only carrier of meaning.
@@ -116,7 +121,7 @@ page). Reference mock-up: https://claude.ai/artifact/Eoju75aXD7jXJAvgMh7Evq (tab
 - **Layout:** mobile first, generous whitespace, the as-of date always
   visible.
 - **Footer (every page):** `© Bundesnetzagentur, DL-DE-BY-2.0` linked to the
-  licence, plus "Data processed by MaStR Radar" and a link to the methodology
+  licence, plus "Data processed by Wattlas" and a link to the methodology
   page.
 
 ## Repository layout

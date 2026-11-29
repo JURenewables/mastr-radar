@@ -19,8 +19,8 @@ export function StaleDataBanner({ asOf }: { asOf: string }) {
   );
   if (ageDays <= MAX_AGE_DAYS) return null;
   return (
-    <div role="status" className="bg-accent px-5 py-2 text-center text-sm text-paper">
-      The data is from {formatDate(asOf)}, {ageDays} days ago: the daily update is delayed.
+    <div role="status" className="bg-brand-deep px-5 py-1.5 text-center text-xs text-brand-muted">
+      <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[var(--tech-solar)] align-middle" aria-hidden />Data from {formatDate(asOf)}, {ageDays} days ago: the daily update is delayed.
     </div>
   );
 }

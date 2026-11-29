@@ -1,4 +1,4 @@
-# MaStR Radar data dictionary (contract v1.10 draft, WP75).
+# Wattlas data dictionary (contract v1.10 draft, WP75).
 # One place that says what every published file and field means. The website's
 # AI context (/llms-full.txt, /schema.json, /data/dictionary.json) and the MCP
 # server are generated from it. The station 3 check fails when a published
@@ -18,15 +18,15 @@ conventions:
   - "Company groups come from name rules, office addresses and hand-checked assignments; 'Not attributed' means the owner is unknown."
 
 licences:
-  mastr: {name: "Datenlizenz Deutschland – Namensnennung – Version 2.0", id: DL-DE-BY-2.0, url: "https://www.govdata.de/dl-de/by-2-0", attribution: "© Bundesnetzagentur, Marktstammdatenregister (DL-DE-BY-2.0); data processed by MaStR Radar"}
-  bnetza: {name: "Datenlizenz Deutschland – Namensnennung", id: DL-DE-BY, url: "https://www.govdata.de/dl-de/by-2-0", attribution: "Bundesnetzagentur, Ausschreibungen; data processed by MaStR Radar"}
+  mastr: {name: "Datenlizenz Deutschland – Namensnennung – Version 2.0", id: DL-DE-BY-2.0, url: "https://www.govdata.de/dl-de/by-2-0", attribution: "© Bundesnetzagentur, Marktstammdatenregister (DL-DE-BY-2.0); data processed by Wattlas"}
+  bnetza: {name: "Datenlizenz Deutschland – Namensnennung", id: DL-DE-BY, url: "https://www.govdata.de/dl-de/by-2-0", attribution: "Bundesnetzagentur, Ausschreibungen; data processed by Wattlas"}
   bkg: {name: "Datenlizenz Deutschland – Namensnennung – Version 2.0", id: DL-DE-BY-2.0, url: "https://www.govdata.de/dl-de/by-2-0", attribution: "© GeoBasis-DE / BKG"}
   ccby: {name: "Creative Commons Attribution 4.0", id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/", attribution: "Bundesnetzagentur | SMARD.de; Deutscher Wetterdienst"}
-  netztransparenz: {name: "Netztransparenz.de terms (aggregated facts)", id: NTP-terms, url: "https://www.netztransparenz.de/", attribution: "Netztransparenz.de (German TSOs); aggregated by MaStR Radar"}
-  entsoe: {name: "ENTSO-E Transparency Platform terms", id: ENTSOE-terms, url: "https://transparency.entsoe.eu/", attribution: "ENTSO-E Transparency Platform; processed by MaStR Radar"}
-  odbl: {name: "Open Database License 1.0 (power grid from OpenStreetMap); gas: CC BY 4.0 (SciGRID_gas); hydrogen: Datenlizenz Deutschland – Namensnennung (BNetzA)", id: ODbL-1.0, url: "https://opendatacommons.org/licenses/odbl/1-0/", attribution: "© OpenStreetMap contributors (ODbL), via PyPSA-Eur; SciGRID_gas, DLR (CC BY 4.0); Bundesnetzagentur, Wasserstoff-Kernnetz; processed by MaStR Radar"}
-  studies: {name: "Cited study figures (DEA: CC BY 4.0; IRENA: free use with acknowledgement; WindGuard, Fraunhofer ISE: figures cited with source)", id: cited-figures, url: "https://mastr-radar.vercel.app/methodology", attribution: "Deutsche WindGuard (2024); Fraunhofer ISE (2024, 2021, 2018); Danish Energy Agency Technology Data (CC BY 4.0); IRENA (2025). Compiled by MaStR Radar"}
-  own: {name: "Creative Commons Attribution 4.0 (compiled by MaStR Radar from linked sources)", id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/", attribution: "MaStR Radar, compiled from the linked sources"}
+  netztransparenz: {name: "Netztransparenz.de terms (aggregated facts)", id: NTP-terms, url: "https://www.netztransparenz.de/", attribution: "Netztransparenz.de (German TSOs); aggregated by Wattlas"}
+  entsoe: {name: "ENTSO-E Transparency Platform terms", id: ENTSOE-terms, url: "https://transparency.entsoe.eu/", attribution: "ENTSO-E Transparency Platform; processed by Wattlas"}
+  odbl: {name: "Open Database License 1.0 (power grid from OpenStreetMap); gas: CC BY 4.0 (SciGRID_gas); hydrogen: Datenlizenz Deutschland – Namensnennung (BNetzA)", id: ODbL-1.0, url: "https://opendatacommons.org/licenses/odbl/1-0/", attribution: "© OpenStreetMap contributors (ODbL), via PyPSA-Eur; SciGRID_gas, DLR (CC BY 4.0); Bundesnetzagentur, Wasserstoff-Kernnetz; processed by Wattlas"}
+  studies: {name: "Cited study figures (DEA: CC BY 4.0; IRENA: free use with acknowledgement; WindGuard, Fraunhofer ISE: figures cited with source)", id: cited-figures, url: "https://mastr-radar.vercel.app/methodology", attribution: "Deutsche WindGuard (2024); Fraunhofer ISE (2024, 2021, 2018); Danish Energy Agency Technology Data (CC BY 4.0); IRENA (2025). Compiled by Wattlas"}
+  own: {name: "Creative Commons Attribution 4.0 (compiled by Wattlas from linked sources)", id: CC-BY-4.0, url: "https://creativecommons.org/licenses/by/4.0/", attribution: "Wattlas, compiled from the linked sources"}
 
 glossary:
   technology: {solar: "Photovoltaics", wind_onshore: "Onshore wind", wind_offshore: "Offshore wind", storage: "Electricity storage incl. batteries and pumped hydro", biomass: "Biomass and biogas", hydro: "Hydro power (run-of-river, reservoir)"}
@@ -262,7 +262,7 @@ datasets:
     fields:
       as_of: "Date checked"
       players: "Per company: type, HQ, owner, staff, segment (renewables segment of utilities: name, employees, unit, mw, mw_note, year), revenue (with revenue_label), EBITDA, net debt (negative = net cash), net_income, each a number, a {value, label} or 'not_published'; capacity, markets, mix, momentum with reason, sources, and German auction results (germany)"
-      champions: "weights, labels, method; rows per company group active in the German auctions: scores 0–100 (scale relative to the leader, execution, momentum, breadth of renewable auction types, efficiency = MW on the ground per employee), total, awarded_mw_3y, wind/solar/innovation MW, built_share, median_months_to_operation, momentum_ratio, technologies (incl. battery and hybrid sites, not scored), mw_per_employee, operating_mw_from_awards, flag; segments per player with staff: employees and mw_on_ground (renewables segment for utilities that report one, else group), basis, segment_note, group_employees, group_mw, group_mw_per_employee, own_portfolio_mw, mw_per_employee, awarded_mw_3y, revenue_per_employee_k with currency, category (lean developer, developer with broad services, IPP, investor, utility renewables segment, utility group total)"
+      champions: "weights, labels, method; rows per company group active in the German auctions: scores 0–100 (scale relative to the leader, execution, momentum, breadth of renewable auction types, efficiency = renewable MW on the ground worldwide per employee, company-reported, utilities by renewables segment), total, awarded_mw_3y, wind/solar/innovation MW, built_share, median_months_to_operation, momentum_ratio, technologies (incl. battery and hybrid sites, not scored), mw_per_employee, operating_mw_from_awards, flag; segments per player with staff: employees and mw_on_ground (renewable MW on the ground worldwide, company-reported; utilities: renewables segment; players without such a figure left out), basis, segment_note, group_employees, group_mw, group_mw_per_employee, own_portfolio_mw, mw_per_employee, awarded_mw_3y, revenue_per_employee_k with currency, category (lean developer, developer with broad services, IPP, investor, utility renewables segment, utility group total)"
       battery_builders: "Top 25 battery owners by company-name stem (batteries ≥ 1 MW, operating and planned): owner, operating_mw, planned_mw, mwh, units, operators"
 
   - file: grid/grid.json

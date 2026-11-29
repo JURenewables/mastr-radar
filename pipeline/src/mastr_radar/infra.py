@@ -55,7 +55,7 @@ ATTRIBUTION = {
     "gas": "SciGRID_gas IGGIELGNC-3, DLR (CC BY 4.0), Zenodo 5079748",
     "hydrogen": (
         "Bundesnetzagentur, Wasserstoff-Kernnetz approval annexes "
-        "(Datenlizenz Deutschland – Namensnennung); schematic by MaStR Radar"
+        "(Datenlizenz Deutschland – Namensnennung); schematic by Wattlas"
     ),
 }
 

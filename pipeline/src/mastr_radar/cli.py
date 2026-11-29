@@ -9,7 +9,7 @@ from mastr_radar import __version__
 from mastr_radar import download as dl
 from mastr_radar.config import load_settings
 
-app = typer.Typer(help="MaStR Radar data pipeline.", no_args_is_help=True)
+app = typer.Typer(help="Wattlas data pipeline.", no_args_is_help=True)
 
 
 @app.callback()
