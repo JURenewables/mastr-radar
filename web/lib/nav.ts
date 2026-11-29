@@ -27,7 +27,8 @@ export const NAV: NavGroup[] = [
       { href: "/monitor", title: "Energy transition", text: "37 years of build-out on a map, the 2030 targets, this year so far and a day of generation." },
       { href: "/wind", title: "Wind & auctions", text: "Who wins onshore wind auctions and at what price, where projects go, turbines and co-location." },
       { href: "/solar", title: "Solar & auctions", text: "Ground-mounted solar auctions, winners, batteries on site, yield, rooftops and balconies." },
-      { href: "/outlook", title: "Outlook", text: "Repowering of the ageing wind fleet and what the next auction rounds are likely to bring." },
+      { href: "/outlook", title: "Energy outlook", text: "Targets, scenarios and our trend to 2045; electricity demand by sector: heat pumps, EVs, industry, data centres." },
+      { href: "/repowering", title: "Repowering", text: "Where the ageing wind fleet is due for repowering, and what the next auction rounds are likely to bring." },
     ],
   },
   {
@@ -47,6 +48,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/grid", title: "Grid", text: "Grid operators, TSO areas, large consumers, redispatch costs and cross-border flows." },
       { href: "/hubs", title: "Multi-asset hubs", text: "Where wind, solar, batteries, gas and hydrogen meet; power, gas and H₂ networks; siting score." },
+      { href: "/datacentres", title: "Data centres", text: "Where they are and are planned, what they need and cost, permits, and where new ones fit best." },
     ],
   },
   {
@@ -56,6 +58,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/explore", title: "Explorer", text: "Filter all 9.6 million units by technology, status, size, region and date. Map, charts, CSV." },
       { href: "/connect", title: "Connect your AI", text: "A free, read-only MCP server: ask Claude or any MCP client about Germany's renewables." },
+      { href: "/built", title: "How it's built", text: "Built in a month with Claude Code: the process, human corrections, checks and evals of the AI features." },
       { href: "/open-data", title: "Open data", text: "Every file behind the site, with licence and schema, ready to download or query." },
       { href: "/methodology", title: "Methodology", text: "Sources, definitions, models, known gaps and how each figure is checked." },
     ],

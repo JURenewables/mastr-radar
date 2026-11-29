@@ -448,6 +448,44 @@ def costs_build() -> None:
     typer.echo(f"Check passed: {', '.join(sorted(names))}")
 
 
+@app.command("outlook-build")
+def outlook_build() -> None:
+    """Energy outlook (v1.16): build outlook/supply.json and outlook/demand.json from
+    config/energy_outlook.yaml and the build-out series, check them, update the manifest."""
+    import json
+
+    from mastr_radar import energy_outlook
+
+    s = load_settings()
+    as_of = json.loads((s.output_dir / "manifest.json").read_text())["as_of"]
+    try:
+        files = energy_outlook.build(s.output_dir, as_of)
+    except energy_outlook.OutlookCheckError as exc:
+        typer.echo(f"CHECK FAILED: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    _update_manifest(files)
+    typer.echo(f"Check passed: {', '.join(f['name'] for f in files)}")
+
+
+@app.command("dc-build")
+def dc_build() -> None:
+    """Data centres (v1.16): build datacentres/sites.json, siting.json and economics.json
+    from config/datacentres.yaml, the assets and hubs/siting.json; check; update the manifest."""
+    import json
+
+    from mastr_radar import datacentres
+
+    s = load_settings()
+    as_of = json.loads((s.output_dir / "manifest.json").read_text())["as_of"]
+    try:
+        files = datacentres.build(s.output_dir, as_of)
+    except datacentres.DataCentresCheckError as exc:
+        typer.echo(f"CHECK FAILED: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    _update_manifest(files)
+    typer.echo(f"Check passed: {', '.join(f['name'] for f in files)}")
+
+
 @app.command("market-fetch")
 def market_fetch() -> None:
     """Market values (v1.12): SMARD day-ahead prices and wind/solar generation →

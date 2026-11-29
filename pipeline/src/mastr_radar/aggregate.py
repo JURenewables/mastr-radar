@@ -20,7 +20,7 @@ from mastr_radar import __version__
 from mastr_radar.config import PIPELINE_ROOT
 from mastr_radar.extract import ENUMS, UNITS_SCHEMA, export_date_of
 
-CONTRACT_VERSION = "1.15"
+CONTRACT_VERSION = "1.16"
 MAX_TOTAL_BYTES = 50 * 1024 * 1024  # contract v1.4
 MAP_POINT_MIN_KW = 100.0  # D5: units from 100 kW are individual points
 DEFAULT_OPERATOR_NAME_MIN_KW = 1000.0  # operator names only from 1 MW (settings)
@@ -215,6 +215,9 @@ def build(
         from mastr_radar import costs
 
         files += costs.build(out_dir)
+        from mastr_radar import energy_outlook
+
+        files += energy_outlook.build(out_dir, as_of.isoformat())
         from mastr_radar import profitability
 
         files += profitability.build(out_dir, units_path.parent.parent)
@@ -245,6 +248,10 @@ def build(
         for name in (hubs.FILE, siting.FILE):
             if (out_dir / name).exists():
                 files.append(_file_entry(out_dir, name, 0))
+    if (out_dir / siting.FILE).exists():
+        from mastr_radar import datacentres
+
+        files += datacentres.build(out_dir, as_of.isoformat())
     if (out_dir / "snapshots.json").exists():
         files.append(_file_entry(out_dir, "snapshots.json", 0))
     from mastr_radar import redispatch as rdp
@@ -399,6 +406,25 @@ def check_explorer_files(
         try:
             costs.check(out_dir)
         except costs.CostsCheckError as exc:
+            problems.append(str(exc))
+        from mastr_radar import datacentres
+
+        if (out_dir / datacentres.SITES_FILE).exists():
+            expected_files |= {
+                datacentres.SITES_FILE,
+                datacentres.SITING_FILE,
+                datacentres.ECON_FILE,
+            }
+            try:
+                datacentres.check(out_dir)
+            except datacentres.DataCentresCheckError as exc:
+                problems.append(str(exc))
+        from mastr_radar import energy_outlook
+
+        expected_files |= {energy_outlook.SUPPLY_FILE, energy_outlook.DEMAND_FILE}
+        try:
+            energy_outlook.check(out_dir)
+        except energy_outlook.OutlookCheckError as exc:
             problems.append(str(exc))
         from mastr_radar import profitability
 

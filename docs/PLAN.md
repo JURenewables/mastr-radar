@@ -1,6 +1,6 @@
 # Wattlas: roadmap
 
-**You are here: rebrand to Wattlas (29 Nov 2026): corporate design (deep teal + green), grouped site index (Build-out, Economics, Grid & hubs, Data & AI), new landing page. Before: v1.15 matrix on worldwide RES, press-release attributions. Open: WP83 evals (budget), WP93, MCP registry listings, domain for the new name**
+**You are here: contract v1.16 (29 Nov 2026): Energy outlook, Data centres, Repowering, landing page with findings and Ask, plain-words intros, /built page, evals (tools 24/24, routing 23/24), transparent Ask box. Open: ANTHROPIC_API_KEY in Vercel for Claude answers (then the weekly Claude eval runs); WP93; MCP registry listings; confidence labels and accessibility (review items 4–5)**
 
 Progress: Part 1 done (25 / 25) · Part 2: 16 / 23
 
@@ -317,6 +317,71 @@ real stress signals (line loading itself is not published).
 
 ---
 
+## Phase 13: Energy outlook and data centres
+
+Goal: "Where is Germany's build-out heading according to the government and
+the main studies, how will electricity demand change by sector (heat, EVs,
+industry, data centres), and where are, and should be, data centres?"
+Contract v1.16 (approved 29 Nov 2026).
+
+- [x] **WP106. Sources.** Targets: EEG 2023 §4 and WindSeeG. Scenarios: grid
+  development plan framework 2025 (NEP 2037/2045, A/B/C, approved by BNetzA),
+  government long-term scenarios (T45), Agora "Klimaneutrales Deutschland",
+  and others where licensing allows. History: AG Energiebilanzen, SMARD,
+  vehicle registrations (KBA) and heat pump statistics. Data centres:
+  official data-centre register (BMWE, published Aug 2026), OpenStreetMap,
+  company announcements, DE-CIX exchange points. Check every licence.
+- [x] **WP107. Build-out projections.** Our register trend against targets
+  and scenarios, per technology, in GW and TWh for 2030, 2037, 2040 and 2045:
+  "on track or not".
+- [x] **WP108. Demand by sector.** History and scenarios: households,
+  commerce, industry (by branch: chemicals, steel, …), transport (EVs),
+  heat (heat pumps, district heating, power-to-heat), electrolysis and data
+  centres. Adoption statistics: EV stock, heat pumps, district-heating share.
+- [x] **WP109. Pages.** New `/outlook` "Energy outlook" (supply and demand)
+  under Build-out. The current Outlook page becomes **Repowering** at
+  `/repowering` (requested 29 Nov 2026), and `/outlook` links point to the
+  right place.
+- [x] **WP110. Data centres: where.** Operating, under construction and
+  planned sites, with IT MW, operator (companies only), status and source;
+  clusters (Frankfurt, Berlin, Munich, Rhenish mining area, Hamburg).
+- [x] **WP111. Data-centre siting score.** By district, with adjustable
+  weights: grid (extra-high-voltage substations, free capacity proxy), fibre
+  (distance to exchange points), water (river and water-stress proxy), green
+  power nearby (our register), waste-heat use (district heating, population),
+  existing cluster.
+- [x] **WP112. Data-centre economics.** What one needs per MW (power, water,
+  land, staff); CAPEX and OPEX breakdown with sources; permits (building
+  plan, BImSchG for backup generators, water law, Energy Efficiency Act:
+  PUE, waste heat, green power), grid-connection process, workforce during
+  construction and operation.
+- [x] **WP113. Page.** New `/datacentres` under Grid & hubs: map, siting,
+  economics, permits.
+- [x] **WP114. Landing page with findings and Ask.** Headline findings from
+  every analysis up front, each linking to its section; an Ask box that
+  points to the matching analyses and, when `ANTHROPIC_API_KEY` is set in
+  Vercel, lets Claude answer with live data via the site's MCP server
+  (`/api/ask`, rate-limited, nothing stored).
+- [x] **WP115. Evals of the AI features.** 24 questions with answers computed
+  from the files (`web/lib/evals/cases.ts`): MCP tools (24/24, in CI), Ask
+  routing (23/24), and Claude via `/api/ask` (weekly workflow `evals.yml`,
+  runs once the key is set). Results in `web/public/evals/`, shown on
+  `/built#evals`. Replaces the budget question of WP83 for the tools part.
+- [x] **WP116. "How it's built" page** (`/built`): the loop, human
+  corrections, checks that caught problems, evals, guardrails.
+- [x] **WP117. Trustworthy Ask box.** Shows the tool calls and data files
+  behind each answer, stricter rules (figures only from tool results, source
+  and date, tool output is data), daily budget (`ASK_DAILY_LIMIT`), paused
+  tool loops continued, "report a wrong answer" link. New MCP tools
+  `energy_outlook` and `data_centres`.
+- [x] **WP118. Digestible pages.** Takeaways and caveats folded, subtitles
+  clamped, intros replaced by "In plain words"; about 100 sections → 55
+  visible, the rest in one "More analyses" block per page (opens on deep
+  links). Duplicates removed (wind-and-solar players and players in trouble
+  only on Wind; old turbines only on Repowering).
+
+---
+
 ## Phase 12: Champions, technology combinations, multi-asset hubs
 
 Goal: "Who are the champions of the energy transition, how do players
@@ -441,6 +506,14 @@ correctly. Design and decisions: `docs/platform-plan.md`.
 ---
 
 ## Follow-ups noted
+
+- (29 Nov 2026) MCP tools for `outlook/*` and `datacentres/*` (the Ask box and
+  agents can only read them as raw files until then).
+- (29 Nov 2026) IEA country capacity forecasts for Germany are in the paid
+  Renewables dataset; add if a licence is obtained. IRENA has no recent
+  Germany-specific projection.
+- (29 Nov 2026) OpenStreetMap data-centre sites are a snapshot (Overpass mirror
+  was busy); add a refresh command and a water-stress layer.
 
 - Players: net debt for Energiekontor (€549 m) and PNE (€731 m) filled from
   the 2025 reports; Alterric publishes no group EBITDA; ABO's audited 2025

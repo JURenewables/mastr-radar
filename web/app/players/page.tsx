@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { Header } from "@/components/layout/Header";
+import { Fold, MoreAnalyses } from "@/components/monitor/ui";
 import { Players } from "@/components/players/Players";
 import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
@@ -21,13 +22,8 @@ export default async function PlayersPage() {
         <section className="py-10 sm:py-14">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Worldwide · Market participants</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Players worldwide</h1>
-          <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-            The companies that compete for Germany&rsquo;s wind and solar auctions, and what they are
-            beyond them: how big, how indebted, where else they operate, what they burn or split, and
-            who is moving forward or stuck.
-          </p>
         </section>
-        {data.ok ? <Players version={data.manifest.as_of} /> : <p className="pb-10 text-ink-muted">{data.reason}</p>}
+        {data.ok ? <><Fold mode="main" ids={["batteries", "size", "compare"]}><Players version={data.manifest.as_of} /></Fold><MoreAnalyses ids={["batteries", "size", "compare"]} titles={["Battery builders", "Size vs German success", "18 players side by side"]}><Fold mode="more" ids={["batteries", "size", "compare"]}><Players version={data.manifest.as_of} /></Fold></MoreAnalyses></> : <p className="pb-10 text-ink-muted">{data.reason}</p>}
       </main>
     </>
   );

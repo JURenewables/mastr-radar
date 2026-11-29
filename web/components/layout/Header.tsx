@@ -1,12 +1,14 @@
 import Link from "next/link";
 
 import { Logo } from "@/components/layout/Logo";
+import { PlainIntro } from "@/components/layout/PlainIntro";
 import { NAV } from "@/lib/nav";
 
 // Brand bar: logo, the site index in four groups, and the as-of date (always visible).
 // Desktop: menus open on hover or keyboard focus. Phone: one "Menu" disclosure.
 export function Header({ asOf, wide = false }: { asOf?: string; wide?: boolean }) {
   return (
+    <>
     <header className="sticky top-0 z-40 bg-brand text-brand-ink">
       <div className={`mx-auto flex ${wide ? "max-w-6xl" : "max-w-5xl"} items-center justify-between gap-4 px-4 py-2.5 sm:px-5`}>
         <Link href="/" aria-label="Wattlas home" className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-lime">
@@ -75,5 +77,7 @@ export function Header({ asOf, wide = false }: { asOf?: string; wide?: boolean }
       </div>
       <div className="brand-line h-[3px]" aria-hidden />
     </header>
+    <PlainIntro />
+    </>
   );
 }

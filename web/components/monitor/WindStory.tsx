@@ -10,8 +10,8 @@ import { mw, type AuctionCategory, type CompanyProfile, type MonitorData } from 
 
 import { AuctionCake, AuctionCrossCheck, AuctionPlayers, AuctionPrices, AuctionRace, AuctionWinners, AuctionYield, makerShares, roundLabel, TurbinePartners } from "./Auctions";
 import { AuctionMovie, CompanyMap } from "./AuctionMap";
-import { Repowering, TurbineGrowth } from "./Sections";
-import { Chapter, Loading, Section, Stat } from "./ui";
+import { TurbineGrowth } from "./Sections";
+import { Chapter, Loading, MoreAnalyses, Section, Stat } from "./ui";
 import { OverheatSection } from "./Overheat";
 import { WindRunUp } from "./RunUp";
 import { CompanyFactsSection, OemWorldSection, RiseFallSection } from "./Dynamics";
@@ -57,10 +57,9 @@ export function WindStory({ data, asOf, date }: { data: MonitorData | null; asOf
       new turbine is a giant compared with the ones it replaces.
     </>
   );
-  const machines = (
+  const machinesMore = (
     <>
-
-      <Section
+<Section
         id="turbines"
         eyebrow="Turbine size"
         title={i2000 >= 0 ? `A new wind turbine is ${(t.avg_mw[tLast] / t.avg_mw[i2000]).toFixed(1)}× as powerful as in 2000` : "Turbines keep growing"}
@@ -74,6 +73,24 @@ export function WindStory({ data, asOf, date }: { data: MonitorData | null; asOf
       >
         <TurbineGrowth data={data} />
       </Section>
+      {data.facts?.oems && <OemWorldSection facts={data.facts} date={date} />}
+<Section
+        id="models"
+        eyebrow="Turbine models"
+        title={topModel ? `The ${topModel.brand} ${topModel.model} is the most-built turbine since ${wi.recent_models_since}: ${topModel.units} units, ${topModel.avg_hub_height_m} m hub height` : "Which turbines go up"}
+        subtitle="The models that went online most often in recent years, and how rotors, towers and ratings have grown at each maker."
+        asOf={date}
+        takeaways={wi.recent_models.slice(0, 3).map((m) => `${m.brand} ${m.model}: ${m.units} turbines, ${m.avg_mw.toFixed(1)} MW each, ${m.avg_rotor_diameter_m ?? "–"} m rotor.`)}
+        caveats={["Models are grouped by rotor size (all V162 variants count as V162)."]}
+      >
+        <TurbineModels data={data} />
+      </Section>
+    </>
+  );
+  const machines = (
+    <>
+
+      
 
       <Section
         id="makers"
@@ -95,38 +112,15 @@ export function WindStory({ data, asOf, date }: { data: MonitorData | null; asOf
         </div>
       </Section>
 
-      {data.facts?.oems && <OemWorldSection facts={data.facts} date={date} />}
 
-      <Section
-        id="models"
-        eyebrow="Turbine models"
-        title={topModel ? `The ${topModel.brand} ${topModel.model} is the most-built turbine since ${wi.recent_models_since}: ${topModel.units} units, ${topModel.avg_hub_height_m} m hub height` : "Which turbines go up"}
-        subtitle="The models that went online most often in recent years, and how rotors, towers and ratings have grown at each maker."
-        asOf={date}
-        takeaways={wi.recent_models.slice(0, 3).map((m) => `${m.brand} ${m.model}: ${m.units} turbines, ${m.avg_mw.toFixed(1)} MW each, ${m.avg_rotor_diameter_m ?? "–"} m rotor.`)}
-        caveats={["Models are grouped by rotor size (all V162 variants count as V162)."]}
-      >
-        <TurbineModels data={data} />
-      </Section>
+      
 
-      <Section
-        id="repowering"
-        eyebrow="Repowering"
-        title={`${s.repowering.units.toLocaleString("en-GB")} wind turbines are older than ${s.repowering.age_years} years`}
-        subtitle="Onshore turbines still in operation that went online at least 20 years ago, when EEG support typically ends."
-        asOf={date}
-        takeaways={[
-          `These ${mw(s.repowering.mw)} average ${s.repowering.avg_mw_old ?? "–"} MW per turbine; a new one averages ${s.repowering.avg_mw_new ?? "–"} MW, so each replacement multiplies the capacity on the same site.`,
-        ]}
-        caveats={["Age by commissioning date; some older turbines have already been upgraded."]}
-      >
-        <Repowering data={data} />
-      </Section>
+      
 
     </>
   );
   return au ? (
-    <AuctionChapters data={data} date={date} source={source} machines={machines} fleetText={fleetText} />
+    <AuctionChapters data={data} date={date} source={source} machines={machines} machinesMore={machinesMore} fleetText={fleetText} />
   ) : (
     <>
       <Chapter id="machines" n={1} title="The machines">{fleetText}</Chapter>
@@ -135,7 +129,7 @@ export function WindStory({ data, asOf, date }: { data: MonitorData | null; asOf
   );
 }
 
-function AuctionChapters({ data, date, source, machines, fleetText }: { data: MonitorData; date: string; source: ReactNode; machines: ReactNode; fleetText: ReactNode }) {
+function AuctionChapters({ data, date, source, machines, machinesMore, fleetText }: { data: MonitorData; date: string; source: ReactNode; machines: ReactNode; machinesMore: ReactNode; fleetText: ReactNode }) {
   const au = data.auctions!;
   const rounds = au.rounds;
   const first = rounds[0];
@@ -233,29 +227,8 @@ function AuctionChapters({ data, date, source, machines, fleetText }: { data: Mo
         <AuctionPrices a={au} />
       </Section>
 
-      <WindRunUp version={date} date={date} />
 
-      <Section
-        id="site-quality"
-        eyebrow="Merit order by wind"
-        title={`Awarded projects average about ${Math.round(wavg("full_load_hours_avg")).toLocaleString("en-GB")} full-load hours at ${wavg("quality_pct_avg").toFixed(0)}% site quality`}
-        subtitle="Every awarded project, rated with DWD wind data: which sites win, how good they are, and the correction factor they earn."
-        note="Full-load hours, site quality and correction factors are model estimates."
-        asOf={date}
-        source={<>Source: Bundesnetzagentur (awards), Marktstammdatenregister as of {date} (turbines), Deutscher Wetterdienst (wind, CC BY 4.0). Data processed.</>}
-        takeaways={[
-          "The average awarded site barely changes from round to round: what changes is the price, not the wind.",
-          `Average correction factor ${wavg("correction_factor_avg").toFixed(2)}: the typical winner sits well below the EEG reference site, and the correction lifts its pay accordingly.`,
-          au.model.calibration?.n ? `Site quality is calibrated with ${au.model.calibration.n.toLocaleString("en-GB")} turbines whose operators declare it in MaStR (median ${au.model.calibration.median_declared}%); the raw wind model read ${Math.round(((1 / au.model.calibration.factor) - 1) * 100)}% too high.` : "",
-          "Each round's merit order runs from about 4,000 to 2,000 full-load hours: very different sites win side by side.",
-        ]}
-        caveats={[
-          "Estimates from a simple model (DWD wind 1981–2000, generic power curve, 12 % losses, no curtailment); compare sites and rounds, not single values.",
-          au.model.calibration?.correlation != null ? `Model and declared site quality correlate at ${au.model.calibration.correlation}: good for averages, rough for single projects. Full-load hours are not calibrated and may be 10–20 % high.` : "",
-        ].filter(Boolean)}
-      >
-        <AuctionYield a={au} />
-      </Section>
+      
 
       <Chapter id="who" n={2} title="Who wins">
         Developers and independent power producers win most of the capacity; utilities and Stadtwerke
@@ -282,89 +255,20 @@ function AuctionChapters({ data, date, source, machines, fleetText }: { data: Mo
         </div>
       </Section>
 
-      <Section
-        id="auction-race"
-        eyebrow="Since 2019"
-        title={`Among known bidders, developers and IPPs won ${pct(devKnown(yi))} of the capacity in ${lastYear}, after ${pct(devKnown(0))} in ${years[0]}`}
-        subtitle="Press play: who won the most auction capacity, year by year, and how the cake is shared."
-        note={`The ${lastYear} figures cover the rounds awarded so far.`}
-        asOf={date}
-        source={source}
-        takeaways={[
-          `Since ${years[0]}: developers & IPPs at least ${pct(catAll("developer"))}, citizen & local ${pct(catAll("citizen"))}, utilities ${pct(catAll("utility"))}, Stadtwerke ${pct(catAll("municipal"))} of all awarded capacity.`,
-          `The largest named winners since ${years[0]}: ${au.winners_by_year.all.filter((x) => !x.bucket).slice(0, 3).map((x) => `${x.group} (${mw(x.kw / 1000)})`).join(", ")}.`,
-        ]}
-        caveats={[`${pct(au.unattributed_share)} of the capacity has no known owner; most of it likely belongs to developers' project companies.`]}
-      >
-        <div className="space-y-12">
-          <AuctionRace a={au} />
-          <AuctionCake a={au} />
-        </div>
-      </Section>
+      
 
       {au.dynamics && <RiseFallSection dyn={au.dynamics} facts={data.facts} tech="wind" date={date} source={source} />}
 
-      <Section
-        id="company"
-        eyebrow="Company deep dive"
-        title="Pick a company: where it has won, year by year"
-        subtitle="Each dot is one award, coloured by year (the running year in orange). Key figures and takeaways update with the company."
-        asOf={date}
-        source={source}
-      >
-        <CompanyMap
-          a={au}
-          geo={data.districts}
-          profiles={au.company_profiles}
-          years={au.race.years}
-          takeaways={companyTakeaways}
-          stats={(p) => (
-            <>
-              <Stat label="Site quality (est.)" value={p.quality_pct_avg == null ? "–" : `${p.quality_pct_avg}%`} sub={p.full_load_hours_avg ? `≈ ${p.full_load_hours_avg.toLocaleString("en-GB")} full-load hours` : undefined} />
-              <Stat label="Median award" value={`${p.median_award_mw} MW`} sub={`${p.states} states`} />
-              <Stat label="Turbine maker" value={Object.keys(p.kw_by_maker)[0] ?? "–"} sub={(() => { const m = Object.values(p.kw_by_maker); const t = m.reduce((x, y) => x + y, 0); return t ? `${Math.round((m[0] / t) * 100)}% of its turbines` : undefined; })()} />
-            </>
-          )}
-        />
-      </Section>
+      
 
 
-      {data.solar && data.solar.cross_tech.length > 0 && (
-        <Section
-          id="wind-and-solar"
-          eyebrow="Wind and solar"
-          title={(() => { const both = data.solar.cross_tech.filter((c) => c.wind_kw_since_2023 > 0 && c.solar_kw_since_2023 > 0); return `${both.length} of the larger groups win in both wind and solar auctions`; })()}
-          subtitle="Awarded capacity since 2023 per company group in onshore wind and ground-mounted solar auctions."
-          asOf={date}
-          source={source}
-          takeaways={crossTakeaways(data)}
-          caveats={["Groups found by name and office address; solar attribution is weaker than wind (more project companies)."]}
-        >
-          <CrossTech data={data} />
-        </Section>
-      )}
+      
 
       <Chapter id="machines" n={3} title="The turbines behind the awards">
         Which turbines the winners choose, and the industry behind them. {fleetText}
       </Chapter>
 
-      <Section
-        id="partners"
-        eyebrow="Turbines and partners"
-        title={houses.length ? `${houses.slice(0, 3).map((h) => `${h.g} builds ${h.m}`).join(", ")}: many developers stick to one maker` : "Which turbines the winners choose"}
-        subtitle="Turbine makers in each company's awarded projects, as registered in MaStR."
-        asOf={date}
-        source={source}
-        takeaways={[
-          houses.length ? `Single-maker houses (≥ 70 %): ${houses.map((h) => `${h.g} (${h.m} ${pct(h.s)})`).join(", ")}.` : "",
-          multi.length ? `Multi-vendor buyers: ${multi.map((m) => m.g).join(", ")}.` : "",
-          "Alterric's Enercon preference has a reason: the Aloys Wobben Stiftung, Enercon's owner, co-owns Alterric.",
-          "Framework agreements and repeat orders lower prices and planning risk, which matters when every tenth of a cent counts.",
-        ].filter(Boolean)}
-        caveats={["The maker is what the developer registered for the planned turbines; it can change before construction."]}
-      >
-        <TurbinePartners a={au} brands={data.stats.wind_industry.brands} />
-      </Section>
+      
 
       {machines}
 
@@ -397,7 +301,105 @@ function AuctionChapters({ data, date, source, machines, fleetText }: { data: Mo
 
       {au.success && <SuccessSection data={data} date={date} source={source} />}
 
-      <Section
+      
+
+
+      {data.risk?.wind && (
+        <>
+          <Chapter id="strain" n={6} title="A market under strain">
+            Too many projects chase too little volume. Prices fall faster than costs, and the first winners are failing.
+          </Chapter>
+          <OverheatSection data={data} tech="wind" date={date} />
+        </>
+      )}
+
+      <MoreAnalyses
+        ids={["runup", "site-quality", "auction-race", "company", "partners", "turbines", "makers-world", "models", "players", "business-models", "wind-and-solar"]}
+        titles={["Permit run-up", "Site quality", "Developers vs utilities since 2019", "Company deep dive", "Developers and their turbine makers", "Turbine size", "Makers worldwide", "Top models", "Why utilities win little", "Players in trouble", "Wind and solar players"]}
+      >
+      <WindRunUp version={date} date={date} />
+<Section
+        id="site-quality"
+        eyebrow="Merit order by wind"
+        title={`Awarded projects average about ${Math.round(wavg("full_load_hours_avg")).toLocaleString("en-GB")} full-load hours at ${wavg("quality_pct_avg").toFixed(0)}% site quality`}
+        subtitle="Every awarded project, rated with DWD wind data: which sites win, how good they are, and the correction factor they earn."
+        note="Full-load hours, site quality and correction factors are model estimates."
+        asOf={date}
+        source={<>Source: Bundesnetzagentur (awards), Marktstammdatenregister as of {date} (turbines), Deutscher Wetterdienst (wind, CC BY 4.0). Data processed.</>}
+        takeaways={[
+          "The average awarded site barely changes from round to round: what changes is the price, not the wind.",
+          `Average correction factor ${wavg("correction_factor_avg").toFixed(2)}: the typical winner sits well below the EEG reference site, and the correction lifts its pay accordingly.`,
+          au.model.calibration?.n ? `Site quality is calibrated with ${au.model.calibration.n.toLocaleString("en-GB")} turbines whose operators declare it in MaStR (median ${au.model.calibration.median_declared}%); the raw wind model read ${Math.round(((1 / au.model.calibration.factor) - 1) * 100)}% too high.` : "",
+          "Each round's merit order runs from about 4,000 to 2,000 full-load hours: very different sites win side by side.",
+        ]}
+        caveats={[
+          "Estimates from a simple model (DWD wind 1981–2000, generic power curve, 12 % losses, no curtailment); compare sites and rounds, not single values.",
+          au.model.calibration?.correlation != null ? `Model and declared site quality correlate at ${au.model.calibration.correlation}: good for averages, rough for single projects. Full-load hours are not calibrated and may be 10–20 % high.` : "",
+        ].filter(Boolean)}
+      >
+        <AuctionYield a={au} />
+      </Section>
+<Section
+        id="auction-race"
+        eyebrow="Since 2019"
+        title={`Among known bidders, developers and IPPs won ${pct(devKnown(yi))} of the capacity in ${lastYear}, after ${pct(devKnown(0))} in ${years[0]}`}
+        subtitle="Press play: who won the most auction capacity, year by year, and how the cake is shared."
+        note={`The ${lastYear} figures cover the rounds awarded so far.`}
+        asOf={date}
+        source={source}
+        takeaways={[
+          `Since ${years[0]}: developers & IPPs at least ${pct(catAll("developer"))}, citizen & local ${pct(catAll("citizen"))}, utilities ${pct(catAll("utility"))}, Stadtwerke ${pct(catAll("municipal"))} of all awarded capacity.`,
+          `The largest named winners since ${years[0]}: ${au.winners_by_year.all.filter((x) => !x.bucket).slice(0, 3).map((x) => `${x.group} (${mw(x.kw / 1000)})`).join(", ")}.`,
+        ]}
+        caveats={[`${pct(au.unattributed_share)} of the capacity has no known owner; most of it likely belongs to developers' project companies.`]}
+      >
+        <div className="space-y-12">
+          <AuctionRace a={au} />
+          <AuctionCake a={au} />
+        </div>
+      </Section>
+<Section
+        id="company"
+        eyebrow="Company deep dive"
+        title="Pick a company: where it has won, year by year"
+        subtitle="Each dot is one award, coloured by year (the running year in orange). Key figures and takeaways update with the company."
+        asOf={date}
+        source={source}
+      >
+        <CompanyMap
+          a={au}
+          geo={data.districts}
+          profiles={au.company_profiles}
+          years={au.race.years}
+          takeaways={companyTakeaways}
+          stats={(p) => (
+            <>
+              <Stat label="Site quality (est.)" value={p.quality_pct_avg == null ? "–" : `${p.quality_pct_avg}%`} sub={p.full_load_hours_avg ? `≈ ${p.full_load_hours_avg.toLocaleString("en-GB")} full-load hours` : undefined} />
+              <Stat label="Median award" value={`${p.median_award_mw} MW`} sub={`${p.states} states`} />
+              <Stat label="Turbine maker" value={Object.keys(p.kw_by_maker)[0] ?? "–"} sub={(() => { const m = Object.values(p.kw_by_maker); const t = m.reduce((x, y) => x + y, 0); return t ? `${Math.round((m[0] / t) * 100)}% of its turbines` : undefined; })()} />
+            </>
+          )}
+        />
+      </Section>
+<Section
+        id="partners"
+        eyebrow="Turbines and partners"
+        title={houses.length ? `${houses.slice(0, 3).map((h) => `${h.g} builds ${h.m}`).join(", ")}: many developers stick to one maker` : "Which turbines the winners choose"}
+        subtitle="Turbine makers in each company's awarded projects, as registered in MaStR."
+        asOf={date}
+        source={source}
+        takeaways={[
+          houses.length ? `Single-maker houses (≥ 70 %): ${houses.map((h) => `${h.g} (${h.m} ${pct(h.s)})`).join(", ")}.` : "",
+          multi.length ? `Multi-vendor buyers: ${multi.map((m) => m.g).join(", ")}.` : "",
+          "Alterric's Enercon preference has a reason: the Aloys Wobben Stiftung, Enercon's owner, co-owns Alterric.",
+          "Framework agreements and repeat orders lower prices and planning risk, which matters when every tenth of a cent counts.",
+        ].filter(Boolean)}
+        caveats={["The maker is what the developer registered for the planned turbines; it can change before construction."]}
+      >
+        <TurbinePartners a={au} brands={data.stats.wind_industry.brands} />
+      </Section>
+        {machinesMore}
+<Section
         id="players"
         eyebrow="Developers vs utilities"
         title={`Utilities and Stadtwerke won ${pct(catAll("utility") + catAll("municipal"))} of auction capacity since ${years[0]}; developers and IPPs at least ${pct(catAll("developer"))}`}
@@ -413,17 +415,22 @@ function AuctionChapters({ data, date, source, machines, fleetText }: { data: Mo
       >
         <AuctionPlayers a={au} />
       </Section>
-
       {data.facts && <CompanyFactsSection facts={data.facts} dyn={au.dynamics} tech="wind" date={date} />}
-
-      {data.risk?.wind && (
-        <>
-          <Chapter id="strain" n={6} title="A market under strain">
-            Too many projects chase too little volume. Prices fall faster than costs, and the first winners are failing.
-          </Chapter>
-          <OverheatSection data={data} tech="wind" date={date} />
-        </>
+{data.solar && data.solar.cross_tech.length > 0 && (
+        <Section
+          id="wind-and-solar"
+          eyebrow="Wind and solar"
+          title={(() => { const both = data.solar.cross_tech.filter((c) => c.wind_kw_since_2023 > 0 && c.solar_kw_since_2023 > 0); return `${both.length} of the larger groups win in both wind and solar auctions`; })()}
+          subtitle="Awarded capacity since 2023 per company group in onshore wind and ground-mounted solar auctions."
+          asOf={date}
+          source={source}
+          takeaways={crossTakeaways(data)}
+          caveats={["Groups found by name and office address; solar attribution is weaker than wind (more project companies)."]}
+        >
+          <CrossTech data={data} />
+        </Section>
       )}
+      </MoreAnalyses>
     </>
   );
 }
@@ -446,9 +453,9 @@ function Glance({ data }: { data: MonitorData }) {
   const items: { href: string; label: string; value: string; text: string }[] = [
     { href: "#auctions", label: "Price", value: `${last.avg_ct.toFixed(2)} ct`, text: `Average award in ${roundLabel(last.bid_date)}, ${pct(1 - last.avg_ct / peak.avg_ct)} below ${roundLabel(peak.bid_date)}.` },
     ...(bid ? [{ href: "#overheating", label: "Competition", value: `${(bid.submitted_mw / bid.tender_mw).toFixed(1)}×`, text: `${mw(bid.submitted_mw)} bid for ${mw(bid.tender_mw)} in ${roundLabel(bid.bid_date)}.` }] : []),
-    { href: "#auction-race", label: "Top winners since 2019", value: g[0] ? `${g[0].group}` : "–", text: g.slice(0, 3).map((x) => `${x.group} ${mw(x.mw)}`).join(", ") + "." },
+    { href: "#winners", label: "Top winners since 2019", value: g[0] ? `${g[0].group}` : "–", text: g.slice(0, 3).map((x) => `${x.group} ${mw(x.mw)}`).join(", ") + "." },
     ...(rising.length ? [{ href: "#rise-and-fall", label: "Rising and fading", value: rising[0].group, text: `Gaining: ${rising.slice(0, 3).map((x) => x.group).join(", ")}. Losing share: ${fading.slice(0, 3).map((x) => x.group).join(", ")}.` }] : []),
-    { href: "#players", label: "Developers vs utilities", value: `${pct(share("developer"))}`, text: `of capacity went to developers and IPPs (at least); utilities and Stadtwerke ${pct(share("utility") + share("municipal"))}.` },
+    { href: "#winners", label: "Developers vs utilities", value: `${pct(share("developer"))}`, text: `of capacity went to developers and IPPs (at least); utilities and Stadtwerke ${pct(share("utility") + share("municipal"))}.` },
     ...(risk ? [{ href: "#overheating", label: "Not yet built", value: mw(risk.unbuilt_kw / 1000), text: `of awarded wind is not running yet; ${mw(risk.unbuilt_expiring_12m_kw / 1000)} must be within 12 months.` }] : []),
   ];
   return (

@@ -67,10 +67,6 @@ export default async function MonitorPage() {
               <span className="figures">{formatPower(added, { signed: true })}</span> in {year}.
             </span>
           </h1>
-          <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-            Every solar, wind, storage, biomass and hydro unit in Germany&rsquo;s official register,
-            updated daily. Scroll down to explore, play and compare.
-          </p>
           <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">
             {ordered.map((k) => (
               <Stat

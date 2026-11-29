@@ -1,0 +1,142 @@
+# Data centres (contract v1.16): announced projects, market figures, needs, costs,
+# permits. Edit by hand. Every row needs a source. Operators are companies only.
+# Existing sites come from OpenStreetMap (assets/datacentres_osm.json).
+
+sources:
+  bitkom26: {name: "Bitkom / Borderstep, Rechenzentren in Deutschland 2026 (presentation, 3 Nov 2026)", url: "https://www.bitkom.org/sites/main/files/2026-11/bitkom-praesentation-rechenzentren-in-deutschland-2026.pdf"}
+  enefg: {name: "Energy Efficiency Act (EnEfG) §11 climate-neutral data centres", url: "https://www.gesetze-im-internet.de/enefg/__11.html"}
+  rzreg: {name: "BMWE data-centre register (RZReg), public data since 14 Aug 2026; UBA evaluation", url: "https://www.umweltbundesamt.de/themen/rechenzentrumsregister-daten-widerlegen-hohe"}
+  correctiv: {name: "CORRECTIV, data centres and water (Oct 2026)", url: "https://correctiv.org/aktuelles/2026/10/08/rechenzentren-boomen-bundesregierung-will-umweltvorgaben-lockern/"}
+  nep: {name: "BNetzA approval of the scenario framework 2025 (NEP): data-centre demand", url: "https://www.netzentwicklungsplan.de/sites/default/files/2025-04/Genehmigung%20Szenariorahmen%202025_0.pdf"}
+  kpmg: {name: "KPMG, Benchmarking CapEx and OpEx in the global data centre market (May 2026)", url: "https://assets.kpmg.com/content/dam/kpmgsites/sg/pdf/2026/05/benchmarking-capex-and-opex-in-the-global-data-centre-market.pdf.coredownload.inline.pdf"}
+  jll: {name: "JLL, Die neue Geografie des deutschen Rechenzentrumsmarktes", url: "https://www.jll.com/de-de/insights/die-neue-geografie-des-deutschen-rechenzentrumsmarktes"}
+  lbnl: {name: "LBNL, United States Data Center Energy Usage Report (2016): typical water use of evaporative cooling", url: "https://eta.lbl.gov/publications/united-states-data-center-energy"}
+  bz_luebbenau: {name: "Börsen-Zeitung: Schwarz-Gruppe invests €11 bn in data centre (Lübbenau)", url: "https://www.boersen-zeitung.de/unternehmen-branchen/schwarz-gruppe-investiert-11-mrd-euro-in-rechenzentrum"}
+  bz_rostock: {name: "Börsen-Zeitung: Schwarz-Gruppe builds data centre near Rostock (€5.6 bn)", url: "https://www.boersen-zeitung.de/unternehmen-branchen/schwarz-gruppe-baut-riesiges-rechenzentrum-fuer-56-mrd-euro"}
+  drweb: {name: "Dr. Web, the 15 largest data centres in Germany 2026 (compilation)", url: "https://www.drweb.de/10-groessten-rechenzentren-deutschlands/"}
+  rackwitz: {name: "Dr. Web: Rackwitz data centre, 500 MW, €6 bn", url: "https://www.drweb.de/rackwitz-rechenzentrum-500-megawatt-6-milliarden/"}
+  aws_bb: {name: "State of Brandenburg press release: AWS in Brandenburg", url: "https://mdjd.brandenburg.de/sixcms/media.php/9/MWAEK_MdJD_gemeinsame_PM_AWS%20in%20Brandenburg.693385.pdf"}
+  bb15: {name: "entwicklungsstadt: 15 data centres for Brandenburg", url: "https://www.entwicklungsstadt.de/15-rechenzentren-fuer-brandenburg-was-der-ki-boom-fuer-die-region-bedeutet/"}
+  cyrusone: {name: "CyrusOne FRA5 Hanau, 54 MW (trade press)", url: "https://www.datacenterdynamics.com/en/tags/lend/"}
+  arcadis: {name: "Arcadis wins data-centre contracts in Germany (Frankfurt 4 and 5: 63 MW on 18 acres)", url: "https://gcn.com/arcadis-four-new-data-center-construction-contracts/14688/"}
+  decix: {name: "DE-CIX and other internet exchange points in Germany (PeeringDB)", url: "https://www.peeringdb.com/"}
+  ms_at: {name: "Microsoft, data centres in Austria (jobs in operation and construction)", url: "https://local.microsoft.com/wp-content/uploads/2025/10/Microsoft-datacenters-in-Austria-LOCALIZED.pdf"}
+  law: {name: "German federal law (BauGB, BImSchG and 4. BImSchV, UVPG, WHG, WPG) on gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/"}
+
+# Large announced or under-construction projects. Coordinates are the town (not
+# the plot). it_mw = IT or connection capacity as announced (see note).
+projects:
+  - {id: ntt-nierstein, name: "NTT FRA6 campus", operator: "NTT Global Data Centers", town: Nierstein, state: Rheinland-Pfalz, lat: 49.87, lon: 8.34, status: planned, it_mw: 480, invest_eur_bn: null, year: null, source: drweb, note: "about 480 MW IT capacity"}
+  - {id: schwarz-dummerstorf, name: "Schwarz Digits AI data centre", operator: "Schwarz Gruppe", town: Dummerstorf, state: Mecklenburg-Vorpommern, lat: 54.02, lon: 12.22, status: planned, it_mw: 240, invest_eur_bn: 5.6, year: 2033, source: bz_rostock, note: "240 MW by 2033, expandable to 1 GW by 2045"}
+  - {id: schwarz-luebbenau, name: "Home of STACKIT", operator: "Schwarz Digits (STACKIT)", town: Lübbenau, state: Brandenburg, lat: 51.87, lon: 13.95, status: construction, it_mw: 200, invest_eur_bn: 11, year: 2027, source: bz_luebbenau, note: "200 MW, first capacity in H2 2027, on a former lignite power plant site; investment includes IT"}
+  - {id: microsoft-revier, name: "Microsoft Rhenish mining area cluster", operator: "Microsoft", town: Bergheim, state: Nordrhein-Westfalen, lat: 50.95, lon: 6.64, status: construction, it_mw: 520, invest_eur_bn: 3.2, year: null, source: drweb, note: "up to 520 MW connection capacity (Bergheim, Elsdorf); groundbreaking March 2026"}
+  - {id: blackstone-lippetal, name: "Lippetal data centre", operator: "Blackstone", town: Lippetal, state: Nordrhein-Westfalen, lat: 51.68, lon: 8.11, status: planned, it_mw: 200, invest_eur_bn: null, year: null, source: drweb, note: "200 MW IT"}
+  - {id: rackwitz, name: "Rackwitz data centre", operator: "AM:PM Grund", town: Rackwitz, state: Sachsen, lat: 51.44, lon: 12.37, status: planned, it_mw: 500, invest_eur_bn: 6, year: 2030, source: rackwitz, note: "500 MW, operation from 2030, up to 150 permanent jobs"}
+  - {id: aws-brandenburg, name: "AWS European Sovereign Cloud", operator: "Amazon Web Services", town: Baruth/Mark, state: Brandenburg, lat: 52.04, lon: 13.50, status: planned, it_mw: null, invest_eur_bn: 7.8, year: null, source: aws_bb, note: "€7.8 bn in Brandenburg; first in colocation, then own sites south of Berlin and in southern Brandenburg"}
+  - {id: virtus-wustermark, name: "Wustermark campus", operator: "VIRTUS Data Centres", town: Wustermark, state: Brandenburg, lat: 52.55, lon: 12.95, status: planned, it_mw: null, invest_eur_bn: null, year: 2028, source: bb15, note: "operation planned for 2028"}
+  - {id: cyrusone-hanau, name: "CyrusOne FRA5", operator: "CyrusOne", town: Hanau, state: Hessen, lat: 50.13, lon: 8.92, status: planned, it_mw: 54, invest_eur_bn: null, year: null, source: cyrusone, note: "54 MW IT on about 18,000 m² technical space"}
+
+# Market figures (IT connection capacity, MW) by state: current (2026), 2025 and under construction.
+by_state:
+  source: bitkom26
+  rows:
+    - {state: Hessen, mw_2026: 1241, mw_2025: 1131, construction_mw: 2000}
+    - {state: Bayern, mw_2026: 438, mw_2025: 420, construction_mw: 251}
+    - {state: Nordrhein-Westfalen, mw_2026: 387, mw_2025: 378, construction_mw: 450}
+    - {state: Baden-Württemberg, mw_2026: 275, mw_2025: 233, construction_mw: 31}
+    - {state: Niedersachsen, mw_2026: 154, mw_2025: 134, construction_mw: 3}
+    - {state: Berlin, mw_2026: 151, mw_2025: 146, construction_mw: 155}
+    - {state: Sachsen, mw_2026: 140, mw_2025: 132, construction_mw: 3}
+    - {state: Brandenburg, mw_2026: 104, mw_2025: 44, construction_mw: 1301}
+    - {state: Hamburg, mw_2026: 99, mw_2025: 91, construction_mw: 22}
+    - {state: Rheinland-Pfalz, mw_2026: 87, mw_2025: 79, construction_mw: 536}
+    - {state: Sachsen-Anhalt, mw_2026: 68, mw_2025: 62, construction_mw: 40}
+    - {state: Schleswig-Holstein, mw_2026: 54, mw_2025: 44, construction_mw: 54}
+    - {state: Thüringen, mw_2026: 30, mw_2025: 26, construction_mw: 25}
+    - {state: Mecklenburg-Vorpommern, mw_2026: 24, mw_2025: 20, construction_mw: 1.6}
+    - {state: Bremen, mw_2026: 22, mw_2025: 19, construction_mw: 0}
+    - {state: Saarland, mw_2026: 20, mw_2025: 17, construction_mw: 0}
+
+national:
+  - {metric: it_capacity_mw, year: 2026, value: 3294, source: bitkom26, note: "data centres and smaller IT installations"}
+  - {metric: it_capacity_mw, year: 2030, value: 5471, source: bitkom26, note: "trend forecast"}
+  - {metric: it_capacity_mw, year: 2035, value: 9679, source: bitkom26, note: "trend forecast"}
+  - {metric: government_goal_mw, year: 2030, value: 6000, source: bitkom26, note: "federal data-centre strategy goal as charted by Bitkom"}
+  - {metric: electricity_twh, year: 2026, value: 23, source: bitkom26, note: null}
+  - {metric: electricity_twh_low, year: 2030, value: 35, source: bitkom26, note: "forecast range 35–38"}
+  - {metric: electricity_twh_high, year: 2030, value: 38, source: bitkom26, note: "forecast range 35–38"}
+  - {metric: electricity_twh_low, year: 2035, value: 56, source: bitkom26, note: "forecast range 56–70"}
+  - {metric: electricity_twh_high, year: 2035, value: 70, source: bitkom26, note: "forecast range 56–70"}
+  - {metric: ai_share_pct, year: 2026, value: 20, source: bitkom26, note: "AI and HPC share of capacity"}
+  - {metric: ai_share_pct, year: 2030, value: 38, source: bitkom26, note: null}
+  - {metric: ai_share_pct, year: 2035, value: 55, source: bitkom26, note: null}
+  - {metric: invest_buildings_eur_bn, year: 2026, value: 5.5, source: bitkom26, note: "buildings and building services"}
+  - {metric: invest_it_eur_bn, year: 2026, value: 18, source: bitkom26, note: "IT hardware, servers, storage"}
+  - {metric: sites_over_100kw, year: 2026, value: 2000, source: bitkom26, note: "more than 2,000 data centres from 100 kW, about 100 from 5 MW"}
+  - {metric: register_sites, year: 2026, value: 319, source: rzreg, note: "sites in the official register (incomplete)"}
+  - {metric: register_green_power_pct, year: 2026, value: 80, source: rzreg, note: "share of registered sites covering 100 % of their power with renewables on paper"}
+  - {metric: nep_demand_twh_low, year: 2037, value: 78.4, source: nep, note: "NEP A; B 97.3, C 116.2"}
+  - {metric: nep_demand_twh_high, year: 2037, value: 116.2, source: nep, note: "NEP C"}
+  - {metric: frankfurt_connection_years, year: 2026, value: 13, source: jll, note: "grid connection for large sites in Rhine-Main can take up to 13 years"}
+  - {metric: register_sites_water_stress, year: 2026, value: 109, source: correctiv, note: "registered sites in regions with water-saving calls or restrictions in summer 2026"}
+
+# What a data centre needs per MW of IT capacity.
+needs_per_mw:
+  - {item: grid_mw, label: "Grid connection", unit: MW, low: 1.2, mid: 1.25, high: 1.5, source: enefg, note: "IT load × PUE; new sites must reach PUE ≤ 1.2, existing ≤ 1.5 from 2027"}
+  - {item: energy_mwh, label: "Electricity per year", unit: MWh, low: 6000, mid: 6250, high: 10400, source: nep, note: "NEP assumes 5,000 full-load hours; high case 8,000 h (AI training) at PUE 1.3"}
+  - {item: water_m3, label: "Water per year", unit: "m³", low: 0, mid: 2000, high: 9000, source: bitkom26, note: "WUE 0 (dry cooling) to 0.4 l/kWh (German average in the EU register, 2025) at 5,000 MWh IT; high: 1.8 l/kWh typical for evaporative cooling (LBNL)"}
+  - {item: land_m2, label: "Site area", unit: "m²", low: 330, mid: 1150, high: 1500, source: arcadis, note: "FRA5: 54 MW on ~18,000 m² technical space (330 m²/MW); a Frankfurt project of 63 MW on 18 acres (~1,150 m²/MW)"}
+  - {item: staff_ops, label: "Permanent staff", unit: FTE, low: 0.3, mid: 0.45, high: 0.6, source: rackwitz, note: "Rackwitz: up to 150 jobs for 500 MW; Lübbenau: ~120 jobs in the start-up phase for 200 MW"}
+
+capex:
+  basis: "USD million per MW IT, Europe, KPMG benchmark 2026 (Germany lies within the range)"
+  rows:
+    - {component: "Construction (base build: mechanical, electrical, civil and structural, contractor prelims)", low: 6.7, high: 8.5, unit: "USD m/MW", source: kpmg, note: "Spain lowest, UK highest; excludes fit-out, substation, fibre"}
+    - {component: "Owner-furnished equipment (UPS, generators, cooling plant)", low: 3.5, high: 3.8, unit: "USD m/MW", source: kpmg, note: "globally priced, little regional variation"}
+  announced:  # investment per MW from announced projects (includes IT where the project says so)
+    - {project: schwarz-luebbenau, eur_bn: 11, mw: 200}
+    - {project: schwarz-dummerstorf, eur_bn: 5.6, mw: 240}
+    - {project: rackwitz, eur_bn: 6, mw: 500}
+    - {project: microsoft-revier, eur_bn: 3.2, mw: 520}
+
+opex:
+  rows:
+    - {component: "Operating costs excl. electricity, 30 MW facility", low: 7.1, high: 10.6, unit: "USD m/yr", source: kpmg, note: "Spain lowest, UK highest; labour is the main driver, then IT and network, then maintenance"}
+    - {component: "Operating costs as share of revenue", low: 10, high: 18, unit: "%", source: kpmg, note: null}
+  electricity_eur_mwh: [100, 150]  # illustrative all-in prices for the own calculation
+  electricity_note: "Own illustration: 6,250 MWh per MW IT and year × €100–150/MWh all-in. Electricity is usually the largest single cost."
+
+permits:
+  - {step: "Site and zoning", law: "BauGB (land-use plan, Bebauungsplan)", authority: "Municipality", months: "12–24", note: "Most large sites need a new or changed land-use plan; Bitkom asks for a fast track."}
+  - {step: "Building permit", law: "State building code (LBO)", authority: "County building authority", months: "3–6", note: "Includes fire safety; after the land-use plan."}
+  - {step: "Backup generators", law: "BImSchG with 4. BImSchV (combustion plants), 44. BImSchV limits", authority: "State environment agency", months: "3–7", note: "Statutory decision periods: 7 months (formal procedure with public participation, e.g. ≥ 50 MW thermal input), 3 months (simplified)."}
+  - {step: "Environmental impact assessment", law: "UVPG", authority: "Permitting authority", months: "with the permit", note: "Where thresholds are met, e.g. large combustion plants or large plan areas."}
+  - {step: "Water", law: "WHG §§ 8–9 (abstraction, discharge of cooling water)", authority: "Lower water authority", months: "3–12", note: "Relevant for wet cooling; 109 registered sites lie in regions with water restrictions in summer 2026 (CORRECTIV)."}
+  - {step: "Grid connection", law: "EnWG (network connection), operator rules", authority: "Transmission or distribution system operator", months: "36–156", note: "Large sites in Rhine-Main can wait up to 13 years (JLL)."}
+  - {step: "Efficiency duties", law: "EnEfG §§ 11–13", authority: "BfEE / register (RZReg)", months: "ongoing", note: "PUE ≤ 1.2 for sites from July 2026; reused heat ≥ 10 % (15 % from July 2027, 20 % from July 2028); 100 % renewable power on paper from 2027; annual register reporting."}
+  - {step: "Heat planning", law: "WPG (heat planning act)", authority: "Municipality, heat-network operator", months: "parallel", note: "Waste heat must be offered; exemptions if no network can take it."}
+
+workforce:
+  - {phase: construction, text: "Construction is labour-intensive for 2–4 years; Microsoft expects over 90 construction jobs at peak for its Vienna-area sites.", source: ms_at}
+  - {phase: operation, text: "Operation needs few people: about 0.3–0.6 permanent jobs per MW in announced German projects (Rackwitz, Lübbenau).", source: rackwitz}
+  - {phase: operation, text: "Microsoft's existing Austrian data centres employ about 40 people.", source: ms_at}
+
+# Internet exchange points used for the fibre factor.
+ixps:
+  - {name: "DE-CIX Frankfurt", lat: 50.11, lon: 8.68}
+  - {name: "DE-CIX Hamburg", lat: 53.55, lon: 9.99}
+  - {name: "DE-CIX Munich", lat: 48.14, lon: 11.58}
+  - {name: "DE-CIX Düsseldorf", lat: 51.23, lon: 6.78}
+  - {name: "DE-CIX Berlin / BCIX", lat: 52.52, lon: 13.40}
+  - {name: "DE-CIX Leipzig", lat: 51.34, lon: 12.37}
+  - {name: "DE-CIX Ruhr (Essen)", lat: 51.46, lon: 7.01}
+  - {name: "N-IX Nuremberg", lat: 49.45, lon: 11.08}
+  - {name: "Stuttgart-IX", lat: 48.78, lon: 9.18}
+
+siting_weights:
+  grid: 25       # near a ≥ 220 kV substation
+  fibre: 20      # near an internet exchange point
+  water: 15      # near a large river
+  green: 15      # wind and solar parks per km²
+  heat: 15       # population density: waste heat can be used
+  cluster: 10    # existing data centres within 30 km

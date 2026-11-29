@@ -17,17 +17,15 @@ import { BarRace } from "./BarRace";
 import { SolarTypes } from "./Sections";
 import { OverheatSection } from "./Overheat";
 import { SolarRunUp } from "./RunUp";
-import { CompanyFactsSection, RiseFallSection } from "./Dynamics";
-import { CrossTech, crossTakeaways } from "./Strategy";
-import { Chapter, Loading, Section, Segmented, Stat } from "./ui";
+import { RiseFallSection } from "./Dynamics";
+import { Chapter, Loading, MoreAnalyses, Section, Segmented, Stat } from "./ui";
 
 export const SOLAR_SECTIONS = [
   ["price", "1 Price"],
   ["where", "2 What & where"],
   ["who", "3 Who wins"],
-  ["strategy", "4 Strategy"],
-  ["strain", "5 Strain"],
-  ["rooftops", "6 Rooftops"],
+  ["strain", "4 Strain"],
+  ["rooftops", "5 Rooftops"],
 ] as const;
 
 const SUN = "#f59e0b";
@@ -106,7 +104,6 @@ function Story({ data, so, date }: { data: MonitorData; so: SolarAuctions; date:
         <SolarPrices data={data} so={so} />
       </Section>
 
-      <SolarRunUp version={date} date={date} />
 
       <Chapter id="where" n={2} title="What gets built, and where">
         Bavaria leads by far, almost every park is fixed-tilt, and more and more parks bring their own battery.
@@ -168,20 +165,7 @@ function Story({ data, so, date }: { data: MonitorData; so: SolarAuctions; date:
         <SolarWinners so={so} />
       </Section>
 
-      <Section
-        id="solar-race"
-        eyebrow="Since 2023"
-        title={`Developers and IPPs won ${pct(so.kw_by_category_year.developer[yFull] / (sum(CATEGORY_ORDER.filter((c) => c !== "unattributed").map((c) => so.kw_by_category_year[c][yFull])) || 1))} of the known solar capacity in ${years[yFull]}`}
-        subtitle="Press play: the race of solar winners by company group or by bidder type."
-        asOf={date}
-        source={source}
-        takeaways={[
-          `Utilities ${pct(sum(so.kw_by_category_year.utility) / sum(CATEGORY_ORDER.map((c) => sum(so.kw_by_category_year[c]))))} and Stadtwerke ${pct(sum(so.kw_by_category_year.municipal) / sum(CATEGORY_ORDER.map((c) => sum(so.kw_by_category_year[c]))))} of all solar capacity since 2023: a bigger slice than in wind.`,
-        ]}
-        caveats={[`${pct(so.unattributed_share)} of solar capacity has no known owner.`]}
-      >
-        <SolarRace so={so} />
-      </Section>
+      
 
       <Section
         id="portfolios"
@@ -199,7 +183,53 @@ function Story({ data, so, date }: { data: MonitorData; so: SolarAuctions; date:
         <Portfolios so={so} />
       </Section>
 
-      <Section
+      
+
+
+      
+
+      
+
+      
+
+
+      {data.risk?.solar && (
+        <>
+          <Chapter id="strain" n={4} title="A market under strain">
+            The biggest winner is insolvent. Falling prices, cheap noon power and expensive storage squeeze the business.
+          </Chapter>
+          <OverheatSection data={data} tech="solar" date={date} />
+        </>
+      )}
+
+      <Chapter id="rooftops" n={5} title="Beyond the auctions: rooftops and balconies">
+        Most solar units sit on roofs and balconies and never enter an auction.
+      </Chapter>
+
+      <Section id="balcony" eyebrow="Rooftops and balconies" title="Ground-mounted parks, rooftops and balcony units, year by year" subtitle="Solar added per year by type, all sizes." asOf={date}>
+        <SolarTypes data={data} />
+      </Section>
+
+      <MoreAnalyses
+        ids={["runup", "solar-race", "solar-company", "rise-and-fall", "battery-leaders"]}
+        titles={["When awarded parks appear", "Developers vs utilities since 2019", "Company deep dive", "Who gains and loses share", "Who builds solar with batteries"]}
+      >
+      <SolarRunUp version={date} date={date} />
+<Section
+        id="solar-race"
+        eyebrow="Since 2023"
+        title={`Developers and IPPs won ${pct(so.kw_by_category_year.developer[yFull] / (sum(CATEGORY_ORDER.filter((c) => c !== "unattributed").map((c) => so.kw_by_category_year[c][yFull])) || 1))} of the known solar capacity in ${years[yFull]}`}
+        subtitle="Press play: the race of solar winners by company group or by bidder type."
+        asOf={date}
+        source={source}
+        takeaways={[
+          `Utilities ${pct(sum(so.kw_by_category_year.utility) / sum(CATEGORY_ORDER.map((c) => sum(so.kw_by_category_year[c]))))} and Stadtwerke ${pct(sum(so.kw_by_category_year.municipal) / sum(CATEGORY_ORDER.map((c) => sum(so.kw_by_category_year[c]))))} of all solar capacity since 2023: a bigger slice than in wind.`,
+        ]}
+        caveats={[`${pct(so.unattributed_share)} of solar capacity has no known owner.`]}
+      >
+        <SolarRace so={so} />
+      </Section>
+<Section
         id="solar-company"
         eyebrow="Company deep dive"
         title="Pick a company: where it has won solar, year by year"
@@ -222,27 +252,8 @@ function Story({ data, so, date }: { data: MonitorData; so: SolarAuctions; date:
           )}
         />
       </Section>
-
       {so.dynamics && <RiseFallSection dyn={so.dynamics} facts={data.facts} tech="solar" date={date} source={source} />}
-
-      <Chapter id="strategy" n={4} title="Strategy">
-        Wind developers branch into solar, utilities use solar to enter the auctions, and batteries become the edge.
-      </Chapter>
-
-      <Section
-        id="solar-wind-players"
-        eyebrow="Wind and solar"
-        title={`${so.cross_tech.filter((c) => c.wind_kw_since_2023 > 0 && c.solar_kw_since_2023 > 0).length} of the larger groups win in both wind and solar auctions`}
-        subtitle="Awarded capacity since 2023 per company group in onshore wind and ground-mounted solar."
-        asOf={date}
-        source={source}
-        takeaways={crossTakeaways(data)}
-        caveats={["Groups found by name and office address; solar attribution is weaker than wind."]}
-      >
-        <CrossTech data={data} />
-      </Section>
-
-      <Section
+<Section
         id="battery-leaders"
         eyebrow="Battery leaders"
         title="Who builds solar with batteries"
@@ -260,25 +271,7 @@ function Story({ data, so, date }: { data: MonitorData; so: SolarAuctions; date:
       >
         <BatteryLeaders so={so} />
       </Section>
-
-      {data.facts && <CompanyFactsSection facts={data.facts} dyn={so.dynamics} tech="solar" date={date} />}
-
-      {data.risk?.solar && (
-        <>
-          <Chapter id="strain" n={5} title="A market under strain">
-            The biggest winner is insolvent. Falling prices, cheap noon power and expensive storage squeeze the business.
-          </Chapter>
-          <OverheatSection data={data} tech="solar" date={date} />
-        </>
-      )}
-
-      <Chapter id="rooftops" n={6} title="Beyond the auctions: rooftops and balconies">
-        Most solar units sit on roofs and balconies and never enter an auction.
-      </Chapter>
-
-      <Section id="balcony" eyebrow="Rooftops and balconies" title="Ground-mounted parks, rooftops and balcony units, year by year" subtitle="Solar added per year by type, all sizes." asOf={date}>
-        <SolarTypes data={data} />
-      </Section>
+      </MoreAnalyses>
     </>
   );
 }

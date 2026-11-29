@@ -36,6 +36,8 @@ const TOOLS: [string, string][] = [
   ["grid_redispatch", "Monthly TSO redispatch and the most curtailed substations"],
   ["cross_border_flows", "Imports and exports per neighbouring country"],
   ["whats_new", "Units registered since a date"],
+  ["energy_outlook", "Targets, on-track check, scenarios and demand by sector"],
+  ["data_centres", "Data centres: capacity by state, projects, siting, costs, permits"],
   ["get_kpis", "Headline numbers per technology"],
   ["list_datasets · describe_dataset · run_sql", "Every published file as a table, with read-only SQL (DuckDB) for everything else"],
 ];

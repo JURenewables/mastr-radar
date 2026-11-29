@@ -64,3 +64,19 @@ we access it. A source is only used once it appears in this file.
      get client credentials.
 
    Tokens go into GitHub → Settings → Secrets, never into the code.
+
+## Energy outlook and data centres (contract v1.16)
+
+| Source | What we use | Licence |
+|---|---|---|
+| EEG 2023 §1, §4; WindSeeG §1; EnEfG §11 | Targets in law; data-centre efficiency rules | Official works (§ 5 UrhG) |
+| BNetzA approval of the NEP scenario framework 2025 | Capacity, generation and demand by sector for 2037/2045 (A, B, C) | Official decision (§ 5 UrhG) |
+| IEA Renewables 2025 | Germany shares of generation 2030 | CC BY 4.0 |
+| Agora Energiewende, Climate Action Tracker, Climate Analytics, EWI/BET monitoring | Benchmarks (figures cited with source) | Cited |
+| AG Energiebilanzen | Net consumption by sector 2020–2024, electricity by use 2024 | Cited |
+| KBA, BWP, BDEW | EV stock, heat pump sales, heating mix | Cited |
+| Bitkom / Borderstep 2026 | Data-centre capacity by state, electricity, AI share | Cited |
+| KPMG data-centre benchmark 2026 | Capex and opex ranges | Cited |
+| OpenStreetMap | Mapped data-centre sites | ODbL 1.0 |
+| Natural Earth | Rivers for the siting screen | Public domain |
+

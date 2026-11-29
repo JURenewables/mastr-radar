@@ -1,0 +1,168 @@
+# Energy outlook (contract v1.16): targets, scenarios and demand by sector.
+# Edit by hand. Every number needs a source. Capacities in GW, energy in TWh.
+# Studies are benchmarked side by side; none is "the" forecast.
+
+sources:
+  eeg: {name: "EEG 2023 §1 and §4 (targets in law)", url: "https://www.gesetze-im-internet.de/eeg_2014/__4.html", licence: "Official work (§ 5 UrhG)"}
+  windseeg: {name: "WindSeeG §1 (offshore targets in law)", url: "https://www.gesetze-im-internet.de/windseeg/__1.html", licence: "Official work (§ 5 UrhG)"}
+  nep: {name: "BNetzA approval of the grid development scenario framework 2025-2037/2045 (NEP), scenarios A, B, C", url: "https://www.netzentwicklungsplan.de/sites/default/files/2025-04/Genehmigung%20Szenariorahmen%202025_0.pdf", licence: "Official decision (§ 5 UrhG)"}
+  agora_knde: {name: "Agora Energiewende et al., Klimaneutrales Deutschland 2045 (2021)", url: "https://www.agora-energiewende.de/fileadmin/Projekte/2021/2021_04_KNDE45/2021-04-26-PM_Klimaneutrales-Deutschland_2045_Agora_SKN.pdf", licence: "Figures quoted with source"}
+  agora_kns: {name: "Agora Energiewende, Klimaneutrales Stromsystem 2035 (2022)", url: "https://www.agora-energiewende.de/fileadmin/Projekte/2021/2021_11_DE_KNStrom2035/2022-06-23_Praesentation_Klimaneutrales_Stromsystem_2035.pdf", licence: "Figures quoted with source"}
+  cat: {name: "Climate Action Tracker, 1.5 °C wind and solar benchmarks for Germany", url: "https://climateactiontracker.org/documents/1409/CAT_WNSbenchmarks_DEU.pdf", licence: "Figures quoted with source"}
+  ca: {name: "Climate Analytics, 1.5 °C national pathways: Germany (highest possible ambition)", url: "https://1p5ndc-pathways.climateanalytics.org/countries/germany/sectors/power", licence: "Figures quoted with source"}
+  iea: {name: "IEA, Renewables 2025", url: "https://iea.blob.core.windows.net/assets/76ad6eac-2aa6-4c55-9a55-b8dc0dba9f9e/Renewables2025.pdf", licence: "CC BY 4.0"}
+  monitoring: {name: "EWI and BET for the BMWE, Energiewende-Monitoring 2025 (meta-analysis of studies)", url: "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/FAQ/Energiewende/faq-zum-monitoringbericht-zur-energiewende-sept-2025.html", licence: "Figures quoted with source"}
+  eeg_reason: {name: "EEG 2023 bill, explanatory memorandum (BT-Drs. 20/1630): 750 TWh gross demand assumed for 2030", url: "https://dserver.bundestag.de/btd/20/016/2001630.pdf", licence: "Official work (§ 5 UrhG)"}
+  ageb: {name: "AG Energiebilanzen, annual report 2024, table 14 (electricity balance)", url: "https://ag-energiebilanzen.de/wp-content/uploads/AGEB_Jahresbericht2024_20250801_dt.pdf", licence: "Figures quoted with source"}
+  ageb_use: {name: "AG Energiebilanzen and Fraunhofer ISI, application balances 2024", url: "https://ag-energiebilanzen.de/wp-content/uploads/EBD24e_AnwBil.pdf", licence: "Figures quoted with source"}
+  kba: {name: "Kraftfahrt-Bundesamt, vehicle stock on 1 January (battery-electric cars)", url: "https://www.electrive.net/2026/02/27/endlich-ueber-zwei-millionen-elektroautos-auf-deutschen-strassen/", licence: "Figures quoted with source"}
+  bwp: {name: "Bundesverband Wärmepumpe, heat pump sales", url: "https://www.solarserver.de/2026/01/27/bwp-waermepumpen-absatz-um-55-prozent-in-2025-gestiegen/", licence: "Figures quoted with source"}
+  bdew_heat: {name: "BDEW, heating structure of the housing stock 2025", url: "https://www.bdew.de/media/documents/Wohnungsbestand_Beheizungsstruktur_2025_online_o_dw_jaehrlich_CMi_19062026.pdf", licence: "Figures quoted with source"}
+  nep_industry: {name: "FfE for the TSOs, electricity demand of industry (NEP companion study, update 2026)", url: "https://www.netzentwicklungsplan.de/sites/default/files/2026-07/Abschlussbericht_Stromverbrauchsmodellierung_Industriesektor_Aktualisierung.pdf", licence: "Figures quoted with source"}
+
+# Capacity targets in law.
+targets:
+  - {technology: wind_onshore, year: 2024, gw: 69, source: eeg}
+  - {technology: wind_onshore, year: 2026, gw: 84, source: eeg}
+  - {technology: wind_onshore, year: 2028, gw: 99, source: eeg}
+  - {technology: wind_onshore, year: 2030, gw: 115, source: eeg}
+  - {technology: wind_onshore, year: 2035, gw: 157, source: eeg}
+  - {technology: wind_onshore, year: 2040, gw: 160, source: eeg}
+  - {technology: solar, year: 2024, gw: 88, source: eeg}
+  - {technology: solar, year: 2026, gw: 128, source: eeg}
+  - {technology: solar, year: 2028, gw: 172, source: eeg}
+  - {technology: solar, year: 2030, gw: 215, source: eeg}
+  - {technology: solar, year: 2035, gw: 309, source: eeg}
+  - {technology: solar, year: 2040, gw: 400, source: eeg}
+  - {technology: wind_offshore, year: 2030, gw: 30, source: windseeg}
+  - {technology: wind_offshore, year: 2035, gw: 40, source: windseeg}
+  - {technology: wind_offshore, year: 2045, gw: 70, source: windseeg}
+  - {technology: biomass, year: 2030, gw: 8.4, source: eeg}
+
+# Capacity scenarios and benchmarks (GW, and TWh where the study gives it).
+# technology "wind" = onshore + offshore; "renewables" = all renewables.
+scenarios:
+  # NEP 2025 approval, table on p. 5 and table 23 (generation). Onshore A 2037: the
+  # approval gives 126.6 / 140.5 GW (two variants); the lower value is used.
+  - {source: nep, scenario: "NEP A", year: 2037, technology: wind_onshore, gw: 126.6, twh: 329.2}
+  - {source: nep, scenario: "NEP B", year: 2037, technology: wind_onshore, gw: 158.2, twh: 411.3}
+  - {source: nep, scenario: "NEP C", year: 2037, technology: wind_onshore, gw: 158.2, twh: 411.3}
+  - {source: nep, scenario: "NEP A", year: 2045, technology: wind_onshore, gw: 143.5, twh: 387.5}
+  - {source: nep, scenario: "NEP B", year: 2045, technology: wind_onshore, gw: 160.0, twh: 432.0}
+  - {source: nep, scenario: "NEP C", year: 2045, technology: wind_onshore, gw: 176.0, twh: 475.2}
+  - {source: nep, scenario: "NEP A", year: 2037, technology: wind_offshore, gw: 50.0, twh: 165.0}
+  - {source: nep, scenario: "NEP B", year: 2037, technology: wind_offshore, gw: 56.0, twh: 184.8}
+  - {source: nep, scenario: "NEP C", year: 2037, technology: wind_offshore, gw: 56.0, twh: 184.8}
+  - {source: nep, scenario: "NEP A", year: 2045, technology: wind_offshore, gw: 60.0, twh: 204.0}
+  - {source: nep, scenario: "NEP B", year: 2045, technology: wind_offshore, gw: 70.0, twh: 238.0}
+  - {source: nep, scenario: "NEP C", year: 2045, technology: wind_offshore, gw: 70.0, twh: 238.0}
+  - {source: nep, scenario: "NEP A", year: 2037, technology: solar, gw: 270.0, twh: 256.5}
+  - {source: nep, scenario: "NEP B", year: 2037, technology: solar, gw: 345.4, twh: 328.1}
+  - {source: nep, scenario: "NEP C", year: 2037, technology: solar, gw: 379.9, twh: 360.9}
+  - {source: nep, scenario: "NEP A", year: 2045, technology: solar, gw: 315.0, twh: 299.3}
+  - {source: nep, scenario: "NEP B", year: 2045, technology: solar, gw: 400.0, twh: 380.0}
+  - {source: nep, scenario: "NEP C", year: 2045, technology: solar, gw: 440.0, twh: 418.0}
+  - {source: nep, scenario: "NEP A", year: 2037, technology: storage, gw: 87.8, twh: null, note: "small 46.7 + large 41.1 GW batteries"}
+  - {source: nep, scenario: "NEP B", year: 2037, technology: storage, gw: 127.1, twh: null, note: "small 59.5 + large 67.6 GW batteries"}
+  - {source: nep, scenario: "NEP C", year: 2037, technology: storage, gw: 159.4, twh: null, note: "small 65.3 + large 94.1 GW batteries"}
+  - {source: nep, scenario: "NEP A", year: 2045, technology: storage, gw: 100.8, twh: null, note: "small 59.7 + large 41.1 GW batteries"}
+  - {source: nep, scenario: "NEP B", year: 2045, technology: storage, gw: 141.3, twh: null, note: "small 73.7 + large 67.6 GW batteries"}
+  - {source: nep, scenario: "NEP C", year: 2045, technology: storage, gw: 175.0, twh: null, note: "small 80.9 + large 94.1 GW batteries"}
+  - {source: agora_knde, scenario: "Agora KNDE 2045", year: 2045, technology: solar, gw: 385, twh: null}
+  - {source: agora_knde, scenario: "Agora KNDE 2045", year: 2045, technology: wind_onshore, gw: 145, twh: null}
+  - {source: agora_knde, scenario: "Agora KNDE 2045", year: 2045, technology: wind_offshore, gw: 70, twh: null}
+  - {source: cat, scenario: "CAT 1.5 °C benchmark", year: 2030, technology: solar, gw: 250, twh: null}
+  - {source: cat, scenario: "CAT 1.5 °C benchmark", year: 2030, technology: wind, gw: 150, twh: null}
+  - {source: ca, scenario: "Climate Analytics 1.5 °C", year: 2030, technology: renewables, gw: 406, twh: null}
+  - {source: ca, scenario: "Climate Analytics 1.5 °C", year: 2050, technology: renewables, gw: 784, twh: null}
+
+# Shares of generation (IEA gives no Germany capacity figure in its open report).
+shares:
+  - {source: iea, scenario: "IEA main case", year: 2030, metric: "wind and solar share of generation", pct: 70, qualifier: about}
+  - {source: iea, scenario: "IEA main case", year: 2030, metric: "solar share of generation", pct: 30, qualifier: about}
+  - {source: eeg, scenario: "Target in law", year: 2030, metric: "renewable share of gross electricity demand", pct: 80, qualifier: "at least"}
+
+# Gross electricity demand (TWh): benchmarks.
+demand_total:
+  - {source: eeg_reason, scenario: "Government (EEG 2023 basis)", year: 2030, twh: 750}
+  - {source: monitoring, scenario: "Monitoring 2025, low", year: 2030, twh: 600}
+  - {source: monitoring, scenario: "Monitoring 2025, high", year: 2030, twh: 700}
+  - {source: agora_kns, scenario: "Agora KNS 2035", year: 2030, twh: 726}
+  - {source: nep, scenario: "NEP A", year: 2037, twh: 845.0}
+  - {source: nep, scenario: "NEP B", year: 2037, twh: 1027.4}
+  - {source: nep, scenario: "NEP C", year: 2037, twh: 1065.1}
+  - {source: nep, scenario: "NEP A", year: 2045, twh: 948.2}
+  - {source: nep, scenario: "NEP B", year: 2045, twh: 1181.9}
+  - {source: nep, scenario: "NEP C", year: 2045, twh: 1275.5}
+
+# History: net consumption by sector (AGEB table 14, TWh) and gross domestic consumption.
+history:
+  years: [2020, 2021, 2022, 2023, 2024]
+  source: ageb
+  sectors:
+    industry: [206.7, 214.4, 201.4, 185.8, 188.1]
+    households: [128.0, 139.3, 135.2, 131.4, 133.0]
+    commerce: [135.6, 128.0, 126.8, 119.9, 123.5]
+    transport: [11.5, 12.9, 14.1, 16.0, 17.0]
+    energy_sector: [10.6, 10.4, 10.4, 9.5, 9.4]
+  net_total: [492.4, 504.9, 487.8, 462.5, 471.0]
+  gross_total: [555.8, 568.5, 550.6, 520.5, 527.4]
+
+# Demand by sector in the NEP scenarios (table 14, TWh). Subsectors sum to their sector
+# except where marked; net_total is the published total and is checked.
+sector_scenarios:
+  source: nep
+  columns: ["NEP A 2037", "NEP B 2037", "NEP C 2037", "NEP A 2045", "NEP B 2045", "NEP C 2045"]
+  sectors:
+    households: [140.2, 145.8, 149.8, 156.0, 167.1, 171.2]
+    commerce: [185.6, 207.1, 229.1, 186.7, 209.7, 230.7]
+    industry: [256.0, 286.0, 295.1, 260.0, 317.0, 354.5]
+    transport: [116.1, 144.8, 154.8, 146.7, 182.3, 183.0]
+    electrolysis: [64.0, 134.4, 134.4, 97.9, 187.2, 224.0]
+    district_heat: [12.8, 38.6, 31.1, 21.5, 38.5, 31.7]
+  subsectors:
+    households/appliances: [83.0, 83.0, 83.0, 76.0, 76.0, 76.0]
+    households/heat_pumps: [44.2, 49.8, 53.8, 66.5, 78.4, 82.6]
+    households/direct_electric_heat: [13.0, 13.0, 13.0, 13.6, 12.7, 12.7]
+    commerce/data_centres: [78.4, 97.3, 116.2, 78.4, 97.3, 116.2]
+    commerce/appliances: [89.2, 89.2, 89.2, 86.0, 86.0, 86.0]
+    commerce/heat_pumps: [14.4, 17.3, 20.3, 20.3, 25.1, 27.2]
+    commerce/direct_electric_heat: [3.6, 3.3, 3.3, 1.9, 1.3, 1.3]
+    transport/cars_bev: [60.1, 80.2, 88.2, 75.0, 91.7, 92.2]
+    transport/cars_phev: [5.7, 2.5, 4.5, 1.8, 0.8, 1.0]
+    transport/light_trucks: [14.0, 20.7, 20.7, 17.4, 25.4, 25.4]
+    transport/heavy_trucks: [20.4, 25.5, 25.5, 35.5, 47.5, 47.5]
+    transport/rail_bus: [15.9, 15.9, 15.9, 16.9, 16.9, 16.9]
+    district_heat/large_heat_pumps: [7.8, 27.5, 20.0, 12.6, 30.4, 23.6]
+    district_heat/electric_boilers: [5.0, 11.1, 11.1, 8.9, 8.1, 8.1]
+  net_total: [774.8, 956.7, 994.2, 868.7, 1101.8, 1195.1]
+  gross_total: [845.0, 1027.4, 1065.1, 948.2, 1181.9, 1275.5]
+  drivers:  # NEP table p. 5 (reference 2024 first)
+    columns: ["2024", "NEP A 2037", "NEP B 2037", "NEP C 2037", "NEP A 2045", "NEP B 2045", "NEP C 2045"]
+    ev_million: [2.4, 27.8, 33.6, 37.8, 36.8, 44.5, 44.9]
+    heat_pumps_million: [2.0, 7.7, 8.7, 9.5, 11.3, 13.3, 14.0]
+    electrolysis_gw: [0.2, 20.0, 42.0, 42.0, 31.6, 58.5, 70.0]
+    power_to_heat_gw: [0.8, 9.5, 25.3, 22.2, 16.4, 26.1, 23.3]
+
+# Electricity by use in 2024 (AGEB application balance, PJ; converted to TWh on build).
+by_use_2024_pj:
+  source: ageb_use
+  industry: {process_heat: 110.6, space_heat_hot_water: 3.6, cooling: 49.7, mechanical: 447.0, ict: 26.7, lighting: 32.1}
+  commerce: {process_heat: 27.2, space_heat_hot_water: 36.6, cooling: 43.4, mechanical: 42.7, ict: 159.3, lighting: 150.1}
+  households: {process_heat: 145.5, space_heat_hot_water: 82.3, cooling: 112.7, mechanical: 17.1, ict: 80.7, lighting: 37.8}
+
+# Adoption indicators.
+adoption:
+  - {indicator: bev_stock, unit: cars, source: kba, values: {2017: 34022, 2020: 136617, 2021: 309083, 2022: 618460, 2023: 1013009, 2024: 1408681, 2025: 1651643, 2026: 2034260}, note: "1 January of each year"}
+  - {indicator: heat_pump_sales, unit: units, source: bwp, values: {2022: 236000, 2023: 356000, 2024: 193000, 2025: 299000}, note: "heating heat pumps sold per year"}
+  - {indicator: heat_pump_stock, unit: units, source: bwp, values: {2025: 1900000}, note: "in operation, end of year (about)"}
+  - {indicator: heating_share_2025, unit: "% of dwellings", source: bdew_heat, values: {gas: 56.1, oil: 17.2, district_heat: 15.5, heat_pump_solar: 4.5, wood: 4.1, electric: 2.5}}
+
+goals:
+  - {indicator: bev_stock, year: 2030, value: 15000000, text: "15 million fully electric cars by 2030 (coalition agreement 2021)", source: "https://www.bundesregierung.de/breg-de/aktuelles/koalitionsvertrag-2021-1990800"}
+  - {indicator: heat_pump_sales, year: 2024, value: 500000, text: "500,000 heat pumps a year from 2024 (government goal)", source: "https://www.netzentwicklungsplan.de/sites/default/files/2025-04/Genehmigung%20Szenariorahmen%202025_0.pdf"}
+
+industry_notes:
+  - {text: "Industry used about 15 % less electricity in 2023 than in 2019 (crisis and energy prices).", source: nep_industry}
+  - {text: "Chemicals (−18 %) and metal production (−22 %) fell most from 2019 to 2023; they are also the most electricity-intensive branches. Paper (−14 %) and cars (−14 %) followed.", source: nep_industry}
+  - {text: "Scenario A assumes industry switches more to hydrogen and CCS; B and C assume more direct electrification (electric process heat, heat pumps). Steel and base chemicals use hydrogen in all scenarios.", source: nep}

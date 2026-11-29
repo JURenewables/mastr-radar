@@ -32,18 +32,6 @@ export default async function SolarPage() {
         <section className="py-10 sm:py-14">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Germany · Solar</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Germany&rsquo;s solar &amp; auctions</h1>
-          <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-            Ground-mounted solar is Germany&rsquo;s cheapest new power. Who wins the solar
-            auctions, at what price, where the parks go, how big parks are split into capped bids,
-            and how fast batteries join them.
-          </p>
-          <p className="mt-3 max-w-2xl text-sm text-ink-muted">
-            Everything on this page covers Germany only. For the same companies worldwide (size,
-            debt, markets abroad, generation mix), see{" "}
-            <a href="/players" className="text-accent underline underline-offset-2">Players worldwide</a>. What solar
-            projects cost to build and run:{" "}
-            <a href="/costs/solar" className="text-accent underline underline-offset-2">Solar costs</a>.
-          </p>
         </section>
         <Monitor asOf={data.manifest.as_of} part="solar" />
         <p className="pb-10 text-xs text-ink-muted">

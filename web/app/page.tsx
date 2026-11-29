@@ -1,7 +1,10 @@
 import Link from "next/link";
 
+import { AskBox } from "@/components/home/AskBox";
 import { Header } from "@/components/layout/Header";
 import { loadExplorerData } from "@/lib/data";
+import { loadFindings } from "@/lib/findings";
+import { PLAIN_TEXT } from "@/lib/plainIntro";
 import { formatDate, formatPower } from "@/lib/format";
 import { BRAND, NAV } from "@/lib/nav";
 import { SITE_URL } from "@/lib/site";
@@ -24,7 +27,7 @@ const CHAIN = [
 ];
 
 export default async function Home() {
-  const data = await loadExplorerData();
+  const [data, findings] = await Promise.all([loadExplorerData(), loadFindings()]);
   const asOf = data.ok ? formatDate(data.manifest.as_of) : undefined;
   const year = data.ok ? data.manifest.as_of.slice(0, 4) : "";
   const kpis = data.ok ? data.kpis : [];
@@ -39,62 +42,74 @@ export default async function Home() {
     <>
       <Header asOf={asOf} wide />
       <main className="w-full">
-        {/* Hero */}
+        {/* Hero: ask, then the findings */}
         <section className="brand-hero text-brand-ink">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-14 pt-12 sm:pb-20 sm:pt-16 lg:grid-cols-[1.25fr_1fr] lg:items-center">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-muted">
-                <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden />
-                Updated daily · free · open data · AI-ready
-              </p>
-              <h1 className="mt-5 text-[2.5rem] leading-[1.02] sm:text-6xl lg:text-[4.2rem]">
-                Germany&rsquo;s energy transition, <span className="text-lime">mapped and measured.</span>
-              </h1>
-              <p className="mt-5 max-w-xl text-lg text-brand-muted">{BRAND.description}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/monitor" className="rounded-full bg-lime px-5 py-3 text-sm font-bold text-brand-deep transition-transform hover:-translate-y-0.5">
-                  Open the monitor →
-                </Link>
-                <Link href="/explore" className="rounded-full border border-white/25 px-5 py-3 text-sm font-bold text-brand-ink hover:bg-white/10">
-                  Explore 9.6 M units
-                </Link>
-                <Link href="/connect" className="rounded-full border border-white/25 px-5 py-3 text-sm font-bold text-brand-ink hover:bg-white/10">
-                  Ask with your AI
-                </Link>
+          <div className="mx-auto max-w-6xl px-5 pb-12 pt-10 sm:pb-16 sm:pt-14">
+            <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-end">
+              <div>
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-muted">
+                  <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden />
+                  Updated daily · free · open data · AI-ready
+                </p>
+                <h1 className="mt-5 text-[2.4rem] leading-[1.02] sm:text-6xl">
+                  Germany&rsquo;s energy transition, <span className="text-lime">mapped and measured.</span>
+                </h1>
+                <p className="mt-4 max-w-xl text-base text-brand-muted sm:text-lg">{BRAND.description}</p>
+                <p className="mt-3 max-w-xl text-sm text-brand-muted"><span className="font-semibold text-lime">In plain words: </span>{PLAIN_TEXT["/"]}</p>
               </div>
+              <AskBox />
             </div>
 
-            {data.ok && (
-              <div className="rounded-[24px] border border-white/15 bg-white/[0.06] p-6 backdrop-blur-sm">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-muted">Renewables in operation</p>
-                <p className="figures mt-1 text-5xl font-extrabold tracking-[-0.03em]">{formatPower(total)}</p>
-                <p className="figures mt-1 text-sm text-brand-muted">
-                  <span className="font-semibold text-lime">+{formatPower(ytd)}</span> added in {year} so far · plus {formatPower(storage)} batteries and storage
-                </p>
-                <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-white/10" role="img" aria-label="Capacity mix by technology">
+            <div className="mt-10 flex items-end justify-between gap-4">
+              <h2 className="text-xl tracking-[-0.02em] sm:text-2xl">What the data shows{asOf ? <span className="ml-2 text-sm font-semibold text-brand-muted">as of {asOf}</span> : null}</h2>
+              <Link href="/monitor" className="hidden text-sm font-semibold text-lime underline underline-offset-4 sm:inline">All analyses →</Link>
+            </div>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {findings.map((f) => (
+                <li key={f.href}>
+                  <Link href={f.href} className="group flex h-full flex-col rounded-[20px] border border-white/12 bg-white/[0.06] p-5 transition-colors hover:border-white/30 hover:bg-white/[0.1]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-lime">{f.area}</p>
+                    <p className="figures mt-2 text-3xl font-extrabold tracking-[-0.03em]">{f.stat}</p>
+                    <p className="text-xs text-brand-muted">{f.statLabel}</p>
+                    <p className="mt-3 flex-1 text-sm leading-snug">{f.title}</p>
+                    <p className="mt-3 text-xs font-semibold text-brand-muted group-hover:text-brand-ink">See the analysis <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span></p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Germany today */}
+        {data.ok && (
+          <section className="border-b border-rule bg-surface">
+            <div className="mx-auto grid max-w-6xl gap-6 px-5 py-8 md:grid-cols-[auto_1fr] md:items-center">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Renewables in operation</p>
+                <p className="figures text-5xl font-extrabold tracking-[-0.03em]">{formatPower(total)}</p>
+                <p className="figures text-sm text-ink-muted"><span className="font-semibold text-accent">+{formatPower(ytd)}</span> in {year} so far · {formatPower(storage)} storage · {units.toLocaleString("en-GB")} units</p>
+              </div>
+              <div>
+                <div className="flex h-3 overflow-hidden rounded-full bg-rule" role="img" aria-label="Capacity mix by technology">
                   {MIX.map((m) => {
                     const v = get(m.tech)?.installed_capacity_kw ?? 0;
                     return <span key={m.tech} style={{ width: `${(v / total) * 100}%`, background: m.color }} />;
                   })}
                 </div>
-                <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                   {MIX.map((m) => (
-                    <li key={m.tech} className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 text-brand-muted">
-                        <span className="h-2.5 w-2.5 rounded-sm" style={{ background: m.color }} aria-hidden />
-                        {m.label}
-                      </span>
+                    <li key={m.tech} className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-sm" style={{ background: m.color }} aria-hidden />
+                      <span className="text-ink-muted">{m.label}</span>
                       <span className="figures font-semibold">{formatPower(get(m.tech)?.installed_capacity_kw ?? 0)}</span>
                     </li>
                   ))}
                 </ul>
-                <p className="figures mt-5 border-t border-white/10 pt-4 text-xs text-brand-muted">
-                  {units.toLocaleString("en-GB")} units in the register · gross capacity · as of {asOf}. Recent months are incomplete (late registrations).
-                </p>
+                <p className="mt-2 text-xs text-ink-muted">Gross capacity, as of {asOf}. Recent months are incomplete (late registrations). <Link href="/explore" className="underline">Explore all units →</Link></p>
               </div>
-            )}
-          </div>
-        </section>
+            </div>
+          </section>
+        )}
 
         {/* Index */}
         <section className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
