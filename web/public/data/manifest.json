@@ -123,16 +123,6 @@
       "bytes": 145485
     },
     {
-      "name": "grid/redispatch.json",
-      "rows": 71,
-      "bytes": 16025
-    },
-    {
-      "name": "grid/flows.json",
-      "rows": 15,
-      "bytes": 2570
-    },
-    {
       "name": "grid/grid.json",
       "rows": 401,
       "bytes": 35001
@@ -141,6 +131,16 @@
       "name": "snapshots.json",
       "rows": 4,
       "bytes": 1195
+    },
+    {
+      "name": "grid/redispatch.json",
+      "rows": 71,
+      "bytes": 16026
+    },
+    {
+      "name": "grid/flows.json",
+      "rows": 15,
+      "bytes": 2570
     },
     {
       "name": "auctions/players.json",
