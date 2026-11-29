@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Costs } from "@/components/costs/Costs";
 import { Profit } from "@/components/costs/Profit";
 import { Header } from "@/components/layout/Header";
+import { Fold, MoreAnalyses } from "@/components/monitor/ui";
 import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
@@ -27,7 +28,14 @@ export default async function CostsPage() {
             <Link href="/costs/solar" className="rounded-full border border-rule px-4 py-1.5 hover:text-ink">Solar PV</Link>
           </nav>
         </section>
+        <Fold mode="main" ids={["opex", "compare", "trend", "sensitivity", "method"]}>
         <Costs tech="wind_onshore" version={data.ok ? data.manifest.as_of : "0"} extra={<Profit tech="wind" version={data.ok ? data.manifest.as_of : "0"} />} />
+        </Fold>
+        <MoreAnalyses ids={["opex", "compare", "trend", "sensitivity", "method"]} titles={["What it costs to run", "Sources compared", "Turbine price trend", "What moves the return", "Sources and method"]}>
+          <Fold mode="more" ids={["opex", "compare", "trend", "sensitivity", "method"]}>
+        <Costs tech="wind_onshore" version={data.ok ? data.manifest.as_of : "0"} extra={<Profit tech="wind" version={data.ok ? data.manifest.as_of : "0"} />} />
+          </Fold>
+        </MoreAnalyses>
       </main>
     </>
   );

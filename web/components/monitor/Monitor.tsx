@@ -15,17 +15,15 @@ import {
 import { SOLAR_SECTIONS, SolarStory } from "./SolarStory";
 import { WIND_SECTIONS, WindStory } from "./WindStory";
 import { StorageColocation } from "./Storage";
-import { Loading, Section } from "./ui";
+import { Loading, MoreAnalyses, Section } from "./ui";
 
 export const ENERGY_SECTIONS = [
   ["light-up", "Germany lights up"],
-  ["day", "24 hours"],
-  ["targets", "Race to 2030"],
   ["this-year", "This year"],
-  ["storage", "Storage"],
-  ["colocation", "Co-location"],
+  ["targets", "Race to 2030"],
   ["where", "Where"],
-  ["pipeline", "Next wave"],
+  ["storage", "Storage"],
+  ["more", "More"],
 ] as const;
 
 
@@ -81,14 +79,13 @@ export function Monitor({ asOf, part = "energy" }: { asOf: string; part?: "energ
           </Section>
 
           <Section
-            id="day"
-            eyebrow="Any day of the last 12 months"
-            title="Germany in 24 hours"
-            subtitle="Pick a day and press play: how solar, wind and every other source met demand, quarter hour by quarter hour, and where the sun and wind were working."
-            note="Generation and demand: Bundesnetzagentur | SMARD.de. Weather: Deutscher Wetterdienst. District maps are estimates."
+            id="this-year"
+            eyebrow={`${y} so far`}
+            title={s ? `${y} so far: ${mw(s.ytd_cumulative_mw.solar[String(y)].at(-1) ?? 0)} of solar, ${mw(s.ytd_cumulative_mw.wind_onshore[String(y)].at(-1) ?? 0)} of onshore wind and ${mw(s.ytd_cumulative_mw.storage[String(y)].at(-1) ?? 0)} of storage went online` : `${y} so far`}
+            subtitle="Capacity added since January, month by month, compared with the three years before. Switch technologies."
             asOf={date}
           >
-            {data ? <Day24 data={data} asOf={asOf} /> : <Loading height={520} />}
+            {data ? <YearRace data={data} /> : <Loading />}
           </Section>
 
           <Section
@@ -107,13 +104,14 @@ export function Monitor({ asOf, part = "energy" }: { asOf: string; part?: "energ
           </Section>
 
           <Section
-            id="this-year"
-            eyebrow={`${y} so far`}
-            title={s ? `${y} so far: ${mw(s.ytd_cumulative_mw.solar[String(y)].at(-1) ?? 0)} of solar, ${mw(s.ytd_cumulative_mw.wind_onshore[String(y)].at(-1) ?? 0)} of onshore wind and ${mw(s.ytd_cumulative_mw.storage[String(y)].at(-1) ?? 0)} of storage went online` : `${y} so far`}
-            subtitle="Capacity added since January, month by month, compared with the three years before. Switch technologies."
+            id="where"
+            eyebrow="Regions"
+            title={topState && topWind ? `${topWind.name} leads in wind per km², ${topState.name} in solar` : "Where it is built"}
+            subtitle="Capacity in operation per km² of land, per resident (watts), or in total, by state. Offshore wind is not part of any state."
+            note="Population and areas: © GeoBasis-DE / BKG (2026), Statistische Ämter des Bundes und der Länder."
             asOf={date}
           >
-            {data ? <YearRace data={data} /> : <Loading />}
+            {data ? <StatesRank data={data} /> : <Loading />}
           </Section>
 
           <Section
@@ -131,19 +129,18 @@ export function Monitor({ asOf, part = "energy" }: { asOf: string; part?: "energ
             {data ? <StorageBoom data={data} /> : <Loading />}
           </Section>
 
-          {data && <StorageColocation data={data} date={date} />}
-
+          <MoreAnalyses ids={["day", "colocation", "pipeline"]} titles={["Germany in 24 hours", "Batteries next to wind and solar", "The planned pipeline"]}>
           <Section
-            id="where"
-            eyebrow="Regions"
-            title={topState && topWind ? `${topWind.name} leads in wind per km², ${topState.name} in solar` : "Where it is built"}
-            subtitle="Capacity in operation per km² of land, per resident (watts), or in total, by state. Offshore wind is not part of any state."
-            note="Population and areas: © GeoBasis-DE / BKG (2026), Statistische Ämter des Bundes und der Länder."
+            id="day"
+            eyebrow="Any day of the last 12 months"
+            title="Germany in 24 hours"
+            subtitle="Pick a day and press play: how solar, wind and every other source met demand, quarter hour by quarter hour, and where the sun and wind were working."
+            note="Generation and demand: Bundesnetzagentur | SMARD.de. Weather: Deutscher Wetterdienst. District maps are estimates."
             asOf={date}
           >
-            {data ? <StatesRank data={data} /> : <Loading />}
+            {data ? <Day24 data={data} asOf={asOf} /> : <Loading height={520} />}
           </Section>
-
+          {data && <StorageColocation data={data} date={date} />}
           <Section
             id="pipeline"
             eyebrow="Pipeline"
@@ -153,6 +150,20 @@ export function Monitor({ asOf, part = "energy" }: { asOf: string; part?: "energ
           >
             {data ? <PipelineMap data={data} /> : <Loading height={420} />}
           </Section>
+          </MoreAnalyses>
+
+          
+
+          
+
+          
+
+          
+
+
+          
+
+          
         </>
       )}
       {part === "wind" && <WindStory data={data} asOf={asOf} date={date} />}

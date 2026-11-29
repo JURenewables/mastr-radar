@@ -7,7 +7,7 @@ import * as Plot from "@observablehq/plot";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { PlotFigure } from "@/components/explorer/PlotFigure";
-import { Loading, Section, Stat } from "@/components/monitor/ui";
+import { Loading, Section, Stat, useFoldVisible } from "@/components/monitor/ui";
 import { cssVar } from "@/lib/theme";
 
 type SourceId = "windguard" | "ise" | "dea" | "irena";
@@ -600,6 +600,8 @@ function Solar({ d, extra }: { d: CostsFile; extra?: ReactNode }) {
 }
 
 function Method({ d, ids }: { d: CostsFile; ids: SourceId[] }) {
+  const visible = useFoldVisible("method");
+  if (!visible) return null;
   return (
     <section id="method" className="border-t border-rule py-12">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Sources and method</p>

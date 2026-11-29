@@ -374,6 +374,11 @@ Contract v1.16 (approved 29 Nov 2026).
   and date, tool output is data), daily budget (`ASK_DAILY_LIMIT`), paused
   tool loops continued, "report a wrong answer" link. New MCP tools
   `energy_outlook` and `data_centres`.
+- [x] **WP118. Digestible pages.** Takeaways and caveats folded, subtitles
+  clamped, intros replaced by "In plain words"; about 100 sections → 55
+  visible, the rest in one "More analyses" block per page (opens on deep
+  links). Duplicates removed (wind-and-solar players and players in trouble
+  only on Wind; old turbines only on Repowering).
 
 ---
 

@@ -1,6 +1,23 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+/** Fold switch: in "main" the listed section ids are hidden; in "more" only they show.
+ * Lets a page move sections into MoreAnalyses without rewriting its components. */
+const FoldContext = createContext<{ mode: "main" | "more"; ids: string[] } | null>(null);
+export function Fold({ mode, ids, children }: { mode: "main" | "more"; ids: string[]; children: ReactNode }) {
+  return <FoldContext.Provider value={{ mode, ids }}>{children}</FoldContext.Provider>;
+}
+/** True when the section with this id should render under the current Fold. */
+export function useFoldVisible(id: string): boolean {
+  const f = useContext(FoldContext);
+  if (!f) return true;
+  return f.mode === "main" ? !f.ids.includes(id) : f.ids.includes(id);
+}
+/** Wrapper for custom (non-Section) blocks that should follow the Fold too. */
+export function FoldGate({ id, children }: { id: string; children: ReactNode }) {
+  return useFoldVisible(id) ? <>{children}</> : null;
+}
 
 /** One monitor section: eyebrow, finding as headline, subtitle, content, source. */
 export function Section({
@@ -27,6 +44,8 @@ export function Section({
   caveats?: ReactNode[];
   children: ReactNode;
 }) {
+  const visible = useFoldVisible(id);
+  if (!visible) return null;
   return (
     <section id={id} className="scroll-mt-28 border-t border-rule py-12 sm:py-16">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
@@ -161,5 +180,36 @@ export function Chapter({ id, n, title, children }: { id: string; n: number; tit
       <h2 className="mt-2 max-w-3xl text-4xl leading-[1.02] sm:text-6xl">{title}</h2>
       <Clamp className="mt-4 max-w-2xl text-lg text-ink-muted">{children}</Clamp>
     </div>
+  );
+}
+
+/** Deeper analyses folded into one block at the end of a page. Charts mount only
+ * when opened; a link to one of `ids` (#hash) opens the block and scrolls there. */
+export function MoreAnalyses({ ids, titles, children }: { ids: string[]; titles: string[]; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      const h = window.location.hash.slice(1);
+      if (h && ids.includes(h)) {
+        setOpen(true);
+        setTimeout(() => document.getElementById(h)?.scrollIntoView({ behavior: "smooth" }), 400);
+      }
+    };
+    check();
+    window.addEventListener("hashchange", check);
+    return () => window.removeEventListener("hashchange", check);
+  }, [ids]);
+  return (
+    <section id="more" className="scroll-mt-28 border-t-4 border-ink py-10">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-start justify-between gap-4 text-left">
+        <span>
+          <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-accent">More analyses</span>
+          <span className="mt-2 block text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">{titles.length} deeper looks</span>
+          <span className="mt-1 block text-sm text-ink-muted">{titles.join(" · ")}</span>
+        </span>
+        <span aria-hidden className={`mt-8 shrink-0 rounded-full border border-rule px-3 py-1 text-sm font-semibold ${open ? "bg-surface" : ""}`}>{open ? "Close" : "Open"}</span>
+      </button>
+      {open && <div className="mt-4">{children}</div>}
+    </section>
   );
 }
