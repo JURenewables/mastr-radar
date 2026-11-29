@@ -1,31 +1,31 @@
 {
-  "contract_version": "1.12",
-  "as_of": "2026-11-25",
-  "generated_at": "2026-11-26T01:07:40+00:00",
+  "contract_version": "1.15",
+  "as_of": "2026-11-28",
+  "generated_at": "2026-11-28T14:23:52+00:00",
   "pipeline_version": "0.1.0",
   "incomplete_after": {
-    "biomass": "2026-07-03",
-    "hydro": "2026-09-26",
-    "solar": "2026-09-23",
-    "storage": "2026-09-14",
-    "wind_offshore": "2026-11-10",
-    "wind_onshore": "2026-10-31"
+    "biomass": "2026-07-06",
+    "hydro": "2026-09-29",
+    "solar": "2026-09-26",
+    "storage": "2026-09-17",
+    "wind_offshore": "2026-11-13",
+    "wind_onshore": "2026-11-03"
   },
   "files": [
     {
       "name": "kpis.json",
       "rows": 6,
-      "bytes": 1144
+      "bytes": 1143
     },
     {
       "name": "units.parquet",
-      "rows": 157433,
-      "bytes": 7896691
+      "rows": 157556,
+      "bytes": 7901023
     },
     {
       "name": "summary.parquet",
-      "rows": 453338,
-      "bytes": 2620408
+      "rows": 453602,
+      "bytes": 2623232
     },
     {
       "name": "boundaries/states.geojson",
@@ -40,37 +40,37 @@
     {
       "name": "monitor/buildout.json",
       "rows": 37,
-      "bytes": 181259
+      "bytes": 181261
     },
     {
       "name": "monitor/points.json",
-      "rows": 37701,
-      "bytes": 720774
+      "rows": 37735,
+      "bytes": 721231
     },
     {
       "name": "monitor/stats.json",
       "rows": 13,
-      "bytes": 21304
+      "bytes": 21302
     },
     {
       "name": "auctions/onshore.json",
       "rows": 34,
-      "bytes": 321191
+      "bytes": 321248
     },
     {
       "name": "auctions/awards.json",
       "rows": 5218,
-      "bytes": 3256718
+      "bytes": 3256955
     },
     {
       "name": "auctions/solar.json",
       "rows": 40,
-      "bytes": 150566
+      "bytes": 150882
     },
     {
       "name": "auctions/solar_awards.json",
       "rows": 2874,
-      "bytes": 1758861
+      "bytes": 1758977
     },
     {
       "name": "auctions/company_facts.json",
@@ -80,7 +80,7 @@
     {
       "name": "auctions/market_risk.json",
       "rows": 51,
-      "bytes": 15387
+      "bytes": 15388
     },
     {
       "name": "costs/costs.json",
@@ -89,48 +89,23 @@
     },
     {
       "name": "costs/profitability.json",
-      "rows": 7672,
-      "bytes": 1139688
+      "rows": 7671,
+      "bytes": 1139604
     },
     {
       "name": "auctions/runup.json",
       "rows": 34,
-      "bytes": 94260
+      "bytes": 94197
     },
     {
       "name": "outlook/outlook.json",
       "rows": 309,
-      "bytes": 224289
-    },
-    {
-      "name": "grid/redispatch.json",
-      "rows": 71,
-      "bytes": 16024
-    },
-    {
-      "name": "grid/flows.json",
-      "rows": 15,
-      "bytes": 2568
-    },
-    {
-      "name": "grid/grid.json",
-      "rows": 401,
-      "bytes": 34807
+      "bytes": 224415
     },
     {
       "name": "auctions/colocation.json",
-      "rows": 564,
-      "bytes": 234153
-    },
-    {
-      "name": "hubs/hubs.json",
-      "rows": 347,
-      "bytes": 185640
-    },
-    {
-      "name": "hubs/siting.json",
-      "rows": 401,
-      "bytes": 145488
+      "rows": 568,
+      "bytes": 235922
     },
     {
       "name": "hubs/infrastructure.json",
@@ -138,14 +113,44 @@
       "bytes": 704168
     },
     {
+      "name": "hubs/hubs.json",
+      "rows": 355,
+      "bytes": 189433
+    },
+    {
+      "name": "hubs/siting.json",
+      "rows": 401,
+      "bytes": 145485
+    },
+    {
+      "name": "grid/redispatch.json",
+      "rows": 71,
+      "bytes": 16025
+    },
+    {
+      "name": "grid/flows.json",
+      "rows": 15,
+      "bytes": 2570
+    },
+    {
+      "name": "grid/grid.json",
+      "rows": 401,
+      "bytes": 34936
+    },
+    {
+      "name": "snapshots.json",
+      "rows": 3,
+      "bytes": 932
+    },
+    {
       "name": "auctions/players.json",
       "rows": 18,
-      "bytes": 55628
+      "bytes": 55630
     },
     {
       "name": "dictionary.json",
       "rows": 28,
-      "bytes": 36365
+      "bytes": 36333
     }
   ]
 }
