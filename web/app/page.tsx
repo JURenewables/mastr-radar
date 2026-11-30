@@ -5,16 +5,8 @@ import { HeroScene, TileIcon } from "@/components/home/Illustrations";
 import { Header } from "@/components/layout/Header";
 import { VideoCard } from "@/components/ui/VideoCard";
 import { loadExplorerData } from "@/lib/data";
-import { loadFindings } from "@/lib/findings";
-import { formatDate, formatPower } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 
-const MIX: { tech: string; label: string; color: string }[] = [
-  { tech: "solar", label: "Solar", color: "var(--tech-solar)" },
-  { tech: "wind_onshore", label: "Onshore wind", color: "var(--tech-wind-onshore)" },
-  { tech: "wind_offshore", label: "Offshore wind", color: "var(--tech-wind-offshore)" },
-  { tech: "biomass", label: "Biomass", color: "var(--tech-biomass)" },
-  { tech: "hydro", label: "Hydro", color: "var(--tech-hydro)" },
-];
 
 const SOURCES = ["Marktstammdatenregister", "BNetzA auctions", "SMARD", "Deutscher Wetterdienst", "ENTSO-E", "Netztransparenz", "OpenStreetMap", "BKG"];
 
@@ -34,18 +26,9 @@ const TILES: { href: string; icon: string; title: string; text: string; tint: st
   { href: "/connect", icon: "ai", title: "Your AI", text: "Plug in via MCP", tint: "var(--lime)" },
 ];
 
-const PICK = ["/wind#price", "/outlook#buildout", "/costs/wind#profit"];
-
 export default async function Home() {
-  const [data, allFindings] = await Promise.all([loadExplorerData(), loadFindings()]);
-  const findings = PICK.map((h) => allFindings.find((f) => f.href === h)).filter((f) => f !== undefined);
+  const data = await loadExplorerData();
   const asOf = data.ok ? formatDate(data.manifest.as_of) : undefined;
-  const year = data.ok ? data.manifest.as_of.slice(0, 4) : "";
-  const kpis = data.ok ? data.kpis : [];
-  const get = (t: string) => kpis.find((k) => k.technology === t);
-  const gen = kpis.filter((k) => k.technology !== "storage");
-  const total = gen.reduce((s, k) => s + k.installed_capacity_kw, 0);
-  const ytd = gen.reduce((s, k) => s + k.added_capacity_kw_ytd, 0);
 
   return (
     <>
@@ -85,34 +68,6 @@ export default async function Home() {
               </li>
             ))}
           </ul>
-        </section>
-
-        {/* Three numbers */}
-        <section className="border-y border-rule bg-surface">
-          <div className="mx-auto max-w-6xl px-5 py-10">
-            <h2 className="text-2xl sm:text-3xl">Three numbers{asOf ? <span className="ml-2 text-sm font-semibold text-ink-muted">as of {asOf}</span> : null}</h2>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-3">
-              {data.ok && (
-                <li className="rounded-[20px] bg-paper p-5">
-                  <p className="figures text-4xl font-extrabold tracking-[-0.03em]">{formatPower(total)}</p>
-                  <p className="text-sm text-ink-muted">renewables running, <span className="font-semibold text-accent">+{formatPower(ytd)}</span> in {year}</p>
-                  <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-rule" role="img" aria-label="Capacity mix by technology">
-                    {MIX.map((m) => <span key={m.tech} style={{ width: `${((get(m.tech)?.installed_capacity_kw ?? 0) / total) * 100}%`, background: m.color }} />)}
-                  </div>
-                  <p className="mt-2 text-xs text-ink-muted">{MIX.slice(0, 3).map((m) => `${m.label} ${formatPower(get(m.tech)?.installed_capacity_kw ?? 0)}`).join(" · ")}</p>
-                </li>
-              )}
-              {findings.slice(0, data.ok ? 2 : 3).map((f) => (
-                <li key={f.href}>
-                  <Link href={f.href} className="group block h-full rounded-[20px] bg-paper p-5">
-                    <p className="figures text-4xl font-extrabold tracking-[-0.03em]">{f.stat}</p>
-                    <p className="text-sm text-ink-muted">{f.statLabel}</p>
-                    <p className="mt-3 text-xs font-semibold text-accent">{f.area} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span></p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
         </section>
 
         {/* Videos */}
