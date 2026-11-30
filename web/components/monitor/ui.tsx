@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
+import { IconBlob, iconFor, tintFor } from "@/components/home/Illustrations";
+
 /** Fold switch: in "main" the listed section ids are hidden; in "more" only they show.
  * Lets a page move sections into MoreAnalyses without rewriting its components. */
 const FoldContext = createContext<{ mode: "main" | "more"; ids: string[] } | null>(null);
@@ -46,11 +48,19 @@ export function Section({
 }) {
   const visible = useFoldVisible(id);
   if (!visible) return null;
+  const icon = iconFor(eyebrow, id);
   return (
-    <section id={id} className="scroll-mt-28 border-t border-rule py-12 sm:py-16">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
-      <h2 className="mt-3 max-w-3xl text-3xl leading-[1.08] sm:text-[2.6rem]">{title}</h2>
-      {subtitle && <Clamp className="mt-3 max-w-2xl text-ink-muted">{subtitle}</Clamp>}
+    <section
+      id={id}
+      className="tinted scroll-mt-28 my-6 rounded-[28px] px-4 py-8 sm:my-8 sm:px-10 sm:py-12"
+      style={{ ["--tint" as string]: tintFor(icon) }}
+    >
+      <div className="flex items-center gap-3">
+        <IconBlob name={icon} size="sm" />
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
+      </div>
+      <h2 className="mt-4 max-w-3xl text-3xl leading-[1.08] sm:text-[2.6rem]">{title}</h2>
+      {subtitle && <Explain className="mt-3 max-w-2xl">{subtitle}</Explain>}
       <div className="mt-7">{children}</div>
       <Takeaways points={takeaways} caveats={caveats} />
       <p className="mt-5 text-xs text-ink-muted">
@@ -102,7 +112,7 @@ export function Segmented<T extends string>({
 /** Big-number tile. */
 export function Stat({ label, value, sub, swatch }: { label: string; value: string; sub?: string; swatch?: string }) {
   return (
-    <div className="rounded-[20px] bg-surface p-5">
+    <div className="rounded-[20px] bg-paper p-5 shadow-[0_1px_0_var(--rule)]">
       <p className="flex items-center gap-2 text-sm text-ink-muted">
         {swatch && <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: swatch }} />}
         {label}
@@ -134,6 +144,20 @@ export function Clamp({ children, className = "", lines = 2 }: { children: React
         {open ? "less" : "more"}
       </button>
     </div>
+  );
+}
+
+/** Background text, folded: one tap shows it. Keeps pages visual first. */
+export function Explain({ children, className = "", label = "What am I looking at?" }: { children: ReactNode; className?: string; label?: string }) {
+  return (
+    <details className={`group ${className}`}>
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-ink/[0.06] px-3 py-1 text-xs font-semibold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">i</span>
+        {label}
+        <span aria-hidden className="transition-transform group-open:rotate-180">⌄</span>
+      </summary>
+      <div className="mt-2 text-ink-muted">{children}</div>
+    </details>
   );
 }
 
@@ -175,10 +199,15 @@ export function Takeaways({ points, caveats = [] }: { points: ReactNode[]; cavea
 /** Chapter opener in a storyline page. */
 export function Chapter({ id, n, title, children }: { id: string; n: number; title: string; children: ReactNode }) {
   return (
-    <div id={id} className="scroll-mt-28 border-t-4 border-ink pt-10 pb-2 sm:pt-14">
-      <p className="figures text-sm font-bold text-accent">Chapter {n}</p>
-      <h2 className="mt-2 max-w-3xl text-4xl leading-[1.02] sm:text-6xl">{title}</h2>
-      <Clamp className="mt-4 max-w-2xl text-lg text-ink-muted">{children}</Clamp>
+    <div id={id} className="brand-hero scroll-mt-28 mt-10 rounded-[28px] p-6 text-brand-ink sm:p-10">
+      <div className="flex items-center gap-4">
+        <span className="rounded-[26px] bg-white p-1"><IconBlob name={iconFor(title, id)} size="lg" /></span>
+        <div>
+          <p className="figures text-sm font-bold text-lime">Chapter {n}</p>
+          <h2 className="mt-1 max-w-3xl text-3xl leading-[1.02] sm:text-5xl">{title}</h2>
+        </div>
+      </div>
+      <Explain className="chapter-explain mt-4 max-w-2xl text-lg">{children}</Explain>
     </div>
   );
 }
