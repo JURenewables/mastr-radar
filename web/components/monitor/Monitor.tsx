@@ -131,7 +131,7 @@ export function Monitor({ asOf, part = "energy" }: { asOf: string; part?: "energ
             {data ? <StorageBoom data={data} /> : <Loading />}
           </Section>
 
-          <MoreAnalyses ids={["day", "colocation", "pipeline"]} titles={["Germany in 24 hours", "Batteries next to wind and solar", "The planned pipeline"]}>
+          <MoreAnalyses ids={["pipeline", "colocation", "day"]} titles={["The planned pipeline", "Batteries next to wind and solar", "Germany in 24 hours"]} why={{ pipeline: "What is planned and permitted: the competition coming online.", colocation: "Where batteries already share a site with wind or solar.", day: "How a day of supply and demand plays out, quarter hour by quarter hour." }}>
           <Section
             id="day"
             eyebrow="Any day of the last 12 months"

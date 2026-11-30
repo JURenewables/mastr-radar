@@ -28,11 +28,11 @@ export default async function CostsPage() {
             <Link href="/costs/solar" className="rounded-full border border-rule px-4 py-1.5 hover:text-ink">Solar PV</Link>
           </nav>
         </section>
-        <Fold mode="main" ids={["opex", "compare", "trend", "sensitivity", "method"]}>
+        <Fold mode="main" ids={["trend", "compare", "method"]}>
         <Costs tech="wind_onshore" version={data.ok ? data.manifest.as_of : "0"} extra={<Profit tech="wind" version={data.ok ? data.manifest.as_of : "0"} />} />
         </Fold>
-        <MoreAnalyses ids={["opex", "compare", "trend", "sensitivity", "method"]} titles={["What it costs to run", "Sources compared", "Turbine price trend", "What moves the return", "Sources and method"]}>
-          <Fold mode="more" ids={["opex", "compare", "trend", "sensitivity", "method"]}>
+        <MoreAnalyses ids={["trend", "compare", "method"]} titles={["Turbine price trend", "Sources compared", "Sources and method"]} why={{ trend: "Where turbine prices are heading: your CAPEX outlook.", compare: "How the cost studies differ, and why.", method: "Where each number comes from." }}>
+          <Fold mode="more" ids={["trend", "compare", "method"]}>
         <Costs tech="wind_onshore" version={data.ok ? data.manifest.as_of : "0"} extra={<Profit tech="wind" version={data.ok ? data.manifest.as_of : "0"} />} />
           </Fold>
         </MoreAnalyses>

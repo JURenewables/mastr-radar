@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 
 import { IconBlob, iconFor, tintFor } from "@/components/home/Illustrations";
 
@@ -47,13 +47,14 @@ export function Section({
   children: ReactNode;
 }) {
   const visible = useFoldVisible(id);
+  const order = useOrder(id);
   if (!visible) return null;
   const icon = iconFor(eyebrow, id);
   return (
     <section
       id={id}
       className="tinted scroll-mt-28 my-6 rounded-[28px] px-4 py-8 sm:my-8 sm:px-10 sm:py-12"
-      style={{ ["--tint" as string]: tintFor(icon) }}
+      style={{ ["--tint" as string]: tintFor(icon), order }}
     >
       <div className="flex items-center gap-3">
         <IconBlob name={icon} size="sm" />
@@ -219,33 +220,45 @@ export function Chapter({ id, n, title, children }: { id: string; n: number; tit
   );
 }
 
-/** Deeper analyses folded into one block at the end of a page. Charts mount only
- * when opened; a link to one of `ids` (#hash) opens the block and scrolls there. */
-export function MoreAnalyses({ ids, titles, children }: { ids: string[]; titles: string[]; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const check = () => {
-      const h = window.location.hash.slice(1);
-      if (h && ids.includes(h)) {
-        setOpen(true);
-        setTimeout(() => document.getElementById(h)?.scrollIntoView({ behavior: "smooth" }), 400);
-      }
-    };
-    check();
-    window.addEventListener("hashchange", check);
-    return () => window.removeEventListener("hashchange", check);
-  }, [ids]);
+/** Order of sections inside MoreAnalyses (IPP priority); Section reads it. */
+const OrderContext = createContext<string[] | null>(null);
+function useOrder(id: string): number | undefined {
+  const o = useContext(OrderContext);
+  if (!o) return undefined;
+  const k = o.indexOf(id);
+  return k < 0 ? o.length : k;
+}
+
+/** Deeper analyses at the end of a page, always shown, sorted by what an IPP
+ * needs first, with an index that says why each one matters. */
+export function MoreAnalyses({ ids, titles, why = {}, children }: { ids: string[]; titles: string[]; why?: Record<string, string>; children: ReactNode }) {
   return (
-    <section id="more" className="scroll-mt-28 border-t-4 border-ink py-10">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-start justify-between gap-4 text-left">
-        <span>
-          <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-accent">More analyses</span>
-          <span className="mt-2 block text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">{titles.length} deeper looks</span>
-          <span className="mt-1 block text-sm text-ink-muted">{titles.join(" · ")}</span>
-        </span>
-        <span aria-hidden className={`mt-8 shrink-0 rounded-full border border-rule px-3 py-1 text-sm font-semibold ${open ? "bg-surface" : ""}`}>{open ? "Close" : "Open"}</span>
-      </button>
-      {open && <div className="mt-4">{children}</div>}
-    </section>
+    <OrderContext.Provider value={ids}>
+      <section id="more" className="scroll-mt-28 pt-10">
+        <div className="brand-hero rounded-[28px] p-6 text-brand-ink sm:p-10">
+          <div className="flex items-center gap-4">
+            <span className="rounded-[26px] bg-white p-1"><IconBlob name="players" size="lg" /></span>
+            <div>
+              <p className="text-sm font-bold text-lime">For developers and IPPs</p>
+              <h2 className="mt-1 text-3xl leading-[1.02] sm:text-5xl">Deeper analyses</h2>
+            </div>
+          </div>
+          <ol className="mt-6 grid gap-2 sm:grid-cols-2">
+            {ids.map((id, k) => (
+              <li key={id}>
+                <a href={`#${id}`} className="flex gap-3 rounded-[16px] bg-white/[0.07] p-3 hover:bg-white/[0.12]">
+                  <span className="figures flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lime text-sm font-bold text-brand">{k + 1}</span>
+                  <span>
+                    <span className="block font-bold">{titles[k]}</span>
+                    {why[id] && <span className="block text-sm text-brand-muted">{why[id]}</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="flex flex-col [&>*]:order-[90]">{children}</div>
+      </section>
+    </OrderContext.Provider>
   );
 }

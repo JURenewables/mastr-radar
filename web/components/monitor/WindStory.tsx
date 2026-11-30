@@ -315,8 +315,21 @@ function AuctionChapters({ data, date, source, machines, machinesMore, fleetText
       )}
 
       <MoreAnalyses
-        ids={["runup", "site-quality", "auction-race", "company", "partners", "turbines", "makers-world", "models", "players", "business-models", "wind-and-solar"]}
-        titles={["Permit run-up", "Site quality", "Developers vs utilities since 2019", "Company deep dive", "Developers and their turbine makers", "Turbine size", "Makers worldwide", "Top models", "Why utilities win little", "Players in trouble", "Wind and solar players"]}
+        ids={["site-quality", "runup", "business-models", "company", "partners", "turbines", "models", "auction-race", "players", "makers-world", "wind-and-solar"]}
+        titles={["Merit order by wind", "Permit run-up", "Players in trouble", "Company deep dive", "Developers and their turbine makers", "Turbine size", "Top models", "Developers vs utilities since 2019", "Why utilities win little", "Makers worldwide", "Wind and solar players"]}
+        why={{
+          "site-quality": "Which yields win, and the correction factor they earn: benchmark your bid.",
+          runup: "When rivals register permits: how crowded the next rounds will be.",
+          "business-models": "Who is struggling: projects and portfolios that may come up for sale.",
+          company: "One competitor's full record: wins, sites, turbines, speed.",
+          partners: "Who buys from which turbine maker: a procurement benchmark.",
+          turbines: "How big new turbines get: what your layout competes with.",
+          models: "The models winners pick most.",
+          "auction-race": "How the market splits between developers and utilities.",
+          players: "Why big utilities win little onshore.",
+          "makers-world": "The turbine makers' global scale.",
+          "wind-and-solar": "Who is active in both technologies.",
+        }}
       >
       <WindRunUp version={date} date={date} />
 <Section
