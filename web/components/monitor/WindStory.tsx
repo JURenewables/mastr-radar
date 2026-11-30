@@ -4,6 +4,7 @@
 // key numbers, site quality and yield), then who wins, the turbines they use,
 // where the wind farms go, why developers win, and the strain on the market. Every section ends with takeaways and
 // caveats computed from the data.
+import { IconBlob } from "@/components/home/Illustrations";
 import type { ReactNode } from "react";
 
 import { mw, type AuctionCategory, type CompanyProfile, type MonitorData } from "@/lib/monitor";
@@ -450,23 +451,27 @@ function Glance({ data }: { data: MonitorData }) {
   const years = au.race.years;
   const tot = sum(years.map((_, i) => sum(Object.values(au.kw_by_category_year).map((v) => v[i]))));
   const share = (c: AuctionCategory) => sum(au.kw_by_category_year[c]) / (tot || 1);
-  const items: { href: string; label: string; value: string; text: string }[] = [
-    { href: "#auctions", label: "Price", value: `${last.avg_ct.toFixed(2)} ct`, text: `Average award in ${roundLabel(last.bid_date)}, ${pct(1 - last.avg_ct / peak.avg_ct)} below ${roundLabel(peak.bid_date)}.` },
-    ...(bid ? [{ href: "#overheating", label: "Competition", value: `${(bid.submitted_mw / bid.tender_mw).toFixed(1)}×`, text: `${mw(bid.submitted_mw)} bid for ${mw(bid.tender_mw)} in ${roundLabel(bid.bid_date)}.` }] : []),
-    { href: "#winners", label: "Top winners since 2019", value: g[0] ? `${g[0].group}` : "–", text: g.slice(0, 3).map((x) => `${x.group} ${mw(x.mw)}`).join(", ") + "." },
-    ...(rising.length ? [{ href: "#rise-and-fall", label: "Rising and fading", value: rising[0].group, text: `Gaining: ${rising.slice(0, 3).map((x) => x.group).join(", ")}. Losing share: ${fading.slice(0, 3).map((x) => x.group).join(", ")}.` }] : []),
-    { href: "#winners", label: "Developers vs utilities", value: `${pct(share("developer"))}`, text: `of capacity went to developers and IPPs (at least); utilities and Stadtwerke ${pct(share("utility") + share("municipal"))}.` },
-    ...(risk ? [{ href: "#overheating", label: "Not yet built", value: mw(risk.unbuilt_kw / 1000), text: `of awarded wind is not running yet; ${mw(risk.unbuilt_expiring_12m_kw / 1000)} must be within 12 months.` }] : []),
+  const items: { href: string; label: string; value: string; text: string; icon: string }[] = [
+    { href: "#auctions", label: "Price", icon: "tag", value: `${last.avg_ct.toFixed(2)} ct`, text: `Average award in ${roundLabel(last.bid_date)}, ${pct(1 - last.avg_ct / peak.avg_ct)} below ${roundLabel(peak.bid_date)}.` },
+    ...(bid ? [{ href: "#overheating", label: "Competition", icon: "chart", value: `${(bid.submitted_mw / bid.tender_mw).toFixed(1)}×`, text: `${mw(bid.submitted_mw)} bid for ${mw(bid.tender_mw)} in ${roundLabel(bid.bid_date)}.` }] : []),
+    { href: "#winners", label: "Top winners since 2019", icon: "players", value: g[0] ? `${g[0].group}` : "–", text: g.slice(0, 3).map((x) => `${x.group} ${mw(x.mw)}`).join(", ") + "." },
+    ...(rising.length ? [{ href: "#rise-and-fall", label: "Rising and fading", icon: "outlook", value: rising[0].group, text: `Gaining: ${rising.slice(0, 3).map((x) => x.group).join(", ")}. Losing share: ${fading.slice(0, 3).map((x) => x.group).join(", ")}.` }] : []),
+    { href: "#winners", label: "Developers vs utilities", icon: "players", value: `${pct(share("developer"))}`, text: `of capacity went to developers and IPPs (at least); utilities and Stadtwerke ${pct(share("utility") + share("municipal"))}.` },
+    ...(risk ? [{ href: "#overheating", label: "Not yet built", icon: "wind", value: mw(risk.unbuilt_kw / 1000), text: `of awarded wind is not running yet; ${mw(risk.unbuilt_expiring_12m_kw / 1000)} must be within 12 months.` }] : []),
   ];
   return (
     <section id="glance" className="scroll-mt-28 pt-8 pb-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Key numbers</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">At a glance</p>
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
         {items.map((it) => (
-          <a key={it.label} href={it.href} className="group rounded-[20px] bg-surface p-5 transition-colors hover:bg-rule">
-            <p className="text-sm text-ink-muted">{it.label}</p>
-            <p className="figures mt-1 text-3xl font-extrabold tracking-tight">{it.value}</p>
-            <p className="mt-1 text-sm">{it.text} <span aria-hidden className="text-accent">→</span></p>
+          <a key={it.label} href={it.href} className="group flex flex-col rounded-[24px] bg-surface p-4 transition-transform hover:-translate-y-0.5 sm:p-5">
+            <IconBlob name={it.icon} size="sm" />
+            <p className="figures mt-3 truncate text-2xl font-extrabold tracking-tight sm:text-3xl">{it.value}</p>
+            <p className="text-sm font-semibold">{it.label} <span aria-hidden className="text-accent">→</span></p>
+            <details className="group/d mt-1 hidden sm:block">
+              <summary className="cursor-pointer list-none text-xs text-ink-muted [&::-webkit-details-marker]:hidden">more ⌄</summary>
+              <p className="mt-1 text-xs text-ink-muted">{it.text}</p>
+            </details>
           </a>
         ))}
       </div>

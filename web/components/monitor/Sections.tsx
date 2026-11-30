@@ -644,7 +644,7 @@ export function Repowering({ data }: { data: MonitorData }) {
   const factor = r.avg_mw_old && r.avg_mw_new ? r.avg_mw_new / r.avg_mw_old : null;
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label={`Turbines older than ${r.age_years} years`} value={r.units.toLocaleString("en-GB")} sub={`went online until ${r.commissioned_until}`} />
         <Stat label="Their capacity" value={mw(r.mw)} sub="still in operation" />
         <Stat

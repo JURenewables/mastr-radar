@@ -59,7 +59,14 @@ export function Section({
         <IconBlob name={icon} size="sm" />
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
       </div>
-      <h2 className="mt-4 max-w-3xl text-3xl leading-[1.08] sm:text-[2.6rem]">{title}</h2>
+      {typeof title === "string" && title.includes("; ") ? (
+        <>
+          <h2 className="mt-4 max-w-3xl text-3xl leading-[1.08] sm:text-[2.6rem]">{title.slice(0, title.indexOf("; "))}</h2>
+          <p className="mt-2 max-w-2xl text-lg font-semibold leading-snug text-ink-muted">{title.slice(title.indexOf("; ") + 2).replace(/^./, (c) => c.toUpperCase())}</p>
+        </>
+      ) : (
+        <h2 className="mt-4 max-w-3xl text-3xl leading-[1.08] sm:text-[2.6rem]">{title}</h2>
+      )}
       {subtitle && <Explain className="mt-3 max-w-2xl">{subtitle}</Explain>}
       <div className="mt-7">{children}</div>
       <Takeaways points={takeaways} caveats={caveats} />
@@ -117,7 +124,7 @@ export function Stat({ label, value, sub, swatch }: { label: string; value: stri
         {swatch && <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: swatch }} />}
         {label}
       </p>
-      <p className="figures mt-1 text-3xl font-extrabold tracking-tight">{value}</p>
+      <p className="figures mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{value}</p>
       {sub && <p className="figures mt-1 text-sm text-ink-muted">{sub}</p>}
     </div>
   );

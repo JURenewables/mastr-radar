@@ -1,5 +1,6 @@
 "use client";
 
+import { iconFor, TileIcon } from "@/components/home/Illustrations";
 import { useMonitorData, mw } from "@/lib/monitor";
 import { formatDate } from "@/lib/format";
 
@@ -38,8 +39,9 @@ export function SectionNav({ sections }: { sections: readonly (readonly [string,
           <a
             key={id}
             href={`#${id}`}
-            className="shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold text-ink-muted hover:bg-surface hover:text-ink"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-ink-muted hover:bg-surface hover:text-ink"
           >
+            <TileIcon name={iconFor(label, id)} className="h-5 w-5" />
             {label}
           </a>
         ))}
