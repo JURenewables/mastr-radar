@@ -44,6 +44,39 @@ assignments:
     evidence: "DenkerWulf ordered the turbines for the Bredenbek wind farm (Rendsburg-Eckernförde, 9 × Nordex N149)."
     source: https://www.blackridgeresearch.com/news-releases/nordex-and-denkerwulf-order-turbines-for-bredenbek-wind-farm-in-germany
 
+  - bidder: "EE Drei Hügel GmbH & Co. KG"
+    group: European Energy
+    evidence: "European Energy won the Drei Hügel repowering (Teuchern, five turbines, 19.15 MW) in the Nov 2024 round; the Nov 2024 awards of this company are 4 × 4.2 + 2.35 = 19.15 MW at Teuchern. Single-project company (same sites bid in Feb 2022)."
+    source: https://www.solarserver.de/2024/12/18/european-energy-baut-zwei-windparks-im-burgenlandkreis/
+  - bidder: "EE Schnaudertal GmbH & Co. KG"
+    round: GT1112024
+    group: European Energy
+    evidence: "European Energy won 'Zeitz' (six turbines, 33.2 MW) in the same Nov 2024 round; this company won six turbines (32.8 MW) just south of Zeitz, Burgenlandkreis."
+    source: https://www.solarserver.de/2024/12/18/european-energy-baut-zwei-windparks-im-burgenlandkreis/
+  - bidder: "WB Energy Bartow 1 GmbH & Co. KG"
+    group: WindBauer
+    evidence: "WindBauer ordered six Vestas V162-7.2 MW and one V150-6.0 MW for Bartow Pfalz (49 MW, Mecklenburg-Vorpommern), owned 100 % by WindBauer; the five WB Energy Bartow 1-5 awards are 4 × 7.2 + 20.4 = 49.2 MW at Bartow."
+    source: https://www.power-technology.com/marketdata/power-plant-profile-bartow-pfalz-wind-farm-germany/
+  - bidder: "WB Energy Bartow 2 GmbH & Co. KG"
+    group: WindBauer
+    evidence: "WindBauer ordered six Vestas V162-7.2 MW and one V150-6.0 MW for Bartow Pfalz (49 MW, Mecklenburg-Vorpommern), owned 100 % by WindBauer; the five WB Energy Bartow 1-5 awards are 4 × 7.2 + 20.4 = 49.2 MW at Bartow."
+    source: https://www.power-technology.com/marketdata/power-plant-profile-bartow-pfalz-wind-farm-germany/
+  - bidder: "WB Energy Bartow 3 GmbH & Co. KG"
+    group: WindBauer
+    evidence: "WindBauer ordered six Vestas V162-7.2 MW and one V150-6.0 MW for Bartow Pfalz (49 MW, Mecklenburg-Vorpommern), owned 100 % by WindBauer; the five WB Energy Bartow 1-5 awards are 4 × 7.2 + 20.4 = 49.2 MW at Bartow."
+    source: https://www.power-technology.com/marketdata/power-plant-profile-bartow-pfalz-wind-farm-germany/
+  - bidder: "WB Energy Bartow 4 GmbH & Co. KG"
+    group: WindBauer
+    evidence: "WindBauer ordered six Vestas V162-7.2 MW and one V150-6.0 MW for Bartow Pfalz (49 MW, Mecklenburg-Vorpommern), owned 100 % by WindBauer; the five WB Energy Bartow 1-5 awards are 4 × 7.2 + 20.4 = 49.2 MW at Bartow."
+    source: https://www.power-technology.com/marketdata/power-plant-profile-bartow-pfalz-wind-farm-germany/
+  - bidder: "WB Energy Bartow 5 GmbH & Co. KG"
+    group: WindBauer
+    evidence: "WindBauer ordered six Vestas V162-7.2 MW and one V150-6.0 MW for Bartow Pfalz (49 MW, Mecklenburg-Vorpommern), owned 100 % by WindBauer; the five WB Energy Bartow 1-5 awards are 4 × 7.2 + 20.4 = 49.2 MW at Bartow."
+    source: https://www.power-technology.com/marketdata/power-plant-profile-bartow-pfalz-wind-farm-germany/
+  - bidder: "BWP Letter Görd GmbH & Co. KG"
+    group: Citizen wind farms
+    evidence: "Citizen wind company (Bürgerwindgesellschaft) from Coesfeld, developed by the citizen-energy service provider BBWind."
+    source: https://www.solarserver.de/2022/04/14/buergerenergie-dienstleister-bbwind-100ste-windenergie-anlage/
 # addresses: offices reviewed by hand (street, house_number, postcode → group).
 # Awards whose operator company sits there count for that group. Most offices
 # are recognised automatically (see office_groups in auctions.py).
