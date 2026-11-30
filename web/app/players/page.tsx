@@ -23,7 +23,7 @@ export default async function PlayersPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Worldwide · Market participants</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Players worldwide</h1>
         </section>
-        {data.ok ? <><Fold mode="main" ids={["batteries", "size", "compare"]}><Players version={data.manifest.as_of} /></Fold><MoreAnalyses ids={["batteries", "size", "compare"]} titles={["Battery builders", "Size vs German success", "18 players side by side"]}><Fold mode="more" ids={["batteries", "size", "compare"]}><Players version={data.manifest.as_of} /></Fold></MoreAnalyses></> : <p className="pb-10 text-ink-muted">{data.reason}</p>}
+        {data.ok ? <><Fold mode="main" ids={["batteries", "size", "compare"]}><Players version={data.manifest.as_of} /></Fold><MoreAnalyses ids={["compare", "size", "batteries"]} titles={["18 players side by side", "Size vs German success", "Battery builders"]} why={{ compare: "Benchmark your company against 18 peers.", size: "Does size buy success in German auctions?", batteries: "Who is building batteries, and how much." }}><Fold mode="more" ids={["batteries", "size", "compare"]}><Players version={data.manifest.as_of} /></Fold></MoreAnalyses></> : <p className="pb-10 text-ink-muted">{data.reason}</p>}
       </main>
     </>
   );

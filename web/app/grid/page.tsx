@@ -23,7 +23,7 @@ export default async function GridPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Germany · Grid</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Germany&rsquo;s grid</h1>
         </section>
-        {data.ok ? <><Fold mode="main" ids={["control-areas", "voltage", "rules", "model"]}><Grid version={data.manifest.as_of} /></Fold><MoreAnalyses ids={["control-areas", "voltage", "rules", "model"]} titles={["Four control areas", "Where they plug in", "The new connection rules", "Towards a grid model"]}><Fold mode="more" ids={["control-areas", "voltage", "rules", "model"]}><Grid version={data.manifest.as_of} /></Fold></MoreAnalyses></> : <p className="pb-10 text-ink-muted">{data.reason}</p>}
+        {data.ok ? <><Fold mode="main" ids={["voltage", "control-areas", "model"]}><Grid version={data.manifest.as_of} /></Fold><MoreAnalyses ids={["voltage", "control-areas", "model"]} titles={["Where they plug in", "Four control areas", "Towards a grid model"]} why={{ voltage: "At which voltage level projects connect: cost and queue.", "control-areas": "The four transmission areas and how they differ.", model: "What a public grid model could show next." }}><Fold mode="more" ids={["voltage", "control-areas", "model"]}><Grid version={data.manifest.as_of} /></Fold></MoreAnalyses></> : <p className="pb-10 text-ink-muted">{data.reason}</p>}
       </main>
     </>
   );

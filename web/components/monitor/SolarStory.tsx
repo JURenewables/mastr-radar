@@ -211,8 +211,15 @@ function Story({ data, so, date }: { data: MonitorData; so: SolarAuctions; date:
       </Section>
 
       <MoreAnalyses
-        ids={["runup", "solar-race", "solar-company", "rise-and-fall", "battery-leaders"]}
-        titles={["When awarded parks appear", "Developers vs utilities since 2019", "Company deep dive", "Who gains and loses share", "Who builds solar with batteries"]}
+        ids={["runup", "battery-leaders", "rise-and-fall", "solar-company", "solar-race"]}
+        titles={["When awarded parks appear", "Who builds solar with batteries", "Who gains and loses share", "Company deep dive", "Developers vs utilities since 2019"]}
+        why={{
+          runup: "How fast awards turn into registered parks: realisation risk and timing.",
+          "battery-leaders": "Who adds batteries on site: the co-location benchmark.",
+          "rise-and-fall": "Which competitors are gaining or losing share.",
+          "solar-company": "One competitor's full record.",
+          "solar-race": "How the market splits between developers and utilities.",
+        }}
       >
       <SolarRunUp version={date} date={date} />
 <Section
