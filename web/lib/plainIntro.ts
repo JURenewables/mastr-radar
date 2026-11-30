@@ -30,6 +30,8 @@ export const PLAIN_TEXT: Record<string, string> = {
     "Every data file behind this site, free to download and reuse with the source named. For analysts and developers.",
   "/connect":
     "Connect an AI assistant such as Claude to Wattlas, so it can look up the data and answer your questions in plain language, with sources.",
+  "/about":
+    "Who made this site and why: a person working in renewables who wanted to make Germany's energy data easy to use for everyone.",
   "/built":
     "Behind the scenes: how this site was made by one person working with an AI coding assistant (Claude Code), the safety checks around it, and how the AI features are tested.",
   "/methodology":
