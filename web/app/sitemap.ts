@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", "/monitor", "/solar", "/wind", "/outlook", "/repowering", "/datacentres", "/costs/wind", "/costs/solar", "/hubs", "/grid", "/players", "/explore", "/open-data", "/connect", "/built", "/methodology"].map((path) => ({
+  return ["", "/monitor", "/solar", "/wind", "/outlook", "/repowering", "/datacentres", "/costs/wind", "/costs/solar", "/hubs", "/grid", "/players", "/explore", "/open-data", "/connect", "/about", "/built", "/methodology"].map((path) => ({
     url: `${SITE_URL}${path}`,
     changeFrequency: "daily",
   }));

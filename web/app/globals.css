@@ -118,3 +118,16 @@ html {
     radial-gradient(80% 70% at 0% 100%, color-mix(in srgb, var(--lime) 14%, transparent) 0%, transparent 60%),
     linear-gradient(160deg, var(--brand) 0%, var(--brand-deep) 100%);
 }
+
+/* Landing illustrations */
+@keyframes w-spin { to { transform: rotate(360deg); } }
+@keyframes w-flow { to { stroke-dashoffset: -32; } }
+@keyframes w-blink { 50% { opacity: 0.3; } }
+@keyframes w-charge { 0% { transform: scaleY(0.2); } 60%, 100% { transform: scaleY(1); } }
+.w-spin { animation: w-spin 5s linear infinite; transform-box: view-box; }
+.w-flow { stroke-dasharray: 6 10; animation: w-flow 1.2s linear infinite; }
+.w-blink { animation: w-blink 3s ease-in-out infinite; }
+.w-charge { animation: w-charge 4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+@media (prefers-reduced-motion: reduce) {
+  .w-spin, .w-flow, .w-blink, .w-charge { animation: none; }
+}

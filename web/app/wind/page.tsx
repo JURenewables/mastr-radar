@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { Header } from "@/components/layout/Header";
+import { VideoCard } from "@/components/ui/VideoCard";
 import { Colocation } from "@/components/monitor/Colocation";
 import { Monitor } from "@/components/monitor/Monitor";
 import { loadExplorerData } from "@/lib/data";
@@ -33,6 +34,7 @@ export default async function WindPage() {
         <section className="py-10 sm:py-14">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Germany · Onshore wind</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Germany&rsquo;s wind &amp; auctions</h1>
+          <div id="deep-dive" className="mt-8 max-w-3xl scroll-mt-24"><VideoCard id="wind" /></div>
         </section>
         <Monitor asOf={data.manifest.as_of} part="wind" />
         <Colocation version={data.manifest.as_of} />
