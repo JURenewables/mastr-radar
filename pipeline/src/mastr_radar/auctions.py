@@ -408,6 +408,135 @@ def office_groups(
     return {k: (labels[a], a) for k, a in wanted.items() if a in labels}
 
 
+def _km(lat1, lon1, lat2, lon2):
+    """Great-circle distance in km (vectorised)."""
+    p1, p2 = np.radians(lat1), np.radians(lat2)
+    dp, dl = p2 - p1, np.radians(np.asarray(lon2) - np.asarray(lon1))
+    a = np.sin(dp / 2) ** 2 + np.cos(p1) * np.cos(p2) * np.sin(dl / 2) ** 2
+    return 6371.0 * 2 * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
+
+
+def nearby_local_groups(
+    cands: list[dict],
+    ref: pd.DataFrame,
+    ops: pd.DataFrame,
+    centroids: dict[str, tuple[float, float]],
+    cfg: dict,
+) -> dict:
+    """Register-based attribution for awards that nothing else attributes.
+
+    cands: [{key, lat: [...], lon: [...], ops: {operator ids}}] (own turbines).
+    ref: onshore wind units with ``lat``, ``lon``, ``kw``, ``operator_id`` and
+    ``group`` (known group of the operator, else None).
+    ops: operator companies with ``operator_id``, ``addr`` (address key),
+    ``postcode``. centroids: postcode → (lat, lon) from unit coordinates.
+    Returns key → (group, "nearby" | "local").
+    """
+    nb, lc = cfg["nearby"], cfg["local"]
+    local_group = next(
+        g["group"] for g in cfg["groups"] if g["group"].startswith("Local companies")
+    )
+    ref = ref.dropna(subset=["lat", "lon"])
+    known = ref[ref["group"].notna()]
+    klat, klon = known["lat"].to_numpy(float), known["lon"].to_numpy(float)
+    per_addr = ops.groupby("addr")["operator_id"].transform("size")
+    op_info = pd.DataFrame(
+        {"addr_n": per_addr.to_numpy(), "postcode": ops["postcode"].to_numpy()},
+        index=ops["operator_id"].to_numpy(),
+    )
+    op_info = op_info[~op_info.index.duplicated()]
+    units_of = {k: v for k, v in ref.groupby("operator_id")[["lat", "lon"]]}
+    out: dict = {}
+    for c in cands:
+        lat, lon = np.asarray(c["lat"], float), np.asarray(c["lon"], float)
+        if not len(lat):
+            continue
+        # Nearby: known groups' turbines around the award.
+        if len(known):
+            d = np.min([_km(y, x, klat, klon) for y, x in zip(lat, lon, strict=True)], axis=0)
+            near = known[(d <= nb["km"]) & ~known["operator_id"].isin(c["ops"])]
+            if len(near):
+                kw = near.groupby("group")["kw"].sum().sort_values(ascending=False)
+                top = kw.index[0]
+                if kw.iloc[0] / kw.sum() >= nb["min_share"] and (
+                    (near["group"] == top).sum() >= nb["min_units"]
+                ):
+                    out[c["key"]] = (top, "nearby")
+                    continue
+        # Local: a small company whose office and turbines are all close by.
+        main = [o for o in c["ops"] if o in op_info.index]
+        if len(main) != 1:
+            continue
+        info = op_info.loc[main[0]]
+        xy = centroids.get(str(info["postcode"]))
+        if xy is None or info["addr_n"] > lc["max_companies_at_office"]:
+            continue
+        if _km(xy[0], xy[1], lat.mean(), lon.mean()) > lc["km"]:
+            continue
+        own = units_of.get(main[0])
+        if own is not None and len(own):
+            far = _km(xy[0], xy[1], own["lat"].to_numpy(float), own["lon"].to_numpy(float))
+            if (far > lc["km"]).any():
+                continue
+        out[c["key"]] = (local_group, "local")
+    return out
+
+
+def _register_groups(
+    parsed: list,
+    linked: pd.DataFrame,
+    units: pd.DataFrame,
+    units_path: Path,
+    cfg: dict,
+    reviewed: dict,
+    offices: dict,
+) -> dict:
+    """Inputs for nearby_local_groups from the register; key → (group, how)."""
+    ops_path = units_path.with_name("operators.parquet")
+    if not ops_path.exists() or "nearby" not in cfg:
+        return {}
+    buckets = {g["group"] for g in cfg["groups"] if g.get("bucket")}
+    ops = pq.read_table(ops_path).to_pandas()
+    ops["addr"] = [
+        address_key(*v)
+        for v in zip(ops["street"], ops["house_number"], ops["postcode"], strict=True)
+    ]
+    op_group = {
+        o: g
+        for o, n in zip(ops["operator_id"], ops["name"], strict=True)
+        if (g := attribute(str(n or ""), cfg)[0]) and g not in buckets
+    }
+    cands = []
+    for rnd, _, awards in parsed:
+        for a in awards:
+            key = (rnd["id"], a["award_no"])
+            rev = reviewed_group(a["bidder"], rnd["id"], a["award_no"], reviewed)
+            group = rev["group"] if rev else attribute(a["bidder"], cfg)[0]
+            group = group or offices.get(key, (None,))[0]
+            mine = [r for r in a["turbines"] if r in linked.index]
+            own = {o for o in linked.loc[mine, "operator_id"] if isinstance(o, str)}
+            if group:
+                if group not in buckets:
+                    for o in own:
+                        op_group.setdefault(o, group)
+                continue
+            if any(
+                e["bidder"] == a["bidder"] and e.get("round", rnd["id"]) == rnd["id"]
+                for e in reviewed.get("office_exclusions", [])
+            ):
+                continue
+            pts = linked.loc[mine].dropna(subset=["lat", "lon"])
+            cands.append({"key": key, "lat": list(pts["lat"]), "lon": list(pts["lon"]), "ops": own})
+    ref = units.drop_duplicates("unit_id")[["lat", "lon", "capacity_kw", "operator_id"]]
+    ref = ref.rename(columns={"capacity_kw": "kw"}).assign(
+        group=lambda d: d["operator_id"].map(op_group)
+    )
+    pc = pq.read_table(units_path, columns=["postcode", "lat", "lon"]).to_pandas()
+    pc = pc.dropna().groupby("postcode")[["lat", "lon"]].mean()
+    centroids = {k: (v["lat"], v["lon"]) for k, v in pc.iterrows()}
+    return nearby_local_groups(cands, ref, ops, centroids, cfg)
+
+
 def _load_turbines(units_path: Path) -> pd.DataFrame:
     df = pq.read_table(units_path, columns=UNIT_COLS).to_pandas()
     df = df[df["technology"] == "wind_onshore"]
@@ -537,6 +666,7 @@ def build(rounds: list[dict], cache_dir: Path, units_path: Path, out_dir: Path) 
     offices = office_groups(
         parsed, linked, units_path.with_name("operators.parquet"), cfg, reviewed
     )
+    register = _register_groups(parsed, linked, units, units_path, cfg, reviewed, offices)
 
     rows, round_out, merit = [], [], {}
     for rnd, page, awards in parsed:
@@ -557,6 +687,9 @@ def build(rounds: list[dict], cache_dir: Path, units_path: Path, out_dir: Path) 
                 if not group and (rnd["id"], a["award_no"]) in offices:
                     group = offices[(rnd["id"], a["award_no"])][0]
                     cat, how = category_of(group, cfg), "office"
+                if not group and (rnd["id"], a["award_no"]) in register:
+                    group, how = register[(rnd["id"], a["award_no"])]
+                    cat = category_of(group, cfg)
             mine = [r for r in a["turbines"] if r in linked.index]
             lk = linked.loc[mine]
             if a["kw"] is not None:
@@ -785,7 +918,7 @@ def build(rounds: list[dict], cache_dir: Path, units_path: Path, out_dir: Path) 
         "reviewed_awards": int((df["attribution"] == "reviewed").sum()),
         "attribution_kw": {
             k: float(df.loc[df["attribution"] == k, "kw"].sum())
-            for k in ("reviewed", "name", "office", "none")
+            for k in ("reviewed", "name", "office", "nearby", "local", "none")
         },
         "unattributed_share": round(
             float(df.loc[df["category"] == "unattributed", "kw"].sum() / df["kw"].sum()), 4
@@ -857,7 +990,7 @@ def _profiles(df: pd.DataFrame, years: list[str], cutoff: str) -> list[dict]:
                 else None,
                 "attribution_kw": {
                     k: float(d.loc[d["attribution"] == k, "kw"].sum())
-                    for k in ("reviewed", "name", "office")
+                    for k in ("reviewed", "name", "office", "nearby")
                 },
             }
         )
@@ -1158,6 +1291,12 @@ def check(out_dir: Path, rounds: list[dict]) -> None:
     for e in onshore.get("company_reported", []):
         if not str(e.get("source", "")).startswith("http"):
             problems.append(f"company_reported {e['group']} {e['round']}: no source.")
+    if any(a["attribution"] == "nearby" and not a["group"] for a in awards):
+        problems.append("awards.json: nearby award without a group.")
+    if any(
+        a["attribution"] == "local" and a["group"] != "Local companies (likely)" for a in awards
+    ):
+        problems.append("awards.json: local award outside the local bucket.")
     if any(a["attribution"] == "reviewed" and not a["group"] for a in awards):
         problems.append("awards.json: reviewed award without a group.")
     if len(awards) != sum(r["list_awards"] for r in onshore["rounds"]):

@@ -15,7 +15,7 @@ conventions:
   - "Every file carries or inherits the as_of date of manifest.json; recent months are incomplete because units are registered weeks late (manifest.incomplete_after gives the date per technology)."
   - "Units of natural persons have no name, operator or coordinates; small units appear only in totals (summary.parquet)."
   - "Operator and bidder names only for legal entities; operator names only for units of 1 MW or more."
-  - "Company groups come from name rules, office addresses and hand-checked assignments; 'Not attributed' means the owner is unknown."
+  - "Company groups come from name rules, office addresses, hand-checked assignments and two likely register rules (a known group's turbines next door; small local companies); 'Not attributed' means the owner is unknown."
 
 licences:
   mastr: {name: "Datenlizenz Deutschland – Namensnennung – Version 2.0", id: DL-DE-BY-2.0, url: "https://www.govdata.de/dl-de/by-2-0", attribution: "© Bundesnetzagentur, Marktstammdatenregister (DL-DE-BY-2.0); data processed by Wattlas"}
@@ -190,7 +190,7 @@ datasets:
       median_award_mw: "Median award size"
       company_reported: "Company-announced award totals vs our attribution, with sources"
       reviewed_awards: "Number of hand-checked award assignments"
-      attribution_kw: "kW attributed by reviewed / name / office / none"
+      attribution_kw: "kW attributed by reviewed / name / office / nearby / local / none"
       unattributed_share: "Share of awarded kW without known owner"
       success: "Award rate of permitted turbines by permit year, site quality, grid voltage; volume vs site quality"
       model: "Yield model parameters and calibration"

@@ -206,8 +206,23 @@ groups:
   - {group: Cooperatives, category: citizen, bucket: true, match: "genossenschaft|\\beg$|\\beg\\b(?!br)"}
   - {group: Raiffeisen & farmers, category: citizen, bucket: true, match: "raiffeisen|landvolk|landwirt"}
   - {group: Partnerships (GbR), category: citizen, bucket: true, match: "\\bgbr\\b|\\begbr\\b"}
+  # Assigned only by the local rule below (contract v1.17), never by name.
+  - {group: Local companies (likely), category: citizen, bucket: true, match: "(?!x)x"}
 
 other: Not attributed
+
+# Register-based rules for bidders that neither name, office nor a reviewed
+# source attribute (contract v1.17). Both are "likely", shown as such.
+# nearby: other onshore turbines (any status) within `km` of the award's
+# turbines, run by companies of a known group (by company name, or by
+# attributed awards), excluding the award's own operator; the top group needs
+# `min_share` of that capacity and at least `min_units` turbines.
+nearby: {km: 2.0, min_share: 0.67, min_units: 2}
+# local: the operator company's office lies within `km` of the turbines, at
+# most `max_companies_at_office` companies share its address (developer
+# head offices host dozens of project companies), and all of its own onshore
+# turbines stand within `km` of the office.
+local: {km: 30.0, max_companies_at_office: 3}
 
 # Names that do not end in a legal form of a company are treated as possible
 # natural persons (privacy rule D4): counted, never shown by name.

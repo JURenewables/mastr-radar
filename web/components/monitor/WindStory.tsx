@@ -196,6 +196,7 @@ function AuctionChapters({ data, date, source, machines, machinesMore, fleetText
     ].filter(Boolean);
     const caveats: ReactNode[] = [
       office > 0.05 ? `${pct(office)} of this capacity is assigned through office addresses (likely, not certain).` : "",
+      (p.attribution_kw.nearby ?? 0) / (total || 1) > 0.05 ? `${pct((p.attribution_kw.nearby ?? 0) / (total || 1))} is assigned because the group already runs turbines right next to the site (likely, not certain).` : "",
       reported.length ? `Checked against ${reported.length} company announcement${reported.length > 1 ? "s" : ""}: we see ${pct(sum(reported.map((r) => r.ours_mw)) / sum(reported.map((r) => r.reported_mw)))} of the announced capacity.` : "",
       "Projects bought or sold after the award count for the bidder; partner projects may be split differently by the companies themselves.",
     ].filter(Boolean);
@@ -245,7 +246,7 @@ function AuctionChapters({ data, date, source, machines, machinesMore, fleetText
         source={source}
         takeaways={[
           `${topNow[0]?.group} won ${mw((topNow[0]?.kw ?? 0) / 1000)} in ${lastYear} so far, ${pct(topNow[0]?.share ?? 0)} of the year's capacity.`,
-          `Owners are found by company name (${pct(att.name / attT)}), office address (${pct(att.office / attT)}) and by hand (${pct(att.reviewed / attT)}); ${pct(att.none / attT)} stays unknown.`,
+          `Owners are found by company name (${pct(att.name / attT)}), office address (${pct(att.office / attT)}), by hand (${pct(att.reviewed / attT)})${att.nearby || att.local ? `, a known group's park next door (${pct((att.nearby ?? 0) / attT)}, likely) and small local companies (${pct((att.local ?? 0) / attT)}, likely)` : ""}; ${pct(att.none / attT)} stays unknown.`,
           `Where a company bids under its own name, our totals match its announcements to the MW.`,
         ]}
         caveats={["Groups that bid through neutral project companies are still undercounted; see the comparison table."]}
