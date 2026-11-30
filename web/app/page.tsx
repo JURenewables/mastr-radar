@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { AskBox } from "@/components/home/AskBox";
 import { Header } from "@/components/layout/Header";
+import { VideoCard } from "@/components/ui/VideoCard";
 import { loadExplorerData } from "@/lib/data";
 import { loadFindings } from "@/lib/findings";
 import { PLAIN_TEXT } from "@/lib/plainIntro";
@@ -77,6 +78,19 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        {/* Video */}
+        <section className="border-b border-rule">
+          <div className="mx-auto grid max-w-6xl gap-6 px-5 py-10 md:grid-cols-[1.4fr_1fr] md:items-center sm:py-14">
+            <VideoCard id="intro" compact />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Watch</p>
+              <h2 className="mt-3 text-3xl sm:text-4xl">Wattlas in under two minutes</h2>
+              <p className="mt-3 text-ink-muted">What it is, where the data comes from, and how AI agents plug in. Animated with real data, captions built in.</p>
+              <Link href="/wind#deep-dive" className="mt-4 inline-block text-sm font-semibold text-accent underline underline-offset-4">Then the deep dive: how we read a wind auction (3 min) →</Link>
+            </div>
           </div>
         </section>
 

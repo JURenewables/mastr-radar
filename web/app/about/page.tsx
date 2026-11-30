@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Header } from "@/components/layout/Header";
+import { VideoCard } from "@/components/ui/VideoCard";
 import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
@@ -31,6 +32,7 @@ export default async function AboutPage() {
             daily-updated atlas of the energy transition, built in about a month with Claude Code,
             mostly from my phone.
           </p>
+          <div className="mt-8"><VideoCard id="intro" /></div>
         </section>
 
         <section className="border-t border-rule py-10">
