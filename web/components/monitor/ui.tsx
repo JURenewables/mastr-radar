@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
+import { IconBlob, iconFor } from "@/components/home/Illustrations";
+
 /** Fold switch: in "main" the listed section ids are hidden; in "more" only they show.
  * Lets a page move sections into MoreAnalyses without rewriting its components. */
 const FoldContext = createContext<{ mode: "main" | "more"; ids: string[] } | null>(null);
@@ -48,9 +50,12 @@ export function Section({
   if (!visible) return null;
   return (
     <section id={id} className="scroll-mt-28 border-t border-rule py-12 sm:py-16">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
-      <h2 className="mt-3 max-w-3xl text-3xl leading-[1.08] sm:text-[2.6rem]">{title}</h2>
-      {subtitle && <Clamp className="mt-3 max-w-2xl text-ink-muted">{subtitle}</Clamp>}
+      <div className="flex items-center gap-3">
+        <IconBlob name={iconFor(eyebrow, id)} size="sm" />
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
+      </div>
+      <h2 className="mt-4 max-w-3xl text-3xl leading-[1.08] sm:text-[2.6rem]">{title}</h2>
+      {subtitle && <Explain className="mt-3 max-w-2xl">{subtitle}</Explain>}
       <div className="mt-7">{children}</div>
       <Takeaways points={takeaways} caveats={caveats} />
       <p className="mt-5 text-xs text-ink-muted">
@@ -137,6 +142,20 @@ export function Clamp({ children, className = "", lines = 2 }: { children: React
   );
 }
 
+/** Background text, folded: one tap shows it. Keeps pages visual first. */
+export function Explain({ children, className = "", label = "What am I looking at?" }: { children: ReactNode; className?: string; label?: string }) {
+  return (
+    <details className={`group ${className}`}>
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-ink/[0.06] px-3 py-1 text-xs font-semibold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">i</span>
+        {label}
+        <span aria-hidden className="transition-transform group-open:rotate-180">⌄</span>
+      </summary>
+      <div className="mt-2 text-ink-muted">{children}</div>
+    </details>
+  );
+}
+
 /** Key points and caveats under a chart, folded away by default: the headline
  * states the finding, the chart shows it; details are one tap away. */
 export function Takeaways({ points, caveats = [] }: { points: ReactNode[]; caveats?: ReactNode[] }) {
@@ -175,10 +194,15 @@ export function Takeaways({ points, caveats = [] }: { points: ReactNode[]; cavea
 /** Chapter opener in a storyline page. */
 export function Chapter({ id, n, title, children }: { id: string; n: number; title: string; children: ReactNode }) {
   return (
-    <div id={id} className="scroll-mt-28 border-t-4 border-ink pt-10 pb-2 sm:pt-14">
-      <p className="figures text-sm font-bold text-accent">Chapter {n}</p>
-      <h2 className="mt-2 max-w-3xl text-4xl leading-[1.02] sm:text-6xl">{title}</h2>
-      <Clamp className="mt-4 max-w-2xl text-lg text-ink-muted">{children}</Clamp>
+    <div id={id} className="scroll-mt-28 mt-6 rounded-[28px] bg-surface p-6 sm:p-10">
+      <div className="flex items-center gap-4">
+        <IconBlob name={iconFor(title, id)} size="lg" />
+        <div>
+          <p className="figures text-sm font-bold text-accent">Chapter {n}</p>
+          <h2 className="mt-1 max-w-3xl text-3xl leading-[1.02] sm:text-5xl">{title}</h2>
+        </div>
+      </div>
+      <Explain className="mt-4 max-w-2xl text-lg">{children}</Explain>
     </div>
   );
 }

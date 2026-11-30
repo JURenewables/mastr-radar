@@ -37,3 +37,24 @@ export const PLAIN_TEXT: Record<string, string> = {
   "/methodology":
     "How the numbers are made: where the data comes from, how it is cleaned and checked, and what it cannot tell you.",
 };
+
+// Picture band at the top of each page: one short line and three cartoon icons.
+export const PAGE_ART: Record<string, { short: string; icons: [string, string, string] }> = {
+  "/monitor": { short: "How much green power Germany has built, where, and how fast.", icons: ["map", "wind", "solar"] },
+  "/wind": { short: "Wind farms bid for their price. Who wins, where they build, which turbines.", icons: ["wind", "tag", "players"] },
+  "/solar": { short: "Solar parks, rooftops and balconies, and the auctions behind the big parks.", icons: ["solar", "tag", "battery"] },
+  "/outlook": { short: "Are we building fast enough, and how much power will we need?", icons: ["outlook", "home", "dc"] },
+  "/repowering": { short: "Old turbines make way for fewer, bigger ones. Where, and when.", icons: ["repower", "wind", "map"] },
+  "/costs/wind": { short: "What a wind farm costs to build and run, and what it earns.", icons: ["costs", "wind", "chart"] },
+  "/costs/solar": { short: "What solar costs to build, how fast that fell, and what it earns.", icons: ["costs", "solar", "chart"] },
+  "/players": { short: "The companies behind the build-out, and who is winning.", icons: ["players", "wind", "solar"] },
+  "/grid": { short: "Getting power from the windy north to the cities in the south.", icons: ["grid", "wind", "map"] },
+  "/hubs": { short: "Places where wind, solar, batteries, gas and hydrogen meet.", icons: ["hubs", "battery", "h2"] },
+  "/datacentres": { short: "Server halls that need as much power as a small town. Where they go.", icons: ["dc", "grid", "map"] },
+  "/explore": { short: "All 9.6 million units: filter, map and download them yourself.", icons: ["explore", "map", "download"] },
+  "/open-data": { short: "Every file behind this site, free to download and reuse.", icons: ["download", "chart", "ai"] },
+  "/connect": { short: "Let your AI assistant look things up here, with sources.", icons: ["ai", "chart", "map"] },
+  "/about": { short: "Who made this, and why.", icons: ["person", "wind", "solar"] },
+  "/built": { short: "How one person built this with an AI coding assistant.", icons: ["ai", "person", "chart"] },
+  "/methodology": { short: "Where every number comes from, and what it cannot tell you.", icons: ["book", "chart", "explore"] },
+};
