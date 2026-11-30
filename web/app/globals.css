@@ -131,3 +131,9 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .w-spin, .w-flow, .w-blink, .w-charge { animation: none; }
 }
+
+/* Topic-tinted section cards: colour changes as you scroll */
+.tinted { background: color-mix(in srgb, var(--tint) 11%, var(--paper)); }
+.tinted .bg-surface { background: var(--paper); }
+.chapter-explain summary { background: rgba(255, 255, 255, 0.12); color: var(--brand-muted); }
+.chapter-explain > div { color: var(--brand-muted); }

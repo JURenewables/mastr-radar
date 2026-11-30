@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-import { IconBlob, iconFor } from "@/components/home/Illustrations";
+import { IconBlob, iconFor, tintFor } from "@/components/home/Illustrations";
 
 /** Fold switch: in "main" the listed section ids are hidden; in "more" only they show.
  * Lets a page move sections into MoreAnalyses without rewriting its components. */
@@ -48,10 +48,15 @@ export function Section({
 }) {
   const visible = useFoldVisible(id);
   if (!visible) return null;
+  const icon = iconFor(eyebrow, id);
   return (
-    <section id={id} className="scroll-mt-28 border-t border-rule py-12 sm:py-16">
+    <section
+      id={id}
+      className="tinted scroll-mt-28 my-6 rounded-[28px] px-4 py-8 sm:my-8 sm:px-10 sm:py-12"
+      style={{ ["--tint" as string]: tintFor(icon) }}
+    >
       <div className="flex items-center gap-3">
-        <IconBlob name={iconFor(eyebrow, id)} size="sm" />
+        <IconBlob name={icon} size="sm" />
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
       </div>
       <h2 className="mt-4 max-w-3xl text-3xl leading-[1.08] sm:text-[2.6rem]">{title}</h2>
@@ -107,7 +112,7 @@ export function Segmented<T extends string>({
 /** Big-number tile. */
 export function Stat({ label, value, sub, swatch }: { label: string; value: string; sub?: string; swatch?: string }) {
   return (
-    <div className="rounded-[20px] bg-surface p-5">
+    <div className="rounded-[20px] bg-paper p-5 shadow-[0_1px_0_var(--rule)]">
       <p className="flex items-center gap-2 text-sm text-ink-muted">
         {swatch && <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: swatch }} />}
         {label}
@@ -194,15 +199,15 @@ export function Takeaways({ points, caveats = [] }: { points: ReactNode[]; cavea
 /** Chapter opener in a storyline page. */
 export function Chapter({ id, n, title, children }: { id: string; n: number; title: string; children: ReactNode }) {
   return (
-    <div id={id} className="scroll-mt-28 mt-6 rounded-[28px] bg-surface p-6 sm:p-10">
+    <div id={id} className="brand-hero scroll-mt-28 mt-10 rounded-[28px] p-6 text-brand-ink sm:p-10">
       <div className="flex items-center gap-4">
-        <IconBlob name={iconFor(title, id)} size="lg" />
+        <span className="rounded-[26px] bg-white p-1"><IconBlob name={iconFor(title, id)} size="lg" /></span>
         <div>
-          <p className="figures text-sm font-bold text-accent">Chapter {n}</p>
+          <p className="figures text-sm font-bold text-lime">Chapter {n}</p>
           <h2 className="mt-1 max-w-3xl text-3xl leading-[1.02] sm:text-5xl">{title}</h2>
         </div>
       </div>
-      <Explain className="mt-4 max-w-2xl text-lg">{children}</Explain>
+      <Explain className="chapter-explain mt-4 max-w-2xl text-lg">{children}</Explain>
     </div>
   );
 }

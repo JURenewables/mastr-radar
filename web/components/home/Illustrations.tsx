@@ -133,9 +133,11 @@ export function IconBlob({ name, size = "md" }: { name: string; size?: "sm" | "m
     </span>
   );
 }
-const TINT: Record<string, string> = {
+export const TINT: Record<string, string> = {
   map: "var(--accent)", wind: "var(--tech-wind-onshore)", solar: "var(--tech-solar)", outlook: "var(--accent)", repower: "var(--tech-wind-onshore)",
   costs: "var(--tech-solar)", players: "var(--lime)", grid: "var(--tech-hydro)", hubs: "var(--tech-storage)", dc: "var(--tech-wind-offshore)",
   explore: "var(--accent)", ai: "var(--lime)", battery: "var(--tech-storage)", h2: "var(--tech-hydro)", tag: "var(--lime)", home: "var(--tech-solar)",
   chart: "var(--accent)", book: "var(--accent)", person: "var(--tech-solar)", download: "var(--accent)",
 };
+
+export const tintFor = (icon: string) => TINT[icon] ?? "var(--accent)";
