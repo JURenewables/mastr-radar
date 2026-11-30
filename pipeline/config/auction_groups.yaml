@@ -58,6 +58,26 @@ groups:
   - {group: wiwi consult, category: developer, match: "wiwi consult"}
   - {group: Energieplan Ost West, category: developer, match: "energieplan ost west"}
   - {group: BayWa r.e., category: developer, match: "baywa"}
+  # Added Nov 2026 from a review of the largest unattributed bidder families;
+  # each bidder name carries the developer's own company name. Sources:
+  # MBBF group (Steinhagen, developing and operating since 1994):
+  #   https://discovercleantech.com/directory/mbbf-windparkplanung/
+  # BMR energy solutions (Geilenkirchen; Nettetal was sold to ENOVA, which the
+  # office rule already shows): https://www.ihk.de/aachen/magazin/firmenreports/trianel2-7049992
+  # GERES (Frankfurt): https://www.thewindpower.net/developer_en_4261_geres.php
+  # WEAG Future Energies (Neumagen-Dhron): https://www.thewindpower.net/developer_en_4268_weag-future-energies.php
+  # Energiedienstleistungen Bals (sister of SelzEnergie, kept separate): https://evwind.aeeolica.org/?p=100540
+  # JWP Jade Windpark (numbered operating companies of one group, Varel):
+  #   https://implisense.com/en/addresses/26316-varel-friedrich-ebert-strasse-28
+  - {group: MBBF, category: developer, match: "^mbbf\\b"}
+  - {group: BMR, category: developer, match: "^bmr\\b(?!.*nettetal)"}
+  - {group: GERES, category: developer, match: "^geres\\b"}
+  - {group: WEAG, category: developer, match: "^weag\\b"}
+  - {group: Bals, category: developer, match: "energiedienstleistungen bals"}
+  - {group: JWP Jade Windpark, category: developer, match: "^jwp jade windpark\\b"}
+  # Named only through reviewed assignments (auction_reviewed.yaml):
+  - {group: European Energy, category: developer, match: "^european energy\\b"}
+  - {group: WindBauer, category: developer, match: "^windbauer\\b"}
   - {group: Statkraft, category: developer, match: "statkraft"}
   - {group: Ørsted, category: developer, match: "\\børsted\\b|\\borsted\\b"}
   - {group: GP JOULE, category: developer, match: "gp joule"}
