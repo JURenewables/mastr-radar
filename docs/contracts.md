@@ -1140,29 +1140,35 @@ changes, except the page move from `/outlook` to `/repowering` (website only).
   MCP server: two new read-only tools, `energy_outlook` and `data_centres`,
   over these files (same result envelope as the v1.10 tools).
 
-## v1.17: register-based auction attribution, nearby and local (approved 30 Nov 2026)
+## v1.17: register-based auction attribution, local companies (approved 30 Nov 2026)
 
 Additive change to `auctions/onshore.json` and `auctions/awards.json`;
-`contract_version` stays `"1.6"`. Two rules run after reviewed, name and
+`contract_version` stays `"1.6"`. One rule runs after reviewed, name and
 office attribution, only for awards none of them attributes, and never for
-bidders with an `office_exclusions` entry. Both are "likely", not certain,
-and the website says so. Settings: `nearby` and `local` in
-`pipeline/config/auction_groups.yaml`.
+bidders with an `office_exclusions` entry. It is "likely", not certain, and
+the website says so. Settings: `local` in `pipeline/config/auction_groups.yaml`.
 
-**Nearby:** other onshore wind turbines (any status) within 2 km of the
-award's turbines whose operator company belongs to a known group (by its
-company name, or because one of that group's attributed awards uses it); the
-award's own operator is left out. The largest group needs ≥ 67 % of that
-capacity and ≥ 2 turbines. The award counts for that group.
+**Local:** the award's turbines have exactly one operator company; its office
+(postcode centre, from the coordinates of registered units) lies within 30 km
+of the turbines, it shares its address with at most 3 companies, and all its
+own onshore turbines stand within 30 km of that office. The award counts for
+the new citizen bucket `Local companies (likely)`. Addresses stay internal.
+Back-test on awards with a known group (1 Dec 2026): of those the rule
+would mark are citizen or municipal: 79 %.
 
-**Local:** the operator company of the award's turbines has its office
-(postcode centre, from the coordinates of registered units) within 30 km of
-the turbines, shares its address with at most 3 companies, and all its own
-onshore turbines stand within 30 km of that office. The award counts for the
-new citizen bucket `Local companies (likely)`. Addresses stay internal.
+A second rule, **nearby** (a known group's turbines within 2 km), was approved
+too but dropped before release: on awards with a known group it named the
+right group only 49 % of the time (65–80 % at the strictest settings, on few
+awards).
 
 | File | Change |
 |---|---|
+| `awards.json` | `attribution` adds `local` |
+| `onshore.json` | `attribution_kw` adds `local`; `winners_by_year`, `race` and the citizen totals include the new bucket |
+
+**Check:** as v1.6; every `local` award is in the local bucket.
+
+---|---|
 | `awards.json` | `attribution` adds `nearby` and `local` |
 | `onshore.json` | `attribution_kw` adds `nearby`, `local`; `company_profiles[].attribution_kw` adds `nearby`; `winners_by_year`, `race` and the citizen totals include the new bucket |
 
@@ -1191,5 +1197,5 @@ new citizen bucket `Local companies (likely)`. Addresses stay internal.
 | 1.13 | 2026-11-26 | Champions scores and filled financials (`players.json`), technology combinations (`colocation.json`), other assets extract (gas plants, electrolysers, gas storage, large consumers), multi-asset hubs, siting screen and infrastructure layers (power grid OSM/ODbL, gas SciGRID, hydrogen core network schematic); new page `/hubs`. Approved by the user. |
 | 1.14 | 2026-11-26 | Champions without corporate finance (efficiency = MW per employee instead), scale relative to the leader, breadth = renewable auction types; lean vs heavy segments; battery builders. Approved by the user. |
 | 1.16 | 2026-11-29 | Energy outlook (`outlook/supply.json`, `outlook/demand.json`: targets, scenarios and benchmarks vs register trend; demand by sector; adoption) and data centres (`datacentres/sites.json`, `siting.json`, `economics.json`). Approved by the user. |
-| 1.17 | 2026-11-30 | Register-based auction attribution: `nearby` (known group's turbines within 2 km) and `local` (small company with office and turbines close together, new bucket "Local companies (likely)"). Approved by the user. |
+| 1.17 | 2026-11-30 | Register-based auction attribution: `local` (small company with office and turbines close together, new bucket "Local companies (likely)"). Approved by the user; the also-approved `nearby` rule was dropped after a back-test (49 % right). |
 | 1.15 | 2026-11-26 | Renewables segment staff and capacity for utilities (RWE, Vattenfall, EnBW); group vs segment in the lean-vs-heavy matrix; revenue per employee. Approved by the user. |

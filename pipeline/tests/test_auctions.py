@@ -364,25 +364,20 @@ def test_fetch_skips_rounds_without_published_list(tmp_path):
         auctions.fetch([{"id": "R1", "path": "x"}], tmp_path, grids=False)
 
 
-def test_nearby_local_groups():
-    """Register rules: a known group's park next door; a small local company."""
+def test_local_groups():
+    """Register rule: a small company with office and turbines close together."""
     import pandas as pd
 
     ref = pd.DataFrame(
         [
-            # wpd runs two turbines ~1 km from award N (operator X is the award's own)
-            {"lat": 53.01, "lon": 8.00, "kw": 4000, "operator_id": "W1", "group": "wpd"},
-            {"lat": 53.00, "lon": 8.01, "kw": 4000, "operator_id": "W1", "group": "wpd"},
-            {"lat": 53.00, "lon": 8.00, "kw": 5000, "operator_id": "X", "group": None},
             # local company L: one turbine near its farm office; F also owns one far away
-            {"lat": 50.00, "lon": 10.00, "kw": 3000, "operator_id": "L", "group": None},
-            {"lat": 50.00, "lon": 10.00, "kw": 3000, "operator_id": "F", "group": None},
-            {"lat": 53.50, "lon": 13.00, "kw": 3000, "operator_id": "F", "group": None},
+            {"lat": 50.00, "lon": 10.00, "operator_id": "L"},
+            {"lat": 50.00, "lon": 10.00, "operator_id": "F"},
+            {"lat": 53.50, "lon": 13.00, "operator_id": "F"},
         ]
     )
     ops = pd.DataFrame(
         [
-            {"operator_id": "X", "addr": "a|1|26000", "postcode": "26000"},
             {"operator_id": "L", "addr": "hof|2|97000", "postcode": "97000"},
             {"operator_id": "F", "addr": "weg|3|97000", "postcode": "97000"},
             # B sits at a developer office shared by many companies
@@ -392,15 +387,13 @@ def test_nearby_local_groups():
             ),
         ]
     )
-    cents = {"26000": (53.0, 8.0), "97000": (50.05, 10.0)}
+    cents = {"97000": (50.05, 10.0)}
     cands = [
-        {"key": "N", "lat": [53.0], "lon": [8.0], "ops": {"X"}},
         {"key": "L", "lat": [50.0], "lon": [10.0], "ops": {"L"}},
         {"key": "F", "lat": [50.0], "lon": [10.0], "ops": {"F"}},
         {"key": "B", "lat": [50.0], "lon": [10.0], "ops": {"B1"}},
     ]
-    got = auctions.nearby_local_groups(cands, ref, ops, cents, CFG)
-    assert got["N"] == ("wpd", "nearby")
+    got = auctions.local_groups(cands, ref, ops, cents, CFG)
     assert got["L"] == ("Local companies (likely)", "local")
     assert "F" not in got  # owns turbines far from its office
     assert "B" not in got  # office shared by many companies

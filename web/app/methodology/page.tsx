@@ -204,11 +204,12 @@ export default async function Methodology() {
             registered at that address belong to one group, the award counts for that group (for
             example, many project companies sit at their developer&apos;s head office). Addresses are only
             used for this grouping and are never published. A company announcement that names the
-            project assigns the award by hand (each assignment cites its source). Two register rules
-            follow, both marked as likely: if a known group already runs turbines within 2 km of the
-            site (and holds at least two thirds of the known capacity there), the award counts for it;
-            if a small company has its office and all its turbines within 30 km and shares its address
-            with at most three companies, it counts as a local company. Everything else stays “not
+            project assigns the award by hand (each assignment cites its source). One register rule
+            follows, marked as likely: if the award&apos;s only operator company has its office and all
+            its turbines within 30 km and shares its address with at most three companies, it counts as
+            a local company (tested on awards with a known owner: 79% of those it marks are citizen or
+            municipal). A rule that assigned awards to the group running turbines next door was tested
+            too and dropped: it was right only about half the time. Everything else stays “not
             attributed”. Company-announced round totals are shown next to
             ours as a cross-check. Names of
             bidders that are not companies are never shown. Types: developers and IPPs (including

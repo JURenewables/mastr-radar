@@ -190,7 +190,7 @@ datasets:
       median_award_mw: "Median award size"
       company_reported: "Company-announced award totals vs our attribution, with sources"
       reviewed_awards: "Number of hand-checked award assignments"
-      attribution_kw: "kW attributed by reviewed / name / office / nearby / local / none"
+      attribution_kw: "kW attributed by reviewed / name / office / local / none"
       unattributed_share: "Share of awarded kW without known owner"
       success: "Award rate of permitted turbines by permit year, site quality, grid voltage; volume vs site quality"
       model: "Yield model parameters and calibration"
