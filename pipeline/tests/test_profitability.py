@@ -51,6 +51,9 @@ def test_wind_project_capex_from_formula(cfg):
     assert p["project_irr"] is not None and p["project_irr_full"] > p["project_irr"]
     # the award is a floor: the merchant case can only add to the full-life case
     assert p["project_irr_merchant"] >= p["project_irr_full"]
+    # the hurdle sits between the WACC and WACC + premium
+    w = cfg["wind"]["wacc_nominal"]
+    assert w < p["hurdle_merchant"] < w + cfg["wind"]["merchant_premium"]
     # a higher price can only raise the return and the affordable investment
     q = profitability.wind_project(_wind_award(received_ct_est=8.0), cfg["wind"], trend)
     assert q["project_irr"] > p["project_irr"] and q["max_capex"] > p["max_capex"]

@@ -34,6 +34,8 @@ export interface ModelInputs {
   debtShare: number;
   debtRate: number;
   debtYears: number;
+  wacc: number;
+  premium: number; // merchant hurdle premium on market revenue
 }
 
 const npv = (r: number, cfs: number[]) => cfs.reduce((s, cf, t) => s + cf / (1 + r) ** t, 0);
@@ -63,26 +65,38 @@ export function marketFn(m: Merchant | null | undefined, kind: "wind" | "solar")
   };
 }
 
-export function run(m: ModelInputs): { project: number | null; equity: number | null } {
+export function run(m: ModelInputs): { project: number | null; equity: number | null; hurdle: number | null } {
   const mk = (t: number) => {
     const v = m.market(m.start + t);
     return v == null ? null : v * m.marketScale;
   };
+  const floorRev: number[] = [];
+  const rev: number[] = [];
   const net = m.opex.map((o, t) => {
     const p = m.merchant ? Math.max(m.ct, mk(t) ?? 0) : m.ct;
-    return m.energy * (1 - m.degradation) ** t * p / 100 - o;
+    const e = m.energy * (1 - m.degradation) ** t;
+    floorRev.push(e * m.ct / 100);
+    rev.push(e * p / 100);
+    return e * p / 100 - o;
   });
   if (m.merchant) {
     const last = m.opex.at(-1)!;
     for (let i = 0; i < m.lifeYears - m.years; i++) {
       const p = mk(m.years + i);
       if (p == null) break;
-      net.push(m.energy * (1 - m.degradation) ** (m.years + i) * p / 100 - last * (1 + m.opexInflation) ** (i + 1));
+      const r = m.energy * (1 - m.degradation) ** (m.years + i) * p / 100;
+      floorRev.push(0);
+      rev.push(r);
+      net.push(r - last * (1 + m.opexInflation) ** (i + 1));
     }
   }
   const debt = m.debtShare * m.capex;
   const service = m.debtRate ? (debt * m.debtRate) / (1 - (1 + m.debtRate) ** -m.debtYears) : debt / m.debtYears;
+  const pv = (xs: number[]) => xs.reduce((s, x, t) => s + x / (1 + m.wacc) ** (t + 1), 0);
+  const pvAll = pv(rev);
+  const hurdle = m.merchant && pvAll > 0 ? m.wacc + m.premium * (1 - pv(floorRev) / pvAll) : m.merchant ? null : m.wacc;
   return {
+    hurdle,
     project: irr([-m.capex, ...net]),
     equity: irr([-(m.capex - debt), ...net.map((cf, t) => cf - (t < m.debtYears ? service : 0))]),
   };
@@ -127,6 +141,8 @@ export function baseInputs(
     debtShare: n("debt_share"),
     debtRate: n("debt_rate"),
     debtYears: n("debt_years"),
+    wacc: n("wacc_nominal"),
+    premium: n("merchant_premium") ?? 0.025,
   };
 }
 
@@ -145,7 +161,7 @@ export function tornado(
   a: Record<string, unknown>,
   merchant: Merchant | null,
   mode: Case = "merchant",
-): { base: { project: number | null; equity: number | null }; rows: TornadoRow[] } {
+): { base: { project: number | null; equity: number | null; hurdle: number | null }; rows: TornadoRow[] } {
   const b = baseInputs(kind, rep, a, merchant, mode);
   const infl = b.opexInflation;
   const both = (lo: Partial<ModelInputs>, hi: Partial<ModelInputs>) => {

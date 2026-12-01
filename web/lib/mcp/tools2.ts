@@ -421,7 +421,7 @@ export async function callV2(name: string, a: Record<string, unknown>, asOf: str
       if (part === "states" || part === "all") data.by_state = b.by_state;
       if (part === "merchant" || part === "all") { data.merchant_path = d.merchant; data.market_last_12m = d.market?.last_12m; }
       if (part === "assumptions" || part === "all") { data.assumptions = d.assumptions[tech]; data.notes = d.assumptions.notes; data.sensitivity = b.sensitivity; }
-      return { files: ["costs/profitability.json"], data, caveats: ["Model estimates with stated assumptions, not company figures or a valuation; yields from a DWD-based model.", "Metrics are p25/median/p75 per group. project_irr = award only; project_irr_full = full life on the merchant path; *_merchant = award as floor plus market upside.", "Merchant path: Ariadne scenario (CC BY 4.0) × today's capture rates; a scenario, not a forecast. Equity IRR assumes the same debt share in every case."] };
+      return { files: ["costs/profitability.json"], data, caveats: ["Model estimates with stated assumptions, not company figures or a valuation; yields from a DWD-based model.", "Metrics are p25/median/p75 per group. project_irr = award only; project_irr_full = full life on the merchant path; *_merchant = award as floor plus market upside; npv_merchant discounts market revenue at WACC + merchant premium, hurdle_merchant is the IRR the merchant case must clear.", "Merchant path: Ariadne scenario (CC BY 4.0) × today's capture rates; a scenario, not a forecast. Equity IRR assumes the same debt share in every case."] };
     }
 
     case "competitor_pipeline": {

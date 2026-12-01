@@ -25,13 +25,13 @@ WIND_FIELDS = [
     "round", "bid_date", "group", "state", "lat", "lon", "model", "mw_turbine", "turbines",
     "hub_m", "rotor_m", "flh", "quality_pct", "ct", "capex", "opex", "revenue",
     "project_irr", "equity_irr", "npv", "project_irr_full", "max_capex",
-    "project_irr_merchant", "equity_irr_merchant", "npv_merchant",
+    "project_irr_merchant", "equity_irr_merchant", "npv_merchant", "hurdle_merchant",
 ]  # fmt: skip
 SOLAR_FIELDS = [
     "round", "bid_date", "group", "state", "lat", "lon", "mw", "yield", "ct", "capex",
     "revenue", "project_irr", "equity_irr", "npv", "project_irr_low_capex",
     "project_irr_full", "max_capex",
-    "project_irr_merchant", "equity_irr_merchant", "npv_merchant",
+    "project_irr_merchant", "equity_irr_merchant", "npv_merchant", "hurdle_merchant",
 ]  # fmt: skip
 TECH_KEY = {"wind": "wind_onshore", "solar": "solar"}
 
@@ -183,7 +183,7 @@ def _merchant(
     (``project_irr_full``) and the merchant case (``*_merchant``).
     """
     none = {"project_irr_full": None, "project_irr_merchant": None,
-            "equity_irr_merchant": None, "npv_merchant": None}  # fmt: skip
+            "equity_irr_merchant": None, "npv_merchant": None, "hurdle_merchant": None}  # fmt: skip
     if not path or tech not in path:
         return none
     life, years, infl = a.get("life_years", a["years"]), a["years"], a["opex_inflation"]
@@ -198,11 +198,27 @@ def _merchant(
         for t in range(years)
     ]
     res = cashflows(capex, eeg_merch + tail, a)
+    # Risk-adjusted value: the award floor (EEG years) is discounted at the WACC,
+    # market revenue above it and all revenue after the EEG years at the WACC
+    # plus the merchant premium. Opex sits with the floor.
+    w, wm = a["wacc_nominal"], a["wacc_nominal"] + a["merchant_premium"]
+    floor = [energy[t] * ct / 100 for t in range(years)] + [0.0] * len(tail)
+    total = [*eeg_merch, *tail]
+    cost = opex + [opex[-1] * (1 + infl) ** (i + 1) for i in range(len(tail))]
+    upside = [total[t] + cost[t] - floor[t] for t in range(len(total))]
+    pv_floor = sum((floor[t] - cost[t]) / (1 + w) ** (t + 1) for t in range(len(total)))
+    pv_up = sum(upside[t] / (1 + wm) ** (t + 1) for t in range(len(total)))
+    pv_rev_f = sum(floor[t] / (1 + w) ** (t + 1) for t in range(len(total)))
+    pv_rev_u = sum(upside[t] / (1 + w) ** (t + 1) for t in range(len(total)))
+    share = pv_rev_u / (pv_rev_f + pv_rev_u) if pv_rev_f + pv_rev_u > 0 else 0.0
     return {
         "project_irr_full": irr([-capex, *eeg_award, *tail]),
         "project_irr_merchant": res["project_irr"],
         "equity_irr_merchant": res["equity_irr"],
-        "npv_merchant": res["npv"],
+        "npv_merchant": round(pv_floor + pv_up - capex),
+        # Hurdle the merchant case must clear: WACC plus the premium on the
+        # merchant share of revenue (present value at the WACC).
+        "hurdle_merchant": round(w + a["merchant_premium"] * share, 4),
     }
 
 
@@ -457,7 +473,7 @@ def build(
         else:
             solar_skipped += int(aw.get("programme") == "solar")
 
-    mm = ["project_irr_merchant", "equity_irr_merchant", "npv_merchant"]
+    mm = ["project_irr_merchant", "equity_irr_merchant", "npv_merchant", "hurdle_merchant"]
     wm = [
         "project_irr",
         "equity_irr",

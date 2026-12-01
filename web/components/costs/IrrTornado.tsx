@@ -12,6 +12,7 @@ import { cssVar } from "@/lib/theme";
 const axis = () => ({ style: { fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") } });
 const p1 = (v: number) => `${(v * 100).toFixed(1)}%`;
 const LOW = "#94a3b8";
+const HURDLE = "#dc2626";
 const HIGH = () => cssVar("--accent");
 
 interface Bar { driver: string; side: "low" | "high"; input: string; v: number; base: number }
@@ -26,16 +27,16 @@ function bars(rows: TornadoRow[], key: "project" | "equity", base: number): { li
   return { list, order: ok.map((r) => r.driver) };
 }
 
-function Panel({ title, list, order, base }: { title: string; list: Bar[]; order: string[]; base: number }) {
+function Panel({ title, list, order, base, hurdle }: { title: string; list: Bar[]; order: string[]; base: number; hurdle?: number | null }) {
   return (
     <div className="min-w-0">
-      <p className="mb-1 text-sm font-semibold">{title} <span className="font-normal text-ink-muted">· base {p1(base)}</span></p>
+      <p className="mb-1 text-sm font-semibold">{title} <span className="font-normal text-ink-muted">· base {p1(base)}{hurdle != null && <> · <span style={{ color: HURDLE }}>hurdle {p1(hurdle)}</span></>}</span></p>
       <PlotFigure
         height={0}
         deps={[list]}
         render={(width) => {
-          const lo = Math.min(base, ...list.map((b) => b.v));
-          const hi = Math.max(base, ...list.map((b) => b.v));
+          const lo = Math.min(base, hurdle ?? base, ...list.map((b) => b.v));
+          const hi = Math.max(base, hurdle ?? base, ...list.map((b) => b.v));
           const pad = (hi - lo) * 0.22 + 0.004;
           return Plot.plot({
             width,
@@ -49,6 +50,7 @@ function Panel({ title, list, order, base }: { title: string; list: Bar[]; order
             marks: [
               Plot.barX(list, { y: "driver", x1: "base", x2: "v", fill: "side", insetTop: 4, insetBottom: 4 }),
               Plot.ruleX([base], { stroke: "currentColor", strokeWidth: 1.5 }),
+              ...(hurdle != null ? [Plot.ruleX([hurdle], { stroke: HURDLE, strokeWidth: 1.5, strokeDasharray: "4 3" })] : []),
               Plot.text(list.filter((b) => b.v > b.base + 1e-5), { y: "driver", x: "v", text: (b: Bar) => p1(b.v), dx: 4, textAnchor: "start", fontSize: 10.5, fill: "currentColor" }),
               Plot.text(list.filter((b) => b.v < b.base - 1e-5), { y: "driver", x: "v", text: (b: Bar) => p1(b.v), dx: -4, textAnchor: "end", fontSize: 10.5, fill: "currentColor" }),
             ],
@@ -80,7 +82,7 @@ export function IrrTornado({ kind, rep, assumptions, merchant, mode: fixed }: { 
         </div>
       )}
       <div className={`grid gap-6 ${eq ? "lg:grid-cols-2" : ""} [&>*]:min-w-0`}>
-        {proj && <Panel title="Project IRR" list={proj.list} order={proj.order} base={t.base.project!} />}
+        {proj && <Panel title="Project IRR" list={proj.list} order={proj.order} base={t.base.project!} hurdle={t.base.hurdle} />}
         {eq && <Panel title="Equity IRR" list={eq.list} order={eq.order} base={t.base.equity!} />}
       </div>
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-muted">

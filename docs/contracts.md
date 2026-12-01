@@ -975,10 +975,16 @@ the EEG years. No forecast of EEG costs, award prices or future rounds.
 - **Full-life case** (`project_irr_full`): EEG years at the award, then the
   path until year 30 (wind) / 40 (solar).
 - **Merchant case** (new per project: `project_irr_merchant`,
-  `equity_irr_merchant`, `npv_merchant`): full life; in the EEG years the
+  `equity_irr_merchant`, `npv_merchant`, `hurdle_merchant`): full life; in the EEG years the
   higher of award and market value (annual approximation), with the
   2022–23 revenue cap (90 % of revenue above award + 3 ct, Dec 2022 to Jun
   2023, as a share of the year).
+- **Merchant hurdle:** market revenue (above the award, and all revenue
+  after the EEG years) carries price risk and is discounted at the WACC plus
+  `merchant_premium` (2.5 pt, Wattlas assumption); the award floor and opex at
+  the WACC. `npv_merchant` is this risk-adjusted value per kW;
+  `hurdle_merchant` = WACC + premium × merchant share of revenue (present
+  value at the WACC), the IRR the merchant case must clear.
 - **New block `merchant`:** source, url, doi, method, capture_rate, years
   (to 2060) and €/MWh per year for baseload, wind_onshore, solar, and low /
   high (lowest and highest of the six PyPSA-DE scenarios, baseload).

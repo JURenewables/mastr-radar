@@ -56,6 +56,7 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
     base: med(r.project_irr)!,
     full: med(r.project_irr_full),
     merch: med(r.project_irr_merchant),
+    hurdle: med(r.hurdle_merchant),
     low: solar ? med(r.project_irr_low_capex) : null,
     n: r.projects,
   }));
@@ -84,6 +85,8 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
             Plot.text([wacc], { x: data[0]?.d, y: (v: number) => v, text: () => `cost of capital ${pct(wacc)}`, dy: -7, textAnchor: "start", fill: cssVar("--ink-muted"), fontSize: 11 }),
             Plot.ruleY([0]),
             Plot.line(series, { x: "d", y: "v", stroke: "s", strokeWidth: 2.2 }),
+            Plot.line(data.filter((x) => x.hurdle != null), { x: "d", y: "hurdle", stroke: "#7c3aed", strokeDasharray: "3 3", strokeWidth: 1.5 }),
+            ...(data.at(-1)?.hurdle != null ? [Plot.text([data.at(-1)!], { x: "d", y: "hurdle", text: () => "merchant hurdle", dy: 10, textAnchor: "end", fill: "#7c3aed", fontSize: 11 })] : []),
             Plot.dot(series, { x: "d", y: "v", fill: "s", r: 2.5, tip: true, title: (x: { d: Date; v: number; s: string }) => `${x.s}\n${x.d.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}: median ${pct(x.v)}` }),
           ],
         })
@@ -267,7 +270,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           asOf={d.as_of}
           source={<>Source: Kopernikus-Projekt Ariadne (2025), Szenarien zur Klimaneutralität 2045, PyPSA-DE, CC BY 4.0 (<a className="underline" href="https://ariadne2.apps.ece.iiasa.ac.at/en">scenario explorer</a>); capture rates Bundesnetzagentur | SMARD.de. Processed by Wattlas.</>}
           takeaways={[
-            `Merchant case, median of all rounds: project IRR ${pct(med(b.overall.project_irr_merchant))}, equity IRR ${pct(med(b.overall.equity_irr_merchant))}, against ${pct(med(b.overall.project_irr))} on the award alone.`,
+            `Merchant case, median of all rounds: project IRR ${pct(med(b.overall.project_irr_merchant))} against a risk-adjusted hurdle of ${pct(med(b.overall.hurdle_merchant))} (WACC ${pct(wacc)}, plus ${pct((a.merchant_premium ?? 0.025), 1)} on market revenue); award alone: ${pct(med(b.overall.project_irr))}. Risk-adjusted value: ${n0(med(b.overall.npv_merchant) ?? 0)} ${unit}.`,
             solar ? "Solar's low capture rate (cannibalisation at midday) keeps its market value close to the award; the life after the EEG years does most of the work." : "Wind's market value sits well above recent awards, so the award works as a floor, not as income: the market drives the case.",
             "Capture rates are held at today's level; more wind and solar will push them down. The tornado shows what ±20 % on the merchant price does.",
           ]}

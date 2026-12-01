@@ -282,7 +282,10 @@ export default async function Methodology() {
             years; the full life (30 years wind, 40 years solar, in line with land-lease terms) with the
             years after the EEG period on the merchant price path; and the merchant case, where in the EEG
             years the project earns the higher of award and market value, because the floating market
-            premium pays the award only as a floor.
+            premium pays the award only as a floor. Market revenue carries price risk, so the merchant
+            case is valued at a higher hurdle: the award floor at the WACC, market revenue at the WACC
+            plus 2.5 points (our assumption); the hurdle IRR is the WACC plus that premium on the
+            market share of revenue.
           </p>
           <p>
             The merchant price path uses what wind and solar actually earned on the day-ahead market in

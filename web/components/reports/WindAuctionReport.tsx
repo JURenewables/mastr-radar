@@ -30,7 +30,7 @@ interface Award {
   lat: number | null; lon: number | null;
 }
 type Q = { p25: number; median: number; p75: number; n: number };
-interface ProfRound { round: string; bid_date: string; projects: number; project_irr: Q; equity_irr: Q; npv: Q; capex: Q; ct: Q; flh: Q; project_irr_full: Q; max_capex: Q; project_irr_merchant?: Q | null; equity_irr_merchant?: Q | null }
+interface ProfRound { round: string; bid_date: string; projects: number; project_irr: Q; equity_irr: Q; npv: Q; capex: Q; ct: Q; flh: Q; project_irr_full: Q; max_capex: Q; project_irr_merchant?: Q | null; equity_irr_merchant?: Q | null; hurdle_merchant?: Q | null; npv_merchant?: Q | null }
 interface Prof {
   as_of: string;
   merchant?: Merchant | null;
@@ -122,6 +122,7 @@ function MethodBlock({ a, merchant }: { a: Prof["assumptions"]["wind"]; merchant
     ["EEG period", `${a.years} years, award value flat (nominal)`, "EEG 2023"],
     ["Debt", `${pct(a.debt_share)} of capex at ${pct(a.debt_rate, 2)}, annuity over ${a.debt_years} years`, "WindGuard 2024 (KfW 270)"],
     ["WACC (for NPV)", pct(a.wacc_nominal, 1), "Fraunhofer ISE 2024"],
+    ["Merchant hurdle", `Market revenue discounted at WACC + ${pct(Number(a.merchant_premium ?? 0.025), 1)}; hurdle = WACC + premium × merchant share of revenue`, "Wattlas assumption"],
     ["Equity target", pct(a.equity_target, 1), "WindGuard 2024"],
     ["Full-life case", `Life ${a.life_years} years (land-lease term): EEG years at the award, then +${a.life_years - a.years} years on the merchant price path`, "Land-lease practice"],
     ["Merchant price path", merchant ? `Wholesale price: Ariadne scenario (PyPSA-DE, technology mix), from ${Math.round(merchant.baseload[0])} €/MWh today (SMARD) to ${Math.round(merchant.baseload[merchant.years.indexOf(2035)] ?? 0)} in 2035 (nominal); wind at today's capture rate ${pct(merchant.capture_rate.wind_onshore)}` : "–", "Ariadne 2025 (CC BY 4.0), SMARD"],
@@ -815,6 +816,7 @@ export function WindAuctionReport({ version }: { version: string }) {
               note={`Baseload band: lowest to highest of six PyPSA-DE scenarios. Wind = baseload × today's capture rate (${pct(merch.capture_rate.wind_onshore)}), held flat; nominal (Destatis CPI, then 2 %/yr). A scenario, not a forecast; award values are the past auction results, nothing about future rounds is forecast.`}
               sowhat={[
                 `Merchant case for this round: project IRR ${pct(econR.project_irr_merchant.median, 1)}, equity IRR ${pct(econR.equity_irr_merchant.median, 1)} (median), vs ${pct(econR.project_irr.median, 1)} on the award alone.`,
+                econR.hurdle_merchant && `Merchant risk priced in: market revenue is discounted at ${pct(wacc + Number(prof!.assumptions.wind.merchant_premium ?? 0.025), 1)} instead of ${pct(wacc, 1)}, so the hurdle rises to ${pct(econR.hurdle_merchant.median, 1)}; the median project clears it by ${((econR.project_irr_merchant.median - econR.hurdle_merchant.median) * 100).toFixed(1)} pp${econR.npv_merchant ? ` (risk-adjusted value ${int(econR.npv_merchant.median)} €/kW)` : ""}.`,
                 "With market value far above the award, the award works as insurance against low prices, not as income: bidders price the floor, not the revenue.",
                 "Capture rates will fall as wind build-out grows; at −20 % merchant price the case weakens markedly (see sensitivities).",
                 `Equity IRRs here assume the same ${pct(prof!.assumptions.wind.debt_share)} debt as the award case; lenders size debt on the award floor, so treat merchant equity returns as an upper bound.`,
