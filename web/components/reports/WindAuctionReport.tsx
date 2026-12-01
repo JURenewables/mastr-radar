@@ -44,6 +44,10 @@ interface Risk {
     rounds: { id: string; bid_date: string; awarded_kw: number; operating_kw: number; unbuilt_kw: number; expires: string | null }[];
   };
 }
+interface Stats { targets_2030_mw: Record<string, number> }
+interface Coloc { combos: { tier: string; combo: string; sites: number; wind_mw: number; battery_mw: number; solar_mw: number; planned_sites: number }[]; by_group: { group: string; battery_mw: number; solar_mw: number; "wind+battery": number; "wind+solar": number; "wind+solar+battery": number }[] }
+interface RunupR { id: string; bid_date: string; permit: { median_days: number; share_last_8_weeks: number } | null; eligible_earlier: { share_1plus: number; share_2plus: number } | null }
+interface Rep { added_mw_by_year: Record<string, number>; retired_mw_by_year: Record<string, number> }
 interface OutlookW { next_bid_dates: string[]; permitted_pool_mw: number; permitted_pool_by_permit_year_mw: Record<string, number>; awarded_not_built_mw: number; avg_volume_mw: number | null; rounds_covered: number | null }
 
 // ---------- formatting ----------
@@ -120,14 +124,14 @@ function Kpi({ label, value, delta, good }: { label: string; value: string; delt
 // ---------- report ----------
 export function WindAuctionReport({ version }: { version: string }) {
   const params = useSearchParams();
-  const [d, setD] = useState<{ a: Auctions; awards: Award[]; prof: Prof | null; risk: Risk | null; out: OutlookW | null; states: GeoJSON.FeatureCollection | null } | null>(null);
+  const [d, setD] = useState<{ a: Auctions; awards: Award[]; prof: Prof | null; risk: Risk | null; out: OutlookW | null; states: GeoJSON.FeatureCollection | null; stats: Stats | null; coloc: Coloc | null; runup: RunupR[]; rep: Rep | null } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const j = (p: string) => fetch(`/data/${p}?v=${version}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    Promise.all([j("auctions/onshore.json"), j("auctions/awards.json"), j("costs/profitability.json"), j("auctions/market_risk.json"), j("outlook/outlook.json"), j("boundaries/states.geojson")])
-      .then(([a, w, prof, risk, out, states]) => {
+    Promise.all([j("auctions/onshore.json"), j("auctions/awards.json"), j("costs/profitability.json"), j("auctions/market_risk.json"), j("outlook/outlook.json"), j("boundaries/states.geojson"), j("monitor/stats.json"), j("auctions/colocation.json"), j("auctions/runup.json")])
+      .then(([a, w, prof, risk, out, states, stats, coloc, runup]) => {
         if (!a || !w) return setFailed(true);
-        setD({ a, awards: w.awards, prof, risk, out: out?.auction_outlook?.wind ?? null, states });
+        setD({ a, awards: w.awards, prof, risk, out: out?.auction_outlook?.wind ?? null, states, stats, coloc, runup: runup?.wind?.rounds ?? [], rep: out?.repowering ?? null });
       })
       .catch(() => setFailed(true));
   }, [version]);
@@ -164,7 +168,9 @@ export function WindAuctionReport({ version }: { version: string }) {
   if (failed) return <p className="py-10 text-ink-muted">Auction data is not available.</p>;
   if (!d || !m) return <Loading height={700} />;
   const { a, rounds, r, prev, ra, pa, tot, market, econRound, econR, proj, col, profRounds, avg4 } = m;
-  const { prof, risk, out, states } = d;
+  const { prof, risk, out, states, stats, coloc, runup, rep } = d;
+  const ORDER = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "irr", "irrtrend", "capex", "sens", "market", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "runup", "permits", "grid", "hybrid", "oem", "size", "oemstrategy", "pipeline"];
+  const N = (k: string) => ORDER.indexOf(k) + 1;
   const label = day(r.bid_date);
   const SRC = "Bundesnetzagentur (round results, award list), Marktstammdatenregister; analysis Wattlas";
 
@@ -285,15 +291,90 @@ export function WindAuctionReport({ version }: { version: string }) {
   const unbuilt = risk?.wind.unbuilt_kw ?? null;
   const expiring = risk?.wind.unbuilt_expiring_12m_kw ?? null;
 
+  // ----- market context -----
+  const installed = a.fleet?.total_mw ?? null;
+  const target = stats?.targets_2030_mw?.wind_onshore ?? null;
+  const asYear = Number(version.slice(0, 4));
+  const yearsLeft = 2030 - asYear;
+  const needPerYear = installed != null && target != null && yearsLeft > 0 ? (target - installed) / yearsLeft : null;
+  const netYears = rep ? Object.keys(rep.added_mw_by_year).filter((y) => Number(y) >= 2017).map((y) => ({ y, net: (rep.added_mw_by_year[y] ?? 0) - (rep.retired_mw_by_year[y] ?? 0), added: rep.added_mw_by_year[y] ?? 0, cur: Number(y) === asYear })) : [];
+  const netNow = netYears.find((x) => x.cur)?.net ?? null;
+  const awardedByYear = new Map<string, number>();
+  for (const x of rounds.slice(0, m.i + 1)) awardedByYear.set(x.bid_date.slice(0, 4), (awardedByYear.get(x.bid_date.slice(0, 4)) ?? 0) + kwOf(x) / 1000);
+  const backlog = netYears.filter((x) => Number(x.y) >= 2019).flatMap((x) => [{ y: x.y, k: "Awarded in auctions", v: awardedByYear.get(x.y) ?? 0 }, { y: x.y, k: "Commissioned", v: x.added }]);
+  const aw3 = [...awardedByYear.entries()].filter(([y]) => Number(y) >= asYear - 2).reduce((s2, [, v]) => s2 + v, 0);
+  const built3 = netYears.filter((x) => Number(x.y) >= asYear - 2).reduce((s2, x) => s2 + x.added, 0);
+
+  // ----- bid strategy: break-even award -----
+  const slopeRep = sens && "max_capex" in (sens.cases.price_plus as object) ? ((sens.cases.price_plus as unknown as { max_capex: number }).max_capex - (sens.cases.price_minus as unknown as { max_capex: number }).max_capex) / (2 * sens.steps.price_ct) : null;
+  const be = slopeRep && sens ? proj.map((row) => {
+    const flh = Number(row[col("flh")]), ctv = Number(row[col("ct")]), cap = Number(row[col("capex")]), mx = Number(row[col("max_capex")]);
+    const slope = slopeRep * (flh / sens.representative.flh);
+    return { flh, req: ctv + (cap - mx) / slope, ct: ctv };
+  }).filter((x) => Number.isFinite(x.req) && Number.isFinite(x.flh) && x.req > 0 && x.req < 15) : [];
+  const beMed = median(be.map((x) => x.req));
+  const recMed = median(be.map((x) => x.ct));
+  const fit = (() => {
+    if (be.length < 10) return null;
+    const mx = be.reduce((s2, x) => s2 + x.flh, 0) / be.length, my = be.reduce((s2, x) => s2 + x.req, 0) / be.length;
+    const b = be.reduce((s2, x) => s2 + (x.flh - mx) * (x.req - my), 0) / (be.reduce((s2, x) => s2 + (x.flh - mx) ** 2, 0) || 1);
+    return { b, a: my - b * mx };
+  })();
+  const winQ = a.success?.awarded_by_quality ?? [];
+  const permitsConv = a.success?.permits_by_year ?? [];
+
+  // ----- returns by state -----
+  const irrState = (prof?.wind as unknown as { by_state?: { state: string; projects: number; project_irr: Q }[] })?.by_state?.filter((x) => x.projects >= 20).map((x) => ({ s: x.state, v: x.project_irr.median, n: x.projects })).sort((x, y) => y.v - x.v) ?? [];
+
+  // ----- competitive structure -----
+  const conc = rounds.slice(Math.max(0, m.i - 15), m.i + 1).map((x) => {
+    const aw = d.awards.filter((y) => y.round === x.id);
+    const t = aw.reduce((s2, y) => s2 + y.kw, 0) || 1;
+    const g = sumBy(aw.filter((y) => !BUCKETS.includes(y.rank_group || y.group || "Not attributed")), (y) => y.rank_group || y.group || "", (y) => y.kw);
+    return { d: x.bid_date, top5: g.slice(0, 5).reduce((s2, [, v]) => s2 + v, 0) / t, winners: g.length };
+  });
+  const bench = [...a.company_profiles].sort((x, y) => y.kw_by_year.reduce((s2, v) => s2 + v, 0) - x.kw_by_year.reduce((s2, v) => s2 + v, 0)).slice(0, 15).filter((p2) => p2.quality_pct_avg != null && p2.realised_share != null).map((p2) => ({ g: p2.group, q: p2.quality_pct_avg!, real: Math.min(1, p2.realised_share!), mwv: p2.kw_by_year.reduce((s2, v) => s2 + v, 0) / 1000, cat: p2.category }));
+  const speed = CATEGORY_ORDER.filter((c) => a.drivers?.[c]).map((c) => ({ c: CAT_LABEL[c], cat: c, months: a.drivers[c].median_months_to_operation ?? NaN, real: a.drivers[c].realised_share ?? NaN })).filter((x) => Number.isFinite(x.months));
+
+  // ----- execution -----
+  const run = runup.filter((x) => x.permit && x.eligible_earlier).slice(-12).flatMap((x) => [
+    { d: new Date(x.bid_date), k: "Permitted in the last 8 weeks before the bid", v: x.permit!.share_last_8_weeks },
+    { d: new Date(x.bid_date), k: "Eligible in 2+ earlier rounds (re-bids)", v: x.eligible_earlier!.share_2plus },
+  ]);
+  const runNow = runup.find((x) => x.id === r.id) ?? runup.at(-1);
+  const VOLT: Record<string, string> = { "Höchstspannung": "Extra-high voltage", Hochspannung: "High voltage", "Umspannebene Hochspannung/Mittelspannung": "HV/MV substation", Mittelspannung: "Medium voltage" };
+  const VOLTS = ["Extra-high voltage", "High voltage", "HV/MV substation", "Medium voltage", "Low / other"];
+  const voltRows = Object.entries(a.success?.voltage_by_category ?? {}).flatMap(([c, v]) => {
+    const e = Object.entries(v as Record<string, number>);
+    const t = e.reduce((s2, [, x]) => s2 + x, 0) || 1;
+    const mm = new Map<string, number>();
+    for (const [k, x] of e) mm.set(VOLT[k] ?? "Low / other", (mm.get(VOLT[k] ?? "Low / other") ?? 0) + x);
+    return [...mm.entries()].map(([k, x]) => ({ c: CAT_LABEL[c as AuctionCategory] ?? c, k, v: x / t }));
+  });
+  const hvShare = (() => {
+    const all = Object.values(a.success?.voltage_by_category ?? {}).flatMap((v) => Object.entries(v as Record<string, number>));
+    const t = all.reduce((s2, [, x]) => s2 + x, 0) || 1;
+    return all.filter(([k]) => k === "Hochspannung" || k === "Höchstspannung" || k.startsWith("Umspannebene Hoch")).reduce((s2, [, x]) => s2 + x, 0) / t;
+  })();
+  const combos = coloc?.combos ?? [];
+  const hybWind = combos.reduce((s2, x) => s2 + x.wind_mw, 0);
+  const hybBatt = combos.reduce((s2, x) => s2 + x.battery_mw, 0);
+  const hybSolar = combos.reduce((s2, x) => s2 + x.solar_mw, 0);
+  const hybPlanned = combos.reduce((s2, x) => s2 + x.planned_sites, 0);
+  const hybGroups = (coloc?.by_group ?? []).filter((x) => !["Citizen wind farms", "Not attributed"].includes(x.group)).map((x) => ({ g: x.group, b: x.battery_mw, s: x.solar_mw })).sort((x, y) => y.b + y.s - (x.b + x.s)).slice(0, 10);
+  const hybRows = hybGroups.flatMap((x) => [{ g: x.g, k: "Battery", v: x.b }, { g: x.g, k: "Solar", v: x.s }]);
+
   // ----- executive summary -----
   const exec: { h: string; t: string; ex: number }[] = [
-    { h: `Price down to ${ct(r.avg_ct)} ct/kWh`, t: `${dAvg != null ? `${sign(dAvg)} ct vs the previous round` : ""}${yearAgo && yearAgo.id !== r.id ? `, ${sign(r.avg_ct - yearAgo.avg_ct)} ct in a year` : ""}; awards now sit ${ct((r.ceiling_ct ?? 0) - r.avg_ct)} ct below the cap.`, ex: 2 },
-    { h: over ? `Competition stays fierce: ${over.toFixed(1)}× oversubscribed` : "Fully subscribed round", t: market ? `${int(market.submitted_mw)} MW bid for ${int(market.tender_mw)} MW${market.bids ? ` (${market.bids} bids, ${r.awards ?? ra.length} won)` : ""}.` : `${mw(kwOf(r))} awarded.`, ex: 3 },
-    { h: Number.isFinite(mR) && Number.isFinite(mP) ? `Merit order ${mR >= mP ? "shifted to better" : "shifted to weaker"} sites` : "Merit order by site", t: Number.isFinite(mR) && Number.isFinite(mP) ? `Median awarded site ${int(mR)} full-load hours (${sign(mR - mP, 0, " h")}); ${pct(weak)} of capacity on sites below 80% quality.` : "", ex: 4 },
-    { h: econR ? `Thin returns at today's prices: median project IRR ${pct(econR.project_irr.median, 1)}` : "Project economics", t: econR ? `${aboveWacc != null ? `${pct(aboveWacc)} of projects reach the ${pct(wacc, 1)} WACC on the award alone; ` : ""}affordable capex ${int(econR.max_capex.median)} €/kW vs ~${int(econR.capex.median)} €/kW estimated. Market revenues above the award are the upside.` : "", ex: 8 },
-    { h: named[0] ? `${named[0][0]} leads; ${CAT_LABEL.citizen.toLowerCase()} take ${pct(catNow("citizen"))}` : "Winners", t: `Developers & IPPs ${pct(catNow("developer"))}, utilities ${pct(catNow("utility"))}, Stadtwerke ${pct(catNow("municipal"))}; ${newcomers.length} first-time winners in this round.`, ex: 12 },
-    { h: `${oemNow[0]?.[0] ?? "–"} remains the turbine of choice`, t: `${oemNow.slice(0, 3).map(([k, v]) => `${k} ${pct(v / tot)}`).join(", ")}; ${topModel ? `${topModel[0]} is the most-awarded model.` : ""}`, ex: 15 },
-    { h: out ? `Pipeline covers ~${out.rounds_covered ?? "–"} rounds` : "Outlook", t: out ? `${mw(out.permitted_pool_mw * 1000)} permitted without award vs ~${int(out.avg_volume_mw)} MW per round; next bid date ${day(out.next_bid_dates[0])}.` : "", ex: 18 },
+    ...(needPerYear != null && target != null ? [{ h: `2030 target needs ~${(needPerYear / 1000).toFixed(1)} GW a year`, t: `${int((target - (installed ?? 0)) / 1000)} GW left to build in ${yearsLeft} years${netNow ? `; ${asYear} adds about ${(netNow / 1000).toFixed(1)} GW net` : ""}. Tender volumes will stay high.`, ex: N("target") }] : []),
+    { h: `Price down to ${ct(r.avg_ct)} ct/kWh`, t: `${dAvg != null ? `${sign(dAvg)} ct vs the previous round` : ""}${yearAgo && yearAgo.id !== r.id ? `, ${sign(r.avg_ct - yearAgo.avg_ct)} ct in a year` : ""}; awards now sit ${ct((r.ceiling_ct ?? 0) - r.avg_ct)} ct below the cap.`, ex: N("trend") },
+    { h: over ? `Competition stays fierce: ${over.toFixed(1)}× oversubscribed` : "Fully subscribed round", t: market ? `${int(market.submitted_mw)} MW bid for ${int(market.tender_mw)} MW${market.bids ? ` (${market.bids} bids, ${r.awards ?? ra.length} won)` : ""}.` : `${mw(kwOf(r))} awarded.`, ex: N("competition") },
+    { h: Number.isFinite(mR) && Number.isFinite(mP) ? `Merit order ${mR >= mP ? "shifted to better" : "shifted to weaker"} sites` : "Merit order by site", t: Number.isFinite(mR) && Number.isFinite(mP) ? `Median awarded site ${int(mR)} full-load hours (${sign(mR - mP, 0, " h")}); ${pct(weak)} of capacity on sites below 80% quality.` : "", ex: N("merit") },
+    { h: econR ? `Thin returns at today's prices: median project IRR ${pct(econR.project_irr.median, 1)}` : "Project economics", t: econR ? `${aboveWacc != null ? `${pct(aboveWacc)} of projects reach the ${pct(wacc, 1)} WACC on the award alone; ` : ""}affordable capex ${int(econR.max_capex.median)} €/kW vs ~${int(econR.capex.median)} €/kW estimated. Market revenues above the award are the upside.` : "", ex: N("irr") },
+    ...(be.length > 10 ? [{ h: `Break-even ${ct(beMed)} ct vs ${ct(recMed)} ct received`, t: `The median project needs ${ct(beMed - recMed)} ct/kWh more than it gets to earn the WACC on the award alone; site quality changes the break-even by ${fit ? ct(Math.abs(fit.b * 100)) : "–"} ct per 100 h.`, ex: N("breakeven") }] : []),
+    { h: named[0] ? `${named[0][0]} leads; ${CAT_LABEL.citizen.toLowerCase()} take ${pct(catNow("citizen"))}` : "Winners", t: `Developers & IPPs ${pct(catNow("developer"))}, utilities ${pct(catNow("utility"))}, Stadtwerke ${pct(catNow("municipal"))}; ${newcomers.length} first-time winners in this round.`, ex: N("winners") },
+    { h: `${oemNow[0]?.[0] ?? "–"} remains the turbine of choice`, t: `${oemNow.slice(0, 3).map(([k, v]) => `${k} ${pct(v / tot)}`).join(", ")}; ${topModel ? `${topModel[0]} is the most-awarded model.` : ""}`, ex: N("oem") },
+    { h: out ? `Pipeline covers ~${out.rounds_covered ?? "–"} rounds` : "Outlook", t: out ? `${mw(out.permitted_pool_mw * 1000)} permitted without award vs ~${int(out.avg_volume_mw)} MW per round; next bid date ${day(out.next_bid_dates[0])}.` : "", ex: N("pipeline") },
   ];
 
   return (
@@ -320,7 +401,7 @@ export function WindAuctionReport({ version }: { version: string }) {
       {/* ===== Executive summary ===== */}
       <section className="mt-10 break-inside-avoid">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Executive summary</p>
-        <h2 className="mt-1 text-3xl leading-tight sm:text-4xl">Seven things to know about this round</h2>
+        <h2 className="mt-1 text-3xl leading-tight sm:text-4xl">{exec.length} things to know about this round</h2>
         <ol className="mt-6 grid gap-3 md:grid-cols-2">
           {exec.map((e, k) => (
             <li key={e.h} className="flex gap-3 rounded-[16px] border border-rule bg-paper p-4">
@@ -345,9 +426,32 @@ export function WindAuctionReport({ version }: { version: string }) {
       </section>
 
       {/* ===== Chapter 1 ===== */}
-      <Chapter n={1} title="Prices and competition" lead="How much was on offer, how many wanted it, and what it cost." />
+      <Chapter n={1} title="Market context, prices and competition" lead="How far the 2030 target is, how much was on offer, how many wanted it, and what it cost." />
 
-      <Exhibit n={1} kicker="Round at a glance" title={`${mw(kwOf(r))} awarded at ${ct(r.avg_ct)} ct/kWh on average, the ${dAvg != null && dAvg < 0 ? "lowest" : "latest"} level since ${rounds.find((x) => x.avg_ct <= r.avg_ct && x.id !== r.id)?.bid_date.slice(0, 4) ?? "auctions began in 2019"}`} source={SRC}
+      {installed != null && target != null && needPerYear != null && (
+        <Exhibit n={N("target")} kicker="2030 target" title={`Reaching ${int(target / 1000)} GW onshore by 2030 needs about ${(needPerYear / 1000).toFixed(1)} GW of net additions a year; ${asYear} is on course for ${netNow != null ? `${(netNow / 1000).toFixed(1)} GW` : "less"}`} source={"Marktstammdatenregister, EEG 2023 §4; analysis Wattlas"}
+          note={`Installed ${int(installed / 1000)} GW onshore in operation (as of ${day(version)}); ${asYear} is not yet complete and late registrations add to it.`}
+          sowhat={[
+            `${int((target - installed) / 1000)} GW still to build in ${yearsLeft} years: the market has to roughly ${netNow ? `${(needPerYear / netNow).toFixed(1)}×` : "multiply"} its current pace.`,
+            "Policy pressure keeps tender volumes high, which favours bidders with deep permitted pipelines.",
+            "Supply chain, cranes and grid connections become the bottleneck, not awards.",
+          ]}>
+          <PlotFigure deps={[netYears]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), x: { type: "band", label: null }, y: { label: "MW net added per year", grid: true }, marks: [Plot.barY(netYears, { x: "y", y: "net", fill: (x) => (x.cur ? ACCENT() : WIND()), rx: 2 }), Plot.ruleY([needPerYear], { stroke: "#dc2626", strokeDasharray: "5 3", strokeWidth: 2 }), Plot.text([0], { x: () => netYears[0]?.y, y: () => needPerYear, text: () => `needed ${int(needPerYear)} MW/yr`, dy: -8, textAnchor: "start", fill: "#dc2626", fontWeight: 700 }), Plot.ruleY([0])] })} />
+        </Exhibit>
+      )}
+
+      {backlog.length > 0 && (
+        <Exhibit n={N("backlog")} kicker="Backlog" title={`Awards run ahead of construction: ${mw(aw3 * 1000)} awarded vs ${mw(built3 * 1000)} commissioned since ${asYear - 2}`} source={"Marktstammdatenregister, Bundesnetzagentur; analysis Wattlas"}
+          sowhat={[
+            "A growing backlog of awarded projects is heading into construction in the next 2–3 years.",
+            "Turbine slots, transformers and installation crews will be scarce: secure them early.",
+            "Projects that cannot build within 36 months lose their award (Exhibit " + N("risk") + ").",
+          ]}>
+          <PlotFigure deps={[backlog]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), fx: { label: null }, x: { axis: null, domain: ["Awarded in auctions", "Commissioned"] }, y: { label: "MW", grid: true }, color: { domain: ["Awarded in auctions", "Commissioned"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.barY(backlog, { fx: "y", x: "k", y: "v", fill: "k", rx: 2 }), Plot.ruleY([0])] })} />
+        </Exhibit>
+      )}
+
+      <Exhibit n={N("glance")} kicker="Round at a glance" title={`${mw(kwOf(r))} awarded at ${ct(r.avg_ct)} ct/kWh on average, the ${dAvg != null && dAvg < 0 ? "lowest" : "latest"} level since ${rounds.find((x) => x.avg_ct <= r.avg_ct && x.id !== r.id)?.bid_date.slice(0, 4) ?? "auctions began in 2019"}`} source={SRC}
         sowhat={[
           a4 != null && `Average award ${sign(r.avg_ct - a4)} ct vs the mean of the previous four rounds (${ct(a4)} ct).`,
           `Spread ${ct(r.min_ct)}–${ct(r.max_ct)} ct: ${ct((r.max_ct ?? 0) - (r.min_ct ?? 0))} ct between the cheapest and dearest winner.`,
@@ -364,7 +468,7 @@ export function WindAuctionReport({ version }: { version: string }) {
         <p className="text-[11px] text-ink-muted">Line: volume-weighted average award; band: lowest to highest award; dashed: price cap. Last {recent.length} rounds.</p>
       </Exhibit>
 
-      <Exhibit n={2} kicker="Price trend" title={`Awards fell ${ct((Math.max(...rounds.map((x) => x.avg_ct)) - r.avg_ct))} ct/kWh from the ${ct(Math.max(...rounds.map((x) => x.avg_ct)))} ct peak, while volumes stayed high`} source={SRC}
+      <Exhibit n={N("trend")} kicker="Price trend" title={`Awards fell ${ct((Math.max(...rounds.map((x) => x.avg_ct)) - r.avg_ct))} ct/kWh from the ${ct(Math.max(...rounds.map((x) => x.avg_ct)))} ct peak, while volumes stayed high`} source={SRC}
         sowhat={[
           `Since the peak, each round has cleared lower: competition, not the cap, now sets the price.`,
           `${mw(rounds.slice(Math.max(0, m.i - 3), m.i + 1).reduce((s, x) => s + kwOf(x), 0))} awarded in the last four rounds vs ${mw(rounds.slice(Math.max(0, m.i - 7), Math.max(0, m.i - 3)).reduce((s, x) => s + kwOf(x), 0))} in the four before.`,
@@ -381,7 +485,7 @@ export function WindAuctionReport({ version }: { version: string }) {
         <p className="text-[11px] text-ink-muted">Bars: MW awarded per round (this round highlighted); line: average award. All rounds since May 2019.</p>
       </Exhibit>
 
-      <Exhibit n={3} kicker="Competition" title={over ? `${over.toFixed(1)} MW bid for every MW on offer: the ${risk?.wind.market.filter((x) => x.submitted_mw > x.tender_mw).length ?? ""} rounds we track were all oversubscribed` : "Bids, volume and awards"} source={`${SRC}; bid volumes from BNetzA press releases and trade press (links in methodology)`}
+      <Exhibit n={N("competition")} kicker="Competition" title={over ? `${over.toFixed(1)} MW bid for every MW on offer: the ${risk?.wind.market.filter((x) => x.submitted_mw > x.tender_mw).length ?? ""} rounds we track were all oversubscribed` : "Bids, volume and awards"} source={`${SRC}; bid volumes from BNetzA press releases and trade press (links in methodology)`}
         sowhat={[
           market && `${int(market.submitted_mw - market.tender_mw)} MW of bids went home empty-handed${market.bids ? `; ${market.bids - (r.awards ?? 0)} of ${market.bids} bids lost` : ""}.`,
           "Unsuccessful permitted projects return in the next rounds, so competition is likely to stay high.",
@@ -395,17 +499,17 @@ export function WindAuctionReport({ version }: { version: string }) {
       {/* ===== Chapter 2 ===== */}
       <Chapter n={2} title="Sites, yield and merit order" lead="Where the projects are, how windy their sites are, and what the EEG correction adds." />
 
-      <Exhibit n={4} kicker="Merit order" title={Number.isFinite(mR) && Number.isFinite(mP) ? `The merit order ${mR >= mP ? "moved up" : "moved down"}: the median awarded site yields ${int(mR)} full-load hours, ${sign(mR - mP, 0, " h")} vs the previous round` : `Merit order of the ${label} awards`} source={`${SRC}; yield: DWD wind atlas, Wattlas model`}
+      <Exhibit n={N("merit")} kicker="Merit order" title={Number.isFinite(mR) && Number.isFinite(mP) ? `The merit order ${mR >= mP ? "moved up" : "moved down"}: the median awarded site yields ${int(mR)} full-load hours, ${sign(mR - mP, 0, " h")} vs the previous round` : `Merit order of the ${label} awards`} source={`${SRC}; yield: DWD wind atlas, Wattlas model`}
         note="BNetzA does not publish individual bids, so awards are ranked by site (estimated full-load hours), best first."
         sowhat={[
           weakPrev != null ? `${pct(weak)} of capacity on sites below 80% quality (previous round ${pct(weakPrev)}).` : `${pct(weak)} of capacity on sites below 80% quality.`,
           `The top quarter of capacity reaches ${int(curR.find((x) => x.share >= 0.25)?.flh)} h, the bottom quarter ${int(curR.find((x) => x.share >= 0.75)?.flh)} h.`,
-          "Weaker sites remain competitive because the correction factor compensates them (Exhibit 6).",
+          `Weaker sites remain competitive because the correction factor compensates them (Exhibit ${N("correction")}).`,
         ]}>
         <PlotFigure deps={[meritData]} render={(width) => Plot.plot({ width, height: 260, marginLeft: 48, ...axis(), x: { label: "Share of awarded capacity →", tickFormat: "%", domain: [0, 1] }, y: { label: "Full-load hours", grid: true, zero: true }, color: { domain: [day(r.bid_date), prev ? day(prev.bid_date) : ""], range: [ACCENT(), GREY], legend: true }, marks: [Plot.line(meritData, { x: "share", y: "flh", stroke: "round", curve: "step-before", strokeWidth: 2.5 }), Plot.ruleX([0.5], { stroke: "#cbd5e1", strokeDasharray: "3 3" }), Plot.ruleY([0])] })} />
       </Exhibit>
 
-      <Exhibit n={5} kicker="Wind yield" title={r.full_load_hours_avg && prev?.full_load_hours_avg ? `Average yield ${r.full_load_hours_avg >= prev.full_load_hours_avg ? "up" : "down"} to ${int(r.full_load_hours_avg)} full-load hours (${sign(r.full_load_hours_avg - prev.full_load_hours_avg, 0, " h")}); site quality ${r.quality_pct_avg}%` : "Wind yield and site quality"} source={`${SRC}; DWD wind atlas`}
+      <Exhibit n={N("yield")} kicker="Wind yield" title={r.full_load_hours_avg && prev?.full_load_hours_avg ? `Average yield ${r.full_load_hours_avg >= prev.full_load_hours_avg ? "up" : "down"} to ${int(r.full_load_hours_avg)} full-load hours (${sign(r.full_load_hours_avg - prev.full_load_hours_avg, 0, " h")}); site quality ${r.quality_pct_avg}%` : "Wind yield and site quality"} source={`${SRC}; DWD wind atlas`}
         sowhat={[
           flhTrend.length > 4 && `Over the last ${flhTrend.length} rounds yields ranged ${int(Math.min(...flhTrend.map((x) => x.flh)))}–${int(Math.max(...flhTrend.map((x) => x.flh)))} h.`,
           "Bigger rotors and taller towers lift yields even on inland sites.",
@@ -415,7 +519,7 @@ export function WindAuctionReport({ version }: { version: string }) {
         <PlotFigure deps={[flhTrend]} render={(width) => Plot.plot({ width, height: 150, marginLeft: 48, ...axis(), x: { type: "utc", label: null }, y: { label: "Site quality %", grid: true }, marks: [Plot.line(flhTrend.filter((x) => Number.isFinite(x.q)), { x: "d", y: "q", stroke: "#0f9fa8", strokeWidth: 2 }), Plot.dot(flhTrend.filter((x) => Number.isFinite(x.q)), { x: "d", y: "q", fill: (x) => (x.cur ? ACCENT() : "#0f9fa8"), r: 3 })] })} />
       </Exhibit>
 
-      <Exhibit n={6} kicker="Correction factor" title={uplift != null ? `The correction factor adds ${ct(uplift)} ct/kWh on average: projects receive about ${ct(r.received_ct_est)} ct, not ${ct(r.avg_ct)} ct` : "Award value and value received"} source={`${SRC}; EEG §36h correction tables`}
+      <Exhibit n={N("correction")} kicker="Correction factor" title={uplift != null ? `The correction factor adds ${ct(uplift)} ct/kWh on average: projects receive about ${ct(r.received_ct_est)} ct, not ${ct(r.avg_ct)} ct` : "Award value and value received"} source={`${SRC}; EEG §36h correction tables`}
         note="Received value = award × correction factor for the estimated site quality (Gütefaktor), capacity-weighted."
         sowhat={[
           `Average correction factor ${r.correction_factor_avg?.toFixed(3) ?? "–"}: sites below the reference earn a premium.`,
@@ -425,7 +529,31 @@ export function WindAuctionReport({ version }: { version: string }) {
         <PlotFigure deps={[corr]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "utc", label: null }, y: { label: "ct/kWh", grid: true, domain: [3, 9] }, color: { domain: ["Award value", "Received after correction (est.)"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.line(corr, { x: "d", y: "v", stroke: "k", strokeWidth: 2 }), Plot.dot(corr, { x: "d", y: "v", fill: "k", r: 2.5 })] })} />
       </Exhibit>
 
-      <Exhibit n={7} kicker="Geography" title={`${byState.slice(0, 3).map(([s]) => s).join(", ")} won ${pct(byState.slice(0, 3).reduce((s, [, v]) => s + v, 0) / tot)} of capacity`} source={`${SRC}; boundaries © GeoBasis-DE / BKG`}
+      {be.length > 10 && (
+        <Exhibit n={N("breakeven")} kicker="Bid strategy" title={`To earn the WACC on the award alone, the median project would need about ${ct(beMed)} ct/kWh received, vs ${ct(recMed)} ct it actually gets`} source="Wattlas profitability model; capex Deutsche WindGuard 2024; yields DWD"
+          note="Break-even = received value at which the project NPV at the WACC is zero, scaled from the model's price sensitivity per project; received = award × correction factor."
+          sowhat={[
+            fit ? `Every extra 100 full-load hours lowers the break-even by about ${ct(Math.abs(fit.b * 100))} ct/kWh.` : null,
+            `Gap of ${ct(beMed - recMed)} ct/kWh at the median: winners assume lower capex, cheaper money or market revenue above the award.`,
+            "Use the break-even curve to test your own bid against site quality.",
+          ]}>
+          <PlotFigure deps={[be]} render={(width) => Plot.plot({ width, height: 260, marginLeft: 44, ...axis(), x: { label: "Full-load hours (est.) →", grid: true }, y: { label: "ct/kWh", grid: true }, color: { domain: ["Break-even (WACC)", "Received"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.dot(be, { x: "flh", y: "req", r: 2.5, fill: WIND(), fillOpacity: 0.55 }), Plot.dot(be, { x: "flh", y: "ct", r: 2, fill: ACCENT(), fillOpacity: 0.7 }), ...(fit ? [Plot.line([Math.min(...be.map((x) => x.flh)), Math.max(...be.map((x) => x.flh))].map((x) => ({ x, y: fit.a + fit.b * x })), { x: "x", y: "y", stroke: WIND(), strokeWidth: 2 })] : [])] })} />
+        </Exhibit>
+      )}
+
+      {winQ.length > 0 && (
+        <Exhibit n={N("winrate")} kicker="Win rate" title={`Almost every mature permitted project eventually wins: ${pct(Math.min(...winQ.map((x) => x.awarded_share ?? 0)))}–${pct(Math.max(...winQ.map((x) => x.awarded_share ?? 0)))} across all site-quality bands`} source="Marktstammdatenregister (permits), BNetzA award lists; analysis Wattlas"
+          note="Share of turbines permitted at least two years ago that have received an award, by site quality."
+          sowhat={[
+            "Site quality hardly decides whether a project wins, only how much it receives.",
+            "The real filter is the permit: securing BImSchG permits is the scarce asset.",
+            `Overall ${pct(a.success?.mature_pool_awarded_share ?? 0)} of the mature permitted pool has an award.`,
+          ]}>
+          <PlotFigure deps={[winQ]} render={(width) => Plot.plot({ width, height: 200, marginLeft: 44, ...axis(), x: { type: "band", label: "Site quality band", domain: winQ.map((x) => x.band) }, y: { label: "Awarded share", tickFormat: "%", domain: [0, 1], grid: true }, marks: [Plot.barY(winQ, { x: "band", y: "awarded_share", fill: WIND(), rx: 3 }), Plot.text(winQ, { x: "band", y: "awarded_share", text: (x) => pct(x.awarded_share), dy: -8 })] })} />
+        </Exhibit>
+      )}
+
+      <Exhibit n={N("geo")} kicker="Geography" title={`${byState.slice(0, 3).map(([s]) => s).join(", ")} won ${pct(byState.slice(0, 3).reduce((s, [, v]) => s + v, 0) / tot)} of capacity`} source={`${SRC}; boundaries © GeoBasis-DE / BKG`}
         sowhat={[
           `${byState.length} states won awards; the largest single award was ${mw(Math.max(...ra.map((x) => x.kw)))}.`,
           "The north wins on wind; NRW wins on many smaller, often citizen-owned projects.",
@@ -445,7 +573,7 @@ export function WindAuctionReport({ version }: { version: string }) {
 
       {econR && econRound ? (
         <>
-          <Exhibit n={8} kicker="Returns" title={`On the award alone, the median project earns ${pct(econR.project_irr.median, 1)} project IRR, ${econR.project_irr.median >= wacc ? "above" : "below"} the ${pct(wacc, 1)} WACC`} source={`Wattlas profitability model (${econRound.id === r.id ? "this round" : `round of ${day(econRound.bid_date)}`}); capex/opex Deutsche WindGuard 2024; yields DWD`}
+          <Exhibit n={N("irr")} kicker="Returns" title={`On the award alone, the median project earns ${pct(econR.project_irr.median, 1)} project IRR, ${econR.project_irr.median >= wacc ? "above" : "below"} the ${pct(wacc, 1)} WACC`} source={`Wattlas profitability model (${econRound.id === r.id ? "this round" : `round of ${day(econRound.bid_date)}`}); capex/opex Deutsche WindGuard 2024; yields DWD`}
             note={econRound.id !== r.id ? `Economics for this round follow with the next model update; shown: round of ${day(econRound.bid_date)}.` : undefined}
             sowhat={[
               aboveWacc != null && `${pct(aboveWacc)} of ${irrs.length} projects reach the WACC from the EEG award alone.`,
@@ -455,7 +583,7 @@ export function WindAuctionReport({ version }: { version: string }) {
             <PlotFigure deps={[irrHist]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 44, ...axis(), x: { label: "Project IRR (pre-tax, nominal) →", tickFormat: "%", domain: [-0.04, 0.12] }, y: { label: "Projects", grid: true }, marks: [Plot.rectY(irrHist, { ...Plot.binX({ y: "count" }, { x: "v", thresholds: 32 }), fill: WIND(), inset: 0.5 }), Plot.ruleX([wacc], { stroke: ACCENT(), strokeWidth: 2 }), Plot.text([wacc], { x: (v) => v, frameAnchor: "top", text: () => `WACC ${pct(wacc, 1)}`, dy: 8, dx: 4, textAnchor: "start", fill: ACCENT(), fontWeight: 700 }), Plot.ruleY([0])] })} />
           </Exhibit>
 
-          <Exhibit n={9} kicker="Return trend" title={`Modelled returns have fallen with the award price: median project IRR ${pct(econTrend[0]?.project_irr.median ?? 0, 1)} → ${pct(econR.project_irr.median, 1)} over ${econTrend.length} rounds`} source="Wattlas profitability model; base case counts only the EEG award for 20 years"
+          <Exhibit n={N("irrtrend")} kicker="Return trend" title={`Modelled returns have fallen with the award price: median project IRR ${pct(econTrend[0]?.project_irr.median ?? 0, 1)} → ${pct(econR.project_irr.median, 1)} over ${econTrend.length} rounds`} source="Wattlas profitability model; base case counts only the EEG award for 20 years"
             sowhat={[
               "The base case is a floor: market prices above the award, PPAs and life beyond year 20 are not counted.",
               `Equity IRR (${pct(prof!.assumptions.wind.debt_share)} debt at ${pct(prof!.assumptions.wind.debt_rate, 2)}) median ${pct(econR.equity_irr.median, 1)}: leverage amplifies thin margins.`,
@@ -472,7 +600,7 @@ export function WindAuctionReport({ version }: { version: string }) {
             ] })} />
           </Exhibit>
 
-          <Exhibit n={10} kicker="Capex and opex" title={`At ${ct(econRound.avg_ct)} ct the award pays for about ${int(econR.max_capex.median)} €/kW of capex; estimated capex is ${int(econR.capex.median)} €/kW`} source="Wattlas profitability model; capex from Deutsche WindGuard 2024 cost formula with turbine price trend; opex WindGuard"
+          <Exhibit n={N("capex")} kicker="Capex and opex" title={`At ${ct(econRound.avg_ct)} ct the award pays for about ${int(econR.max_capex.median)} €/kW of capex; estimated capex is ${int(econR.capex.median)} €/kW`} source="Wattlas profitability model; capex from Deutsche WindGuard 2024 cost formula with turbine price trend; opex WindGuard"
             sowhat={[
               `Gap: ${int(econR.capex.median - econR.max_capex.median)} €/kW (${pct((econR.capex.median - econR.max_capex.median) / econR.capex.median)}) would have to come from cheaper turbines, better financing or market revenue.`,
               `Opex assumed ${prof!.assumptions.wind.opex_eur_kw.years_1_10} €/kW/yr (years 1–10) and ${prof!.assumptions.wind.opex_eur_kw.years_11_20} €/kW/yr (11–20).`,
@@ -482,7 +610,7 @@ export function WindAuctionReport({ version }: { version: string }) {
           </Exhibit>
 
           {sens && (
-            <Exhibit n={11} kicker="Sensitivities" title="Capex and price move equity returns most; financing matters for equity, not for the project" source="Wattlas profitability model, representative project"
+            <Exhibit n={N("sens")} kicker="Sensitivities" title="Capex and price move equity returns most; financing matters for equity, not for the project" source="Wattlas profitability model, representative project"
               note={`Representative project: ${int(sens.representative.capex)} €/kW, ${ct(sens.representative.ct)} ct/kWh, ${int(sens.representative.flh)} h; base equity IRR ${pct(sens.base.equity_irr, 1)}.`}
               sowhat={[
                 `±${sens.steps.capex_pct}% capex moves equity IRR by about ${pp((tornado[0].hi - tornado[0].lo) / 2)}.`,
@@ -494,7 +622,7 @@ export function WindAuctionReport({ version }: { version: string }) {
           )}
 
           {mv.length > 0 && (
-            <Exhibit n={12} kicker="Market value" title={`Wind earned ${int(mkt!.last_12m.wind_onshore)} €/MWh on the market over the last 12 months, about ${pct(mkt!.last_12m.wind_onshore / awardEur - 1)} above the average award`} source="Bundesnetzagentur | SMARD.de (CC BY 4.0), day-ahead DE-LU; analysis Wattlas"
+            <Exhibit n={N("market")} kicker="Market value" title={`Wind earned ${int(mkt!.last_12m.wind_onshore)} €/MWh on the market over the last 12 months, about ${pct(mkt!.last_12m.wind_onshore / awardEur - 1)} above the average award`} source="Bundesnetzagentur | SMARD.de (CC BY 4.0), day-ahead DE-LU; analysis Wattlas"
               sowhat={[
                 `Capture rate of wind: ${pct(mkt!.last_12m.wind_onshore / mkt!.last_12m.baseload)} of baseload (${int(mkt!.last_12m.baseload)} €/MWh).`,
                 "While market value exceeds the award, the floating premium pays nothing; the award acts as a floor.",
@@ -508,10 +636,22 @@ export function WindAuctionReport({ version }: { version: string }) {
         <p className="mt-6 text-sm text-ink-muted">Project economics are not available yet.</p>
       )}
 
+      {irrState.length > 3 && (
+        <Exhibit n={N("irrstate")} kicker="Where returns are best" title={`Across all rounds, ${irrState[0].s} and ${irrState[1].s} offered the highest modelled returns; ${irrState.at(-1)!.s} the lowest`} source="Wattlas profitability model, all awarded projects since 2019"
+          note="Median project IRR by state over all rounds (base case); states with at least 20 projects."
+          sowhat={[
+            `Spread between best and worst state: ${pp(irrState[0].v - irrState.at(-1)!.v)}.`,
+            "The correction factor equalises much of the wind difference; capex and grid costs drive the rest.",
+            "Southern states combine high correction factors with thin competition: worth a look.",
+          ]}>
+          <PlotFigure deps={[irrState]} render={(width) => Plot.plot({ width, height: 24 * irrState.length + 30, marginLeft: 150, ...axis(), x: { label: "Median project IRR", tickFormat: "%", grid: true }, y: { label: null, domain: irrState.map((x) => x.s) }, marks: [Plot.barX(irrState, { y: "s", x: "v", fill: WIND(), rx: 3 }), Plot.ruleX([wacc], { stroke: ACCENT(), strokeDasharray: "3 3" }), Plot.text(irrState, { y: "s", x: "v", text: (x) => pct(x.v, 1), dx: 4, textAnchor: "start" })] })} />
+        </Exhibit>
+      )}
+
       {/* ===== Chapter 4 ===== */}
       <Chapter n={4} title="Winners and competitive landscape" lead="Who won this round, how the owner mix is shifting, and which players gain or lose ground." />
 
-      <Exhibit n={13} kicker="Winners" title={named[0] ? `${named[0][0]} is the largest named winner with ${mw(named[0][1])}; ${pct((r.kw_by_category?.unattributed ?? 0) / tot)} of capacity sits with project companies of unknown owners` : "Winners of this round"} source={`${SRC}; company groups by name, office address (likely), local rule (likely) and hand-checked sources`}
+      <Exhibit n={N("winners")} kicker="Winners" title={named[0] ? `${named[0][0]} is the largest named winner with ${mw(named[0][1])}; ${pct((r.kw_by_category?.unattributed ?? 0) / tot)} of capacity sits with project companies of unknown owners` : "Winners of this round"} source={`${SRC}; company groups by name, office address (likely), local rule (likely) and hand-checked sources`}
         sowhat={[
           `Top 5 named winners hold ${pct(named.slice(0, 5).reduce((s, [, v]) => s + v, 0) / tot)} of capacity: the market stays fragmented.`,
           newcomers.length > 0 && `First-time winners: ${newcomers.slice(0, 4).map(([g]) => g).join(", ")}${newcomers.length > 4 ? " …" : ""}.`,
@@ -520,7 +660,7 @@ export function WindAuctionReport({ version }: { version: string }) {
         <PlotFigure deps={[winBars]} render={(width) => Plot.plot({ width, height: 24 * winBars.length + 40, marginLeft: 150, ...axis(), x: { label: "MW", grid: true }, y: { label: null, domain: winBars.map((w) => w.g) }, marks: [Plot.barX(winBars, { y: "g", x: "mw", fill: (w) => CATEGORY_COLOR[w.cat as AuctionCategory], rx: 3 }), Plot.text(winBars, { y: "g", x: "mw", text: (w) => `${int(w.mw)}`, dx: 4, textAnchor: "start" })] })} />
       </Exhibit>
 
-      <Exhibit n={14} kicker="Owner mix" title={`Citizen & local owners took ${pct(catNow("citizen"))} (avg. ${pct(catAvg("citizen"))} in the previous ${shareRounds.length - 1} rounds); developers & IPPs ${pct(catNow("developer"))}`} source={SRC}
+      <Exhibit n={N("mix")} kicker="Owner mix" title={`Citizen & local owners took ${pct(catNow("citizen"))} (avg. ${pct(catAvg("citizen"))} in the previous ${shareRounds.length - 1} rounds); developers & IPPs ${pct(catNow("developer"))}`} source={SRC}
         sowhat={[
           `Utilities ${pct(catNow("utility"))} vs ${pct(catAvg("utility"))} on average: ${catNow("utility") < catAvg("utility") ? "retreating at today's prices" : "holding up"}.`,
           `Stadtwerke ${pct(catNow("municipal"))} vs ${pct(catAvg("municipal"))}.`,
@@ -529,8 +669,20 @@ export function WindAuctionReport({ version }: { version: string }) {
         <PlotFigure deps={[catShare]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: null, tickFormat: "%", domain: [0, 1] }, color: { domain: CATEGORY_ORDER.map((c) => CAT_LABEL[c]), range: CATEGORY_ORDER.map((c) => CATEGORY_COLOR[c]), legend: true }, marks: [Plot.barY(catShare, { x: "d", y: "v", fill: "c", order: CATEGORY_ORDER.map((c) => CAT_LABEL[c]) })] })} />
       </Exhibit>
 
+      {conc.length > 2 && (
+        <Exhibit n={N("concentration")} kicker="Concentration" title={`A fragmented market: the top 5 named groups won ${pct(conc.at(-1)!.top5)} of this round, with ${conc.at(-1)!.winners} named groups among the winners`} source={SRC}
+          sowhat={[
+            `Average top-5 share over the last ${conc.length} rounds: ${pct(conc.reduce((s2, x) => s2 + x.top5, 0) / conc.length)}.`,
+            "No player can set prices: the auction stays a volume game for many mid-sized developers.",
+            "Consolidation opportunities exist among small developers with permitted pipelines.",
+          ]}>
+          <PlotFigure deps={[conc]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, marginRight: 44, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: "Top-5 share", tickFormat: "%", domain: [0, 0.6], grid: true }, marks: [Plot.barY(conc, { x: "d", y: "top5", fill: (x) => (x.d === r.bid_date ? ACCENT() : `color-mix(in srgb, ${WIND()} 45%, white)`), rx: 2 }), Plot.text(conc, { x: "d", y: "top5", text: (x) => `${x.winners}`, dy: -7, fontSize: 9, fill: "#64748b" })] })} />
+          <p className="text-[11px] text-ink-muted">Bars: share of the round won by the five largest named groups; numbers: named groups that won.</p>
+        </Exhibit>
+      )}
+
       {dumb.length > 0 && (
-        <Exhibit n={15} kicker="Momentum" title={`Gaining ground: ${risers.map((x) => x.group).join(", ")}; losing: ${fallers.map((x) => x.group).join(", ")}`} source={SRC}
+        <Exhibit n={N("momentum")} kicker="Momentum" title={`Gaining ground: ${risers.map((x) => x.group).join(", ")}; losing: ${fallers.map((x) => x.group).join(", ")}`} source={SRC}
           note={`Share of all awarded capacity in ${a.dynamics!.early.join("–")} vs ${a.dynamics!.late.join("–")}.`}
           sowhat={[
             `${risers[0]?.group} gained ${pp((risers[0]?.momentum_pp ?? 0) / 100)} of market share.`,
@@ -541,8 +693,32 @@ export function WindAuctionReport({ version }: { version: string }) {
         </Exhibit>
       )}
 
+      {bench.length > 3 && (
+        <Exhibit n={N("benchmark")} kicker="Player benchmark" title={`Scale is not everything: among the 15 largest winners, site quality ranges ${int(Math.min(...bench.map((x) => x.q)))}–${int(Math.max(...bench.map((x) => x.q)))}% and delivery ${pct(Math.min(...bench.map((x) => x.real)))}–${pct(Math.max(...bench.map((x) => x.real)))}`} source={SRC}
+          note="x: average site quality of awarded projects; y: share of turbines awarded more than three years ago that are running; bubble: MW awarded since 2019."
+          sowhat={[
+            `Best delivery: ${[...bench].sort((x, y) => y.real - x.real).slice(0, 3).map((x) => x.g).join(", ")}.`,
+            `Windiest portfolios: ${[...bench].sort((x, y) => y.q - x.q).slice(0, 3).map((x) => x.g).join(", ")}.`,
+            "Benchmark your own pipeline on both axes before choosing partners or targets.",
+          ]}>
+          <PlotFigure deps={[bench]} render={(width) => Plot.plot({ width, height: 300, marginLeft: 48, ...axis(), x: { label: "Average site quality (%) →", grid: true }, y: { label: "Delivered (realised share)", tickFormat: "%", grid: true }, r: { range: [4, 22] }, marks: [Plot.dot(bench, { x: "q", y: "real", r: "mwv", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], fillOpacity: 0.55, stroke: "white" }), Plot.text(bench, { x: "q", y: "real", text: "g", dy: -12, fontSize: 10 })] })} />
+        </Exhibit>
+      )}
+
+      {speed.length > 0 && (
+        <Exhibit n={N("speed")} kicker="Speed to COD" title={`From award to operation takes ${int(Math.min(...speed.map((x) => x.months)))}–${int(Math.max(...speed.map((x) => x.months)))} months (median) depending on owner type`} source={SRC}
+          note={`Median months from bid date to commissioning; realised share: turbines awarded before ${a.drivers_realised_cutoff ?? "three years ago"} that are running.`}
+          sowhat={[
+            `Fastest: ${[...speed].sort((x, y) => x.months - y.months)[0].c} (${int([...speed].sort((x, y) => x.months - y.months)[0].months)} months).`,
+            "Most awards are built well within the 36-month deadline.",
+            "Faster COD means earlier revenue and less exposure to cost inflation.",
+          ]}>
+          <PlotFigure deps={[speed]} render={(width) => Plot.plot({ width, height: 30 * speed.length + 40, marginLeft: 130, ...axis(), x: { label: "Median months to operation", grid: true }, y: { label: null, domain: speed.map((x) => x.c) }, marks: [Plot.barX(speed, { y: "c", x: "months", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], rx: 3 }), Plot.text(speed, { y: "c", x: "months", text: (x) => `${x.months.toFixed(1)} mo · ${Number.isFinite(x.real) ? pct(Math.min(1, x.real)) : "–"} built`, dx: 4, textAnchor: "start" })] })} />
+        </Exhibit>
+      )}
+
       {unbuilt != null && (
-        <Exhibit n={16} kicker="Build-out risk" title={`${mw(unbuilt)} of awarded wind is not built yet; ${mw(expiring ?? 0)} of it lapses within 12 months`} source={`${SRC}; award lapses 36 months after publication (EEG §36e)`}
+        <Exhibit n={N("risk")} kicker="Build-out risk" title={`${mw(unbuilt)} of awarded wind is not built yet; ${mw(expiring ?? 0)} of it lapses within 12 months`} source={`${SRC}; award lapses 36 months after publication (EEG §36e)`}
           sowhat={[
             `${mw(risk!.wind.past_deadline_unbuilt_kw)} is already past its deadline without commissioning.`,
             risk!.wind.exposure.length > 0 && `Exposed bidders: ${risk!.wind.exposure.map((x) => `${x.company} (${x.kind}, ${mw(x.unbuilt_kw)} unbuilt)`).join("; ")}.`,
@@ -556,9 +732,55 @@ export function WindAuctionReport({ version }: { version: string }) {
       )}
 
       {/* ===== Chapter 5 ===== */}
-      <Chapter n={5} title="Technology and OEM strategy" lead="Which turbines win, how big they get, and how the main bidders buy." />
+      <Chapter n={5} title="Execution and project development" lead="Permit timing, conversion of permits into awards, grid connection and hybrid sites." />
 
-      <Exhibit n={17} kicker="OEM share" title={`${oemNow[0]?.[0]} won ${pct((oemNow[0]?.[1] ?? 0) / tot)} of this round${oemPrev.length ? ` (previous round ${pct((oemPrev.find(([k]) => k === oemNow[0]?.[0])?.[1] ?? 0) / pTot)})` : ""}; the top three makers supply ${pct(oemNow.slice(0, 3).reduce((s, [, v]) => s + v, 0) / tot)}`} source={SRC}
+      {run.length > 0 && runNow?.permit && (
+        <Exhibit n={N("runup")} kicker="Permit timing" title={`${pct(runNow.permit.share_last_8_weeks)} of awarded turbines got their permit in the last 8 weeks before the bid; ${pct(runNow.eligible_earlier?.share_2plus ?? 0)} had been eligible in two or more earlier rounds`} source="Marktstammdatenregister (permit dates), BNetzA award lists; analysis Wattlas"
+          sowhat={[
+            `Median permit ${Math.abs(runNow.permit.median_days)} days before the bid date: many projects bid at the first chance.`,
+            "Re-bids are common: losing projects come back, often with lower prices.",
+            "Plan permits to land before a bid deadline; a missed deadline costs three months.",
+          ]}>
+          <PlotFigure deps={[run]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: null, tickFormat: "%", domain: [0, 1], grid: true }, color: { domain: ["Permitted in the last 8 weeks before the bid", "Eligible in 2+ earlier rounds (re-bids)"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.line(run, { x: "d", y: "v", stroke: "k", strokeWidth: 2 }), Plot.dot(run, { x: "d", y: "v", fill: "k", r: 2.5 })] })} />
+        </Exhibit>
+      )}
+
+      {permitsConv.length > 0 && (
+        <Exhibit n={N("permits")} kicker="Permit conversion" title={`Permits are surging (${mw((permitsConv.at(-1)?.mw ?? 0) * 1000)} in ${permitsConv.at(-1)?.year}), and only ${pct(permitsConv.at(-1)?.awarded_share ?? 0)} of them have an award so far`} source="Marktstammdatenregister (permits), BNetzA award lists; analysis Wattlas"
+          sowhat={[
+            `Permitted MW grew ${permitsConv[0] ? `${((permitsConv.at(-1)!.mw) / (permitsConv[0].mw || 1)).toFixed(1)}×` : ""} since ${permitsConv[0]?.year}.`,
+            "More permits than tender volume: competition per round will stay high.",
+            "Older permits converted at >90%: patience pays, but capital is tied up while waiting.",
+          ]}>
+          <PlotFigure deps={[permitsConv]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 48, marginRight: 48, ...axis(), x: { type: "band", label: "Permit year" }, y: { label: "MW permitted", grid: true }, marks: [Plot.barY(permitsConv, { x: (x) => String(x.year), y: "mw", fill: `color-mix(in srgb, ${WIND()} 35%, white)`, rx: 2 }), Plot.barY(permitsConv, { x: (x) => String(x.year), y: (x) => x.mw * x.awarded_share, fill: WIND(), rx: 2 }), Plot.text(permitsConv, { x: (x) => String(x.year), y: "mw", text: (x) => `${pct(x.awarded_share)} awarded`, dy: -8 }), Plot.ruleY([0])] })} />
+        </Exhibit>
+      )}
+
+      {voltRows.length > 0 && (
+        <Exhibit n={N("grid")} kicker="Grid connection" title={`${pct(hvShare)} of awarded capacity connects at high voltage or a HV/MV substation: grid access shapes project size`} source="Marktstammdatenregister (connection voltage), BNetzA award lists; analysis Wattlas"
+          sowhat={[
+            "Larger developer parks go to high voltage; citizen projects use medium voltage more often.",
+            "HV connections need longer lead times and own substations: factor them into capex and COD.",
+            "Grid capacity, not wind, is increasingly the binding constraint for new sites.",
+          ]}>
+          <PlotFigure deps={[voltRows]} render={(width) => Plot.plot({ width, height: 30 * new Set(voltRows.map((x) => x.c)).size + 60, marginLeft: 130, ...axis(), x: { label: "Share of awarded MW", tickFormat: "%", domain: [0, 1] }, y: { label: null }, color: { domain: VOLTS, range: ["#0b2f7a", WIND(), "#60a5fa", "#0f9fa8", GREY], legend: true }, marks: [Plot.barX(voltRows, { y: "c", x: "v", fill: "k", order: VOLTS })] })} />
+        </Exhibit>
+      )}
+
+      {combos.length > 0 && (
+        <Exhibit n={N("hybrid")} kicker="Hybrid sites" title={`${mw(hybWind * 1000)} of wind already shares a site with ${mw(hybSolar * 1000)} of solar and ${mw(hybBatt * 1000)} of batteries`} source="Marktstammdatenregister (same grid connection point or within 500 m); analysis Wattlas"
+          sowhat={[
+            `${hybPlanned} further hybrid sites are planned.`,
+            "Shared grid connections lower cost per MW and raise capture value.",
+            hybGroups[0] ? `Most active: ${hybGroups.slice(0, 3).map((x) => x.g).join(", ")}.` : null,
+          ]}>
+          <PlotFigure deps={[hybRows]} render={(width) => Plot.plot({ width, height: 24 * hybGroups.length + 50, marginLeft: 130, ...axis(), x: { label: "MW of partner assets next to wind", grid: true }, y: { label: null, domain: hybGroups.map((x) => x.g) }, color: { domain: ["Solar", "Battery"], range: [cssVar("--tech-solar"), cssVar("--tech-storage")], legend: true }, marks: [Plot.barX(hybRows, { y: "g", x: "v", fill: "k" })] })} />
+        </Exhibit>
+      )}
+
+      <Chapter n={6} title="Technology and OEM strategy" lead="Which turbines win, how big they get, and how the main bidders buy." />
+
+      <Exhibit n={N("oem")} kicker="OEM share" title={`${oemNow[0]?.[0]} won ${pct((oemNow[0]?.[1] ?? 0) / tot)} of this round${oemPrev.length ? ` (previous round ${pct((oemPrev.find(([k]) => k === oemNow[0]?.[0])?.[1] ?? 0) / pTot)})` : ""}; the top three makers supply ${pct(oemNow.slice(0, 3).reduce((s, [, v]) => s + v, 0) / tot)}`} source={SRC}
         sowhat={[
           `This round: ${oemNow.slice(0, 4).map(([k, v]) => `${k} ${pct(v / tot)}`).join(", ")}.`,
           topModel && `Most-awarded model: ${topModel[0]} (${mw(topModel[1])}).`,
@@ -568,7 +790,7 @@ export function WindAuctionReport({ version }: { version: string }) {
       </Exhibit>
 
       {sizeTrend.length > 2 && (
-        <Exhibit n={18} kicker="Turbine size" title={`Median rotor ${int(sizeTrend.at(-1)!.rotor)} m and hub ${int(sizeTrend.at(-1)!.hub)} m: turbines keep growing`} source={SRC}
+        <Exhibit n={N("size")} kicker="Turbine size" title={`Median rotor ${int(sizeTrend.at(-1)!.rotor)} m and hub ${int(sizeTrend.at(-1)!.hub)} m: turbines keep growing`} source={SRC}
           sowhat={[
             `Rotor diameter ${int(sizeTrend[0].rotor)} → ${int(sizeTrend.at(-1)!.rotor)} m over ${sizeTrend.length} rounds.`,
             "Larger rotors raise yield per MW on weak-wind sites and support lower bids.",
@@ -578,7 +800,7 @@ export function WindAuctionReport({ version }: { version: string }) {
         </Exhibit>
       )}
 
-      <Exhibit n={19} kicker="OEM strategy" title={`${single.length} of the 12 largest bidders buy at least three quarters of their turbines from one maker`} source={`${SRC}; makers as registered in MaStR, awards since 2019`}
+      <Exhibit n={N("oemstrategy")} kicker="OEM strategy" title={`${single.length} of the 12 largest bidders buy at least three quarters of their turbines from one maker`} source={`${SRC}; makers as registered in MaStR, awards since 2019`}
         sowhat={[
           single.length > 0 && `Single-sourcing: ${single.slice(0, 4).map((x) => `${x.g} (${pct(x.s)} ${x.m})`).join(", ")}.`,
           `Most diversified: ${[...loyal].sort((x, y) => x.s - y.s).slice(0, 3).map((x) => `${x.g} (top maker ${pct(x.s)})`).join(", ")}.`,
@@ -588,10 +810,10 @@ export function WindAuctionReport({ version }: { version: string }) {
       </Exhibit>
 
       {/* ===== Chapter 6 ===== */}
-      <Chapter n={6} title="Outlook and implications" lead="How much is waiting to bid, and what it means for developers and IPPs." />
+      <Chapter n={7} title="Outlook and implications" lead="How much is waiting to bid, and what it means for developers and IPPs." />
 
       {out && (
-        <Exhibit n={20} kicker="Pipeline" title={`${mw(out.permitted_pool_mw * 1000)} of permitted wind has no award yet: enough for about ${out.rounds_covered ?? "–"} rounds at today's volumes`} source="Marktstammdatenregister (permits), Bundesnetzagentur; analysis Wattlas"
+        <Exhibit n={N("pipeline")} kicker="Pipeline" title={`${mw(out.permitted_pool_mw * 1000)} of permitted wind has no award yet: enough for about ${out.rounds_covered ?? "–"} rounds at today's volumes`} source="Marktstammdatenregister (permits), Bundesnetzagentur; analysis Wattlas"
           sowhat={[
             `Next bid dates: ${out.next_bid_dates.slice(0, 2).map(day).join(" and ")}.`,
             `${mw(out.awarded_not_built_mw * 1000)} is awarded but not yet built: a construction wave is coming.`,

@@ -17,7 +17,7 @@ const REPORTS = [
     href: "/reports/wind-auction",
     icon: "wind",
     title: "Onshore wind auction intelligence report",
-    text: "Executive summary and 20 exhibits, each with a finding and a \"So what\": prices and competition, merit order, wind yield and correction factor, project IRR, capex and market value, winners and momentum, build-out risk, turbines and OEM strategy, pipeline outlook and implications for IPPs.",
+    text: "Executive summary and 32 exhibits, each with a finding and a \"So what\": 2030 target gap and backlog, prices and competition, merit order, break-even award, win rates, wind yield and correction factor, project IRR, capex and market value, winners, concentration, momentum, player benchmark, speed to COD, build-out risk, permit timing, grid connection, hybrid sites, turbines and OEM strategy, pipeline outlook and implications for IPPs.",
     tag: "Updated with every round",
   },
 ];
