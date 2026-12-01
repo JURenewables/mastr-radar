@@ -11,6 +11,8 @@ export interface Merchant {
   low?: number[];
   high?: number[];
   capture_rate: Record<string, number>;
+  start_year?: number;
+  actual_until?: number | null;
   source: string;
   method: string;
 }

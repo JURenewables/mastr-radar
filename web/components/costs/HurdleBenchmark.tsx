@@ -26,10 +26,23 @@ const SHORT: Record<string, string> = {
   aures: "AURES II 2019",
 };
 
-export function HurdleBenchmark({ b, h, kind }: { b: Benchmarks; h: Hurdles; kind: "wind" | "solar" }) {
+/** Suggested hurdle set, derived from the benchmarks: regulated = Bund + the
+ *  IRENA mid premium (2.5 pts); contracted = regulated + 1 pt (PPA risk);
+ *  merchant = contracted + the Grant Thornton mid uplift (2 pts). */
+export function suggestHurdles(b: Benchmarks): Hurdles | null {
+  if (!b.bund_10y) return null;
+  const reg = (b.bund_10y.value + 2.5) / 100;
+  return { regulated: reg, contracted: reg + 0.01, merchant: reg + 0.03 };
+}
+
+export function HurdleBenchmark({ b, h, kind, title = true }: { b: Benchmarks; h: Hurdles; kind: "wind" | "solar"; title?: boolean }) {
+  const sug = suggestHurdles(b);
   const rows = b.levels
     .filter((x) => x[kind])
     .map((x) => ({ k: SHORT[x.id] ?? x.source, lo: x[kind]![0] / 100, hi: x[kind]![1] / 100, applies: x.applies }));
+  const SUG = "Suggested set";
+  const sugDots = sug ? [{ k: "regulated", v: sug.regulated }, { k: "contracted", v: sug.contracted }, { k: "merchant", v: sug.merchant }] : [];
+  const domainY = [...(sug ? [SUG] : []), ...rows.map((r) => r.k)];
   const ours = [
     { k: "regulated", v: h.regulated },
     { k: "contracted", v: h.contracted },
@@ -38,22 +51,23 @@ export function HurdleBenchmark({ b, h, kind }: { b: Benchmarks; h: Hurdles; kin
   const ourPrem = { merchant_over_contracted: (h.merchant - h.contracted) * 100, merchant_over_regulated: (h.merchant - h.regulated) * 100 };
   return (
     <div className="mt-4">
-      <p className="text-sm font-semibold">Benchmark: our hurdles against published figures</p>
+      {title && <p className="text-sm font-semibold">Benchmark: our hurdles against published figures</p>}
       <PlotFigure
         height={0}
         deps={[b, h, kind]}
         render={(width) =>
           Plot.plot({
             width,
-            height: 40 + rows.length * 30,
+            height: 40 + domainY.length * 30,
             marginLeft: width < 500 ? 118 : 150,
             marginRight: 54,
             ...axis(),
             x: { label: null, domain: [0, 0.11], tickFormat: (v: number) => `${Math.round(v * 100)}%`, grid: true, ticks: Math.max(3, Math.floor(width / 90)) },
-            y: { label: null, domain: rows.map((r) => r.k), tickSize: 0 },
+            y: { label: null, domain: domainY, tickSize: 0 },
             marks: [
               Plot.ruleX(ours, { x: "v", stroke: (d: { k: string }) => COL[d.k], strokeDasharray: "4 3", strokeWidth: 1.5 }),
               Plot.barX(rows, { y: "k", x1: (d: { lo: number }) => d.lo - 0.0008, x2: (d: { hi: number }) => d.hi + 0.0008, fill: (d: { applies: string }) => COL[d.applies] ?? "#64748b", fillOpacity: 0.85, insetTop: 7, insetBottom: 7, rx: 3 }),
+              ...(sug ? [Plot.dot(sugDots, { y: () => SUG, x: "v", r: 5, fill: (d: { k: string }) => COL[d.k], stroke: "white" })] : []),
               Plot.text(rows, { y: "k", x: "hi", text: (d: { lo: number; hi: number }) => (d.lo === d.hi ? p1(d.hi * 100) : `${p1(d.lo * 100)}–${p1(d.hi * 100)}`), dx: 6, textAnchor: "start", fontSize: 10.5, fill: "currentColor" }),
             ],
           })
@@ -65,9 +79,14 @@ export function HurdleBenchmark({ b, h, kind }: { b: Benchmarks; h: Hurdles; kin
             <span className="inline-block h-0 w-4 border-t-2 border-dashed" style={{ borderColor: COL[o.k] }} /> our {o.k} {p1(o.v * 100)}
           </span>
         ))}
-        <span>Bars: published figures (blue regulated, grey range or historic, red merchant).</span>
+        <span>Bars: published figures (blue regulated, grey range or historic, red merchant). Dots: suggested set.</span>
       </p>
       <ul className="mt-3 space-y-1.5 text-[12px] text-ink-muted">
+        {sug && (
+          <li>
+            <b className="text-ink">Suggested set ({kind === "wind" ? "onshore wind" : "solar"}):</b> regulated {p1(sug.regulated * 100)} = Bund {p1(b.bund_10y!.value)} + 2.5 pts (middle of IRENA&apos;s 2–3 pts); contracted {p1(sug.contracted * 100)} = +1 pt for PPA price and credit risk; merchant {p1(sug.merchant * 100)} = +2 pts over contracted (middle of Grant Thornton&apos;s 1–3 pts). Current: {p1(h.regulated * 100)} / {p1(h.contracted * 100)} / {p1(h.merchant * 100)}.
+          </li>
+        )}
         <li>Historic figures are from the zero-interest years (2019–21); today&apos;s comparable level is the Bund yield plus the IRENA premium.</li>
         {b.premiums.map((x) => (
           <li key={x.id}>

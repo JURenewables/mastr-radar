@@ -6,7 +6,7 @@ import * as Plot from "@observablehq/plot";
 import { useEffect, useMemo, useState } from "react";
 
 import { DotMap, diverging } from "@/components/costs/DotMap";
-import { HurdleBenchmark, type Benchmarks } from "@/components/costs/HurdleBenchmark";
+import { HurdleBenchmark, suggestHurdles, type Benchmarks } from "@/components/costs/HurdleBenchmark";
 import { IrrTornado } from "@/components/costs/IrrTornado";
 import { MerchantPath } from "@/components/costs/MerchantPath";
 import { PlotFigure } from "@/components/explorer/PlotFigure";
@@ -122,7 +122,7 @@ function Rates({ a, solar, example, bench }: { a: Record<string, unknown>; solar
         ))}
       </dl>
       <HurdleHow h={h} solar={solar} example={example} />
-      {bench && <HurdleBenchmark b={bench} h={h} kind={solar ? "solar" : "wind"} />}
+      {bench && <p className="mt-3 text-[12px] text-ink-muted">How these compare with published figures: <a className="underline" href="#hurdles">hurdle benchmark</a>.</p>}
     </div>
   );
 }
@@ -330,7 +330,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
         <Section
           id="merchant"
           eyebrow="What the market may pay"
-          title={`${solar ? "Solar" : "Onshore wind"} earns about ${n0(solar ? d.merchant.solar[0] : d.merchant.wind_onshore[0])} €/MWh on the market today; on the Ariadne path about ${n0((solar ? d.merchant.solar : d.merchant.wind_onshore)[d.merchant.years.indexOf(2035)] ?? 0)} €/MWh in 2035`}
+          title={`${solar ? "Solar" : "Onshore wind"} earns about ${n0((solar ? d.merchant.solar : d.merchant.wind_onshore)[Math.max(0, d.merchant.years.indexOf(d.merchant.start_year ?? d.merchant.years[0]))] ?? 0)} €/MWh on the market today; on the Ariadne path about ${n0((solar ? d.merchant.solar : d.merchant.wind_onshore)[d.merchant.years.indexOf(2035)] ?? 0)} €/MWh in 2035`}
           subtitle={`Merchant price path for the years when the market pays more than the award and after the EEG period. Baseload from the open Ariadne scenarios (PyPSA-DE, technology mix; band: lowest to highest of six scenarios), ${solar ? "solar" : "wind"} at today's capture rate of ${pct(d.merchant.capture_rate[solar ? "solar" : "wind_onshore"], 0)}. Nominal. A scenario, not a forecast; no forecast of EEG or award prices.`}
           asOf={d.as_of}
           source={<>Source: Kopernikus-Projekt Ariadne (2025), Szenarien zur Klimaneutralität 2045, PyPSA-DE, CC BY 4.0 (<a className="underline" href="https://ariadne2.apps.ece.iiasa.ac.at/en">scenario explorer</a>); capture rates Bundesnetzagentur | SMARD.de. Processed by Wattlas.</>}
@@ -344,6 +344,35 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           <MerchantPath m={d.merchant} kind={tech} height={280} />
         </Section>
       )}
+
+      {d.assumptions.hurdle_benchmarks && (() => {
+        const bm = d.assumptions.hurdle_benchmarks!;
+        const ah = a as unknown as { hurdles?: { regulated: number; contracted: number; merchant: number } };
+        const h = ah.hurdles ?? { regulated: wacc, contracted: wacc + 0.01, merchant: wacc + 0.025 };
+        const sug = suggestHurdles(bm);
+        const hm = med(last.hurdle_merchant);
+        const im = med(last.project_irr_merchant);
+        const share = hm != null ? (hm - h.regulated) / (h.merchant - h.regulated) : null;
+        const sugCase = sug && share != null ? sug.regulated + (sug.merchant - sug.regulated) * share : null;
+        return (
+          <Section
+            id="hurdles"
+            eyebrow="Hurdle benchmark"
+            title={sug ? `Published figures point to hurdles of about ${pct(sug.regulated)} (regulated), ${pct(sug.contracted)} (contracted) and ${pct(sug.merchant)} (merchant)` : "Our hurdles against published cost-of-capital figures"}
+            subtitle={`Our regulated, contracted and merchant hurdles (dashed lines) against published cost-of-capital levels for ${solar ? "solar PV" : "onshore wind"} (bars), and a suggested set derived from them (dots). Nominal, project level.`}
+            asOf={d.as_of}
+            source={<>Sources: IRENA (2023); Fraunhofer ISE (2024); Agora Energiewende (2025); Grant Thornton UK & Clean Energy Pipeline (2026); Sánchez Canales & Hirth (2026); Fraunhofer ISI et al. (2021); German 10-year Bund: ECB. Figures cited with source; suggestion by Wattlas.</>}
+            takeaways={[
+              `Our regulated hurdle (${pct(h.regulated)}) sits ${h.regulated > (bm.bund_10y?.value ?? 0) / 100 + 0.03 ? "above" : "inside"} today's range implied by IRENA (Bund + 2–3 pts); the merchant premium over contracted (${((h.merchant - h.contracted) * 100).toFixed(1)} pts) is inside Grant Thornton's 1–3 pts.`,
+              sug && sugCase != null && im != null ? `With the suggested set, the median ${mon(last.bid_date!)} project in the case EEG, then merchant would face a hurdle of about ${pct(sugCase)} (now ${pct(hm)}) against a project IRR of ${pct(im)}: ${im >= sugCase ? "it still clears it" : "it would fall short"}.` : "",
+              "Merchant projects that cannot borrow earn closer to the cost of equity (about 10 % in Sánchez Canales & Hirth 2026); treat the merchant hurdle as a floor for highly merchant cases.",
+            ].filter(Boolean)}
+            caveats={["German figures from 2019–21 (1–2.5 %) are from the zero-interest years and shown as historic.", "No source splits German cost of capital into regulated, contracted and merchant; the suggestion combines a level (IRENA, today's Bund) with premiums (Grant Thornton) and a +1 pt PPA step (our assumption).", "The Bund yield is entered by hand with its month."]}
+          >
+            <HurdleBenchmark b={bm} h={h} kind={tech} title={false} />
+          </Section>
+        );
+      })()}
 
       <Section
         id="sensitivity"
