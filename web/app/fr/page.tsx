@@ -44,7 +44,7 @@ const SOURCES: { name: string; what: string; licence: string; rhythm: string; hr
 ];
 
 const PLAN: { t: string; d: string; status: "now" | "next" | "later" }[] = [
-  { t: "Data check", d: "Download the register, map its columns, count sites by technology, check against RTE's published totals.", status: "now" },
+  { t: "Data check", d: "Done: the register downloads in our pipeline (about 144,000 rows, 51 columns); columns and totals are mapped.", status: "now" },
   { t: "Contract", d: "Fix the French files and columns before any code reaches the site (approval needed).", status: "now" },
   { t: "Monitor and map", d: "Capacity by technology, region and department, build-out over time.", status: "next" },
   { t: "Wind and solar", d: "Parks by size, commissioning year and region; repowering candidates.", status: "next" },
@@ -53,9 +53,11 @@ const PLAN: { t: string; d: string; status: "now" | "next" | "later" }[] = [
 ];
 
 const KNOWN_GAPS = [
-  "Snapshots twice a year instead of a daily export, so the most recent months appear with a delay.",
-  "Sites under 36 kW are published only as totals per area.",
-  "Expected, to be confirmed in the data check: no turbine maker or model and no exact coordinates (location by commune), and few owner names, so owner analyses will lean on tender winner lists and company sources.",
+  "One row per site (a wind park, not a turbine): no turbine maker, model, hub height or rotor.",
+  "No coordinates: location by commune, IRIS and grid substation (poste source), so maps work at commune and department level.",
+  "Site names are often withheld (\"Confidentiel\") and no operator is given: owner analyses will lean on tender winner lists and company sources.",
+  "Snapshots twice a year instead of a daily export; sites under 36 kW only as totals per area.",
+  "A plus over Germany: rolling annual energy fed into the grid for most sites, so real capacity factors per region become possible.",
 ];
 
 export default function FrancePage() {

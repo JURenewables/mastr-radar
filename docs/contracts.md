@@ -1377,9 +1377,19 @@ German chain with French sources.
 | 3 Build | (next) `web/public/data/fr/`: summaries by technology, region, department and year; manifest with as-of date | to be fixed |
 | 4 Website | `/fr` (live now as a plan page; figures only after approval) | – |
 
-Known differences (to be confirmed by the data check): no coordinates
-(commune / IRIS only), no turbine maker or model, sites under 36 kW only as
-area totals, snapshots twice a year. Tenders: CRE PPE2 results per period
+Data check (2 Dec 2026, workflow run on PR #41): snapshot of 30 Sep 2026
+versions, 143,712 rows, 51 columns, lowercase names. Capacity
+`puismaxinstallee` in kW (nuclear sums to 62.99 GW, a sanity check). Onshore
+wind 2,437 sites / 24.8 GW, offshore 10 / 2.2 GW, PV 134,680 rows / 35.8 GW,
+batteries 931 / 2.4 GW. Keys and fields: `codeeicresourceobject` (77 %),
+`filiere` / `technologie` (100 %), `datemiseenservice` and `dateraccordement`
+(100 %), `codeinseecommune` (99 %), department and region (100 %),
+`postesource` (73 %), `tensionraccordement` (100 %), `regime` (77 %),
+`energieannuelleglissanteinjectee` (95 %). Confirmed gaps: one row per site
+(not per turbine), no coordinates, no maker or model, no operator, site names
+often "Confidentiel", sites under 36 kW as area totals, snapshots twice a
+year. Proposed unit key: `codeeicresourceobject` where present, otherwise a
+hash of commune, technology, capacity and commissioning date (to be agreed). Tenders: CRE PPE2 results per period
 (documents), capture prices from ENTSO-E (France bidding zone), yields from
 ERA5.
 

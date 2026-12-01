@@ -555,9 +555,10 @@ correctly. Design and decisions: `docs/platform-plan.md`.
   France), `/fr` plan page with sources and gaps (no figures), France
   downloader and data report (`fr-download`, `fr-report`), workflow "France
   data check", contract draft.
-- [ ] **WP129. Data check result.** Read the workflow report; confirm columns,
-  units and totals against RTE's published capacity; fix the France contract
-  (user approval).
+- [ ] **WP129. Data check result.** Report read (143,712 rows, capacity in kW,
+  onshore wind 24.8 GW, PV 35.8 GW; details in the contract draft). Open:
+  compare totals with RTE's published figures, agree the unit key, user
+  approval of the France contract.
 - [ ] **WP130. Station 2–3 for France.** Extract to `units.parquet`, build
   `web/public/data/fr/` summaries and manifest; add to the daily or a
   twice-yearly workflow.
