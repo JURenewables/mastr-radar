@@ -3,10 +3,10 @@
 // Tornado of IRR sensitivities for the representative project (lib/irrModel).
 // One panel for the project IRR and, where it exists, one for the equity IRR.
 import * as Plot from "@observablehq/plot";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { PlotFigure } from "@/components/explorer/PlotFigure";
-import { tornado, type TornadoRow } from "@/lib/irrModel";
+import { tornado, type Case, type Merchant, type TornadoRow } from "@/lib/irrModel";
 import { cssVar } from "@/lib/theme";
 
 const axis = () => ({ style: { fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") } });
@@ -59,12 +59,26 @@ function Panel({ title, list, order, base }: { title: string; list: Bar[]; order
   );
 }
 
-export function IrrTornado({ kind, rep, assumptions, marketCt }: { kind: "wind" | "solar"; rep: Record<string, number>; assumptions: Record<string, unknown>; marketCt: number | null }) {
-  const t = useMemo(() => tornado(kind, rep, assumptions, marketCt), [kind, rep, assumptions, marketCt]);
+const CASES: { id: Case; label: string }[] = [
+  { id: "merchant", label: "Merchant case" },
+  { id: "award", label: "Award only, 20 years" },
+];
+
+export function IrrTornado({ kind, rep, assumptions, merchant, mode: fixed }: { kind: "wind" | "solar"; rep: Record<string, number>; assumptions: Record<string, unknown>; merchant: Merchant | null; mode?: Case }) {
+  const [picked, setPicked] = useState<Case>(merchant ? "merchant" : "award");
+  const mode = fixed ?? picked;
+  const t = useMemo(() => tornado(kind, rep, assumptions, merchant, mode), [kind, rep, assumptions, merchant, mode]);
   const proj = t.base.project != null ? bars(t.rows, "project", t.base.project) : null;
   const eq = t.base.equity != null ? bars(t.rows, "equity", t.base.equity) : null;
   return (
     <div>
+      {!fixed && merchant && (
+        <div role="group" aria-label="Revenue case" className="mb-4 inline-flex rounded-full border border-rule p-0.5 text-sm">
+          {CASES.map((c) => (
+            <button key={c.id} type="button" aria-pressed={mode === c.id} onClick={() => setPicked(c.id)} className={`rounded-full px-3 py-1 font-semibold ${mode === c.id ? "bg-ink text-paper" : "text-ink-muted"}`}>{c.label}</button>
+          ))}
+        </div>
+      )}
       <div className={`grid gap-6 ${eq ? "lg:grid-cols-2" : ""} [&>*]:min-w-0`}>
         {proj && <Panel title="Project IRR" list={proj.list} order={proj.order} base={t.base.project!} />}
         {eq && <Panel title="Equity IRR" list={eq.list} order={eq.order} base={t.base.equity!} />}
@@ -72,7 +86,7 @@ export function IrrTornado({ kind, rep, assumptions, marketCt }: { kind: "wind" 
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-muted">
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm" style={{ background: LOW }} /> input at its low value</span>
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm bg-accent" /> input at its high value</span>
-        <span>Bars sorted by swing; one input changes at a time.</span>
+        <span>{mode === "merchant" ? `Merchant case: ${assumptions.life_years as number} years, the higher of award and market value in the EEG years, then the market path.` : "Award only: EEG award for 20 years, nothing after."} One input changes at a time.</span>
       </p>
     </div>
   );

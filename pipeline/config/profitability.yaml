@@ -46,13 +46,30 @@ sensitivity:
   price_ct: 0.5
   rate_points: 1.0
 
-# Full-life case: years after the 20 EEG years until life_years earn the
-# capture price of the last 12 complete months from SMARD (data/market/),
-# held flat. A scenario, not a forecast.
 market_file: market/market_values.json
 
+# Merchant price path (contract v1.20, 1 Dec 2026). Wholesale baseload price
+# from the open Ariadne scenarios; what wind and solar earn = baseload × their
+# capture rate of the last 12 complete months (SMARD), held flat. Today's
+# SMARD baseload is the start; linear to the first scenario year after it.
+# No EEG or auction forecast: past awards keep their award value.
+merchant:
+  source: "Kopernikus-Projekt Ariadne (2025): Szenarien zur Klimaneutralität 2045, PyPSA-DE v0.1.1, scenario KN2045_Mix (technology mix), Price|Secondary Energy|Electricity, Germany. CC BY 4.0"
+  url: https://ariadne2.apps.ece.iiasa.ac.at/en
+  doi: https://doi.org/10.48485/pik.2025.003
+  real_eur2020_mwh: {2025: 104.5, 2030: 81.3, 2035: 88.6, 2040: 79.2, 2045: 73.8}
+  # Lowest and highest of the six PyPSA-DE scenarios (ExPol, KN2045_*), for the chart band.
+  low_eur2020_mwh: {2025: 100.7, 2030: 78.3, 2035: 70.1, 2040: 69.4, 2045: 66.9}
+  high_eur2020_mwh: {2025: 104.8, 2030: 84.6, 2035: 89.2, 2040: 80.9, 2045: 76.0}
+  cpi_2025_vs_2020: 1.219          # Destatis consumer price index 2025 (2020 = 100)
+  inflation: 0.02                  # after 2025; real price held flat after 2045
+  # EEG years: the floating market premium pays the award as a floor; when
+  # the technology's market value is higher, the project earns that (annual
+  # approximation; no negative-price hours).
+
 notes:
-  - "Full-life case: operation until year 30 (wind) or 40 (solar), in line with typical land-lease terms (the real limit; Fraunhofer ISE 2024 assumes 25 and 30); the years after the EEG period earn today's market value (SMARD capture price of the last 12 months), held flat."
+  - "Full-life case: operation until year 30 (wind) or 40 (solar), in line with typical land-lease terms (the real limit; Fraunhofer ISE 2024 assumes 25 and 30); the years after the EEG period earn the merchant price path (Ariadne scenario, see merchant)."
+  - "Merchant case: the full life, and in the EEG years the higher of award and market value (the award is a floor under the floating market premium). Market value = Ariadne wholesale price path × today's capture rate of the technology."
   - "Base case: revenue counts only the EEG award value for 20 years (wind: award × correction factor as estimated in awards.json; solar: average award of the round). Market prices above the award, operation after year 20 and residual value are not counted."
   - "Pre-tax, nominal. No trade tax, no balancing or direct marketing income, no curtailment compensation."
   - "Yields come from our DWD-based model (wind: calibrated full-load hours; solar: radiation × performance ratio); individual sites can differ substantially."

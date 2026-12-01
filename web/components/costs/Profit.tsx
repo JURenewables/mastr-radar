@@ -7,8 +7,10 @@ import { useEffect, useMemo, useState } from "react";
 
 import { DotMap, diverging } from "@/components/costs/DotMap";
 import { IrrTornado } from "@/components/costs/IrrTornado";
+import { MerchantPath } from "@/components/costs/MerchantPath";
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import { Loading, Section, Stat } from "@/components/monitor/ui";
+import type { Merchant } from "@/lib/irrModel";
 import { cssVar } from "@/lib/theme";
 
 type Q = { p25: number; median: number; p75: number; n: number } | null;
@@ -27,6 +29,7 @@ interface Block {
   };
 }
 interface ProfitFile {
+  merchant?: Merchant | null;
   as_of: string;
   assumptions: { wind: Record<string, unknown>; solar: Record<string, unknown>; notes: string[] };
   market: { period: [string, string]; last_12m: { baseload: number; solar: number; wind_onshore: number }; source: string } | null;
@@ -52,12 +55,14 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
     hi: (r.project_irr as Q)!.p75,
     base: med(r.project_irr)!,
     full: med(r.project_irr_full),
+    merch: med(r.project_irr_merchant),
     low: solar ? med(r.project_irr_low_capex) : null,
     n: r.projects,
   }));
   const series = [
     ...data.map((x) => ({ d: x.d, v: x.base, s: "EEG award, 20 years" })),
     ...data.filter((x) => x.full != null).map((x) => ({ d: x.d, v: x.full!, s: `Full life (${life} years)` })),
+    ...data.filter((x) => x.merch != null).map((x) => ({ d: x.d, v: x.merch!, s: "Merchant case" })),
     ...(solar ? data.filter((x) => x.low != null).map((x) => ({ d: x.d, v: x.low!, s: "Low investment (DEA)" })) : []),
   ];
   const names = [...new Set(series.map((s) => s.s))];
@@ -72,7 +77,7 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
           ...axis(),
           x: { type: "utc", label: null },
           y: { label: "project IRR", grid: true, tickFormat: (v: number) => `${Math.round(v * 100)} %` },
-          color: { domain: names, range: ["#1d4ed8", "#0d9488", "#c2410c"].slice(0, names.length), legend: true },
+          color: { domain: names, range: names.map((n) => (n.startsWith("EEG") ? "#1d4ed8" : n.startsWith("Full") ? "#0d9488" : n.startsWith("Merchant") ? "#7c3aed" : "#c2410c")), legend: true },
           marks: [
             Plot.areaY(data, { x: "d", y1: "lo", y2: "hi", fill: "#1d4ed8", fillOpacity: 0.1, curve: "step" }),
             Plot.ruleY([wacc], { stroke: cssVar("--ink-muted"), strokeDasharray: "4,3" }),
@@ -198,12 +203,12 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           solar
             ? [
                 `Median project IRR over the 20 EEG years: ${pct(med(b.overall.project_irr))} at Fraunhofer's mid investment (800 €/kWp), ${pct(med(b.overall.project_irr_low_capex))} at the Danish Energy Agency's 458 €/kWp.`,
-                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} at today's solar market value (${mkt ? (mkt.solar / 10).toFixed(1) : "–"} ct/kWh), the median rises to ${pct(med(b.overall.project_irr_full))}.`,
+                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} on the merchant price path, the median rises to ${pct(med(b.overall.project_irr_full))}; counting market value above the award in the EEG years too (merchant case), ${pct(med(b.overall.project_irr_merchant))}.`,
                 `The affordable investment fell from ${n0(med(b.by_round[0].max_capex)!)} €/kWp (${mon(b.by_round[0].bid_date!)}) to ${n0(med(last.max_capex)!)} (${mon(last.bid_date!)}): winners must build far below the German average, or count on market prices and a long life.`,
               ]
             : [
                 `The best round was ${mon(best.bid_date!)} (median ${pct(med(best.project_irr))}). Since then award prices fell faster than costs: a project in the ${mon(last.bid_date!)} round may cost at most about ${n0(med(last.max_capex)!)} €/kW to earn ${pct(wacc)}, against an estimated ${n0(med(last.capex)!)} €/kW.`,
-                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} at today's wind market value (${mkt ? (mkt.wind_onshore / 10).toFixed(1) : "–"} ct/kWh), the latest round reaches ${pct(med(last.project_irr_full))}. Bids this low bet on market prices above the award.`,
+                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} on the merchant price path, the latest round reaches ${pct(med(last.project_irr_full))}; in the merchant case (market value above the award also counts in the EEG years) ${pct(med(last.project_irr_merchant))}. Bids this low bet on the market, not the award.`,
                 `With 79 % debt, the owners' return (equity IRR) reacts strongly: median ${pct(med(b.overall.equity_irr))} across all rounds, much lower or negative in the latest rounds.`,
               ]
         }
@@ -211,7 +216,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
       >
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label="Median project IRR" value={pct(med(b.overall.project_irr))} sub="all rounds, EEG 20 years" />
-          <Stat label={`Latest round (${mon(last.bid_date!)})`} value={pct(med(last.project_irr))} sub={`full life: ${pct(med(last.project_irr_full))}`} />
+          <Stat label={`Latest round (${mon(last.bid_date!)})`} value={pct(med(last.project_irr))} sub={`merchant case: ${pct(med(last.project_irr_merchant))}`} />
           <Stat label="Estimated investment" value={`${n0(med(last.capex)!)} ${unit}`} sub="latest round, median" />
           <Stat label="Affordable investment" value={`${n0(med(last.max_capex)!)} ${unit}`} sub={`to earn ${pct(wacc)}`} />
         </div>
@@ -253,6 +258,25 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
         </div>
       </Section>
 
+      {d.merchant && (
+        <Section
+          id="merchant"
+          eyebrow="What the market may pay"
+          title={`${solar ? "Solar" : "Onshore wind"} earns about ${n0(solar ? d.merchant.solar[0] : d.merchant.wind_onshore[0])} €/MWh on the market today; on the Ariadne path about ${n0((solar ? d.merchant.solar : d.merchant.wind_onshore)[d.merchant.years.indexOf(2035)] ?? 0)} €/MWh in 2035`}
+          subtitle={`Merchant price path for the years when the market pays more than the award and after the EEG period. Baseload from the open Ariadne scenarios (PyPSA-DE, technology mix; band: lowest to highest of six scenarios), ${solar ? "solar" : "wind"} at today's capture rate of ${pct(d.merchant.capture_rate[solar ? "solar" : "wind_onshore"], 0)}. Nominal. A scenario, not a forecast; no forecast of EEG or award prices.`}
+          asOf={d.as_of}
+          source={<>Source: Kopernikus-Projekt Ariadne (2025), Szenarien zur Klimaneutralität 2045, PyPSA-DE, CC BY 4.0 (<a className="underline" href="https://ariadne2.apps.ece.iiasa.ac.at/en">scenario explorer</a>); capture rates Bundesnetzagentur | SMARD.de. Processed by Wattlas.</>}
+          takeaways={[
+            `Merchant case, median of all rounds: project IRR ${pct(med(b.overall.project_irr_merchant))}, equity IRR ${pct(med(b.overall.equity_irr_merchant))}, against ${pct(med(b.overall.project_irr))} on the award alone.`,
+            solar ? "Solar's low capture rate (cannibalisation at midday) keeps its market value close to the award; the life after the EEG years does most of the work." : "Wind's market value sits well above recent awards, so the award works as a floor, not as income: the market drives the case.",
+            "Capture rates are held at today's level; more wind and solar will push them down. The tornado shows what ±20 % on the merchant price does.",
+          ]}
+          caveats={[d.merchant.method, "Real 2020 euros converted with the Destatis consumer price index (2025: 1.219 × 2020) and 2 % a year after 2025.", "Annual approximation: no negative-price hours, no direct-marketing fees, no PPA discount."]}
+        >
+          <MerchantPath m={d.merchant} kind={tech} height={280} />
+        </Section>
+      )}
+
       <Section
         id="sensitivity"
         eyebrow="What moves the return"
@@ -266,7 +290,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           `A longer life at today's market value is the largest single upside${solar ? "" : " for wind"}: it is why low bids can still make sense.`,
         ]}
       >
-        <IrrTornado kind={tech} rep={b.sensitivity.representative} assumptions={d.assumptions[tech]} marketCt={mkt ? (solar ? mkt.solar : mkt.wind_onshore) / 10 : null} />
+        <IrrTornado kind={tech} rep={b.sensitivity.representative} assumptions={d.assumptions[tech]} merchant={d.merchant ?? null} />
       </Section>
     </>
   );

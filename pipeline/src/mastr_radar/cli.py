@@ -494,7 +494,7 @@ def market_fetch() -> None:
 
     s = load_settings()
     try:
-        path = market.fetch(s.data_dir / "market")
+        path = market.fetch(s.data_dir / "market", s.output_dir / "costs" / "profitability.json")
     except market.MarketCheckError as exc:
         typer.echo(f"CHECK FAILED: {exc}", err=True)
         raise typer.Exit(code=1) from exc

@@ -100,6 +100,9 @@ def capture_prices(hourly: dict[str, dict[int, float]]) -> dict:
 
 def check(d: dict) -> None:
     problems = []
+    for y, v in (d.get("annual") or {}).items():
+        if not all(-50 < x < 500 for x in v.values()):
+            problems.append(f"{y}: implausible yearly value.")
     if not d.get("last_12m") or len(d.get("monthly", [])) < 12:
         problems.append("need 12 complete months.")
     else:
@@ -110,10 +113,71 @@ def check(d: dict) -> None:
         raise MarketCheckError("Market values check failed: " + " ".join(problems))
 
 
-def fetch(cache_dir: Path) -> Path:
+FIRST_YEAR = 2019  # first year of the awards we model
+
+
+def _weeks_of_year(fid: int, year: int) -> list[int]:
+    lo = int(datetime(year - 1, 12, 20, tzinfo=UTC).timestamp() * 1000)
+    hi = int(datetime(year + 1, 1, 1, tzinfo=UTC).timestamp() * 1000)
+    return [t for t in _get(f"{BASE}/{fid}/DE/index_hour.json")["timestamps"] if lo <= t < hi]
+
+
+def annual_capture(hourly: dict[str, dict[int, float]], year: int) -> dict:
+    """Capture prices (€/MWh) of one calendar year (Berlin time) and the baseload."""
+    acc = {k: [0.0, 0.0] for k in ("baseload", "solar", "wind_onshore")}
+    for t, p in hourly["price"].items():
+        if datetime.fromtimestamp(t / 1000, UTC).astimezone(BERLIN).year != year:
+            continue
+        acc["baseload"][0] += p
+        acc["baseload"][1] += 1
+        for tech in ("solar", "wind_onshore"):
+            g = hourly[tech].get(t)
+            if g:
+                acc[tech][0] += g * p
+                acc[tech][1] += g
+    if acc["baseload"][1] < 24 * 360:
+        raise MarketCheckError(f"{year}: only {acc['baseload'][1]} hourly prices.")
+    return {k: round(a[0] / a[1], 2) for k, a in acc.items()}
+
+
+def fetch_annual(years: list[int]) -> dict[str, dict]:
+    """Yearly capture prices for complete past years (one pass per year)."""
+    out = {}
+    for y in years:
+        hourly: dict[str, dict[int, float]] = {}
+        for name, fid in SERIES.items():
+            vals: dict[int, float] = {}
+            for ts in _weeks_of_year(fid, y):
+                for t, v in _get(f"{BASE}/{fid}/DE/{fid}_DE_hour_{ts}.json")["series"]:
+                    if v is not None:
+                        vals[int(t)] = float(v)
+            hourly[name] = vals
+        out[str(y)] = annual_capture(hourly, y)
+    return out
+
+
+def fetch(cache_dir: Path, published: Path | None = None) -> Path:
+    """Last 12 months (always) and yearly values since 2019.
+
+    Complete years are fetched once: values already in the published
+    profitability file (``market.annual``) or the cache are kept.
+    """
     d = capture_prices(fetch_hourly())
     d["fetched"] = datetime.now(UTC).date().isoformat()
     check(d)
+    known: dict[str, dict] = {}
+    for src in (published, cache_dir / FILE):
+        if src and src.exists():
+            m = json.loads(src.read_text())
+            known.update((m.get("market") or m).get("annual") or {})
+    last = datetime.now(UTC).astimezone(BERLIN).year - 1
+    missing = [y for y in range(FIRST_YEAR, last + 1) if str(y) not in known]
+    for y in missing:  # one year failing must not cost the 12-month values
+        try:
+            known.update(fetch_annual([y]))
+        except (requests.RequestException, ValueError, MarketCheckError) as exc:
+            print(f"SMARD {y}: skipped ({exc})")
+    d["annual"] = {k: known[k] for k in sorted(known)}
     cache_dir.mkdir(parents=True, exist_ok=True)
     path = cache_dir / FILE
     path.write_text(json.dumps(d, indent=1))
