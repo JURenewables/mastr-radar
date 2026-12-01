@@ -59,8 +59,8 @@ export default async function DownloadsPage() {
 
         <section className="my-8 tinted rounded-[28px] px-4 py-8 sm:px-10 sm:py-10" style={{ ["--tint" as string]: "var(--accent)" }}>
           <div className="flex items-center gap-3"><IconBlob name="download" size="sm" /><h2 className="text-3xl">Datasheets (CSV)</h2></div>
-          <p className="mt-2 max-w-2xl text-ink-muted">Opens in Excel or Google Sheets. Built from the same files the site uses.</p>
-          <div className="mt-6">{data.ok ? <Datasheets version={data.manifest.as_of} /> : <p className="text-ink-muted">{data.reason}</p>}</div>
+          <p className="mt-2 max-w-2xl text-ink-muted">Each link opens the table: filter, sort and pick columns, then download exactly that as CSV (opens in Excel or Google Sheets). Built from the same files the site uses.</p>
+          <div className="mt-6"><Datasheets /></div>
         </section>
 
         <section className="mb-12 grid gap-3 sm:grid-cols-3">
