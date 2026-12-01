@@ -1,7 +1,7 @@
 {
   "contract_version": "1.16",
   "as_of": "2026-12-01",
-  "generated_at": "2026-12-01T14:09:54+00:00",
+  "generated_at": "2026-12-01T22:28:11+00:00",
   "pipeline_version": "0.1.0",
   "incomplete_after": {
     "biomass": "2026-07-09",
@@ -55,12 +55,12 @@
     {
       "name": "auctions/onshore.json",
       "rows": 35,
-      "bytes": 337643
+      "bytes": 337664
     },
     {
       "name": "auctions/awards.json",
       "rows": 5446,
-      "bytes": 3412601
+      "bytes": 3412578
     },
     {
       "name": "auctions/solar.json",
@@ -85,7 +85,7 @@
     {
       "name": "auctions/players.json",
       "rows": 18,
-      "bytes": 57371
+      "bytes": 57372
     },
     {
       "name": "costs/costs.json",
@@ -105,7 +105,7 @@
     {
       "name": "costs/profitability.json",
       "rows": 7896,
-      "bytes": 1187960
+      "bytes": 1693698
     },
     {
       "name": "auctions/runup.json",
@@ -185,7 +185,7 @@
     {
       "name": "dictionary.json",
       "rows": 35,
-      "bytes": 48479
+      "bytes": 49307
     }
   ]
 }
