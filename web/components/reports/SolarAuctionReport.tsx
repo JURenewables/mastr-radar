@@ -51,7 +51,7 @@ const CHAPTERS: ChapterDef[] = [
   { n: 4, title: "Winners, strategies and deals", lead: "Who wins, how the owner mix moves, who builds portfolios, and who buys solar parks.", keys: ["winners", "mix", "momentum", "portfolios", "crosstech", "deals"] },
   { n: 5, title: "Build-out and outlook", lead: "How fast awards get built, what stays unbuilt, who is exposed, and what comes next.", keys: ["speed", "buildout", "exposure", "outlook"] },
 ];
-const KICK: Record<string, string> = { target: "2030 target gap", trend: "Price trend", competition: "Competition", innovation: "Innovation rounds", geo: "Geography", yield: "Solar yield", design: "Design: batteries and trackers", gridlevel: "Grid level", irr: "Project returns", capex: "Capex vs affordable capex", capture: "Capture rate", sens: "Sensitivities", implied: "What bidders price in", winners: "Winners", mix: "Owner mix", momentum: "Momentum", portfolios: "Portfolios", crosstech: "Wind players in solar", deals: "Solar deals", speed: "Time to registration", buildout: "Built and unbuilt", exposure: "Exposure", outlook: "Outlook" };
+const KICK: Record<string, string> = { target: "2030 target gap", trend: "Price trend", competition: "Competition", innovation: "Innovation rounds", geo: "Geography", yield: "Solar yield", design: "Design: batteries and trackers", gridlevel: "Grid level", irr: "Project returns", capex: "Capex vs break-even capex", capture: "Capture rate", sens: "Sensitivities", implied: "What bidders price in", winners: "Winners", mix: "Owner mix", momentum: "Momentum", portfolios: "Portfolios", crosstech: "Wind players in solar", deals: "Solar deals", speed: "Time to registration", buildout: "Built and unbuilt", exposure: "Exposure", outlook: "Outlook" };
 
 export function SolarAuctionReport({ version, base = "/data", themeId = "full", edition }: { version: string; base?: string; themeId?: ThemeId; edition?: EditionInfo }) {
   const th = theme(themeId, "solar") ?? THEMES[0];
@@ -141,7 +141,12 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
     { d: new Date(`${x.bid_date}T00:00:00`), k: "EEG award only (20 years)", v: x.project_irr.median },
   ]).filter((x) => Number.isFinite(x.v));
   const above = econR?.project_irr_merchant && econR.hurdle_merchant ? econR.project_irr_merchant.median - econR.hurdle_merchant.median : null;
-  const capexRows = pr.flatMap((x) => [{ d: new Date(`${x.bid_date}T00:00:00`), k: "Estimated capex", v: x.capex.median }, { d: new Date(`${x.bid_date}T00:00:00`), k: "Affordable on the award alone", v: x.max_capex.median }]);
+  const capexRows = pr.flatMap((x) => [
+    { d: new Date(`${x.bid_date}T00:00:00`), k: "Estimated capex", v: x.capex.median },
+    { d: new Date(`${x.bid_date}T00:00:00`), k: "Break-even: EEG, then merchant", v: x.npv_merchant ? x.capex.median + x.npv_merchant.median : NaN },
+    { d: new Date(`${x.bid_date}T00:00:00`), k: "Break-even: EEG award only", v: x.max_capex.median },
+  ]);
+  const beMerchant = econR?.npv_merchant ? econR.capex.median + econR.npv_merchant.median : null;
   const annual = prof?.market.annual ?? {};
   const capRows = Object.entries(annual).map(([y, v]) => ({ y, rate: v.solar / v.baseload, solar: v.solar, base: v.baseload }));
   const capLast = capRows.at(-1);
@@ -194,7 +199,7 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
     { h: `Award at ${ct(r.avg_ct)} ct/kWh`, t: `${dAvg != null ? `${sign(dAvg)} ct vs the previous round; ` : ""}${ct((peak.avg_ct ?? 0) - (r.avg_ct ?? 0))} ct below the ${peak.bid_date.slice(0, 4)} peak; cap ${ct(r.ceiling_ct)} ct.`, ex: N("trend") },
     ...(over ? [{ h: `${over.toFixed(1)}× oversubscribed`, t: mNow ? `${int(mNow.submitted_mw)} MW bid for ${int(mNow.tender_mw)} MW${mNow.bids ? ` (${mNow.bids} bids)` : ""}.` : "", ex: N("competition") }] : []),
     ...(innPremium != null && innLast ? [{ h: `Battery premium ${sign(innPremium)} ct in innovation rounds`, t: `Innovation rounds (solar + storage) award ${ct(innLast.avg_ct)} ct vs ${ct(solYearAvg)} ct for plain solar in ${innLast.bid_date.slice(0, 4)}.`, ex: N("innovation") }] : []),
-    ...(econR?.project_irr_merchant ? [{ h: `Median project IRR ${pct(econR.project_irr_merchant.median, 1)} vs ${pct(econR.hurdle_merchant?.median, 1)} hurdle`, t: `EEG for 20 years, then merchant to year ${prof?.assumptions.solar.life_years ?? 40}; on the award alone ${pct(econR.project_irr.median, 1)}. Capex ~${int(econR.capex.median)} €/kW vs ${int(econR.max_capex.median)} €/kW affordable on the award.`, ex: N("irr") }] : []),
+    ...(econR?.project_irr_merchant ? [{ h: `Median project IRR ${pct(econR.project_irr_merchant.median, 1)} vs ${pct(econR.hurdle_merchant?.median, 1)} hurdle`, t: `EEG for 20 years, then merchant to year ${prof?.assumptions.solar.life_years ?? 40}; on the award alone ${pct(econR.project_irr.median, 1)}. Capex ~${int(econR.capex.median)} €/kW vs ${int(econR.max_capex.median)} €/kW break-even on the award alone.`, ex: N("irr") }] : []),
     ...(capLast ? [{ h: `Solar capture rate down to ${pct(capLast.rate)}`, t: `Solar earned ${int(capLast.solar)} €/MWh vs ${int(capLast.base)} baseload in ${capLast.y} (${pct(capFirst?.rate)} in ${capFirst?.y}): batteries and the EEG floor carry the case.`, ex: N("capture") }] : []),
     { h: named[0] ? `${named[0][0]} leads the round` : "Winners", t: `Developers & IPPs ${pct(catNow("developer"))}, utilities ${pct(catNow("utility"))}, Stadtwerke ${pct(catNow("municipal"))}, citizen ${pct(catNow("citizen"))}; ${pct(catNow("unattributed"))} not attributed.`, ex: N("winners") },
     ...(cross.length ? [{ h: `Wind developers move into solar`, t: `${cross.slice(0, 3).map((x) => x.group).join(", ")} win both; ${pct(pfAvg)} of solar capacity is bid as portfolios of several parks.`, ex: N("crosstech") || N("portfolios") }] : []),
@@ -338,13 +343,15 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
 
       {econR && (
         <Exhibit n={N("capex")} chapter={chapterFor("capex")} kicker={KICK.capex} source="IRENA, Danish Energy Agency; Wattlas profitability model"
-          title={`Capex of ~${int(econR.capex.median)} €/kW meets ${int(econR.max_capex.median)} €/kW affordable on the award alone: the gap is the bet on market revenue`}
-          note="Median per round: estimated capex and the capex at which the EEG award alone earns the regulated hurdle, €/kW."
+          title={beMerchant != null
+            ? `Capex of ~${int(econR.capex.median)} €/kW vs a break-even of ~${int(beMerchant)} €/kW over the full life: the award alone carries only ~${int(econR.max_capex.median)} €/kW`
+            : `Capex of ~${int(econR.capex.median)} €/kW vs ${int(econR.max_capex.median)} €/kW break-even on the award alone`}
+          note={`Median per round, €/kW. Estimated capex: Fraunhofer ISE (2018, 2021), IRENA German utility-scale average (2024), IRENA/Danish Energy Agency mean (2026), interpolated. Break-even = the highest capex at which the park still earns its hurdle: EEG award for 20 years only (regulated hurdle ${pct(prof?.assumptions.solar.hurdles?.regulated, 1)}), or EEG then merchant to year ${prof?.assumptions.solar.life_years ?? 40} (blended hurdle; capex plus median value). Estimates.`}
           sowhat={[
             "Module prices fell sharply since 2023; balance of system, grid connection and land now set the cost.",
             "Developers with framework deals for modules, inverters and EPC can bid lower at the same return.",
           ]}>
-          <PlotFigure height={0} deps={[capexRows]} render={(width) => Plot.plot({ width, height: 210, marginLeft: 44, ...axis(), x: { label: null, type: "utc" }, y: { label: "€/kW", grid: true }, color: { domain: ["Estimated capex", "Affordable on the award alone"], range: [SUN_DARK, ACCENT()], legend: true }, marks: [Plot.line(capexRows, { x: "d", y: "v", stroke: "k", strokeWidth: 2.5, marker: "dot" }), Plot.ruleY([0])] })} />
+          <PlotFigure height={0} deps={[capexRows]} render={(width) => Plot.plot({ width, height: 210, marginLeft: 44, ...axis(), x: { label: null, type: "utc" }, y: { label: "€/kW", grid: true }, color: { domain: ["Estimated capex", "Break-even: EEG, then merchant", "Break-even: EEG award only"], range: [SUN_DARK, ACCENT(), GREY], legend: true }, marks: [Plot.line(capexRows, { x: "d", y: "v", stroke: "k", strokeWidth: 2.5, marker: "dot" }), Plot.ruleY([0])] })} />
         </Exhibit>
       )}
 
@@ -436,10 +443,10 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
 
       {cross.length > 0 && (
         <Exhibit n={N("crosstech")} chapter={chapterFor("crosstech")} kicker={KICK.crosstech} source={SRC}
-          title={`Wind players move into solar: ${cross.slice(0, 3).map((x) => x.group).join(", ")} win in both auctions since 2023`}
+          title={`Groups that win in both auctions since 2023: ${cross.slice(0, 3).map((x) => x.group).join(", ")} lead in solar`}
           note="MW won since 2023 in solar and onshore wind by groups active in both."
           sowhat={[
-            "Developers with wind sites add solar to the same grid connection: hybrid parks raise grid utilisation and capture prices.",
+            "Solar volume won by wind developers peaked in 2024; several (UKA, ABO Energy, Trianel) won little or no solar in the 2026 rounds so far.",
             "Expect more combined wind–solar–storage bids as innovation rounds and shared connections become standard.",
           ]}>
           <PlotFigure height={0} deps={[crossRows]} render={(width) => Plot.plot({ width, height: 50 + cross.length * 24, marginLeft: 150, ...axis(), x: { label: "MW since 2023", grid: true }, y: { label: null, domain: cross.map((x) => x.group) }, color: { domain: ["Solar", "Wind"], range: [SUN, "#2563eb"], legend: true }, marks: [Plot.barX(crossRows, { y: "g", x: "v", fill: "k", inset: 1 }), Plot.ruleX([0])] })} />
