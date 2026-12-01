@@ -26,12 +26,14 @@ WIND_FIELDS = [
     "hub_m", "rotor_m", "flh", "quality_pct", "ct", "capex", "opex", "revenue",
     "project_irr", "equity_irr", "npv", "project_irr_full", "max_capex",
     "project_irr_merchant", "equity_irr_merchant", "npv_merchant", "hurdle_merchant",
+    "project_irr_ppa", "equity_irr_ppa", "npv_ppa", "hurdle_ppa",
 ]  # fmt: skip
 SOLAR_FIELDS = [
     "round", "bid_date", "group", "state", "lat", "lon", "mw", "yield", "ct", "capex",
     "revenue", "project_irr", "equity_irr", "npv", "project_irr_low_capex",
     "project_irr_full", "max_capex",
     "project_irr_merchant", "equity_irr_merchant", "npv_merchant", "hurdle_merchant",
+    "project_irr_ppa", "equity_irr_ppa", "npv_ppa", "hurdle_ppa",
 ]  # fmt: skip
 TECH_KEY = {"wind": "wind_onshore", "solar": "solar"}
 
@@ -167,6 +169,25 @@ def _capped(p: float, ct: float, year: int, a: dict) -> float:
     return p - share * 0.9 * max(0.0, p - (ct + 3.0))
 
 
+def _value(parts: list[tuple[list[float], float]], cost: list[float], capex: float, a: dict):
+    """Risk-adjusted value and hurdle IRR.
+
+    Each revenue stream is discounted at its own hurdle; opex at the regulated
+    hurdle. The hurdle IRR weights each hurdle by the stream's share of revenue
+    (present value at the regulated hurdle).
+    """
+    reg = a["hurdles"]["regulated"]
+
+    def pv(xs: list[float], r: float) -> float:
+        return sum(x / (1 + r) ** (t + 1) for t, x in enumerate(xs))
+
+    value = sum(pv(xs, r) for xs, r in parts) - pv(cost, reg) - capex
+    w = [pv(xs, reg) for xs, _ in parts]
+    total = sum(w)
+    hurdle = sum(r * x for (_, r), x in zip(parts, w, strict=True)) / total if total > 0 else reg
+    return round(value), round(hurdle, 4)
+
+
 def _merchant(
     energy: list[float],
     ct: float,
@@ -177,49 +198,64 @@ def _merchant(
     a: dict,
     capex: float,
 ) -> dict:
-    """Full-life flows: EEG years at max(award, market), then the market path.
+    """Full-life cases. Projects stay in the EEG for all 20 years: the award is a
+    floor and market value above it is kept. Then either merchant (main case,
+    ``*_merchant``) or a PPA at the market path less a discount (``*_ppa``).
+    ``project_irr_full``: award only in the EEG years, then merchant.
 
-    Returns the full-life IRR with the award only in the EEG years
-    (``project_irr_full``) and the merchant case (``*_merchant``).
+    Hurdles: the award floor at the regulated hurdle, market value above the
+    award and merchant revenue at the merchant hurdle, PPA revenue at the
+    contracted hurdle.
     """
-    none = {"project_irr_full": None, "project_irr_merchant": None,
-            "equity_irr_merchant": None, "npv_merchant": None, "hurdle_merchant": None}  # fmt: skip
+    keys = ("project_irr", "equity_irr", "npv", "hurdle")
+    none = {"project_irr_full": None} | {
+        f"{k}_{c}": None for c in ("merchant", "ppa") for k in keys
+    }
     if not path or tech not in path:
         return none
+    h = a["hurdles"]
     life, years, infl = a.get("life_years", a["years"]), a["years"], a["opex_inflation"]
-    tail = []
-    for i in range(life - years):
-        p = _price(path, tech, start + years + i)
-        tail.append(energy[years + i] * p / 100 - opex[-1] * (1 + infl) ** (i + 1))
-    eeg_award = [energy[t] * ct / 100 - opex[t] for t in range(years)]
-    eeg_merch = [
+    n_tail = life - years
+    market = [
+        energy[years + i] * _price(path, tech, start + years + i) / 100 for i in range(n_tail)
+    ]
+    ppa = [m * (1 - a["ppa_discount"]) for m in market]
+    tail_cost = [opex[-1] * (1 + infl) ** (i + 1) for i in range(n_tail)]
+    cost = opex + tail_cost
+    floor = [energy[t] * ct / 100 for t in range(years)]
+    eeg = [
         energy[t] * _capped(max(ct, _price(path, tech, start + t)), ct, start + t, a) / 100
-        - opex[t]
         for t in range(years)
     ]
-    res = cashflows(capex, eeg_merch + tail, a)
-    # Risk-adjusted value: the award floor (EEG years) is discounted at the WACC,
-    # market revenue above it and all revenue after the EEG years at the WACC
-    # plus the merchant premium. Opex sits with the floor.
-    w, wm = a["wacc_nominal"], a["wacc_nominal"] + a["merchant_premium"]
-    floor = [energy[t] * ct / 100 for t in range(years)] + [0.0] * len(tail)
-    total = [*eeg_merch, *tail]
-    cost = opex + [opex[-1] * (1 + infl) ** (i + 1) for i in range(len(tail))]
-    upside = [total[t] + cost[t] - floor[t] for t in range(len(total))]
-    pv_floor = sum((floor[t] - cost[t]) / (1 + w) ** (t + 1) for t in range(len(total)))
-    pv_up = sum(upside[t] / (1 + wm) ** (t + 1) for t in range(len(total)))
-    pv_rev_f = sum(floor[t] / (1 + w) ** (t + 1) for t in range(len(total)))
-    pv_rev_u = sum(upside[t] / (1 + w) ** (t + 1) for t in range(len(total)))
-    share = pv_rev_u / (pv_rev_f + pv_rev_u) if pv_rev_f + pv_rev_u > 0 else 0.0
-    return {
-        "project_irr_full": irr([-capex, *eeg_award, *tail]),
-        "project_irr_merchant": res["project_irr"],
-        "equity_irr_merchant": res["equity_irr"],
-        "npv_merchant": round(pv_floor + pv_up - capex),
-        # Hurdle the merchant case must clear: WACC plus the premium on the
-        # merchant share of revenue (present value at the WACC).
-        "hurdle_merchant": round(w + a["merchant_premium"] * share, 4),
+    upside = [eeg[t] - floor[t] for t in range(years)]
+    zeros = [0.0] * n_tail
+    out: dict = {
+        "project_irr_full": irr(
+            [
+                -capex,
+                *(floor[t] - opex[t] for t in range(years)),
+                *(m - c for m, c in zip(market, tail_cost, strict=True)),
+            ]
+        )  # fmt: skip
     }
+    for case, tail_rev, tail_hurdle in (
+        ("merchant", market, h["merchant"]),
+        ("ppa", ppa, h["contracted"]),
+    ):
+        net = [r - c for r, c in zip(eeg + tail_rev, cost, strict=True)]
+        res = cashflows(capex, net, a)
+        value, hurdle = _value(
+            [(floor + zeros, h["regulated"]), (upside + zeros, h["merchant"]),
+             ([0.0] * years + tail_rev, tail_hurdle)],
+            cost, capex, a,
+        )  # fmt: skip
+        out |= {
+            f"project_irr_{case}": res["project_irr"],
+            f"equity_irr_{case}": res["equity_irr"],
+            f"npv_{case}": value,
+            f"hurdle_{case}": hurdle,
+        }
+    return out
 
 
 def wind_project(
@@ -473,7 +509,11 @@ def build(
         else:
             solar_skipped += int(aw.get("programme") == "solar")
 
-    mm = ["project_irr_merchant", "equity_irr_merchant", "npv_merchant", "hurdle_merchant"]
+    mm = [
+        f"{k}_{c}"
+        for c in ("merchant", "ppa")
+        for k in ("project_irr", "equity_irr", "npv", "hurdle")
+    ]
     wm = [
         "project_irr",
         "equity_irr",

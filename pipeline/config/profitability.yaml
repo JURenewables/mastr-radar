@@ -20,10 +20,13 @@ wind:
   debt_years: 19                   # WindGuard 2024 (p. 25), mean repayment period
   equity_target: 0.08              # WindGuard 2024 (p. 23)
   wacc_nominal: 0.058              # Fraunhofer ISE 2024 (p. 16), for the NPV ("value")
-  # Merchant hurdle: market revenue (above the award, and after the EEG years)
-  # carries price risk, so it is discounted at the WACC plus this premium.
-  # Wattlas assumption (user, 1 Dec 2026); tested ±1 pt in the tornado.
-  merchant_premium: 0.025
+  # Hurdle rates (user, 1 Dec 2026): each revenue stream is discounted at the
+  # hurdle for its risk. Regulated = EEG award floor (= WACC above); contracted
+  # = PPA revenue; merchant = market revenue (upside above the award in the
+  # EEG years, merchant sales after them). Contracted and merchant: Wattlas
+  # assumptions (WACC + 1 pt, WACC + 2.5 pt).
+  hurdles: {regulated: 0.058, contracted: 0.068, merchant: 0.083}
+  ppa_discount: 0.10               # EEG, then PPA: PPA price below the capture price (Wattlas assumption)
   opex_inflation: 0.02
   # Plausible input bounds; awards outside are left out and counted.
   bounds: {flh: [1000, 5000], ct: [3, 12], mw: [0.5, 10]}
@@ -42,7 +45,8 @@ solar:
   debt_years: 20                   # assumed: the EEG support period
   equity_target: 0.065             # Fraunhofer ISE 2024 (p. 16)
   wacc_nominal: 0.053              # Fraunhofer ISE 2024 (p. 16)
-  merchant_premium: 0.025          # as wind: hurdle on market revenue = WACC + premium
+  hurdles: {regulated: 0.053, contracted: 0.063, merchant: 0.078}   # as wind: WACC, +1 pt, +2.5 pt
+  ppa_discount: 0.10
   opex_inflation: 0.02
   bounds: {yield: [700, 1400], ct: [3, 12]}
 
@@ -74,7 +78,8 @@ merchant:
 
 notes:
   - "Full-life case: operation until year 30 (wind) or 40 (solar), in line with typical land-lease terms (the real limit; Fraunhofer ISE 2024 assumes 25 and 30); the years after the EEG period earn the merchant price path (Ariadne scenario, see merchant)."
-  - "Hurdle: market revenue carries price risk, so the EEG-then-merchant case is valued with the WACC for the award floor and WACC + 2.5 pt for market revenue (risk-adjusted NPV); the hurdle IRR is the WACC plus the premium on the merchant share of revenue."
+  - "Hurdles: the EEG award floor and opex at the regulated hurdle (= WACC), PPA revenue at the contracted hurdle (WACC + 1 pt), market revenue (upside above the award in the EEG years, merchant sales after them) at the merchant hurdle (WACC + 2.5 pt). The hurdle IRR of a case weights each hurdle by its share of revenue."
+  - "EEG, then PPA (alternative): as the main case, but after the EEG years a PPA at the market price path less 10 %."
   - "EEG, then merchant (main case): projects stay in the EEG for all 20 years; the floating market premium pays the award as a floor and the project keeps market value above it. After the EEG years the project sells merchant on the market price path until the end of the land lease. Market value = past SMARD values, then the Ariadne wholesale path × today's capture rate."
   - "Base case: revenue counts only the EEG award value for 20 years (wind: award × correction factor as estimated in awards.json; solar: average award of the round). Market prices above the award, operation after year 20 and residual value are not counted."
   - "Pre-tax, nominal. No trade tax, no balancing or direct marketing income, no curtailment compensation."

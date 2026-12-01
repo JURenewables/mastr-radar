@@ -63,7 +63,8 @@ function Panel({ title, list, order, base, hurdle }: { title: string; list: Bar[
 
 const CASES: { id: Case; label: string }[] = [
   { id: "merchant", label: "EEG, then merchant" },
-  { id: "award", label: "Award only, 20 years" },
+  { id: "ppa", label: "EEG, then PPA" },
+  { id: "award", label: "Award only" },
 ];
 
 export function IrrTornado({ kind, rep, assumptions, merchant, mode: fixed }: { kind: "wind" | "solar"; rep: Record<string, number>; assumptions: Record<string, unknown>; merchant: Merchant | null; mode?: Case }) {
@@ -77,7 +78,7 @@ export function IrrTornado({ kind, rep, assumptions, merchant, mode: fixed }: { 
       {!fixed && merchant && (
         <div role="group" aria-label="Revenue case" className="mb-4 inline-flex rounded-full border border-rule p-0.5 text-sm">
           {CASES.map((c) => (
-            <button key={c.id} type="button" aria-pressed={mode === c.id} onClick={() => setPicked(c.id)} className={`rounded-full px-3 py-1 font-semibold ${mode === c.id ? "bg-ink text-paper" : "text-ink-muted"}`}>{c.label}</button>
+            <button key={c.id} type="button" aria-pressed={mode === c.id} onClick={() => setPicked(c.id)} className={`rounded-full px-2.5 py-1 font-semibold sm:px-3 ${mode === c.id ? "bg-ink text-paper" : "text-ink-muted"}`}>{c.label}</button>
           ))}
         </div>
       )}
@@ -88,7 +89,7 @@ export function IrrTornado({ kind, rep, assumptions, merchant, mode: fixed }: { 
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-muted">
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm" style={{ background: LOW }} /> input at its low value</span>
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm bg-accent" /> input at its high value</span>
-        <span>{mode === "merchant" ? `EEG, then merchant: 20 EEG years at the higher of award and market value, then merchant to year ${assumptions.life_years as number}.` : "Award only: EEG award for 20 years, nothing after."} One input changes at a time.</span>
+        <span>{mode === "award" ? "Award only: EEG award for 20 years, nothing after." : `EEG, then ${mode === "ppa" ? "PPA" : "merchant"}: 20 EEG years at the higher of award and market value, then ${mode === "ppa" ? `a PPA ${Math.round(Number(assumptions.ppa_discount ?? 0.1) * 100)} % below the market price` : "merchant sales"} to year ${assumptions.life_years as number}. Red line: hurdle IRR for this case.`} One input changes at a time.</span>
       </p>
     </div>
   );

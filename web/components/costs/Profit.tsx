@@ -56,6 +56,7 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
     base: med(r.project_irr)!,
     full: med(r.project_irr_full),
     merch: med(r.project_irr_merchant),
+    ppa: med(r.project_irr_ppa),
     hurdle: med(r.hurdle_merchant),
     low: solar ? med(r.project_irr_low_capex) : null,
     n: r.projects,
@@ -64,6 +65,7 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
     ...data.map((x) => ({ d: x.d, v: x.base, s: "EEG award, 20 years" })),
     ...data.filter((x) => x.full != null).map((x) => ({ d: x.d, v: x.full!, s: `Full life (${life} years)` })),
     ...data.filter((x) => x.merch != null).map((x) => ({ d: x.d, v: x.merch!, s: "EEG, then merchant" })),
+    ...data.filter((x) => x.ppa != null).map((x) => ({ d: x.d, v: x.ppa!, s: "EEG, then PPA" })),
     ...(solar ? data.filter((x) => x.low != null).map((x) => ({ d: x.d, v: x.low!, s: "Low investment (DEA)" })) : []),
   ];
   const names = [...new Set(series.map((s) => s.s))];
@@ -78,7 +80,7 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
           ...axis(),
           x: { type: "utc", label: null },
           y: { label: "project IRR", grid: true, tickFormat: (v: number) => `${Math.round(v * 100)} %` },
-          color: { domain: names, range: names.map((n) => (n.startsWith("EEG") ? "#1d4ed8" : n.startsWith("Full") ? "#0d9488" : n.startsWith("Merchant") ? "#7c3aed" : "#c2410c")), legend: true },
+          color: { domain: names, range: names.map((n) => (n === "EEG, then merchant" ? "#7c3aed" : n === "EEG, then PPA" ? "#db2777" : n.startsWith("EEG") ? "#1d4ed8" : n.startsWith("Full") ? "#0d9488" : "#c2410c")), legend: true },
           marks: [
             Plot.areaY(data, { x: "d", y1: "lo", y2: "hi", fill: "#1d4ed8", fillOpacity: 0.1, curve: "step" }),
             Plot.ruleY([wacc], { stroke: cssVar("--ink-muted"), strokeDasharray: "4,3" }),
@@ -95,14 +97,16 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
   );
 }
 
-function Rates({ a, solar }: { a: Record<string, number>; solar: boolean }) {
-  const prem = a.merchant_premium ?? 0.025;
+function Rates({ a, solar }: { a: Record<string, unknown>; solar: boolean }) {
+  const h = (a.hurdles as { regulated: number; contracted: number; merchant: number }) ?? { regulated: a.wacc_nominal as number, contracted: (a.wacc_nominal as number) + 0.01, merchant: (a.wacc_nominal as number) + 0.025 };
+  const n = (k: string) => a[k] as number;
   const rows: [string, string, string][] = [
-    ["WACC (cost of capital)", pct(a.wacc_nominal), "Discount rate for the award floor, NPV and affordable investment. Fraunhofer ISE 2024"],
-    ["Merchant hurdle", pct(a.wacc_nominal + prem), `Discount rate for market revenue: WACC + ${pct(prem)} risk premium. Wattlas assumption`],
-    ["Hurdle IRR, EEG then merchant", `${pct(a.wacc_nominal)} – ${pct(a.wacc_nominal + prem)}`, "WACC + premium × market share of revenue, per project"],
-    ["Equity target", pct(a.equity_target), `Return owners expect. ${solar ? "Fraunhofer ISE 2024" : "Deutsche WindGuard 2024"}`],
-    ["Debt", `${pct(a.debt_share, 0)} at ${pct(a.debt_rate, 2)}`, `Annuity over ${a.debt_years} years; same in every case. ${solar ? "Fraunhofer ISE 2024" : "Deutsche WindGuard 2024"}`],
+    ["Regulated hurdle (EEG)", pct(h.regulated), "For the EEG award floor and opex; = WACC, also used for NPV and affordable investment. Fraunhofer ISE 2024"],
+    ["Contracted hurdle (PPA)", pct(h.contracted), `For PPA revenue after the EEG years (case EEG, then PPA; PPA ${pct(n("ppa_discount") ?? 0.1, 0)} below the market price). Wattlas assumption`],
+    ["Merchant hurdle", pct(h.merchant), "For market revenue: the upside above the award in the EEG years and merchant sales after them. Wattlas assumption"],
+    ["Hurdle IRR per project", `${pct(h.regulated)} – ${pct(h.merchant)}`, "Each hurdle weighted by its share of the project's revenue"],
+    ["Equity target", pct(n("equity_target")), `Return owners expect. ${solar ? "Fraunhofer ISE 2024" : "Deutsche WindGuard 2024"}`],
+    ["Debt", `${pct(n("debt_share"), 0)} at ${pct(n("debt_rate"), 2)}`, `Annuity over ${n("debt_years")} years; same in every case. ${solar ? "Fraunhofer ISE 2024" : "Deutsche WindGuard 2024"}`],
   ];
   return (
     <div className="mt-6 rounded-[20px] border border-rule bg-paper p-4">
@@ -248,7 +252,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           <Stat label="Estimated investment" value={`${n0(med(last.capex)!)} ${unit}`} sub="latest round, median" />
           <Stat label="Affordable investment" value={`${n0(med(last.max_capex)!)} ${unit}`} sub={`to earn ${pct(wacc)}`} />
         </div>
-        <Rates a={a} solar={solar} />
+        <Rates a={d.assumptions[tech]} solar={solar} />
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <div className="min-w-0">
             <p className="mb-2 text-sm font-semibold">Median project IRR per round (band: middle half of projects)</p>
@@ -296,7 +300,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           asOf={d.as_of}
           source={<>Source: Kopernikus-Projekt Ariadne (2025), Szenarien zur Klimaneutralität 2045, PyPSA-DE, CC BY 4.0 (<a className="underline" href="https://ariadne2.apps.ece.iiasa.ac.at/en">scenario explorer</a>); capture rates Bundesnetzagentur | SMARD.de. Processed by Wattlas.</>}
           takeaways={[
-            `EEG, then merchant, median of all rounds: project IRR ${pct(med(b.overall.project_irr_merchant))} against a risk-adjusted hurdle of ${pct(med(b.overall.hurdle_merchant))} (WACC ${pct(wacc)}, plus ${pct((a.merchant_premium ?? 0.025), 1)} on market revenue); award alone: ${pct(med(b.overall.project_irr))}. Risk-adjusted value: ${n0(med(b.overall.npv_merchant) ?? 0)} ${unit}.`,
+            `EEG, then merchant, median of all rounds: project IRR ${pct(med(b.overall.project_irr_merchant))} against its hurdle of ${pct(med(b.overall.hurdle_merchant))}; risk-adjusted value ${n0(med(b.overall.npv_merchant) ?? 0)} ${unit}. EEG, then PPA: ${pct(med(b.overall.project_irr_ppa))} against ${pct(med(b.overall.hurdle_ppa))} (value ${n0(med(b.overall.npv_ppa) ?? 0)} ${unit}). Award alone: ${pct(med(b.overall.project_irr))}.`,
             solar ? "Solar's low capture rate (cannibalisation at midday) keeps its market value close to the award; the life after the EEG years does most of the work." : "Wind's market value sits well above recent awards, so the award works as a floor, not as income: the market drives the case.",
             "Capture rates are held at today's level; more wind and solar will push them down. The tornado shows what ±20 % on the merchant price does.",
           ]}

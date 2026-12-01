@@ -980,17 +980,21 @@ the EEG years. No forecast of EEG costs, award prices or future rounds.
   higher of award and market value (annual approximation), with the
   2022–23 revenue cap (90 % of revenue above award + 3 ct, Dec 2022 to Jun
   2023, as a share of the year).
-- **Merchant hurdle:** market revenue (above the award, and all revenue
-  after the EEG years) carries price risk and is discounted at the WACC plus
-  `merchant_premium` (2.5 pt, Wattlas assumption); the award floor and opex at
-  the WACC. `npv_merchant` is this risk-adjusted value per kW;
-  `hurdle_merchant` = WACC + premium × merchant share of revenue (present
-  value at the WACC), the IRR the EEG-then-merchant case must clear.
+- **EEG, then PPA** (alternative; per project: `project_irr_ppa`,
+  `equity_irr_ppa`, `npv_ppa`, `hurdle_ppa`): as the main case, but after the
+  EEG years a PPA at the market path less `ppa_discount` (10 %).
+- **Hurdle rates** (`hurdles` per technology): regulated (EEG award floor and
+  opex; = WACC), contracted (PPA revenue; WACC + 1 pt) and merchant (market
+  revenue: the upside above the award in the EEG years and merchant sales
+  after them; WACC + 2.5 pt); contracted and merchant are Wattlas
+  assumptions. `npv_*` discounts each stream at its hurdle; `hurdle_*` weights
+  each hurdle by the stream's share of revenue (present value at the
+  regulated hurdle): the IRR the case must clear.
 - **New block `merchant`:** source, url, doi, method, capture_rate, years
   (to 2060) and €/MWh per year for baseload, wind_onshore, solar, and low /
   high (lowest and highest of the six PyPSA-DE scenarios, baseload).
-- **Summaries:** `overall`, `by_round`, `by_state` add the three merchant
-  metrics.
+- **Summaries:** `overall`, `by_round`, `by_state` add the eight metrics of
+  the two full-life cases.
 - **Check:** project fields as listed; merchant years ascending, values
   within 10–600 €/MWh; merchant IRR ≥ full-life IRR where both exist (the
   award is a floor).

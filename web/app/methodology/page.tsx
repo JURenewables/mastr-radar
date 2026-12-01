@@ -283,13 +283,16 @@ export default async function Methodology() {
             award only in the EEG years and merchant sales afterwards; and the main case, EEG, then
             merchant. Projects stay in the EEG for all 20 years: the floating market premium pays the award
             as a floor, and when the market pays more, the project keeps it. After the EEG years the
-            project sells merchant at the market price path. Market revenue carries price risk, so it is
-            valued at a higher hurdle: the award floor and opex at the WACC, market revenue (the upside in
-            the EEG years and everything after them) at the WACC plus 2.5 points (our assumption); the
-            hurdle IRR is the WACC plus that premium on the market share of revenue. Rates used: wind WACC
-            5.8 %, merchant hurdle 8.3 %, equity target 8 %, debt 79 % at 4.94 %; solar WACC 5.3 %,
-            merchant hurdle 7.8 %, equity target 6.5 %, debt 80 % at 5.0 % (WACC, equity and debt from
-            Deutsche WindGuard 2024 and Fraunhofer ISE 2024).
+            project sells merchant at the market price path. An alternative case, EEG, then PPA, sells
+            under a PPA 10 % below the market price instead. Each revenue stream is valued at the hurdle
+            for its risk: the regulated hurdle for the EEG award floor and opex (= WACC), the contracted
+            hurdle for PPA revenue (WACC + 1 point) and the merchant hurdle for market revenue, i.e. the
+            upside above the award in the EEG years and merchant sales after them (WACC + 2.5 points;
+            contracted and merchant are our assumptions). The hurdle IRR of a project weights each hurdle
+            by its share of revenue. Rates used: wind regulated 5.8 %, contracted 6.8 %, merchant 8.3 %,
+            equity target 8 %, debt 79 % at 4.94 %; solar regulated 5.3 %, contracted 6.3 %, merchant
+            7.8 %, equity target 6.5 %, debt 80 % at 5.0 % (WACC, equity and debt from Deutsche WindGuard
+            2024 and Fraunhofer ISE 2024).
           </p>
           <p>
             The merchant price path uses what wind and solar actually earned on the day-ahead market in
