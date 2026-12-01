@@ -198,6 +198,7 @@ market:
     - {tech: wind, bid_date: "2026-02-01", tender_mw: 3445, submitted_mw: 7858, bids: 924, source: "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20260331_EE_AusschreibungWind.html"}
     - {tech: wind, bid_date: "2026-05-01", tender_mw: 2495, submitted_mw: 6409, bids: 628, source: "https://www.solarserver.de/2026/06/26/mai-ausschreibung-fuer-windenergieanlagen-an-land-deutlich-ueberzeichnet/"}
     - {tech: wind, bid_date: "2026-08-01", tender_mw: 2520, submitted_mw: 5250, bids: 461, source: "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20260917_Wind.html"}
+    - {tech: wind, bid_date: "2026-11-01", tender_mw: 2495, submitted_mw: 5833, bids: 490, source: "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261201_Wind.html"}
     - {tech: solar, bid_date: "2026-03-01", tender_mw: 2295, submitted_mw: 4622, source: "https://www.iwr.de/news/wettbewerb-bleibt-hoch-ausschreibung-fuer-pv-freiflaechenanlagen-zum-01-maerz-2026-wieder-deutlich-ueberzeichnet-news39683"}
     - {tech: solar, bid_date: "2026-07-01", tender_mw: 2135, submitted_mw: 3170, bids: 401, source: "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20260818_Solar1.html"}
   facts:
