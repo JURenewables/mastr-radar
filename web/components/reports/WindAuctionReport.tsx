@@ -8,20 +8,20 @@
 // costs/profitability.json, outlook/outlook.json, boundaries/states.geojson.
 import * as Plot from "@observablehq/plot";
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { IrrTornado } from "@/components/costs/IrrTornado";
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import { tornado, type Merchant } from "@/lib/irrModel";
 import { THEMES, THEME_KEYS, theme, type ThemeId } from "@/lib/reportThemes";
 import { MerchantPath } from "@/components/costs/MerchantPath";
-import { HeroScene } from "@/components/home/Illustrations";
 import { ReportScene } from "@/components/reports/ReportScene";
 import { ProfitCompare } from "@/components/costs/ProfitCompare";
 import { DealsByBuyer, DealsTable, HoldSell, ParksPanel, PriceRanges, Scaling, modelRefs, scalingStats, type StrategyFile } from "@/components/players/Transactions";
 import { HurdleBenchmark, suggestHurdles, type Benchmarks } from "@/components/costs/HurdleBenchmark";
 import { CATEGORY_COLOR, CATEGORY_ORDER } from "@/components/monitor/Auctions";
 import { Logo, LogoMark } from "@/components/layout/Logo";
+import { BackPage, Chapter, Exhibit } from "@/components/reports/kit";
 import { Loading } from "@/components/monitor/ui";
 import type { AuctionCategory, AuctionRound, Auctions } from "@/lib/monitor";
 import { cssVar } from "@/lib/theme";
@@ -96,23 +96,6 @@ function sumBy<T>(rows: T[], key: (r: T) => string, val: (r: T) => number) {
   return [...m.entries()].sort((a, b) => b[1] - a[1]);
 }
 
-// ---------- layout ----------
-function Chapter({ n, title, lead }: { n: number; title: string; lead: string }) {
-  return <section className="report-chapter"><ChapterBand n={n} title={title} lead={lead} /></section>;
-}
-
-function ChapterBand({ n, title, lead }: { n: number; title: string; lead: string }) {
-  return (
-    <section className="mt-14 print:mt-6">
-      <div className="brand-hero flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-[18px] px-5 py-4 text-brand-ink">
-        <span className="figures text-3xl font-extrabold text-lime">{n}</span>
-        <h2 className="text-2xl leading-tight sm:text-3xl">{title}</h2>
-        <p className="w-full text-sm text-brand-muted">{lead}</p>
-      </div>
-    </section>
-  );
-}
-
 function MethodBlock({ a, merchant, example, bench }: { a: Prof["assumptions"]["wind"]; merchant: Merchant | null; example?: { label: string; hurdle: number; irr: number } | null; bench?: Benchmarks }) {
   const hr = (a.hurdles as { regulated: number; contracted: number; merchant: number } | undefined) ?? { regulated: a.wacc_nominal, contracted: a.wacc_nominal + 0.01, merchant: a.wacc_nominal + 0.025 };
   const share = example ? (example.hurdle - hr.regulated) / (hr.merchant - hr.regulated) : null;
@@ -168,33 +151,9 @@ function MethodBlock({ a, merchant, example, bench }: { a: Prof["assumptions"]["
   );
 }
 
-function Exhibit({ n, kicker, title, children, sowhat, source, note, chapter }: { n: number; kicker: string; title: string; children: ReactNode; sowhat: (string | false | null | undefined)[]; source: string; note?: string; chapter?: { n: number; title: string; lead: string } }) {
-  const pts = sowhat.filter(Boolean) as string[];
-  if (!n) return null;
-  return (
-    <div className="report-block break-inside-avoid">
-    {chapter && <ChapterBand {...chapter} />}
-    <figure className={`${chapter ? "mt-5" : "mt-10 print:mt-5"} border-t-2 border-ink pt-3`}>
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Exhibit {n} · {kicker}</p>
-      <h3 className="mt-1 max-w-3xl text-[1.35rem] font-extrabold leading-snug tracking-[-0.02em] sm:text-2xl print:text-[17px]">{title}</h3>
-      <div className="mt-3 grid gap-5 lg:grid-cols-[1fr_16rem] print:grid-cols-[1fr_12.5rem] print:gap-4">
-        <div className="min-w-0">{children}</div>
-        <aside className="rounded-[16px] bg-surface p-4 text-sm leading-relaxed print:p-3 print:text-[11px] print:leading-snug">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">So what</p>
-          <ul className="mt-2 space-y-2 print:space-y-1.5">
-            {pts.map((p) => <li key={p} className="flex gap-2"><span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />{p}</li>)}
-          </ul>
-        </aside>
-      </div>
-      <figcaption className="mt-2 text-[11px] text-ink-muted">{note && <>{note} </>}Source: {source}</figcaption>
-    </figure>
-    </div>
-  );
-}
-
 // ---------- report ----------
 export function WindAuctionReport({ version, base = "/data", themeId = "full", edition }: { version: string; base?: string; themeId?: ThemeId; edition?: { label: string; frozen: boolean; asOf?: string } }) {
-  const th = theme(themeId) ?? THEMES[0];
+  const th = theme(themeId, "wind") ?? THEMES[0];
   const params = useSearchParams();
   const [d, setD] = useState<{ a: Auctions; awards: Award[]; prof: Prof | null; risk: Risk | null; out: OutlookW | null; states: GeoJSON.FeatureCollection | null; stats: Stats | null; coloc: Coloc | null; runup: RunupR[]; rep: Rep | null; strat: StrategyFile | null } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -525,7 +484,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
                 ))}
               </div>
             </div>
-            <ReportScene themeId={th.id} className="mx-auto max-w-[420px]" />
+            <ReportScene scene={`wind:${th.id}`} className="mx-auto max-w-[420px]" />
           </div>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-3 border-t border-white/15 pt-4 text-xs text-brand-muted">
             <span>Published by the Bundesnetzagentur {r.published ? day(r.published) : ""} · Data as of {day(version)}</span>
@@ -1224,38 +1183,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
           <li>Recent rounds: turbines may be registered late; makers, sites and economics can change. Live version: mastr-radar.vercel.app/reports/wind-auction · method: /methodology.</li>
         </ul>
       </section>
-      {/* ===== Back page: about Wattlas ===== */}
-      <section className="report-back brand-hero relative mt-12 overflow-hidden rounded-[28px] text-brand-ink print:mt-0 print:break-before-page print:rounded-none">
-        <div className="relative z-10 grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.2fr_0.8fr] print:min-h-[250mm] print:grid-cols-[1.2fr_0.8fr]">
-          <div className="flex flex-col">
-            <Logo />
-            <p className="mt-10 text-sm font-bold uppercase tracking-[0.16em] text-lime">Our motto</p>
-            <p className="mt-2 text-[2.2rem] font-extrabold leading-[1.05] tracking-[-0.02em] sm:text-5xl">Good decisions need <span className="text-lime">good data.</span></p>
-            <p className="mt-6 max-w-lg text-brand-muted">
-              Wattlas is the atlas of Germany&apos;s energy transition: official registers and open data, cleaned and joined every night, and
-              turned into maps, charts, tables and reports for energy companies, developers, investors and consultancies. Free to use, with a
-              source line and an as-of date under every figure.
-            </p>
-            <ul className="mt-6 grid max-w-lg gap-2 text-sm sm:grid-cols-2">
-              {[
-                ["Build-out", "Every unit in the Marktstammdatenregister, on a map and over time"],
-                ["Auctions", "Every wind and solar round, winner, price and turbine since 2019"],
-                ["Profitability", "Returns of awarded projects against hurdle rates"],
-                ["Transactions", "Who sells, who buys, and at what price"],
-                ["Grid and hubs", "Grid operators, redispatch, flows and multi-asset sites"],
-                ["Open data and AI", "All files as CSV, JSON and Parquet, and an MCP server for your AI"],
-              ].map(([k, v]) => (
-                <li key={k} className="rounded-[14px] bg-white/10 p-3"><b className="block text-brand-ink">{k}</b><span className="text-[12px] text-brand-muted">{v}</span></li>
-              ))}
-            </ul>
-            <p className="mt-auto pt-8 text-sm text-brand-muted">
-              <b className="text-brand-ink">mastr-radar.vercel.app</b> · reports at /reports · datasheets at /downloads
-            </p>
-            <p className="mt-2 text-[11px] text-brand-muted">Data: © Bundesnetzagentur (Marktstammdatenregister, auction results), DL-DE-BY-2.0, and the sources named in each exhibit; processed by Wattlas. Model results are estimates, not investment advice.</p>
-          </div>
-          <div className="flex items-center"><HeroScene className="mx-auto w-full max-w-[380px]" /></div>
-        </div>
-      </section>
+      <BackPage />
     </article>
   );
 }

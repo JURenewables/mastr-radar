@@ -16,8 +16,8 @@ const REPORTS = [
   {
     href: "/reports",
     icon: "wind",
-    title: "Onshore wind auction reports (quarterly)",
-    text: "Quarterly editions: a full report plus four topic reports (market, economics, players, execution), each finding with a \"So what\": 2030 target gap and backlog, prices and competition, merit order, break-even award, win rates, wind yield and correction factor, project IRR, capex and market value, winners, concentration, momentum, player benchmark, speed to COD, build-out risk, permit timing, grid connection, hybrid sites, turbines and OEM strategy, pipeline outlook and implications for IPPs.",
+    title: "Quarterly reports",
+    text: "Onshore wind and solar auction reports (each a full report plus four topic reports), a grid and data centres report and a transactions report. Each finding with a \"So what\"; print or save as PDF.",
     tag: "Updated with every round",
   },
 ];

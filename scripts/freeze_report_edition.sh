@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Freeze a report edition: copy the data files the auction reports read into
+# Freeze a report edition: copy the data files all reports read (wind, solar,
+# grid and data centres, transactions) into
 # web/public/reports/<edition>/data and record the as-of date. A frozen
 # edition no longer changes when the daily data updates.
 # Usage: scripts/freeze_report_edition.sh 2026-q4 "Q4 2026"
@@ -12,6 +13,9 @@ files=(
   auctions/onshore.json auctions/awards.json auctions/market_risk.json auctions/colocation.json
   auctions/runup.json auctions/strategy.json costs/profitability.json outlook/outlook.json
   boundaries/states.geojson monitor/stats.json
+  auctions/solar.json auctions/solar_awards.json
+  grid/grid.json grid/redispatch.json grid/flows.json
+  datacentres/sites.json datacentres/economics.json datacentres/siting.json
 )
 for f in "${files[@]}"; do
   [ -f "$src/$f" ] || { echo "missing $src/$f" >&2; exit 1; }

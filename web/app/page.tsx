@@ -7,7 +7,7 @@ import { Header } from "@/components/layout/Header";
 import { VideoCard } from "@/components/ui/VideoCard";
 import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
-import { THEMES, editions } from "@/lib/reports";
+import { SERIES, editions } from "@/lib/reports";
 
 
 const SOURCES = ["Marktstammdatenregister", "BNetzA auctions", "SMARD", "Deutscher Wetterdienst", "ENTSO-E", "Netztransparenz", "OpenStreetMap", "BKG"];
@@ -65,17 +65,18 @@ export default async function Home() {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Reports</p>
-                <h2 className="mt-2 text-3xl sm:text-4xl">Auction intelligence, every quarter</h2>
-                <p className="mt-2 max-w-2xl text-ink-muted">The full onshore wind auction report and four topic reports, each finding with a &quot;So what&quot;. Print or save as PDF.</p>
+                <h2 className="mt-2 text-3xl sm:text-4xl">Market intelligence, every quarter</h2>
+                <p className="mt-2 max-w-2xl text-ink-muted">Wind and solar auction reports with topic reports, a grid and data centres report and a transactions report. Each finding with a &quot;So what&quot;; print or save as PDF.</p>
               </div>
               <Link href="/reports" className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-paper">All reports →</Link>
             </div>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {THEMES.map((t) => (
-                <li key={t.id}>
-                  <Link href={`/reports/${latest}/${t.id}`} className={`flex h-full flex-col rounded-[18px] p-4 hover:outline hover:outline-2 hover:outline-accent ${t.id === "full" ? "brand-hero text-brand-ink" : "bg-paper"}`}>
-                    <span className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${t.id === "full" ? "text-lime" : "text-accent"}`}>{t.id === "full" ? `Full report · ${latestLabel}` : "Topic report"}</span>
-                    <span className="mt-1 font-extrabold leading-tight">{t.title}</span>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {SERIES.map((x, i) => (
+                <li key={x.id}>
+                  <Link href={`/reports/${latest}/${x.id}/full`} className={`flex h-full flex-col rounded-[18px] p-4 hover:outline hover:outline-2 hover:outline-accent ${i === 0 ? "brand-hero text-brand-ink" : "bg-paper"}`}>
+                    <span className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${i === 0 ? "text-lime" : "text-accent"}`}>{latestLabel}{x.themes.length > 1 ? ` · ${x.themes.length - 1} topic reports` : ""}</span>
+                    <span className="mt-1 font-extrabold leading-tight">{x.themes[0].title}</span>
+                    <span className={`mt-1 text-[13px] ${i === 0 ? "text-brand-muted" : "text-ink-muted"}`}>{x.text}</span>
                   </Link>
                 </li>
               ))}

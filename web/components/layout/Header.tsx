@@ -62,7 +62,7 @@ export function Header({ asOf, wide = false }: { asOf?: string; wide?: boolean }
               Menu
             </summary>
             <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-60px)] overflow-y-auto border-t border-white/10 bg-brand-deep px-4 pb-6 pt-3">
-              <Link href="/reports" className="mb-2 flex items-center justify-between rounded-xl bg-lime px-3 py-2.5 text-sm font-bold text-brand-deep">Reports: quarterly auction intelligence <span aria-hidden>→</span></Link>
+              <Link href="/reports" className="mb-2 flex items-center justify-between rounded-xl bg-lime px-3 py-2.5 text-sm font-bold text-brand-deep">Reports: quarterly market intelligence <span aria-hidden>→</span></Link>
               {NAV.map((g) => (
                 <div key={g.id} className="py-2">
                   <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-lime">{g.title}</p>
