@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { AskBox } from "@/components/home/AskBox";
 import { HeroScene, TileIcon } from "@/components/home/Illustrations";
+import { SourceFlow } from "@/components/home/SourceFlow";
 import { Header } from "@/components/layout/Header";
 import { VideoCard } from "@/components/ui/VideoCard";
 import { loadExplorerData } from "@/lib/data";
@@ -79,6 +80,14 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* Where the data comes from */}
+        <section className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
+          <h2 className="text-3xl sm:text-4xl">Where the data comes from</h2>
+          <p className="mt-2 max-w-2xl text-ink-muted">Official registers and open data, collected and checked every night, then turned into what you see here.</p>
+          <div className="mt-8"><SourceFlow /></div>
+          <Link href="/sources" className="mt-5 inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper">All sources, links and how each is used <span aria-hidden>→</span></Link>
+        </section>
+
         {/* AI + trust, short */}
         <section className="mx-auto max-w-6xl px-5 pb-14">
           <div className="grid gap-3 sm:grid-cols-3">
@@ -87,7 +96,7 @@ export default async function Home() {
               <p className="mt-1 text-sm text-brand-muted">Free MCP server, no login.</p>
             </Link>
             <Link href="/methodology" className="rounded-[20px] border border-rule p-5">
-              <p className="font-bold">Sources and method →</p>
+              <p className="font-bold">Method and checks →</p>
               <p className="mt-1 text-sm text-ink-muted">A source and date under every chart.</p>
             </Link>
             <Link href="/about" className="rounded-[20px] border border-rule p-5">

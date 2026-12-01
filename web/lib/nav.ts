@@ -58,6 +58,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/explore", title: "Explorer", text: "Filter all 9.6 million units by technology, status, size, region and date. Map, charts, CSV." },
       { href: "/connect", title: "Connect your AI", text: "A free, read-only MCP server: ask Claude or any MCP client about Germany's renewables." },
+      { href: "/sources", title: "Data sources", text: "Every source with a link to the original, its licence and how it feeds into the site." },
       { href: "/about", title: "About", text: "Who built Wattlas and why." },
       { href: "/built", title: "How it's built", text: "Built in a month with Claude Code: the process, human corrections, checks and evals of the AI features." },
       { href: "/open-data", title: "Open data", text: "Every file behind the site, with licence and schema, ready to download or query." },
