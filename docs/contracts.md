@@ -897,8 +897,9 @@ page shows wind farms that share a site with a battery or a solar park.
 - **Revenue, base case:** EEG award value for 20 years: wind award ×
   correction factor (`received_ct_est` in `awards.json`), solar the round's
   average award (no price per award is published), × our modelled yield.
-- **Full-life case:** operation until year 25 (wind) or 30 (solar)
-  (Fraunhofer ISE 2024); the years after the EEG period earn the SMARD
+- **Full-life case:** operation until year 30 (wind) or 40 (solar),
+  in line with typical land-lease terms (assumption updated 1 Dec 2026;
+  Fraunhofer ISE 2024 assumes 25 and 30); the years after the EEG period earn the SMARD
   capture price of the last 12 complete months, held flat.
 - **Finance:** wind 79 % debt at 4.94 % over 19 years, equity target 8 %,
   WACC 5.8 %; solar 80 % debt at 5.0 % over 20 years, equity 6.5 %, WACC
@@ -1267,4 +1268,5 @@ status and ≥ 1 MW.
 | 1.17 | 2026-11-30 | Register-based auction attribution: `local` (small company with office and turbines close together, new bucket "Local companies (likely)"). Approved by the user; the also-approved `nearby` rule was dropped after a back-test (49 % right). |
 | 1.18 | 2026-12-01 | Repowering targets (`outlook/targets.json`): old onshore parks per owner company with seller signals, shown on `/repowering` with CSV download. Requested by the user ("do it"). |
 | 1.19 | 2026-12-01 | Competitor pipeline tracker (`auctions/pipeline.json`): wind and large solar by register stage per company group, new permits of the last 90 days; shown on `/players`. Requested by the user ("develop next product"). |
+| 1.19 | 2026-12-01 | Assumption update, no schema change: full-life case of `costs/profitability.json` now runs to year 30 (wind) and 40 (solar), in line with land-lease terms (was 25/30, Fraunhofer ISE). Requested by the user. |
 | 1.15 | 2026-11-26 | Renewables segment staff and capacity for utilities (RWE, Vattenfall, EnBW); group vs segment in the lean-vs-heavy matrix; revenue per employee. Approved by the user. |

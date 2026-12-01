@@ -124,7 +124,7 @@ export function tornado(
   ];
   if (marketCt != null && b.lifeYears > b.years) {
     const ext = run({ ...b, extraLife: true });
-    rows.push({ driver: `Life ${b.years} → ${b.lifeYears} years`, low: `${b.years} y`, high: `${b.lifeYears} y at ${marketCt.toFixed(1)} ct`, project: [run(b).project, ext.project], equity: [run(b).equity, ext.equity] });
+    rows.push({ driver: `Life ${b.years} → ${b.lifeYears} y (lease)`, low: `${b.years} y`, high: `${b.lifeYears} y at ${marketCt.toFixed(1)} ct`, project: [run(b).project, ext.project], equity: [run(b).equity, ext.equity] });
   }
   return { base: run(b), rows };
 }

@@ -468,7 +468,7 @@ datasets:
     title: Profitability of awarded wind and solar projects (model)
     grain: one row per award with the needed inputs (compact fields/rows), plus summaries by round and state
     licence: own
-    caveats: ["An illustration with stated assumptions, not a valuation: investment estimated from the WindGuard formula (wind) or Fraunhofer ISE ranges (solar), yield from our DWD-based model.", "Base case: EEG award value for 20 years only; full-life case adds years 21–25 (wind) or 21–30 (solar) at the SMARD capture price of the last 12 months.", "Pre-tax, nominal; same financing for all bid years."]
+    caveats: ["An illustration with stated assumptions, not a valuation: investment estimated from the WindGuard formula (wind) or Fraunhofer ISE ranges (solar), yield from our DWD-based model.", "Base case: EEG award value for 20 years only; full-life case adds years 21–30 (wind) or 21–40 (solar), in line with land-lease terms, at the SMARD capture price of the last 12 months.", "Pre-tax, nominal; same financing for all bid years."]
     fields:
       as_of: "Date of the newest cost source used"
       assumptions: "Inputs per technology (formula, opex, financing, lifetimes), notes and cost sources"

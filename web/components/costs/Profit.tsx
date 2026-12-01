@@ -45,7 +45,7 @@ function rows(b: Block): Row[] {
   return b.projects.rows.map((r) => Object.fromEntries(b.projects.fields.map((f, i) => [f, r[i]])));
 }
 
-function RoundChart({ b, wacc, solar }: { b: Block; wacc: number; solar?: boolean }) {
+function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: boolean; life: number }) {
   const data = b.by_round.filter((r) => med(r.project_irr) != null).map((r) => ({
     d: new Date(`${r.bid_date}T00:00:00`),
     lo: (r.project_irr as Q)!.p25,
@@ -57,7 +57,7 @@ function RoundChart({ b, wacc, solar }: { b: Block; wacc: number; solar?: boolea
   }));
   const series = [
     ...data.map((x) => ({ d: x.d, v: x.base, s: "EEG award, 20 years" })),
-    ...data.filter((x) => x.full != null).map((x) => ({ d: x.d, v: x.full!, s: solar ? "Full life (30 years)" : "Full life (25 years)" })),
+    ...data.filter((x) => x.full != null).map((x) => ({ d: x.d, v: x.full!, s: `Full life (${life} years)` })),
     ...(solar ? data.filter((x) => x.low != null).map((x) => ({ d: x.d, v: x.low!, s: "Low investment (DEA)" })) : []),
   ];
   const names = [...new Set(series.map((s) => s.s))];
@@ -198,12 +198,12 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           solar
             ? [
                 `Median project IRR over the 20 EEG years: ${pct(med(b.overall.project_irr))} at Fraunhofer's mid investment (800 €/kWp), ${pct(med(b.overall.project_irr_low_capex))} at the Danish Energy Agency's 458 €/kWp.`,
-                `Over a 30-year life, with years 21–30 at today's solar market value (${mkt ? (mkt.solar / 10).toFixed(1) : "–"} ct/kWh), the median rises to ${pct(med(b.overall.project_irr_full))}.`,
+                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} at today's solar market value (${mkt ? (mkt.solar / 10).toFixed(1) : "–"} ct/kWh), the median rises to ${pct(med(b.overall.project_irr_full))}.`,
                 `The affordable investment fell from ${n0(med(b.by_round[0].max_capex)!)} €/kWp (${mon(b.by_round[0].bid_date!)}) to ${n0(med(last.max_capex)!)} (${mon(last.bid_date!)}): winners must build far below the German average, or count on market prices and a long life.`,
               ]
             : [
                 `The best round was ${mon(best.bid_date!)} (median ${pct(med(best.project_irr))}). Since then award prices fell faster than costs: a project in the ${mon(last.bid_date!)} round may cost at most about ${n0(med(last.max_capex)!)} €/kW to earn ${pct(wacc)}, against an estimated ${n0(med(last.capex)!)} €/kW.`,
-                `Over a 25-year life, with years 21–25 at today's wind market value (${mkt ? (mkt.wind_onshore / 10).toFixed(1) : "–"} ct/kWh), the latest round reaches ${pct(med(last.project_irr_full))}. Bids this low bet on market prices above the award.`,
+                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} at today's wind market value (${mkt ? (mkt.wind_onshore / 10).toFixed(1) : "–"} ct/kWh), the latest round reaches ${pct(med(last.project_irr_full))}. Bids this low bet on market prices above the award.`,
                 `With 79 % debt, the owners' return (equity IRR) reacts strongly: median ${pct(med(b.overall.equity_irr))} across all rounds, much lower or negative in the latest rounds.`,
               ]
         }
@@ -218,7 +218,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <div className="min-w-0">
             <p className="mb-2 text-sm font-semibold">Median project IRR per round (band: middle half of projects)</p>
-            <RoundChart b={b} wacc={wacc} solar={solar} />
+            <RoundChart b={b} wacc={wacc} solar={solar} life={a.life_years} />
           </div>
           <div className="min-w-0">
             <p className="mb-2 text-sm font-semibold">Investment: estimated vs affordable ({unit}, median per round)</p>

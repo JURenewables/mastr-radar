@@ -121,7 +121,7 @@ function MethodBlock({ a, marketCt }: { a: Prof["assumptions"]["wind"]; marketCt
     ["Debt", `${pct(a.debt_share)} of capex at ${pct(a.debt_rate, 2)}, annuity over ${a.debt_years} years`, "WindGuard 2024 (KfW 270)"],
     ["WACC (for NPV)", pct(a.wacc_nominal, 1), "Fraunhofer ISE 2024"],
     ["Equity target", pct(a.equity_target, 1), "WindGuard 2024"],
-    ["Full-life case", `+${a.life_years - a.years} years at ${marketCt != null ? `${marketCt.toFixed(1)} ct/kWh` : "today's market value"} (SMARD wind capture price, last 12 months, held flat)`, "Fraunhofer ISE 2024, SMARD"],
+    ["Full-life case", `Life ${a.life_years} years (land-lease term): +${a.life_years - a.years} years at ${marketCt != null ? `${marketCt.toFixed(1)} ct/kWh` : "today's market value"} (SMARD wind capture price, last 12 months, held flat)`, "Land-lease practice; SMARD"],
     ["Not included", "Taxes, direct-marketing fees, curtailment pay, PPA premia, residual value", "–"],
   ];
   return (
@@ -747,7 +747,7 @@ export function WindAuctionReport({ version }: { version: string }) {
             note={econRound.id !== r.id ? `Economics for this round follow with the next model update; shown: round of ${day(econRound.bid_date)}.` : undefined}
             sowhat={[
               aboveWacc != null && `${pct(aboveWacc)} of ${irrs.length} projects reach the WACC from the EEG award alone.`,
-              `Full-life case (25 years, market value after year 20): median ${pct(econR.project_irr_full.median, 1)}.`,
+              `Full-life case (${prof!.assumptions.wind.life_years} years, market value after year 20): median ${pct(econR.project_irr_full.median, 1)}.`,
               `Market value of wind over the last 12 months: ${int(mkt?.last_12m.wind_onshore)} €/MWh vs an award of ${int(awardEur)} €/MWh, so merchant revenue and PPAs, not the premium, carry the case.`,
             ]}>
             <PlotFigure height={0} deps={[irrHist]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 44, ...axis(), x: { label: "Project IRR (pre-tax, nominal) →", tickFormat: "%", domain: [-0.04, 0.12] }, y: { label: "Projects", grid: true }, marks: [Plot.rectY(irrHist, { ...Plot.binX({ y: "count" }, { x: "v", thresholds: 32 }), fill: WIND(), inset: 0.5 }), Plot.ruleX([wacc], { stroke: ACCENT(), strokeWidth: 2 }), Plot.text([wacc], { x: (v) => v, frameAnchor: "top", text: () => `WACC ${pct(wacc, 1)}`, dy: 8, dx: 4, textAnchor: "start", fill: ACCENT(), fontWeight: 700 }), Plot.ruleY([0])] })} />
@@ -786,7 +786,7 @@ export function WindAuctionReport({ version }: { version: string }) {
                 swP.length > 1 && `Project IRR: ${swP[0].d.toLowerCase()} (${(swP[0].v * 100).toFixed(1)} pp swing) and ${swP[1].d.toLowerCase()} (${(swP[1].v * 100).toFixed(1)} pp) matter most.`,
                 swE.length > 0 && swP.length > 0 && `Equity IRR swings about ${(swE[0].v / swP[0].v).toFixed(1)}× as much: with ${pct(prof!.assumptions.wind.debt_share)} debt, the owners carry every change on a thin slice of capital.`,
                 "Interest and debt share move only the equity IRR; the project IRR ignores financing.",
-                (() => { const l = tor?.rows.find((x) => x.driver.startsWith("Life")); return l && l.project[1] != null && l.project[0] != null && `Five more years at today's market value add ${((l.project[1] - l.project[0]) * 100).toFixed(1)} pp project IRR: the main reason low bids can still pencil out.`; })(),
+                (() => { const l = tor?.rows.find((x) => x.driver.startsWith("Life")); return l && l.project[1] != null && l.project[0] != null && `Running to year ${prof!.assumptions.wind.life_years} (land lease) at today's market value adds ${((l.project[1] - l.project[0]) * 100).toFixed(1)} pp project IRR: the main reason low bids can still pencil out.`; })(),
               ]}>
               <IrrTornado kind="wind" rep={sens.representative} assumptions={prof!.assumptions.wind} marketCt={mkt ? mkt.last_12m.wind_onshore / 10 : null} />
             </Exhibit>
@@ -1048,7 +1048,7 @@ export function WindAuctionReport({ version }: { version: string }) {
         <ul className="mt-5 list-disc space-y-1 pl-5 text-[12px] leading-snug text-ink-muted print:columns-2 print:gap-6">
           <li>Sources: Bundesnetzagentur round results, award lists and press releases (Datenlizenz Deutschland – Namensnennung); Marktstammdatenregister, © Bundesnetzagentur, DL-DE-BY-2.0; DWD wind atlas (CC BY 4.0); SMARD (CC BY 4.0); Deutsche WindGuard 2024 cost study; BKG boundaries (© GeoBasis-DE / BKG). Data processed by Wattlas.</li>
           <li>Yield, site quality and correction factor are model estimates from DWD wind data and a generic power curve, calibrated against declared site quality.</li>
-          <li>Economics: pre-tax, nominal; base case counts only the EEG award (× correction factor) for 20 years; full-life case adds years 21–25 at today&apos;s market value. Capex from the WindGuard formula with turbine price trend; not company figures.</li>
+          <li>Economics: pre-tax, nominal; base case counts only the EEG award (× correction factor) for 20 years; full-life case adds years 21–{prof?.assumptions.wind.life_years ?? 30} at today&apos;s market value. Capex from the WindGuard formula with turbine price trend; not company figures.</li>
           <li>Company groups: by name, office address (likely), local rule (likely) and hand-checked sources; names only for companies. Awards sold after the award count for the bidder.</li>
           <li>Recent rounds: turbines may be registered late; makers, sites and economics can change. Live version: mastr-radar.vercel.app/reports/wind-auction · method: /methodology.</li>
         </ul>
