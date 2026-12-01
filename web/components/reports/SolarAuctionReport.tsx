@@ -147,7 +147,6 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
   const irrRows = pr.flatMap((x) => [
     { d: new Date(`${x.bid_date}T00:00:00`), k: "EEG, then merchant", v: x.project_irr_merchant?.median ?? NaN },
     { d: new Date(`${x.bid_date}T00:00:00`), k: "Hurdle (blended)", v: x.hurdle_merchant?.median ?? NaN },
-    { d: new Date(`${x.bid_date}T00:00:00`), k: "EEG award only (20 years)", v: x.project_irr.median },
   ]).filter((x) => Number.isFinite(x.v));
   const above = econR?.project_irr_merchant && econR.hurdle_merchant ? econR.project_irr_merchant.median - econR.hurdle_merchant.median : null;
   const capexRows = pr.flatMap((x) => [
@@ -202,7 +201,7 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
   const has: Record<string, boolean> = {
     target: needPerYear != null && typeRows.length > 0, competition: compRows.length > 0, innovation: inn.length > 0,
     yield: yieldRows.length > 2, design: designRows.length > 2, batteries: batState.length > 3, gridlevel: voltEntries.length > 0,
-    irr: !!econR && irrRows.length > 0, capex: !!econR, capture: capRows.length > 2, sens: !!(rep && prof), implied: implied.length > 1,
+    irr: !!econR && irrRows.length > 0, capex: false /* EEG-only capex view removed (user, 2 Dec 2026) */, capture: capRows.length > 2, sens: !!(rep && prof), implied: implied.length > 1,
     winners: winBars.length > 0, momentum: dumb.length > 0, portfolios: pfRows.length > 0, crosstech: cross.length > 0, deals: deals.length > 0,
     speed: run.length > 2, regwave: solWeeks.length > 20, buildout: buildRows.length > 0, exposure: exp.length > 0, outlook: !!out,
   };
@@ -213,7 +212,7 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
     { h: `Award at ${ct(r.avg_ct)} ct/kWh`, t: `${dAvg != null ? `${sign(dAvg)} ct vs the previous round; ` : ""}${ct((peak.avg_ct ?? 0) - (r.avg_ct ?? 0))} ct below the ${peak.bid_date.slice(0, 4)} peak; cap ${ct(r.ceiling_ct)} ct.`, ex: N("trend") },
     ...(over ? [{ h: `${over.toFixed(1)}× oversubscribed`, t: mNow ? `${int(mNow.submitted_mw)} MW bid for ${int(mNow.tender_mw)} MW${mNow.bids ? ` (${mNow.bids} bids)` : ""}.` : "", ex: N("competition") }] : []),
     ...(innPremium != null && innLast ? [{ h: `Battery premium ${sign(innPremium)} ct in innovation rounds`, t: `Innovation rounds (solar + storage) award ${ct(innLast.avg_ct)} ct vs ${ct(solYearAvg)} ct for plain solar in ${innLast.bid_date.slice(0, 4)}.`, ex: N("innovation") }] : []),
-    ...(econR?.project_irr_merchant ? [{ h: `Median project IRR ${pct(econR.project_irr_merchant.median, 1)} vs ${pct(econR.hurdle_merchant?.median, 1)} hurdle`, t: `EEG for 20 years, then merchant to year ${prof?.assumptions.solar.life_years ?? 40}; on the award alone ${pct(econR.project_irr.median, 1)}. Capex ~${int(econR.capex.median)} €/kW vs ${int(econR.max_capex.median)} €/kW break-even on the award alone.`, ex: N("irr") }] : []),
+    ...(econR?.project_irr_merchant ? [{ h: `Median project IRR ${pct(econR.project_irr_merchant.median, 1)} vs ${pct(econR.hurdle_merchant?.median, 1)} hurdle`, t: `EEG for 20 years, then merchant to year ${prof?.assumptions.solar.life_years ?? 40}; in the EEG years the park keeps market value above its award.`, ex: N("irr") }] : []),
     ...(capLast ? [{ h: `Solar capture rate down to ${pct(capLast.rate)}`, t: `Solar earned ${int(capLast.solar)} €/MWh vs ${int(capLast.base)} baseload in ${capLast.y} (${pct(capFirst?.rate)} in ${capFirst?.y}): batteries and the EEG floor carry the case.`, ex: N("capture") }] : []),
     { h: named[0] ? `${named[0][0]} leads the round` : "Winners", t: `Developers & IPPs ${pct(catNow("developer"))}, utilities ${pct(catNow("utility"))}, Stadtwerke ${pct(catNow("municipal"))}, citizen ${pct(catNow("citizen"))}; ${pct(catNow("unattributed"))} not attributed.`, ex: N("winners") },
     ...(cross.length ? [{ h: `Wind developers move into solar`, t: `${cross.slice(0, 3).map((x) => x.group).join(", ")} win both; ${pct(pfAvg)} of solar capacity is bid as portfolios of several parks.`, ex: N("crosstech") || N("portfolios") }] : []),
@@ -358,13 +357,13 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
       {econR && irrRows.length > 0 && (
         <Exhibit n={N("irr")} chapter={chapterFor("irr")} kicker={KICK.irr} source="Wattlas profitability model (costs/profitability.json): awards, DWD radiation, IRENA/DEA capex, SMARD prices, Ariadne price path"
           title={econR.project_irr_merchant ? `A typical awarded park earns ${pct(econR.project_irr_merchant.median, 1)} before tax, ${above != null && above >= 0 ? `${(above * 100).toFixed(1)} points above` : `${Math.abs((above ?? 0) * 100).toFixed(1)} points below`} its hurdle: solar is bid close to the hurdle` : "Project returns"}
-          note={`Median project IRR per round, pre-tax, nominal. EEG for 20 years, then merchant to year ${prof?.assumptions.solar.life_years ?? 40}; hurdle blends regulated ${pct(hr.regulated, 1)} and merchant ${pct(hr.merchant, 1)}. After tax: ${pct(econR.project_irr_post_tax?.median, 1)}. Estimates.`}
+          note={`Median project IRR per round, pre-tax, nominal. EEG for 20 years (award as floor, market upside kept), then merchant to year ${prof?.assumptions.solar.life_years ?? 40}; hurdle blends regulated ${pct(hr.regulated, 1)} and merchant ${pct(hr.merchant, 1)}. After tax: ${pct(econR.project_irr_post_tax?.median, 1)}. Estimates.`}
           sowhat={[
-            "On the EEG award alone, parks do not reach a market return: the merchant tail after 20 years and PPAs carry the case.",
+            "Solar's market value sits close to the award, so the award floor carries most of the EEG years and the merchant tail after year 20 decides the return.",
             "Bidding at the hurdle leaves no room for capex overruns or lower capture prices: scale and procurement decide who wins.",
             "Investors pricing operating solar should test the merchant tail hard (see capture rate).",
           ]}>
-          <PlotFigure height={0} deps={[irrRows]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 44, ...axis(), x: { label: null, type: "utc" }, y: { label: "project IRR", grid: true, tickFormat: "%" }, color: { domain: ["EEG, then merchant", "Hurdle (blended)", "EEG award only (20 years)"], range: [SUN, "currentColor", GREY], legend: true }, marks: [Plot.line(irrRows, { x: "d", y: "v", stroke: "k", strokeWidth: 2.5, marker: "dot" }), Plot.ruleY([0])] })} />
+          <PlotFigure height={0} deps={[irrRows]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 44, ...axis(), x: { label: null, type: "utc" }, y: { label: "project IRR", grid: true, tickFormat: "%" }, color: { domain: ["EEG, then merchant", "Hurdle (blended)"], range: [SUN, "currentColor"], legend: true }, marks: [Plot.line(irrRows, { x: "d", y: "v", stroke: "k", strokeWidth: 2.5, marker: "dot" }), Plot.ruleY([0])] })} />
         </Exhibit>
       )}
 
@@ -558,7 +557,7 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
 
       <Implications title="What this means for developers, IPPs and investors" items={[
         ["Price", `plan bids around ${ct((r.avg_ct ?? 5) - 0.15)}–${ct((r.avg_ct ?? 5) + 0.15)} ct for an average site; the cap does not bind.`],
-        ["Returns", "the award alone does not earn a market return; secure PPAs or batteries before bidding, and test the merchant tail."],
+        ["Returns", "parks are bid close to their hurdle; secure PPAs or batteries before bidding, and test the merchant tail."],
         ["Design", "co-locate batteries and consider east–west layouts: capture rates keep falling."],
         ["Sites", "the pool moves north and east; grid connection at medium voltage is the bottleneck to watch."],
         ["Competition", "fragmented and fast: scale in procurement and EPC decides who wins at the hurdle."],
