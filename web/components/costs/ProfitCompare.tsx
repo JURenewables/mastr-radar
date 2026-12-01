@@ -19,12 +19,12 @@ const med = (q: unknown) => (q as Q)?.median ?? null;
 const axis = () => ({ style: { fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") } });
 const mon = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 
-export function ProfitCompare({ version }: { version: string }) {
+export function ProfitCompare({ version, base = "/data" }: { version: string; base?: string }) {
   const [d, setD] = useState<File | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    fetch(`/data/costs/profitability.json?v=${version}`).then((r) => r.json()).then(setD).catch(() => setFailed(true));
-  }, [version]);
+    fetch(`${base}/costs/profitability.json?v=${version}`).then((r) => r.json()).then(setD).catch(() => setFailed(true));
+  }, [version, base]);
   if (failed) return <p className="py-6 text-ink-muted">Profitability data is not available.</p>;
   if (!d) return <Loading height={320} />;
   if (med(d.wind.by_round.at(-1)?.project_irr_merchant) == null) {

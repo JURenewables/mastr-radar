@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Logo } from "@/components/layout/Logo";
 import { PlainIntro } from "@/components/layout/PlainIntro";
+import { ReportCta } from "@/components/layout/ReportCta";
 import { NAV } from "@/lib/nav";
 
 // Brand bar: logo, the site index in four groups, and the as-of date (always visible).
@@ -41,9 +42,11 @@ export function Header({ asOf, wide = false }: { asOf?: string; wide?: boolean }
               </div>
             </div>
           ))}
+          <Link href="/reports" className="ml-1 rounded-full bg-lime px-3 py-1.5 text-sm font-bold text-brand-deep hover:brightness-110">Reports</Link>
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link href="/reports" className="hidden rounded-full bg-lime px-3 py-1 text-xs font-bold text-brand-deep sm:inline-flex lg:hidden">Reports</Link>
           {asOf && (
             <p className="figures whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-xs text-brand-muted">
               <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-lime align-middle" aria-hidden />
@@ -59,6 +62,7 @@ export function Header({ asOf, wide = false }: { asOf?: string; wide?: boolean }
               Menu
             </summary>
             <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-60px)] overflow-y-auto border-t border-white/10 bg-brand-deep px-4 pb-6 pt-3">
+              <Link href="/reports" className="mb-2 flex items-center justify-between rounded-xl bg-lime px-3 py-2.5 text-sm font-bold text-brand-deep">Reports: quarterly auction intelligence <span aria-hidden>→</span></Link>
               {NAV.map((g) => (
                 <div key={g.id} className="py-2">
                   <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-lime">{g.title}</p>
@@ -78,6 +82,7 @@ export function Header({ asOf, wide = false }: { asOf?: string; wide?: boolean }
       <div className="brand-line h-[3px]" aria-hidden />
     </header>
     <PlainIntro />
+    <ReportCta />
     </>
   );
 }

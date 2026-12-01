@@ -1,0 +1,79 @@
+// Cover scene per report: cartoon icon cards in the landing-page style that
+// hint at the report's contents (prices, returns, players, execution).
+import { TileIcon } from "@/components/home/Illustrations";
+import type { ThemeId } from "@/lib/reportThemes";
+
+interface Card { icon: string; label: string; x: number; y: number; r: number; size?: number; accent?: boolean; mini?: "bars" | "line" | "pct" | "deal" | "pin" | "clock" }
+
+const SCENES: Record<ThemeId, Card[]> = {
+  full: [
+    { icon: "map", label: "Sites", x: 6, y: 8, r: -6, mini: "pin" },
+    { icon: "tag", label: "Prices", x: 52, y: 2, r: 5, mini: "bars", accent: true },
+    { icon: "costs", label: "Returns", x: 58, y: 50, r: -4, mini: "pct" },
+    { icon: "players", label: "Winners", x: 8, y: 56, r: 4, mini: "deal" },
+    { icon: "wind", label: "", x: 36, y: 30, r: 0, size: 1.5 },
+  ],
+  market: [
+    { icon: "tag", label: "Award price", x: 4, y: 6, r: -5, mini: "bars", accent: true },
+    { icon: "chart", label: "Merit order", x: 54, y: 4, r: 6, mini: "line" },
+    { icon: "map", label: "Sites", x: 56, y: 54, r: -4, mini: "pin" },
+    { icon: "wind", label: "", x: 18, y: 50, r: 0, size: 1.4 },
+  ],
+  economics: [
+    { icon: "costs", label: "Capex", x: 4, y: 8, r: -6, mini: "bars" },
+    { icon: "outlook", label: "IRR vs hurdle", x: 50, y: 2, r: 5, mini: "pct", accent: true },
+    { icon: "chart", label: "Sensitivities", x: 54, y: 54, r: -3, mini: "line" },
+    { icon: "solar", label: "", x: 14, y: 52, r: 0, size: 1.3 },
+  ],
+  players: [
+    { icon: "players", label: "Winners", x: 4, y: 6, r: -5, mini: "bars", accent: true },
+    { icon: "tag", label: "Deals", x: 52, y: 4, r: 6, mini: "deal" },
+    { icon: "person", label: "Buyers", x: 56, y: 54, r: -4, mini: "line" },
+    { icon: "hubs", label: "", x: 16, y: 52, r: 0, size: 1.3 },
+  ],
+  execution: [
+    { icon: "repower", label: "Build-out", x: 4, y: 6, r: -5, mini: "clock" },
+    { icon: "grid", label: "Grid", x: 52, y: 4, r: 6, mini: "line" },
+    { icon: "wind", label: "Turbines", x: 56, y: 54, r: -4, mini: "bars", accent: true },
+    { icon: "outlook", label: "", x: 16, y: 52, r: 0, size: 1.3 },
+  ],
+};
+
+function Mini({ kind }: { kind: NonNullable<Card["mini"]> }) {
+  const c = "currentColor";
+  if (kind === "bars") return <svg viewBox="0 0 60 24" className="h-5 w-14">{[6, 12, 9, 18, 14].map((h, i) => <rect key={i} x={i * 12 + 1} y={24 - h} width="8" height={h} rx="2" fill={i === 3 ? "var(--lime)" : c} opacity={i === 3 ? 1 : 0.35} />)}</svg>;
+  if (kind === "line") return <svg viewBox="0 0 60 24" className="h-5 w-14"><path d="M2 20 L14 14 L26 16 L38 8 L58 4" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" /><circle cx="58" cy="4" r="3" fill="var(--lime)" /></svg>;
+  if (kind === "pct") return <span className="figures text-sm font-extrabold">8.3%<span className="ml-1 text-[10px] font-semibold opacity-60">▲</span></span>;
+  if (kind === "deal") return <svg viewBox="0 0 60 24" className="h-5 w-14"><circle cx="10" cy="12" r="7" fill={c} opacity="0.35" /><path d="M20 12 L40 12 M34 6 L40 12 L34 18" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /><circle cx="50" cy="12" r="7" fill="var(--lime)" /></svg>;
+  if (kind === "pin") return <svg viewBox="0 0 60 24" className="h-5 w-14">{[[8, 14], [22, 8], [34, 16], [48, 6]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3.5" fill={x === 48 ? "var(--lime)" : c} opacity={x === 48 ? 1 : 0.4} />)}</svg>;
+  return <svg viewBox="0 0 24 24" className="h-5 w-5"><circle cx="12" cy="12" r="9" fill="none" stroke={c} strokeWidth="2.5" /><path d="M12 7 L12 12 L16 14" stroke={c} strokeWidth="2.5" strokeLinecap="round" /></svg>;
+}
+
+export function ReportScene({ themeId, className = "" }: { themeId: ThemeId; className?: string }) {
+  const cards = SCENES[themeId] ?? SCENES.full;
+  return (
+    <div className={`relative aspect-square w-full ${className}`} aria-hidden>
+      <div className="absolute inset-[12%] rounded-full bg-white/10" />
+      <div className="absolute left-[22%] top-[18%] h-[38%] w-[38%] rounded-full bg-lime/25 blur-2xl" />
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full text-white/25">
+        <path d="M20 30 C 40 10, 60 50, 82 28" fill="none" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 2.5" className="w-flow" />
+        <path d="M22 74 C 44 92, 60 60, 80 78" fill="none" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 2.5" className="w-flow" />
+      </svg>
+      {cards.map((c, i) =>
+        c.label ? (
+          <div key={i} className={`absolute w-[40%] rounded-[18px] p-3 shadow-[0_14px_30px_-12px_rgba(0,0,0,0.45)] ${c.accent ? "bg-lime text-brand-deep" : "bg-white text-ink"}`} style={{ left: `${c.x}%`, top: `${c.y}%`, transform: `rotate(${c.r}deg)` }}>
+            <div className="flex items-center gap-2">
+              <TileIcon name={c.icon} className="h-10 w-10 shrink-0" />
+              <span className="text-[13px] font-extrabold leading-tight">{c.label}</span>
+            </div>
+            {c.mini && <div className="mt-2 flex items-center">{<Mini kind={c.mini} />}</div>}
+          </div>
+        ) : (
+          <div key={i} className="absolute text-white" style={{ left: `${c.x}%`, top: `${c.y}%` }}>
+            <TileIcon name={c.icon} className="h-24 w-24 drop-shadow-[0_10px_18px_rgba(0,0,0,0.35)]" />
+          </div>
+        ),
+      )}
+    </div>
+  );
+}

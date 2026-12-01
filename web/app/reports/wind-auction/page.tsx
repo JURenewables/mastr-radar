@@ -22,7 +22,7 @@ export default async function WindAuctionReportPage() {
       <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:py-12 print:p-0">
         {data.ok ? (
           <Suspense fallback={<Loading height={600} />}>
-            <WindAuctionReport version={data.manifest.as_of} />
+            <WindAuctionReport version={data.manifest.as_of} edition={{ label: "Q1 2027 (in progress)", frozen: false }} />
           </Suspense>
         ) : (
           <p className="text-ink-muted">{data.reason}</p>

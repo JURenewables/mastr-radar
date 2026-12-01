@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 
 const REPORTS = [
   {
-    href: "/reports/wind-auction",
+    href: "/reports",
     icon: "wind",
-    title: "Onshore wind auction intelligence report",
+    title: "Onshore wind auction reports (quarterly)",
     text: "Executive summary and 32 exhibits, each with a finding and a \"So what\": 2030 target gap and backlog, prices and competition, merit order, break-even award, win rates, wind yield and correction factor, project IRR, capex and market value, winners, concentration, momentum, player benchmark, speed to COD, build-out risk, permit timing, grid connection, hybrid sites, turbines and OEM strategy, pipeline outlook and implications for IPPs.",
     tag: "Updated with every round",
   },
@@ -49,7 +49,7 @@ export default async function DownloadsPage() {
                   <p className="mt-1 text-sm text-ink-muted">{r.text}</p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
-                  <Link href={r.href} className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper">Open report</Link>
+                  <Link href={r.href} className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper">All reports</Link>
                   <Link href={r.href} className="rounded-full border border-rule px-4 py-2 text-sm font-semibold">PDF: open, then “Download PDF”</Link>
                 </div>
               </li>
