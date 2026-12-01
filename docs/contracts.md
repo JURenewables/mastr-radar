@@ -1273,6 +1273,10 @@ transactions of the last years.
   `auction_reviewed.yaml` with MaStR IDs. `deal_match_summary` counts them.
   Deals carry optional `scope` (germany / europe), `flow` (entry / exit) and
   `status` (reported).
+- **Price points** (`public_deals.price_points`, €m per MW): disclosed deal
+  prices ÷ MW, listed developers' project-sales revenue ÷ MW sold, and
+  published benchmark ranges, each with basis and source. Check: values
+  between 0 and 10 €m/MW, source present.
 - **Check:** at least 200 parks; summary consistent; hold/sell shares add up
   to 1; every deal has a date and a source.
 

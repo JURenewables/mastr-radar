@@ -357,7 +357,24 @@ def public_deals(path: Path = DEALS_PATH) -> dict:
     if not path.exists():
         return {"deals": [], "notes": []}
     d = yaml.safe_load(path.read_text()) or {}
-    return {"deals": d.get("deals", []), "notes": d.get("notes", [])}
+    return {
+        "deals": d.get("deals", []),
+        "notes": d.get("notes", []),
+        "price_points": d.get("price_points", []),
+    }
+
+
+def _clean(x):
+    """NaN → None, so the file is valid JSON for browsers."""
+    if isinstance(x, float) and x != x:
+        return None
+    if isinstance(x, dict):
+        return {k: _clean(v) for k, v in x.items()}
+    if isinstance(x, list | tuple):
+        return [_clean(v) for v in x]
+    if hasattr(x, "item"):  # numpy scalars
+        return _clean(x.item())
+    return x
 
 
 def build(extract_dir: Path, out_dir: Path, as_of: date) -> list[dict]:
@@ -392,7 +409,11 @@ def build(extract_dir: Path, out_dir: Path, as_of: date) -> list[dict]:
     check_data(out)
     path = out_dir / FILE
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"), default=str))
+    path.write_text(
+        json.dumps(
+            _clean(out), ensure_ascii=False, separators=(",", ":"), default=str, allow_nan=False
+        )
+    )
     return [{"name": FILE, "rows": len(out["strategies"]["groups"]), "bytes": path.stat().st_size}]
 
 
@@ -414,5 +435,11 @@ def check_data(d: dict) -> None:
     for deal in d["public_deals"]["deals"]:
         if not deal.get("source_url") or not deal.get("date"):
             problems.append(f"deal {deal.get('id')}: date or source missing.")
+    for pp in d["public_deals"].get("price_points", []):
+        v = [x for x in (pp.get("value"), pp.get("low"), pp.get("high")) if x is not None]
+        if not v or not all(0 < x < 10 for x in v) or not pp.get("source_url"):
+            problems.append(
+                f"price point {pp.get('id')}: value out of 0–10 €m/MW or source missing."
+            )
     if problems:
         raise StrategyCheckError("Strategy check failed:\n- " + "\n- ".join(problems))

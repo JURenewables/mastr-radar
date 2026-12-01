@@ -46,7 +46,7 @@ describe("mcp protocol", () => {
       "list_datasets", "describe_dataset", "run_sql", "get_kpis",
       "find_units", "auction_round", "auction_winners", "company_profile",
       "region_profile", "grid_redispatch", "cross_border_flows", "whats_new",
-      "energy_outlook", "data_centres", "project_economics", "competitor_pipeline", "repowering_targets",
+      "energy_outlook", "data_centres", "project_economics", "competitor_pipeline", "repowering_targets", "transactions",
     ]);
     const res = (await rpc("resources/list")).result.resources.map((r: any) => r.uri);
     expect(res).toContain("mastr-radar://dictionary");
