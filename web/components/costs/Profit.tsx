@@ -95,6 +95,31 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
   );
 }
 
+function Rates({ a, solar }: { a: Record<string, number>; solar: boolean }) {
+  const prem = a.merchant_premium ?? 0.025;
+  const rows: [string, string, string][] = [
+    ["WACC (cost of capital)", pct(a.wacc_nominal), "Discount rate for the award floor, NPV and affordable investment. Fraunhofer ISE 2024"],
+    ["Merchant hurdle", pct(a.wacc_nominal + prem), `Discount rate for market revenue: WACC + ${pct(prem)} risk premium. Wattlas assumption`],
+    ["Hurdle IRR, merchant case", `${pct(a.wacc_nominal)} – ${pct(a.wacc_nominal + prem)}`, "WACC + premium × market share of revenue, per project"],
+    ["Equity target", pct(a.equity_target), `Return owners expect. ${solar ? "Fraunhofer ISE 2024" : "Deutsche WindGuard 2024"}`],
+    ["Debt", `${pct(a.debt_share, 0)} at ${pct(a.debt_rate, 2)}`, `Annuity over ${a.debt_years} years; same in every case. ${solar ? "Fraunhofer ISE 2024" : "Deutsche WindGuard 2024"}`],
+  ];
+  return (
+    <div className="mt-6 rounded-[20px] border border-rule bg-paper p-4">
+      <p className="text-sm font-semibold">Hurdle and financing rates used (nominal, pre-tax)</p>
+      <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map(([k, v, d]) => (
+          <div key={k}>
+            <dt className="text-ink-muted">{k}</dt>
+            <dd className="figures font-extrabold">{v}</dd>
+            <dd className="text-[12px] leading-snug text-ink-muted">{d}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 function CapexChart({ b, unit }: { b: Block; unit: string }) {
   const data = b.by_round.flatMap((r) => [
     { d: new Date(`${r.bid_date}T00:00:00`), v: med(r.capex), s: "Estimated investment" },
@@ -223,6 +248,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           <Stat label="Estimated investment" value={`${n0(med(last.capex)!)} ${unit}`} sub="latest round, median" />
           <Stat label="Affordable investment" value={`${n0(med(last.max_capex)!)} ${unit}`} sub={`to earn ${pct(wacc)}`} />
         </div>
+        <Rates a={a} solar={solar} />
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <div className="min-w-0">
             <p className="mb-2 text-sm font-semibold">Median project IRR per round (band: middle half of projects)</p>

@@ -122,7 +122,7 @@ function MethodBlock({ a, merchant }: { a: Prof["assumptions"]["wind"]; merchant
     ["EEG period", `${a.years} years, award value flat (nominal)`, "EEG 2023"],
     ["Debt", `${pct(a.debt_share)} of capex at ${pct(a.debt_rate, 2)}, annuity over ${a.debt_years} years`, "WindGuard 2024 (KfW 270)"],
     ["WACC (for NPV)", pct(a.wacc_nominal, 1), "Fraunhofer ISE 2024"],
-    ["Merchant hurdle", `Market revenue discounted at WACC + ${pct(Number(a.merchant_premium ?? 0.025), 1)}; hurdle = WACC + premium × merchant share of revenue`, "Wattlas assumption"],
+    ["Merchant hurdle", `Market revenue discounted at ${pct(a.wacc_nominal + Number(a.merchant_premium ?? 0.025), 1)} (WACC ${pct(a.wacc_nominal, 1)} + ${pct(Number(a.merchant_premium ?? 0.025), 1)} risk premium); hurdle IRR per project = WACC + premium × market share of revenue, between ${pct(a.wacc_nominal, 1)} and ${pct(a.wacc_nominal + Number(a.merchant_premium ?? 0.025), 1)}`, "Wattlas assumption"],
     ["Equity target", pct(a.equity_target, 1), "WindGuard 2024"],
     ["Full-life case", `Life ${a.life_years} years (land-lease term): EEG years at the award, then +${a.life_years - a.years} years on the merchant price path`, "Land-lease practice"],
     ["Merchant price path", merchant ? `Wholesale price: Ariadne scenario (PyPSA-DE, technology mix), from ${Math.round(merchant.baseload[0])} €/MWh today (SMARD) to ${Math.round(merchant.baseload[merchant.years.indexOf(2035)] ?? 0)} in 2035 (nominal); wind at today's capture rate ${pct(merchant.capture_rate.wind_onshore)}` : "–", "Ariadne 2025 (CC BY 4.0), SMARD"],

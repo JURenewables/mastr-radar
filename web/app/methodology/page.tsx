@@ -285,7 +285,9 @@ export default async function Methodology() {
             premium pays the award only as a floor. Market revenue carries price risk, so the merchant
             case is valued at a higher hurdle: the award floor at the WACC, market revenue at the WACC
             plus 2.5 points (our assumption); the hurdle IRR is the WACC plus that premium on the
-            market share of revenue.
+            market share of revenue. Rates used: wind WACC 5.8 %, merchant hurdle 8.3 %, equity target
+            8 %, debt 79 % at 4.94 %; solar WACC 5.3 %, merchant hurdle 7.8 %, equity target 6.5 %, debt
+            80 % at 5.0 % (WACC, equity and debt from Deutsche WindGuard 2024 and Fraunhofer ISE 2024).
           </p>
           <p>
             The merchant price path uses what wind and solar actually earned on the day-ahead market in
