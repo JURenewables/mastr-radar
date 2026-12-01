@@ -8,18 +8,20 @@
 // costs/profitability.json, outlook/outlook.json, boundaries/states.geojson.
 import * as Plot from "@observablehq/plot";
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { IrrTornado } from "@/components/costs/IrrTornado";
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import { tornado, type Merchant } from "@/lib/irrModel";
+import { THEMES, THEME_KEYS, theme, type ThemeId } from "@/lib/reportThemes";
 import { MerchantPath } from "@/components/costs/MerchantPath";
+import { ReportScene } from "@/components/reports/ReportScene";
 import { ProfitCompare } from "@/components/costs/ProfitCompare";
 import { DealsByBuyer, DealsTable, HoldSell, ParksPanel, PriceRanges, Scaling, modelRefs, scalingStats, type StrategyFile } from "@/components/players/Transactions";
 import { HurdleBenchmark, suggestHurdles, type Benchmarks } from "@/components/costs/HurdleBenchmark";
 import { CATEGORY_COLOR, CATEGORY_ORDER } from "@/components/monitor/Auctions";
-import { HeroScene } from "@/components/home/Illustrations";
 import { Logo, LogoMark } from "@/components/layout/Logo";
+import { BackPage, Chapter, Exhibit } from "@/components/reports/kit";
 import { Loading } from "@/components/monitor/ui";
 import type { AuctionCategory, AuctionRound, Auctions } from "@/lib/monitor";
 import { cssVar } from "@/lib/theme";
@@ -94,23 +96,6 @@ function sumBy<T>(rows: T[], key: (r: T) => string, val: (r: T) => number) {
   return [...m.entries()].sort((a, b) => b[1] - a[1]);
 }
 
-// ---------- layout ----------
-function Chapter({ n, title, lead }: { n: number; title: string; lead: string }) {
-  return <section className="report-chapter"><ChapterBand n={n} title={title} lead={lead} /></section>;
-}
-
-function ChapterBand({ n, title, lead }: { n: number; title: string; lead: string }) {
-  return (
-    <section className="mt-14 print:mt-6">
-      <div className="brand-hero flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-[18px] px-5 py-4 text-brand-ink">
-        <span className="figures text-3xl font-extrabold text-lime">{n}</span>
-        <h2 className="text-2xl leading-tight sm:text-3xl">{title}</h2>
-        <p className="w-full text-sm text-brand-muted">{lead}</p>
-      </div>
-    </section>
-  );
-}
-
 function MethodBlock({ a, merchant, example, bench }: { a: Prof["assumptions"]["wind"]; merchant: Merchant | null; example?: { label: string; hurdle: number; irr: number } | null; bench?: Benchmarks }) {
   const hr = (a.hurdles as { regulated: number; contracted: number; merchant: number } | undefined) ?? { regulated: a.wacc_nominal, contracted: a.wacc_nominal + 0.01, merchant: a.wacc_nominal + 0.025 };
   const share = example ? (example.hurdle - hr.regulated) / (hr.merchant - hr.regulated) : null;
@@ -166,43 +151,21 @@ function MethodBlock({ a, merchant, example, bench }: { a: Prof["assumptions"]["
   );
 }
 
-function Exhibit({ n, kicker, title, children, sowhat, source, note, chapter }: { n: number; kicker: string; title: string; children: ReactNode; sowhat: (string | false | null | undefined)[]; source: string; note?: string; chapter?: { n: number; title: string; lead: string } }) {
-  const pts = sowhat.filter(Boolean) as string[];
-  return (
-    <div className="report-block break-inside-avoid">
-    {chapter && <ChapterBand {...chapter} />}
-    <figure className={`${chapter ? "mt-5" : "mt-10 print:mt-5"} border-t-2 border-ink pt-3`}>
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Exhibit {n} · {kicker}</p>
-      <h3 className="mt-1 max-w-3xl text-[1.35rem] font-extrabold leading-snug tracking-[-0.02em] sm:text-2xl print:text-[17px]">{title}</h3>
-      <div className="mt-3 grid gap-5 lg:grid-cols-[1fr_16rem] print:grid-cols-[1fr_12.5rem] print:gap-4">
-        <div className="min-w-0">{children}</div>
-        <aside className="rounded-[16px] bg-surface p-4 text-sm leading-relaxed print:p-3 print:text-[11px] print:leading-snug">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">So what</p>
-          <ul className="mt-2 space-y-2 print:space-y-1.5">
-            {pts.map((p) => <li key={p} className="flex gap-2"><span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />{p}</li>)}
-          </ul>
-        </aside>
-      </div>
-      <figcaption className="mt-2 text-[11px] text-ink-muted">{note && <>{note} </>}Source: {source}</figcaption>
-    </figure>
-    </div>
-  );
-}
-
 // ---------- report ----------
-export function WindAuctionReport({ version }: { version: string }) {
+export function WindAuctionReport({ version, base = "/data", themeId = "full", edition }: { version: string; base?: string; themeId?: ThemeId; edition?: { label: string; frozen: boolean; asOf?: string } }) {
+  const th = theme(themeId, "wind") ?? THEMES[0];
   const params = useSearchParams();
   const [d, setD] = useState<{ a: Auctions; awards: Award[]; prof: Prof | null; risk: Risk | null; out: OutlookW | null; states: GeoJSON.FeatureCollection | null; stats: Stats | null; coloc: Coloc | null; runup: RunupR[]; rep: Rep | null; strat: StrategyFile | null } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const j = (p: string) => fetch(`/data/${p}?v=${version}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const j = (p: string) => fetch(`${base}/${p}?v=${version}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     Promise.all([j("auctions/onshore.json"), j("auctions/awards.json"), j("costs/profitability.json"), j("auctions/market_risk.json"), j("outlook/outlook.json"), j("boundaries/states.geojson"), j("monitor/stats.json"), j("auctions/colocation.json"), j("auctions/runup.json"), j("auctions/strategy.json")])
       .then(([a, w, prof, risk, out, states, stats, coloc, runup, strat]) => {
         if (!a || !w) return setFailed(true);
         setD({ a, awards: w.awards, prof, risk, out: out?.auction_outlook?.wind ?? null, states, stats, coloc, runup: runup?.wind?.rounds ?? [], rep: out?.repowering ?? null, strat });
       })
       .catch(() => setFailed(true));
-  }, [version]);
+  }, [version, base]);
 
   const m = useMemo(() => {
     if (!d) return null;
@@ -467,14 +430,20 @@ export function WindAuctionReport({ version }: { version: string }) {
     irrstate: irrState.length > 3, concentration: conc.length > 2, momentum: dumb.length > 0, benchmark: bench.length > 3, speed: speed.length > 0, risk: unbuilt != null,
     runup: run.length > 0 && !!runNow?.permit, permits: permitsConv.length > 0, grid: voltRows.length > 0, hybrid: combos.length > 0, size: sizeTrend.length > 2, pipeline: !!out,
   };
-  const ORDER = ORDER_ALL.filter((k) => has[k] ?? true);
+  const tk = THEME_KEYS[th.id];
+  const allowed = new Set(CHAPTERS.filter((c) => th.chapters.includes(c.n)).flatMap((c) => c.keys).filter((k) => (!tk?.only || tk.only.includes(k) || !CHAPTERS.find((c) => c.keys.includes(k) && [4, 7].includes(c.n))) && !tk?.without?.includes(k)));
+  if (tk?.only) for (const k of [...allowed]) if (!tk.only.includes(k)) allowed.delete(k);
+  const ORDER = ORDER_ALL.filter((k) => (has[k] ?? true) && allowed.has(k));
+  const chaps = CHAPTERS.filter((c) => th.chapters.includes(c.n) && c.keys.some((k) => allowed.has(k)));
+  const dn = (n: number) => chaps.findIndex((c) => c.n === n) + 1;
+  const inTheme = (n: number) => dn(n) > 0;
   const shown = new Set(ORDER);
   const firstOf = (n: number) => CHAPTERS.find((c) => c.n === n)?.keys.find((k) => shown.has(k)) ?? null;
   const chapterFor = (k: string) => {
     const c = CHAPTERS.find((x) => x.keys.includes(k));
-    return c && firstOf(c.n) === k ? { n: c.n, title: c.title, lead: c.lead } : undefined;
+    return c && firstOf(c.n) === k ? { n: dn(c.n), title: c.title, lead: c.lead } : undefined;
   };
-  const exec: { h: string; t: string; ex: number }[] = [
+  const execAll: { h: string; t: string; ex: number }[] = [
     ...(needPerYear != null && target != null ? [{ h: `2030 target needs ~${(needPerYear / 1000).toFixed(1)} GW a year`, t: `${int((target - (installed ?? 0)) / 1000)} GW left to build in ${yearsLeft} years${netNow ? `; ${asYear} adds about ${(netNow / 1000).toFixed(1)} GW net` : ""}. Tender volumes will stay high.`, ex: N("target") }] : []),
     { h: `Price down to ${ct(r.avg_ct)} ct/kWh`, t: `${dAvg != null ? `${sign(dAvg)} ct vs the previous round` : ""}${yearAgo && yearAgo.id !== r.id ? `, ${sign(r.avg_ct - yearAgo.avg_ct)} ct in a year` : ""}; awards now sit ${ct((r.ceiling_ct ?? 0) - r.avg_ct)} ct below the cap.`, ex: N("trend") },
     { h: over ? `Competition stays fierce: ${over.toFixed(1)}× oversubscribed` : "Fully subscribed round", t: market ? `${int(market.submitted_mw)} MW bid for ${int(market.tender_mw)} MW${market.bids ? ` (${market.bids} bids, ${r.awards ?? ra.length} won)` : ""}.` : `${mw(kwOf(r))} awarded.`, ex: N("competition") },
@@ -485,6 +454,7 @@ export function WindAuctionReport({ version }: { version: string }) {
     { h: `${oemNow[0]?.[0] ?? "–"} remains the turbine of choice`, t: `${oemNow.slice(0, 3).map(([k, v]) => `${k} ${pct(v / tot)}`).join(", ")}; ${topModel ? `${topModel[0]} is the most-awarded model.` : ""}`, ex: N("oem") },
     { h: out ? `Pipeline covers ~${out.rounds_covered ?? "–"} rounds` : "Outlook", t: out ? `${mw(out.permitted_pool_mw * 1000)} permitted without award vs ~${int(out.avg_volume_mw)} MW per round; next bid date ${day(out.next_bid_dates[0])}.` : "", ex: N("pipeline") },
   ];
+  const exec = execAll.filter((e) => e.ex > 0);
 
   return (
     <article className="report mx-auto max-w-5xl">
@@ -493,14 +463,14 @@ export function WindAuctionReport({ version }: { version: string }) {
         <div className="relative z-10 flex min-h-[620px] flex-col p-6 sm:p-10 print:min-h-[265mm]">
           <div className="flex items-center justify-between gap-3">
             <Logo />
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-muted"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-lime" />Auction intelligence</span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-muted"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-lime" />{edition ? `${edition.label} edition${edition.frozen && edition.asOf ? ` · data as of ${day(edition.asOf)}` : edition.frozen ? "" : " · updated daily"}` : "Auction intelligence"}</span>
           </div>
           <div className="mt-12 grid flex-1 items-center gap-6 lg:grid-cols-[1.1fr_0.9fr] print:grid-cols-[1.1fr_0.9fr]">
             <div>
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-lime">Onshore wind · Germany</p>
-              <h1 className="mt-4 text-[2.6rem] leading-[1.0] sm:text-6xl">The wind auction, <span className="text-lime">decoded.</span></h1>
+              <h1 className="mt-4 text-[2.6rem] leading-[1.0] sm:text-6xl">{th.id === "full" ? <>The wind auction, <span className="text-lime">decoded.</span></> : (() => { const w = th.coverTitle.split(" "); return <>{w.slice(0, -1).join(" ")} <span className="text-lime">{w.at(-1)}</span></>; })()}</h1>
               <p className="mt-5 text-2xl font-extrabold sm:text-3xl">Round of {label}</p>
-              <p className="mt-4 max-w-md text-brand-muted">Prices, competition, sites, project economics, winners, execution and turbines, in the context of all {rounds.length} rounds since May 2019. {ORDER.length} exhibits, each with a finding and what it means.</p>
+              <p className="mt-4 max-w-md text-brand-muted">{th.id === "full" ? "Prices, competition, sites, project economics, winners, execution and turbines" : th.text.replace(/\.$/, "")}, in the context of all {rounds.length} rounds since May 2019. {ORDER.length} exhibits, each with a finding and what it means.</p>
               <div className="mt-6 grid max-w-md grid-cols-3 gap-2">
                 {[
                   ["Awarded", mw(kwOf(r))],
@@ -514,7 +484,7 @@ export function WindAuctionReport({ version }: { version: string }) {
                 ))}
               </div>
             </div>
-            <HeroScene className="mx-auto w-full max-w-[420px]" />
+            <ReportScene scene={`wind:${th.id}`} className="mx-auto max-w-[420px]" />
           </div>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-3 border-t border-white/15 pt-4 text-xs text-brand-muted">
             <span>Published by the Bundesnetzagentur {r.published ? day(r.published) : ""} · Data as of {day(version)}</span>
@@ -537,9 +507,9 @@ export function WindAuctionReport({ version }: { version: string }) {
           <div className="border-t-2 border-ink pt-2">
             <p className="flex justify-between text-sm font-extrabold"><span>Executive summary</span><span className="text-ink-muted">{exec.length} key messages</span></p>
           </div>
-          {CHAPTERS.map((c) => (
+          {chaps.map((c) => (
             <div key={c.n} className="border-t-2 border-ink pt-2">
-              <p className="text-sm font-extrabold"><span className="text-accent">{c.n}</span>&nbsp;&nbsp;{c.title}</p>
+              <p className="text-sm font-extrabold"><span className="text-accent">{dn(c.n)}</span>&nbsp;&nbsp;{c.title}</p>
               <ul className="mt-1.5 space-y-0.5 text-[13px]">
                 {c.keys.filter((k) => shown.has(k)).map((k) => (
                   <li key={k} className="flex gap-2"><span className="figures w-6 shrink-0 text-ink-muted">{N(k)}</span><span>{KICK[k]}</span></li>
@@ -613,7 +583,7 @@ export function WindAuctionReport({ version }: { version: string }) {
       </section>
 
       {/* ===== Chapter 1 ===== */}
-      {!firstOf(1) && <Chapter n={1} title="Market context, prices and competition" lead="How far the 2030 target is, how much was on offer, how many wanted it, and what it cost." />}
+      {inTheme(1) && !firstOf(1) && <Chapter n={dn(1)} title="Market context, prices and competition" lead="How far the 2030 target is, how much was on offer, how many wanted it, and what it cost." />}
 
       {installed != null && target != null && needPerYear != null && (
         <Exhibit n={N("target")} chapter={chapterFor("target")} kicker="2030 target" title={`Reaching ${int(target / 1000)} GW onshore by 2030 needs about ${(needPerYear / 1000).toFixed(1)} GW of net additions a year; ${asYear} is on course for ${netNow != null ? `${(netNow / 1000).toFixed(1)} GW` : "less"}`} source={"Marktstammdatenregister, EEG 2023 §4; analysis Wattlas"}
@@ -632,7 +602,7 @@ export function WindAuctionReport({ version }: { version: string }) {
           sowhat={[
             "A growing backlog of awarded projects is heading into construction in the next 2–3 years.",
             "Turbine slots, transformers and installation crews will be scarce: secure them early.",
-            "Projects that cannot build within 36 months lose their award (Exhibit " + N("risk") + ").",
+            `Projects that cannot build within 36 months lose their award${N("risk") ? ` (Exhibit ${N("risk")})` : ""}.`,
           ]}>
           <PlotFigure height={0} deps={[backlog]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), fx: { label: null }, x: { axis: null, domain: ["Awarded in auctions", "Commissioned"] }, y: { label: "MW", grid: true }, color: { domain: ["Awarded in auctions", "Commissioned"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.barY(backlog, { fx: "y", x: "k", y: "v", fill: "k", rx: 2 }), Plot.ruleY([0])] })} />
         </Exhibit>
@@ -684,14 +654,14 @@ export function WindAuctionReport({ version }: { version: string }) {
       </Exhibit>
 
       {/* ===== Chapter 2 ===== */}
-      {!firstOf(2) && <Chapter n={2} title="Sites, yield and merit order" lead="Where the projects are, how windy their sites are, and what the EEG correction adds." />}
+      {inTheme(2) && !firstOf(2) && <Chapter n={dn(2)} title="Sites, yield and merit order" lead="Where the projects are, how windy their sites are, and what the EEG correction adds." />}
 
       <Exhibit n={N("merit")} chapter={chapterFor("merit")} kicker="Merit order" title={Number.isFinite(mR) && Number.isFinite(mP) ? `The merit order ${mR >= mP ? "moved up" : "moved down"}: the median awarded site yields ${int(mR)} full-load hours, ${sign(mR - mP, 0, " h")} vs the previous round` : `Merit order of the ${label} awards`} source={`${SRC}; yield: DWD wind atlas, Wattlas model`}
         note="BNetzA does not publish individual bids, so awards are ranked by site (estimated full-load hours), best first."
         sowhat={[
           weakPrev != null ? `${pct(weak)} of capacity on sites below 80% quality (previous round ${pct(weakPrev)}).` : `${pct(weak)} of capacity on sites below 80% quality.`,
           yearLines.length > 0 ? `Median site this round ${int(mR)} h vs ${yearLines.map((l) => `${int(medFlh(l.cv))} h in ${l.y}`).join(" and ")}.` : `The top quarter of capacity reaches ${int(curR.find((x) => x.share >= 0.25)?.flh)} h, the bottom quarter ${int(curR.find((x) => x.share >= 0.75)?.flh)} h.`,
-          `Weaker sites remain competitive because the correction factor compensates them (Exhibit ${N("correction")}).`,
+          `Weaker sites remain competitive because the correction factor compensates them${N("correction") ? ` (Exhibit ${N("correction")})` : ""}.`,
         ]}>
         <PlotFigure height={0} deps={[meritData]} render={(width) => Plot.plot({ width, height: 260, marginLeft: 48, ...axis(), x: { label: "Share of awarded capacity →", tickFormat: "%", domain: [0, 1] }, y: { label: "Full-load hours", grid: true, zero: true }, color: { domain: meritDomain, range: meritRange, legend: true }, marks: [Plot.line(meritData, { x: "share", y: "flh", stroke: "round", curve: "step-before", strokeWidth: 2.5 }), Plot.ruleX([0.5], { stroke: "#cbd5e1", strokeDasharray: "3 3" }), Plot.ruleY([0])] })} />
       </Exhibit>
@@ -756,7 +726,7 @@ export function WindAuctionReport({ version }: { version: string }) {
       </Exhibit>
 
       {/* ===== Chapter 3 ===== */}
-      {!firstOf(3) && <Chapter n={3} title="Project economics" lead="What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures." />}
+      {inTheme(3) && !firstOf(3) && <Chapter n={dn(3)} title="Project economics" lead="What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures." />}
 
       {econR && econRound ? (
         <>
@@ -894,7 +864,7 @@ export function WindAuctionReport({ version }: { version: string }) {
                 "Solar's low capture rate (midday cannibalisation) keeps its market upside small; its case rests on low capex and the award floor.",
                 "For a portfolio, wind carries more market upside and more price risk; solar earns less but closer to a contracted profile.",
               ]}>
-              <ProfitCompare version={prof!.as_of} />
+              <ProfitCompare version={prof!.as_of} base={base} />
             </Exhibit>
           )}
         </>
@@ -915,7 +885,7 @@ export function WindAuctionReport({ version }: { version: string }) {
       )}
 
       {/* ===== Chapter 4 ===== */}
-      {!firstOf(4) && <Chapter n={4} title="Winners and competitive landscape" lead="Who won this round, how the owner mix is shifting, and which players gain or lose ground." />}
+      {inTheme(4) && !firstOf(4) && <Chapter n={dn(4)} title="Winners and competitive landscape" lead="Who won this round, how the owner mix is shifting, and which players gain or lose ground." />}
 
       <Exhibit n={N("winners")} chapter={chapterFor("winners")} kicker="Winners" title={named[0] ? `${named[0][0]} is the largest named winner with ${mw(named[0][1])}; ${pct((r.kw_by_category?.unattributed ?? 0) / tot)} of capacity sits with project companies of unknown owners` : "Winners of this round"} source={`${SRC}; company groups by name, office address (likely), local rule (likely) and hand-checked sources`}
         sowhat={[
@@ -1026,7 +996,7 @@ export function WindAuctionReport({ version }: { version: string }) {
       })()}
 
       {/* ===== Chapter 5 ===== */}
-      {!firstOf(5) && <Chapter n={5} title="Execution and project development" lead="Permit timing, conversion of permits into awards, grid connection and hybrid sites." />}
+      {inTheme(5) && !firstOf(5) && <Chapter n={dn(5)} title="Execution and project development" lead="Permit timing, conversion of permits into awards, grid connection and hybrid sites." />}
 
       {run.length > 0 && runNow?.permit && (
         <Exhibit n={N("runup")} chapter={chapterFor("runup")} kicker="Permit timing" title={`${pct(runNow.permit.share_last_8_weeks)} of awarded turbines got their permit in the last 8 weeks before the bid; ${pct(runNow.eligible_earlier?.share_2plus ?? 0)} had been eligible in two or more earlier rounds`} source="Marktstammdatenregister (permit dates), BNetzA award lists; analysis Wattlas"
@@ -1085,7 +1055,7 @@ export function WindAuctionReport({ version }: { version: string }) {
         </Exhibit>
       )}
 
-      {!firstOf(6) && <Chapter n={6} title="Technology and OEM strategy" lead="Which turbines win, how big they get, and how the main bidders buy." />}
+      {inTheme(6) && !firstOf(6) && <Chapter n={dn(6)} title="Technology and OEM strategy" lead="Which turbines win, how big they get, and how the main bidders buy." />}
 
       <Exhibit n={N("oem")} chapter={chapterFor("oem")} kicker="OEM share" title={`${oemNow[0]?.[0]} won ${pct((oemNow[0]?.[1] ?? 0) / tot)} of this round${oemPrev.length ? ` (previous round ${pct((oemPrev.find(([k]) => k === oemNow[0]?.[0])?.[1] ?? 0) / pTot)})` : ""}; the top three makers supply ${pct(oemNow.slice(0, 3).reduce((s, [, v]) => s + v, 0) / tot)}`} source={SRC}
         sowhat={[
@@ -1117,7 +1087,7 @@ export function WindAuctionReport({ version }: { version: string }) {
       </Exhibit>
 
       {/* ===== Chapter 6 ===== */}
-      {!firstOf(7) && <Chapter n={7} title="Outlook and implications" lead="How much is waiting to bid, and what it means for developers and IPPs." />}
+      {inTheme(7) && !firstOf(7) && <Chapter n={dn(7)} title="Outlook and implications" lead="How much is waiting to bid, and what it means for developers and IPPs." />}
 
       {out && (
         <Exhibit n={N("pipeline")} chapter={chapterFor("pipeline")} kicker="Pipeline" title={`${mw(out.permitted_pool_mw * 1000)} of permitted wind has no award yet: enough for about ${out.rounds_covered ?? "–"} rounds at today's volumes`} source="Marktstammdatenregister (permits), Bundesnetzagentur; analysis Wattlas"
@@ -1213,6 +1183,7 @@ export function WindAuctionReport({ version }: { version: string }) {
           <li>Recent rounds: turbines may be registered late; makers, sites and economics can change. Live version: mastr-radar.vercel.app/reports/wind-auction · method: /methodology.</li>
         </ul>
       </section>
+      <BackPage />
     </article>
   );
 }

@@ -58,6 +58,7 @@ export const NAV: NavGroup[] = [
     title: "Data & AI",
     question: "Dig in yourself, or let your AI do it.",
     items: [
+      { href: "/reports", title: "Reports", text: "Quarterly reports: wind and solar auctions with topic reports, grid and data centres, transactions. Print or save as PDF." },
       { href: "/explore", title: "Explorer", text: "Filter all 9.6 million units by technology, status, size, region and date. Map, charts, CSV." },
       { href: "/connect", title: "Connect your AI", text: "A free, read-only MCP server: ask Claude or any MCP client about Germany's renewables." },
       { href: "/sources", title: "Data sources", text: "Every source with a link to the original, its licence and how it feeds into the site." },

@@ -1,0 +1,95 @@
+// Report series and themes (client-safe). Editions with file checks live in
+// lib/reports.ts. A series is one report family (wind auctions, solar
+// auctions, grid & data centres, transactions); each has a full report and,
+// for the auction series, four topic reports.
+export type SeriesId = "wind" | "solar" | "grid" | "transactions";
+export type ThemeId = "full" | "market" | "economics" | "players" | "execution";
+
+export interface Theme {
+  id: ThemeId;
+  title: string;
+  coverTitle: string;
+  text: string;
+  chapters: number[]; // chapters of the full report included
+  icon: string;
+}
+
+export interface Series {
+  id: SeriesId;
+  title: string; // series name, e.g. "Onshore wind auctions"
+  kicker: string; // cover kicker
+  text: string;
+  icon: string;
+  themes: Theme[];
+}
+
+const WIND_THEMES: Theme[] = [
+  { id: "full", title: "Onshore wind auction report", coverTitle: "The wind auction, decoded.", text: "Everything in one report: market and prices, sites and merit order, project economics, winners and deals, execution, technology and outlook.", chapters: [1, 2, 3, 4, 5, 6, 7], icon: "wind" },
+  { id: "market", title: "Market, prices and sites", coverTitle: "Prices, competition and sites.", text: "The 2030 gap, award prices and competition, merit order by site quality, wind yield and correction factor, win rates and geography.", chapters: [1, 2], icon: "chart" },
+  { id: "economics", title: "Project economics", coverTitle: "What awarded projects earn.", text: "How the IRR is built, returns by round, capex vs affordable capex, sensitivities, EEG then merchant, hurdle benchmark and what bidders price in.", chapters: [3], icon: "costs" },
+  { id: "players", title: "Players, strategies and deals", coverTitle: "Who wins, who sells, who buys.", text: "Winners and owner mix, concentration and momentum, player benchmark, keep vs sell, scaling, transactions and price ranges.", chapters: [4, 7], icon: "players" },
+  { id: "execution", title: "Execution, technology and outlook", coverTitle: "From award to turbine.", text: "Speed to operation and build-out risk, permits, grid connection, parks built from several bids, turbines and OEM strategy, and the pipeline ahead.", chapters: [5, 6, 7], icon: "repower" },
+];
+
+const SOLAR_THEMES: Theme[] = [
+  { id: "full", title: "Solar auction report", coverTitle: "The solar auction, decoded.", text: "Everything in one report: target and prices, competition and innovation rounds, sites and design, project economics, winners and deals, build-out and outlook.", chapters: [1, 2, 3, 4, 5], icon: "solar" },
+  { id: "market", title: "Market, prices and sites", coverTitle: "Prices, competition and sites.", text: "The 2030 gap, award prices and oversubscription, innovation rounds with storage, where the parks go, solar yield, design and grid level.", chapters: [1, 2], icon: "chart" },
+  { id: "economics", title: "Project economics", coverTitle: "What awarded parks earn.", text: "Returns by round against the hurdle, capex vs affordable capex, the falling capture rate, sensitivities and what bidders price in.", chapters: [3], icon: "costs" },
+  { id: "players", title: "Players, strategies and deals", coverTitle: "Who wins, who sells, who buys.", text: "Winners and owner mix, momentum, portfolios built from several bids, wind players moving into solar, solar transactions and prices.", chapters: [4], icon: "players" },
+  { id: "execution", title: "Build-out and outlook", coverTitle: "From award to grid.", text: "Time to registration, awards built and unbuilt, insolvency exposure, and the next bid dates.", chapters: [5], icon: "repower" },
+];
+
+export const SERIES: Series[] = [
+  { id: "wind", title: "Onshore wind auctions", kicker: "Onshore wind · Germany", text: "Every onshore wind round since 2019: prices, sites, returns, winners, deals, execution and turbines.", icon: "wind", themes: WIND_THEMES },
+  { id: "solar", title: "Solar auctions", kicker: "Solar · Germany", text: "Ground-mounted solar and innovation rounds since 2019: prices, sites, returns, winners, deals and build-out.", icon: "solar", themes: SOLAR_THEMES },
+  { id: "grid", title: "Grid and data centres", kicker: "Grid · data centres · Germany", text: "Where capacity connects, what congestion costs, flows with the neighbours, large new consumers and where data centres can go.", icon: "grid", themes: [{ id: "full", title: "Grid and data centres report", coverTitle: "Power meets demand.", text: "Grid operators and voltage levels, redispatch and curtailment, cross-border flows, large consumers, data-centre capacity, siting, costs and permits, and battery deals.", chapters: [1, 2, 3, 4, 5], icon: "grid" }] },
+  { id: "transactions", title: "Transactions", kicker: "Deals · Germany", text: "Who buys, who sells and at what price: German wind, solar and storage deals, entries and exits, and developer strategies.", icon: "tag", themes: [{ id: "full", title: "Transactions report", coverTitle: "Who buys, who sells.", text: "Deal flow by buyer and seller type, technology and stage, entries and exits, European moves, disclosed prices per MW, keep vs sell strategies and the full deal list.", chapters: [1, 2, 3, 4], icon: "tag" }] },
+];
+
+/** Kept for the wind report: its themes. */
+export const THEMES = WIND_THEMES;
+
+/** Exhibits that belong to one wind theme only although their chapter is shared. */
+export const THEME_KEYS: Partial<Record<ThemeId, { only?: string[]; without?: string[] }>> = {
+  players: { only: ["winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "sellhold", "scaling", "deals", "prices"] },
+  execution: { without: ["deals", "prices"] },
+};
+
+export interface Edition {
+  id: string;
+  label: string;
+  frozen: boolean;
+  base: string; // data base path for fetches
+  asOf?: string;
+  note: string;
+}
+
+export function series(id: string): Series | undefined {
+  return SERIES.find((s) => s.id === id);
+}
+
+export function theme(id: string, seriesId: SeriesId = "wind"): Theme | undefined {
+  return series(seriesId)?.themes.find((t) => t.id === id);
+}
+
+/** Display name of a report: the full report or "<series>: <topic>". */
+export function reportName(s: Series, t: Theme) {
+  return t.id === "full" ? t.title : `${s.title}: ${t.title}`;
+}
+
+/** Which report fits a site page (for the "see the report" link). */
+export const PAGE_REPORT: Record<string, { series: SeriesId; theme: ThemeId }> = {
+  "/monitor": { series: "wind", theme: "market" },
+  "/wind": { series: "wind", theme: "market" },
+  "/solar": { series: "solar", theme: "market" },
+  "/profitability": { series: "wind", theme: "economics" },
+  "/costs/wind": { series: "wind", theme: "economics" },
+  "/costs/solar": { series: "solar", theme: "economics" },
+  "/players": { series: "wind", theme: "players" },
+  "/transactions": { series: "transactions", theme: "full" },
+  "/repowering": { series: "wind", theme: "execution" },
+  "/outlook": { series: "wind", theme: "execution" },
+  "/grid": { series: "grid", theme: "full" },
+  "/datacentres": { series: "grid", theme: "full" },
+  "/hubs": { series: "grid", theme: "full" },
+};
