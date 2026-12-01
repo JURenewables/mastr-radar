@@ -1,0 +1,11 @@
+# France (kick-off, 2 Dec 2026): sources for the French pipeline. Draft until
+# the France contract in docs/contracts.md is approved.
+register:
+  name: "Registre national des installations de production et de stockage d'électricité"
+  publisher: "RTE (with Enedis, EDF SEI and local grid operators)"
+  licence: "Licence Ouverte / Open Licence 2.0"
+  dataset_page: https://www.data.gouv.fr/datasets/5bfcc5a006e3e744e304ccf0
+  # Open Data Réseaux Énergies (Opendatasoft) export of the latest snapshot.
+  export_url: https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/registre-national-installation-production-stockage-electricite-agrege/exports/csv?delimiter=%3B
+  separator: ";"
+  min_rows: 1000            # fewer rows means a broken download

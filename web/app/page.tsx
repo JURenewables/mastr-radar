@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AskBox } from "@/components/home/AskBox";
 import { HeroScene, TileIcon } from "@/components/home/Illustrations";
 import { SourceFlow } from "@/components/home/SourceFlow";
+import { CountrySwitch } from "@/components/layout/CountrySwitch";
 import { Header } from "@/components/layout/Header";
 import { VideoCard } from "@/components/ui/VideoCard";
 import { loadExplorerData } from "@/lib/data";
@@ -45,10 +46,13 @@ export default async function Home() {
         <section className="brand-hero overflow-hidden text-brand-ink">
           <div className="mx-auto grid max-w-6xl gap-6 px-5 pb-10 pt-8 sm:pt-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-muted">
-                <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden />
-                Free · updated daily · AI-ready
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <CountrySwitch current="de" />
+                <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-muted">
+                  <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden />
+                  Free · updated daily · AI-ready
+                </p>
+              </div>
               <h1 className="mt-5 text-[2.6rem] leading-[1.02] sm:text-6xl">
                 Germany&rsquo;s energy transition, <span className="text-lime">at a glance.</span>
               </h1>

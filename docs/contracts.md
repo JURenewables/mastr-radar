@@ -1363,6 +1363,26 @@ onshore wind fleet by maker brand (`config/wind_brands.yaml`) and age band.
 no longer in business or absorbed; `other` = unknown or small makers. Requested
 by the user ("build everything now").
 
+## France draft (2 Dec 2026, not approved)
+
+Kick-off for a French edition. **Draft only: no French file reaches the
+website until the user approves this section.** The structure mirrors the
+German chain with French sources.
+
+| Station | France | Output |
+|---|---|---|
+| 1 Download | National register of production and storage sites (RTE / ODRÉ, Licence Ouverte 2.0), twice-yearly snapshot; `uv run mastr-radar fr-download` | `data/fr/register.csv` (git-ignored) |
+| Check | `uv run mastr-radar fr-report`; GitHub workflow "France data check" | `data/reports/fr_register_report.{json,md}`: columns, filled shares, rows and capacity by technology, commissioning years |
+| 2 Extract | (next) register → `data/fr/units.parquet` with the same English column names as Germany where a field exists (`unit_id`, `technology`, `status`, `capacity_kw`, `commissioning_date`, `region`, `department`, `municipality_key`, …) | to be fixed after the data check |
+| 3 Build | (next) `web/public/data/fr/`: summaries by technology, region, department and year; manifest with as-of date | to be fixed |
+| 4 Website | `/fr` (live now as a plan page; figures only after approval) | – |
+
+Known differences (to be confirmed by the data check): no coordinates
+(commune / IRIS only), no turbine maker or model, sites under 36 kW only as
+area totals, snapshots twice a year. Tenders: CRE PPE2 results per period
+(documents), capture prices from ENTSO-E (France bidding zone), yields from
+ERA5.
+
 ## Version history
 
 | Version | Date | Change |

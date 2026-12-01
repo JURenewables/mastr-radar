@@ -549,6 +549,27 @@ correctly. Design and decisions: `docs/platform-plan.md`.
 - Note: `profit-build` is not in the daily workflow; rerun it after any
   change to `pipeline/config/profitability.yaml`.
 
+## Phase 15: France (kick-off 2 Dec 2026)
+
+- [x] **WP128. Kick-off.** Country switch on the landing page (Germany /
+  France), `/fr` plan page with sources and gaps (no figures), France
+  downloader and data report (`fr-download`, `fr-report`), workflow "France
+  data check", contract draft.
+- [ ] **WP129. Data check result.** Read the workflow report; confirm columns,
+  units and totals against RTE's published capacity; fix the France contract
+  (user approval).
+- [ ] **WP130. Station 2–3 for France.** Extract to `units.parquet`, build
+  `web/public/data/fr/` summaries and manifest; add to the daily or a
+  twice-yearly workflow.
+- [ ] **WP131. France monitor and map.** Capacity by technology, region and
+  department, build-out over time, on `/fr`.
+- [ ] **WP132. France wind and solar pages.** Parks by size, year and region;
+  repowering candidates.
+- [ ] **WP133. CRE tenders.** Results per PPE2 period (volume, bids, winners,
+  prices) from CRE documents; ENTSO-E capture prices.
+- [ ] **WP134. French reports.** Wind and solar tender reports in the German
+  format; country-aware report pages.
+
 ## Follow-ups noted
 
 - (29 Nov 2026) MCP tools for `outlook/*` and `datacentres/*` (the Ask box and
