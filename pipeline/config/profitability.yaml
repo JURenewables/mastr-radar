@@ -14,7 +14,7 @@ wind:
   price_trend_from: costs.json
   opex_eur_kw: {years_1_10: 49, years_11_20: 57, year: 2024, source: windguard}
   years: 20
-  life_years: 35                   # land-lease terms allow 35 years or more (user, 1 Dec 2026); Fraunhofer ISE 2024 assumes 25
+  life_years: 30                   # typical land-lease term; often longer (user, 1 Dec 2026). Fraunhofer ISE 2024 uses 25
   debt_share: 0.79                 # WindGuard 2024 (p. 22)
   debt_rate: 0.0494                # WindGuard 2024 (p. 24), KfW 270 after Oct 2024
   debt_years: 19                   # WindGuard 2024 (p. 25), mean repayment period
@@ -48,7 +48,7 @@ solar:
   opex_eur_kwp: 13.3               # Fraunhofer ISE 2024 (p. 16)
   degradation: 0.0025              # Fraunhofer ISE 2024 / DEA
   years: 20
-  life_years: 35                   # 35 years (user, 1 Dec 2026); Fraunhofer ISE 2024 assumes 30
+  life_years: 40                   # long land leases seen in the market (user, 1 Dec 2026). Fraunhofer ISE 2024 uses 30
   debt_share: 0.80                 # Fraunhofer ISE 2024 (p. 16)
   debt_rate: 0.05                  # Fraunhofer ISE 2024 (p. 16)
   debt_years: 20                   # assumed: the EEG support period
@@ -110,7 +110,7 @@ merchant:
   # approximation; no negative-price hours).
 
 notes:
-  - "Full-life case: operation until year 35 (wind and solar), in line with typical land-lease terms (the real limit; Fraunhofer ISE 2024 assumes 25 and 30); the years after the EEG period earn the merchant price path (Ariadne scenario, see merchant)."
+  - "Full-life case: operation until year 30 (wind) or 40 (solar), in line with typical land-lease terms (the real limit; Fraunhofer ISE 2024 assumes 25 and 30); the years after the EEG period earn the merchant price path (Ariadne scenario, see merchant)."
   - "Hurdles: the EEG award floor and opex at the regulated hurdle (= WACC), PPA revenue at the contracted hurdle (WACC + 1 pt), market revenue (upside above the award in the EEG years, merchant sales after them) at the merchant hurdle (WACC + 2.5 pt). The hurdle IRR of a case weights each hurdle by its share of revenue."
   - "EEG, then PPA (alternative): as the main case, but after the EEG years a PPA at the market price path less 10 %."
   - "EEG, then merchant (main case): projects stay in the EEG for all 20 years; the floating market premium pays the award as a floor and the project keeps market value above it. After the EEG years the project sells merchant on the market price path until the end of the land lease. Market value = past SMARD values, then the Ariadne wholesale path × today's capture rate."

@@ -279,7 +279,7 @@ export default async function Methodology() {
             investment (Deutsche WindGuard 2024 formula for wind; Fraunhofer ISE and the Danish Energy
             Agency for solar), yield (DWD-based model), opex and financing, and computes project IRR,
             equity IRR and value per kW, pre-tax and nominal. Three cases: the EEG award only for 20
-            years; the full life (35 years for wind and solar, in line with land-lease terms) with the
+            years; the full life (30 years wind, 40 years solar, in line with land-lease terms) with the
             award only in the EEG years and merchant sales afterwards; and the main case, EEG, then
             merchant. Projects stay in the EEG for all 20 years: the floating market premium pays the award
             as a floor, and when the market pays more, the project keeps it. After the EEG years the
