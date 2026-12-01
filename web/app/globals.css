@@ -138,6 +138,9 @@ html {
 .chapter-explain summary { background: rgba(255, 255, 255, 0.12); color: var(--brand-muted); }
 .chapter-explain > div { color: var(--brand-muted); }
 
+/* Report charts scale with their column (no gaps if the browser does not re-layout). */
+.report figure svg { max-width: 100%; height: auto; }
+
 /* Print-ready reports (/reports/*): A4, no site chrome. Cover, contents and
    executive summary on their own pages; exhibits flow, never split. */
 @media print {
@@ -150,4 +153,5 @@ html {
   .report-chapter { break-after: avoid; }
   .report-block, .report table, .report aside { break-inside: avoid; }
   .report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .report figure svg { max-width: 100% !important; height: auto !important; }
 }
