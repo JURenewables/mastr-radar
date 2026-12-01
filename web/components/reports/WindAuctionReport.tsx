@@ -74,6 +74,11 @@ const median = (xs: number[]) => {
   return s.length ? s[Math.floor(s.length / 2)] : NaN;
 };
 const kwOf = (r: AuctionRound) => r.awarded_kw ?? r.list_kw;
+/** Every k-th band tick so labels never collide; always keeps the last one. */
+const tickEvery = (ds: string[], width: number, px = 46) => {
+  const k = Math.max(1, Math.ceil((ds.length * px) / Math.max(1, width - 70)));
+  return ds.filter((_, i) => (ds.length - 1 - i) % k === 0);
+};
 function sumBy<T>(rows: T[], key: (r: T) => string, val: (r: T) => number) {
   const m = new Map<string, number>();
   for (const r of rows) m.set(key(r), (m.get(key(r)) ?? 0) + val(r));
@@ -207,7 +212,22 @@ export function WindAuctionReport({ version }: { version: string }) {
   const curP = prev ? curve(prev.id) : [];
   const medFlh = (cv: { share: number; flh: number }[]) => cv.find((x) => x.share >= 0.5)?.flh ?? NaN;
   const mR = medFlh(curR), mP = medFlh(curP);
-  const meritData = [...curR.map((x) => ({ ...x, round: day(r.bid_date) })), ...curP.map((x) => ({ ...x, round: prev ? day(prev.bid_date) : "" }))];
+  const yearCurve = (y: string) => {
+    const mo = rounds.filter((x) => x.bid_date.startsWith(y) && x.id !== r.id).flatMap((x) => a.merit_order[x.id] ?? []).sort((p1, p2) => p2[1] - p1[1]);
+    const total = mo.reduce((s2, x) => s2 + x[0], 0) || 1;
+    let c = 0;
+    return mo.map(([mwv, flh, q]) => { c += mwv; return { share: c / total, flh, q }; });
+  };
+  const yr = Number(r.bid_date.slice(0, 4));
+  const yearLines = [String(yr - 1), String(yr - 2)].map((y) => ({ y, cv: yearCurve(y) })).filter((x) => x.cv.length > 0);
+  const LR = day(r.bid_date), LP = prev ? day(prev.bid_date) : "";
+  const meritData = [
+    ...yearLines.flatMap((l) => l.cv.map((x) => ({ ...x, round: `All rounds ${l.y}` }))),
+    ...curP.map((x) => ({ ...x, round: LP })),
+    ...curR.map((x) => ({ ...x, round: LR })),
+  ];
+  const meritDomain = [LR, LP, ...yearLines.map((l) => `All rounds ${l.y}`)].filter(Boolean);
+  const meritRange = [ACCENT(), GREY, "#93c5fd", "#c7d2fe"].slice(0, meritDomain.length);
   const flhTrend = recent.filter((x) => x.full_load_hours_avg).map((x) => ({ d: new Date(x.bid_date), flh: x.full_load_hours_avg!, q: x.quality_pct_avg ?? NaN, cur: x.id === r.id }));
   const weak = ra.filter((x) => (x.quality_pct ?? 100) < 80).reduce((s, x) => s + x.kw, 0) / tot;
   const weakPrev = pa.length ? pa.filter((x) => (x.quality_pct ?? 100) < 80).reduce((s, x) => s + x.kw, 0) / (pa.reduce((s, x) => s + x.kw, 0) || 1) : null;
@@ -536,7 +556,7 @@ export function WindAuctionReport({ version }: { version: string }) {
             "Policy pressure keeps tender volumes high, which favours bidders with deep permitted pipelines.",
             "Supply chain, cranes and grid connections become the bottleneck, not awards.",
           ]}>
-          <PlotFigure height={0} deps={[netYears]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), x: { type: "band", label: null }, y: { label: "MW net added per year", grid: true }, marks: [Plot.barY(netYears, { x: "y", y: "net", fill: (x) => (x.cur ? ACCENT() : WIND()), rx: 2 }), Plot.ruleY([needPerYear], { stroke: "#dc2626", strokeDasharray: "5 3", strokeWidth: 2 }), Plot.text([0], { x: () => netYears[0]?.y, y: () => needPerYear, text: () => `needed ${int(needPerYear)} MW/yr`, dy: -8, textAnchor: "start", fill: "#dc2626", fontWeight: 700 }), Plot.ruleY([0])] })} />
+          <PlotFigure height={0} deps={[netYears]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), x: { type: "band", label: null }, y: { label: "MW net added per year", grid: true, domain: [0, Math.max(needPerYear, ...netYears.map((x) => x.net)) * 1.18] }, marks: [Plot.barY(netYears, { x: "y", y: "net", fill: (x) => (x.cur ? ACCENT() : WIND()), rx: 2 }), Plot.ruleY([needPerYear], { stroke: "#dc2626", strokeDasharray: "5 3", strokeWidth: 2 }), Plot.text([0], { x: () => netYears.at(-1)?.y, y: () => needPerYear, text: () => `needed ${int(needPerYear)} MW/yr`, dy: -9, textAnchor: "end", fill: "#dc2626", fontWeight: 700 }), Plot.ruleY([0])] })} />
         </Exhibit>
       )}
 
@@ -562,8 +582,8 @@ export function WindAuctionReport({ version }: { version: string }) {
           Plot.line(recent.filter((x) => x.ceiling_ct), { x: (x) => new Date(x.bid_date), y: "ceiling_ct", stroke: GREY, strokeDasharray: "4 3", curve: "step" }),
           Plot.line(recent, { x: (x) => new Date(x.bid_date), y: "avg_ct", stroke: WIND(), strokeWidth: 2.5 }),
           Plot.dot(recent, { x: (x) => new Date(x.bid_date), y: "avg_ct", fill: (x) => (x.id === r.id ? ACCENT() : WIND()), r: (x) => (x.id === r.id ? 6 : 3) }),
-          Plot.text([r], { x: (x) => new Date(x.bid_date), y: "avg_ct", text: (x) => `${ct(x.avg_ct)} ct`, dy: -12, fontWeight: 700 }),
-          Plot.text(recent.filter((x) => x.ceiling_ct).slice(0, 1), { x: (x) => new Date(x.bid_date), y: "ceiling_ct", text: () => "price cap", dy: -8, textAnchor: "start", fill: GREY }),
+          Plot.text([r], { x: (x) => new Date(x.bid_date), y: "avg_ct", text: (x) => `${ct(x.avg_ct)} ct`, dy: -14, dx: -4, textAnchor: "end", fontWeight: 700 }),
+          Plot.text(recent.filter((x) => x.ceiling_ct).slice(-1), { x: (x) => new Date(x.bid_date), y: "ceiling_ct", text: () => "price cap", dy: -8, textAnchor: "end", fill: GREY }),
         ] })} />
         <p className="text-[11px] text-ink-muted">Line: volume-weighted average award; band: lowest to highest award; dashed: price cap. Last {recent.length} rounds.</p>
       </Exhibit>
@@ -574,7 +594,7 @@ export function WindAuctionReport({ version }: { version: string }) {
           `${mw(rounds.slice(Math.max(0, m.i - 3), m.i + 1).reduce((s, x) => s + kwOf(x), 0))} awarded in the last four rounds vs ${mw(rounds.slice(Math.max(0, m.i - 7), Math.max(0, m.i - 3)).reduce((s, x) => s + kwOf(x), 0))} in the four before.`,
           "Lower awards shift value from the EEG premium to market revenues and PPAs.",
         ]}>
-        <PlotFigure height={0} deps={[rounds]} render={(width) => Plot.plot({ width, height: 190, marginLeft: 44, marginRight: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x), ticks: rounds.filter((_, k) => k % 4 === 0).map((x) => x.bid_date) }, y: { label: "MW awarded", grid: true }, marks: [
+        <PlotFigure height={0} deps={[rounds]} render={(width) => Plot.plot({ width, height: 190, marginLeft: 44, marginRight: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => x.slice(0, 4), ticks: tickEvery(rounds.filter((x, k) => k === 0 || x.bid_date.slice(0, 4) !== rounds[k - 1].bid_date.slice(0, 4)).map((x) => x.bid_date), width, 40) }, y: { label: "MW awarded", grid: true }, marks: [
           Plot.barY(rounds.slice(0, m.i + 1), { x: "bid_date", y: (x) => kwOf(x) / 1000, fill: (x) => (x.id === r.id ? ACCENT() : `color-mix(in srgb, ${WIND()} 30%, white)`), rx: 2 }),
           Plot.ruleY([0]),
         ] })} />
@@ -603,10 +623,10 @@ export function WindAuctionReport({ version }: { version: string }) {
         note="BNetzA does not publish individual bids, so awards are ranked by site (estimated full-load hours), best first."
         sowhat={[
           weakPrev != null ? `${pct(weak)} of capacity on sites below 80% quality (previous round ${pct(weakPrev)}).` : `${pct(weak)} of capacity on sites below 80% quality.`,
-          `The top quarter of capacity reaches ${int(curR.find((x) => x.share >= 0.25)?.flh)} h, the bottom quarter ${int(curR.find((x) => x.share >= 0.75)?.flh)} h.`,
+          yearLines.length > 0 ? `Median site this round ${int(mR)} h vs ${yearLines.map((l) => `${int(medFlh(l.cv))} h in ${l.y}`).join(" and ")}.` : `The top quarter of capacity reaches ${int(curR.find((x) => x.share >= 0.25)?.flh)} h, the bottom quarter ${int(curR.find((x) => x.share >= 0.75)?.flh)} h.`,
           `Weaker sites remain competitive because the correction factor compensates them (Exhibit ${N("correction")}).`,
         ]}>
-        <PlotFigure height={0} deps={[meritData]} render={(width) => Plot.plot({ width, height: 260, marginLeft: 48, ...axis(), x: { label: "Share of awarded capacity →", tickFormat: "%", domain: [0, 1] }, y: { label: "Full-load hours", grid: true, zero: true }, color: { domain: [day(r.bid_date), prev ? day(prev.bid_date) : ""], range: [ACCENT(), GREY], legend: true }, marks: [Plot.line(meritData, { x: "share", y: "flh", stroke: "round", curve: "step-before", strokeWidth: 2.5 }), Plot.ruleX([0.5], { stroke: "#cbd5e1", strokeDasharray: "3 3" }), Plot.ruleY([0])] })} />
+        <PlotFigure height={0} deps={[meritData]} render={(width) => Plot.plot({ width, height: 260, marginLeft: 48, ...axis(), x: { label: "Share of awarded capacity →", tickFormat: "%", domain: [0, 1] }, y: { label: "Full-load hours", grid: true, zero: true }, color: { domain: meritDomain, range: meritRange, legend: true }, marks: [Plot.line(meritData, { x: "share", y: "flh", stroke: "round", curve: "step-before", strokeWidth: 2.5 }), Plot.ruleX([0.5], { stroke: "#cbd5e1", strokeDasharray: "3 3" }), Plot.ruleY([0])] })} />
       </Exhibit>
 
       <Exhibit n={N("yield")} chapter={chapterFor("yield")} kicker="Wind yield" title={r.full_load_hours_avg && prev?.full_load_hours_avg ? `Average yield ${r.full_load_hours_avg >= prev.full_load_hours_avg ? "up" : "down"} to ${int(r.full_load_hours_avg)} full-load hours (${sign(r.full_load_hours_avg - prev.full_load_hours_avg, 0, " h")}); site quality ${r.quality_pct_avg}%` : "Wind yield and site quality"} source={`${SRC}; DWD wind atlas`}
@@ -659,7 +679,7 @@ export function WindAuctionReport({ version }: { version: string }) {
           "The north wins on wind; NRW wins on many smaller, often citizen-owned projects.",
           "Grid connection and permitting speed decide where the next rounds go.",
         ]}>
-        <div className="grid gap-4 md:grid-cols-[1.1fr_1fr]">
+        <div className="grid gap-4 md:grid-cols-[1.1fr_1fr] [&>*]:min-w-0">
           {states ? (
             <PlotFigure height={0} deps={[pts, states]} render={(width) => Plot.plot({ width, height: Math.min(340, width * 1.15), projection: { type: "mercator", domain: states }, color: { domain: CATEGORY_ORDER.map((c) => CAT_LABEL[c]), range: CATEGORY_ORDER.map((c) => CATEGORY_COLOR[c]), legend: false }, r: { range: [2, 11] }, marks: [Plot.geo(states, { fill: "#f1f5f4", stroke: "#cbd5e1" }), Plot.dot(pts, { x: "lon", y: "lat", r: "kw", fill: (x) => CAT_LABEL[x.category as AuctionCategory], fillOpacity: 0.75, stroke: "white", strokeWidth: 0.5 })] })} />
           ) : null}
@@ -689,12 +709,12 @@ export function WindAuctionReport({ version }: { version: string }) {
               `Equity IRR (${pct(prof!.assumptions.wind.debt_share)} debt at ${pct(prof!.assumptions.wind.debt_rate, 2)}) median ${pct(econR.equity_irr.median, 1)}: leverage amplifies thin margins.`,
               "Bidders who still win at these prices must expect lower capex or rely on merchant upside.",
             ]}>
-            <PlotFigure height={0} deps={[econTrend]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "Project IRR", grid: true, tickFormat: "%" }, marks: [
+            <PlotFigure height={0} deps={[econTrend]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 44, marginRight: 58, ...axis(), x: { type: "utc", label: null }, y: { label: "Project IRR", grid: true, tickFormat: "%" }, marks: [
               Plot.areaY(econTrend, { x: (x) => new Date(x.bid_date), y1: (x) => x.project_irr.p25, y2: (x) => x.project_irr.p75, fill: WIND(), fillOpacity: 0.15 }),
               Plot.line(econTrend, { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr.median, stroke: WIND(), strokeWidth: 2.5 }),
               Plot.line(econTrend, { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr_full.median, stroke: "#0f9fa8", strokeDasharray: "5 3", strokeWidth: 2 }),
               Plot.ruleY([wacc], { stroke: ACCENT(), strokeDasharray: "3 3" }),
-              Plot.text([econTrend.at(-1)!], { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr_full.median, text: () => "full life", dx: 6, textAnchor: "start", fill: "#0f9fa8" }),
+              Plot.text([econTrend.at(-1)!], { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr_full.median, text: () => "full life", dx: 4, textAnchor: "start", fill: "#0f9fa8" }),
               Plot.text([econTrend.at(-1)!], { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr.median, text: () => "EEG only", dx: 6, textAnchor: "start", fill: WIND() }),
               Plot.ruleY([0]),
             ] })} />
@@ -728,7 +748,7 @@ export function WindAuctionReport({ version }: { version: string }) {
                 "While market value exceeds the award, the floating premium pays nothing; the award acts as a floor.",
                 "PPA pricing and hedging are now central to the bid case.",
               ]}>
-              <PlotFigure height={0} deps={[mv]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "€/MWh", grid: true, zero: true }, marks: [Plot.line(mv, { x: "d", y: "base", stroke: GREY, strokeWidth: 2 }), Plot.line(mv, { x: "d", y: "wind", stroke: WIND(), strokeWidth: 2.5 }), Plot.ruleY([awardEur], { stroke: ACCENT(), strokeDasharray: "4 3" }), Plot.text([mv.at(-1)!], { x: "d", y: "base", text: () => "baseload", dx: 4, textAnchor: "start", fill: GREY }), Plot.text([mv.at(-1)!], { x: "d", y: "wind", text: () => "wind", dx: 4, textAnchor: "start", fill: WIND() }), Plot.text([mv[0]], { x: "d", y: () => awardEur, text: () => `award ${int(awardEur)} €/MWh`, dy: -8, textAnchor: "start", fill: ACCENT() })] })} />
+              <PlotFigure height={0} deps={[mv]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, marginRight: 62, ...axis(), x: { type: "utc", label: null }, y: { label: "€/MWh", grid: true, zero: true }, marks: [Plot.line(mv, { x: "d", y: "base", stroke: GREY, strokeWidth: 2 }), Plot.line(mv, { x: "d", y: "wind", stroke: WIND(), strokeWidth: 2.5 }), Plot.ruleY([awardEur], { stroke: ACCENT(), strokeDasharray: "4 3" }), Plot.text([mv.at(-1)!], { x: "d", y: "base", text: () => "baseload", dx: 4, textAnchor: "start", fill: GREY }), Plot.text([mv.at(-1)!], { x: "d", y: "wind", text: () => "wind", dx: 4, textAnchor: "start", fill: WIND() }), Plot.text([mv[0]], { x: "d", y: () => awardEur, text: () => `award ${int(awardEur)} €/MWh`, dy: -8, textAnchor: "start", fill: ACCENT() })] })} />
             </Exhibit>
           )}
         </>
@@ -766,7 +786,7 @@ export function WindAuctionReport({ version }: { version: string }) {
           `Stadtwerke ${pct(catNow("municipal"))} vs ${pct(catAvg("municipal"))}.`,
           "Low-cost-of-capital owners (citizens, municipal) can accept thinner margins.",
         ]}>
-        <PlotFigure height={0} deps={[catShare]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: null, tickFormat: "%", domain: [0, 1] }, color: { domain: CATEGORY_ORDER.map((c) => CAT_LABEL[c]), range: CATEGORY_ORDER.map((c) => CATEGORY_COLOR[c]), legend: true }, marks: [Plot.barY(catShare, { x: "d", y: "v", fill: "c", order: CATEGORY_ORDER.map((c) => CAT_LABEL[c]) })] })} />
+        <PlotFigure height={0} deps={[catShare]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x), ticks: tickEvery(shareRounds.map((x) => x.bid_date), width) }, y: { label: null, tickFormat: "%", domain: [0, 1] }, color: { domain: CATEGORY_ORDER.map((c) => CAT_LABEL[c]), range: CATEGORY_ORDER.map((c) => CATEGORY_COLOR[c]), legend: true }, marks: [Plot.barY(catShare, { x: "d", y: "v", fill: "c", order: CATEGORY_ORDER.map((c) => CAT_LABEL[c]) })] })} />
       </Exhibit>
 
       {conc.length > 2 && (
@@ -776,7 +796,7 @@ export function WindAuctionReport({ version }: { version: string }) {
             "No player can set prices: the auction stays a volume game for many mid-sized developers.",
             "Consolidation opportunities exist among small developers with permitted pipelines.",
           ]}>
-          <PlotFigure height={0} deps={[conc]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, marginRight: 44, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: "Top-5 share", tickFormat: "%", domain: [0, 0.6], grid: true }, marks: [Plot.barY(conc, { x: "d", y: "top5", fill: (x) => (x.d === r.bid_date ? ACCENT() : `color-mix(in srgb, ${WIND()} 45%, white)`), rx: 2 }), Plot.text(conc, { x: "d", y: "top5", text: (x) => `${x.winners}`, dy: -7, fontSize: 9, fill: "#64748b" })] })} />
+          <PlotFigure height={0} deps={[conc]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, marginRight: 44, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x), ticks: tickEvery(conc.map((x) => x.d), width) }, y: { label: "Top-5 share", tickFormat: "%", domain: [0, 0.6], grid: true }, marks: [Plot.barY(conc, { x: "d", y: "top5", fill: (x) => (x.d === r.bid_date ? ACCENT() : `color-mix(in srgb, ${WIND()} 45%, white)`), rx: 2 }), Plot.text(conc, { x: "d", y: "top5", text: (x) => `${x.winners}`, dy: -7, fontSize: 9, fill: "#64748b" })] })} />
           <p className="text-[11px] text-ink-muted">Bars: share of the round won by the five largest named groups; numbers: named groups that won.</p>
         </Exhibit>
       )}
@@ -795,13 +815,13 @@ export function WindAuctionReport({ version }: { version: string }) {
 
       {bench.length > 3 && (
         <Exhibit n={N("benchmark")} chapter={chapterFor("benchmark")} kicker="Player benchmark" title={`Scale is not everything: among the 15 largest winners, site quality ranges ${int(Math.min(...bench.map((x) => x.q)))}–${int(Math.max(...bench.map((x) => x.q)))}% and delivery ${pct(Math.min(...bench.map((x) => x.real)))}–${pct(Math.max(...bench.map((x) => x.real)))}`} source={SRC}
-          note="x: average site quality of awarded projects; y: share of turbines awarded more than three years ago that are running; bubble: MW awarded since 2019."
+          note="Bars: average site quality of awarded projects; labels: share of turbines awarded more than three years ago that are running, and MW awarded since 2019."
           sowhat={[
             `Best delivery: ${[...bench].sort((x, y) => y.real - x.real).slice(0, 3).map((x) => x.g).join(", ")}.`,
             `Windiest portfolios: ${[...bench].sort((x, y) => y.q - x.q).slice(0, 3).map((x) => x.g).join(", ")}.`,
             "Benchmark your own pipeline on both axes before choosing partners or targets.",
           ]}>
-          <PlotFigure height={0} deps={[bench]} render={(width) => Plot.plot({ width, height: 300, marginLeft: 48, ...axis(), x: { label: "Average site quality (%) →", grid: true }, y: { label: "Delivered (realised share)", tickFormat: "%", grid: true }, r: { range: [4, 22] }, marks: [Plot.dot(bench, { x: "q", y: "real", r: "mwv", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], fillOpacity: 0.55, stroke: "white" }), Plot.text(bench, { x: "q", y: "real", text: "g", dy: -12, fontSize: 10 })] })} />
+          <PlotFigure height={0} deps={[bench]} render={(width) => Plot.plot({ width, height: 24 * bench.length + 40, marginLeft: 120, marginRight: 8, ...axis(), x: { label: "Average site quality of awarded projects (%) →", grid: true, domain: [0, 100] }, y: { label: null, domain: [...bench].sort((x, y) => y.q - x.q).map((x) => x.g) }, marks: [Plot.barX(bench, { y: "g", x: "q", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], fillOpacity: 0.85, rx: 3 }), Plot.text(bench, { y: "g", x: "q", text: (x) => `${int(x.q)}% · ${pct(x.real)} built · ${mw(x.mwv * 1000)}`, dx: -6, textAnchor: "end", fill: "white", fontSize: 10, fontWeight: 600 })] })} />
         </Exhibit>
       )}
 
@@ -813,7 +833,7 @@ export function WindAuctionReport({ version }: { version: string }) {
             "Most awards are built well within the 36-month deadline.",
             "Faster COD means earlier revenue and less exposure to cost inflation.",
           ]}>
-          <PlotFigure height={0} deps={[speed]} render={(width) => Plot.plot({ width, height: 30 * speed.length + 40, marginLeft: 130, ...axis(), x: { label: "Median months to operation", grid: true }, y: { label: null, domain: speed.map((x) => x.c) }, marks: [Plot.barX(speed, { y: "c", x: "months", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], rx: 3 }), Plot.text(speed, { y: "c", x: "months", text: (x) => `${x.months.toFixed(1)} mo · ${Number.isFinite(x.real) ? pct(Math.min(1, x.real)) : "–"} built`, dx: 4, textAnchor: "start" })] })} />
+          <PlotFigure height={0} deps={[speed]} render={(width) => Plot.plot({ width, height: 30 * speed.length + 40, marginLeft: 130, ...axis(), x: { label: "Median months to operation", grid: true }, y: { label: null, domain: speed.map((x) => x.c) }, marks: [Plot.barX(speed, { y: "c", x: "months", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], rx: 3 }), Plot.text(speed, { y: "c", x: "months", text: (x) => `${x.months.toFixed(1)} mo · ${Number.isFinite(x.real) ? pct(Math.min(1, x.real)) : "–"} built`, dx: -6, textAnchor: "end", fill: "white", fontWeight: 600 })] })} />
         </Exhibit>
       )}
 
@@ -826,7 +846,7 @@ export function WindAuctionReport({ version }: { version: string }) {
           ]}>
           <PlotFigure height={0} deps={[risk]} render={(width) => {
             const rows = risk!.wind.rounds.slice(-12).flatMap((x) => [{ d: x.bid_date, k: "Operating", v: x.operating_kw / 1000 }, { d: x.bid_date, k: "Not yet built", v: x.unbuilt_kw / 1000 }]);
-            return Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: "MW", grid: true }, color: { domain: ["Operating", "Not yet built"], range: [WIND(), "#fda4af"], legend: true }, marks: [Plot.barY(rows, { x: "d", y: "v", fill: "k" }), Plot.ruleY([0])] });
+            return Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x), ticks: tickEvery(risk!.wind.rounds.slice(-12).map((x) => x.bid_date), width) }, y: { label: "MW", grid: true }, color: { domain: ["Operating", "Not yet built"], range: [WIND(), "#fda4af"], legend: true }, marks: [Plot.barY(rows, { x: "d", y: "v", fill: "k" }), Plot.ruleY([0])] });
           }} />
         </Exhibit>
       )}
@@ -847,12 +867,13 @@ export function WindAuctionReport({ version }: { version: string }) {
 
       {permitsConv.length > 0 && (
         <Exhibit n={N("permits")} chapter={chapterFor("permits")} kicker="Permit conversion" title={`Permits are surging (${mw((permitsConv.at(-1)?.mw ?? 0) * 1000)} in ${permitsConv.at(-1)?.year}), and only ${pct(permitsConv.at(-1)?.awarded_share ?? 0)} of them have an award so far`} source="Marktstammdatenregister (permits), BNetzA award lists; analysis Wattlas"
+          note="Dark: permitted MW that has an award; light: still waiting; label: awarded share."
           sowhat={[
             `Permitted MW grew ${permitsConv[0] ? `${((permitsConv.at(-1)!.mw) / (permitsConv[0].mw || 1)).toFixed(1)}×` : ""} since ${permitsConv[0]?.year}.`,
             "More permits than tender volume: competition per round will stay high.",
             "Older permits converted at >90%: patience pays, but capital is tied up while waiting.",
           ]}>
-          <PlotFigure height={0} deps={[permitsConv]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 48, marginRight: 48, ...axis(), x: { type: "band", label: "Permit year" }, y: { label: "MW permitted", grid: true }, marks: [Plot.barY(permitsConv, { x: (x) => String(x.year), y: "mw", fill: `color-mix(in srgb, ${WIND()} 35%, white)`, rx: 2 }), Plot.barY(permitsConv, { x: (x) => String(x.year), y: (x) => x.mw * x.awarded_share, fill: WIND(), rx: 2 }), Plot.text(permitsConv, { x: (x) => String(x.year), y: "mw", text: (x) => `${pct(x.awarded_share)} awarded`, dy: -8 }), Plot.ruleY([0])] })} />
+          <PlotFigure height={0} deps={[permitsConv]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 48, marginRight: 48, ...axis(), x: { type: "band", label: "Permit year" }, y: { label: "MW permitted", grid: true }, marks: [Plot.barY(permitsConv, { x: (x) => String(x.year), y: "mw", fill: `color-mix(in srgb, ${WIND()} 35%, white)`, rx: 2 }), Plot.barY(permitsConv, { x: (x) => String(x.year), y: (x) => x.mw * x.awarded_share, fill: WIND(), rx: 2 }), Plot.text(permitsConv, { x: (x) => String(x.year), y: "mw", text: (x) => pct(x.awarded_share), dy: -8 }), Plot.ruleY([0])] })} />
         </Exhibit>
       )}
 
@@ -886,7 +907,7 @@ export function WindAuctionReport({ version }: { version: string }) {
           topModel && `Most-awarded model: ${topModel[0]} (${mw(topModel[1])}).`,
           "A concentrated supplier base gives OEMs pricing power when volumes stay high.",
         ]}>
-        <PlotFigure height={0} deps={[oem]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: null, tickFormat: "%", domain: [0, 1] }, color: { domain: MAIN_MAKERS, range: MAIN_MAKERS.map((k) => MAKER_COLOR[k]), legend: true }, marks: [Plot.barY(oem, { x: "d", y: "v", fill: "maker", order: MAIN_MAKERS })] })} />
+        <PlotFigure height={0} deps={[oem]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x), ticks: tickEvery(oemRounds.map((x) => x.bid_date), width) }, y: { label: null, tickFormat: "%", domain: [0, 1] }, color: { domain: MAIN_MAKERS, range: MAIN_MAKERS.map((k) => MAKER_COLOR[k]), legend: true }, marks: [Plot.barY(oem, { x: "d", y: "v", fill: "maker", order: MAIN_MAKERS })] })} />
       </Exhibit>
 
       {sizeTrend.length > 2 && (
@@ -896,7 +917,7 @@ export function WindAuctionReport({ version }: { version: string }) {
             "Larger rotors raise yield per MW on weak-wind sites and support lower bids.",
             "Height limits and distance rules decide where these turbines can go.",
           ]}>
-          <PlotFigure height={0} deps={[sizeTrend]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "metres", grid: true, zero: false }, marks: [Plot.line(sizeTrend, { x: "d", y: "rotor", stroke: WIND(), strokeWidth: 2.5 }), Plot.line(sizeTrend, { x: "d", y: "hub", stroke: "#0f9fa8", strokeWidth: 2.5 }), Plot.text([sizeTrend.at(-1)!], { x: "d", y: "rotor", text: () => "rotor", dx: 6, textAnchor: "start", fill: WIND() }), Plot.text([sizeTrend.at(-1)!], { x: "d", y: "hub", text: () => "hub height", dx: 6, textAnchor: "start", fill: "#0f9fa8" })] })} />
+          <PlotFigure height={0} deps={[sizeTrend]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, marginRight: 72, ...axis(), x: { type: "utc", label: null }, y: { label: "metres", grid: true, zero: false }, marks: [Plot.line(sizeTrend, { x: "d", y: "rotor", stroke: WIND(), strokeWidth: 2.5 }), Plot.line(sizeTrend, { x: "d", y: "hub", stroke: "#0f9fa8", strokeWidth: 2.5 }), Plot.text([sizeTrend.at(-1)!], { x: "d", y: "rotor", text: () => "rotor", dx: 6, textAnchor: "start", fill: WIND() }), Plot.text([sizeTrend.at(-1)!], { x: "d", y: "hub", text: () => "hub height", dx: 6, textAnchor: "start", fill: "#0f9fa8" })] })} />
         </Exhibit>
       )}
 
