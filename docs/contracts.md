@@ -1363,6 +1363,36 @@ onshore wind fleet by maker brand (`config/wind_brands.yaml`) and age band.
 no longer in business or absorbed; `other` = unknown or small makers. Requested
 by the user ("build everything now").
 
+## France draft (2 Dec 2026, not approved)
+
+Kick-off for a French edition. **Draft only: no French file reaches the
+website until the user approves this section.** The structure mirrors the
+German chain with French sources.
+
+| Station | France | Output |
+|---|---|---|
+| 1 Download | National register of production and storage sites (RTE / ODRÉ, Licence Ouverte 2.0), twice-yearly snapshot; `uv run mastr-radar fr-download` | `data/fr/register.csv` (git-ignored) |
+| Check | `uv run mastr-radar fr-report`; GitHub workflow "France data check" | `data/reports/fr_register_report.{json,md}`: columns, filled shares, rows and capacity by technology, commissioning years |
+| 2 Extract | (next) register → `data/fr/units.parquet` with the same English column names as Germany where a field exists (`unit_id`, `technology`, `status`, `capacity_kw`, `commissioning_date`, `region`, `department`, `municipality_key`, …) | to be fixed after the data check |
+| 3 Build | (next) `web/public/data/fr/`: summaries by technology, region, department and year; manifest with as-of date | to be fixed |
+| 4 Website | `/fr` (live now as a plan page; figures only after approval) | – |
+
+Data check (2 Dec 2026, workflow run on PR #41): snapshot of 30 Sep 2026
+versions, 143,712 rows, 51 columns, lowercase names. Capacity
+`puismaxinstallee` in kW (nuclear sums to 62.99 GW, a sanity check). Onshore
+wind 2,437 sites / 24.8 GW, offshore 10 / 2.2 GW, PV 134,680 rows / 35.8 GW,
+batteries 931 / 2.4 GW. Keys and fields: `codeeicresourceobject` (77 %),
+`filiere` / `technologie` (100 %), `datemiseenservice` and `dateraccordement`
+(100 %), `codeinseecommune` (99 %), department and region (100 %),
+`postesource` (73 %), `tensionraccordement` (100 %), `regime` (77 %),
+`energieannuelleglissanteinjectee` (95 %). Confirmed gaps: one row per site
+(not per turbine), no coordinates, no maker or model, no operator, site names
+often "Confidentiel", sites under 36 kW as area totals, snapshots twice a
+year. Proposed unit key: `codeeicresourceobject` where present, otherwise a
+hash of commune, technology, capacity and commissioning date (to be agreed). Tenders: CRE PPE2 results per period
+(documents), capture prices from ENTSO-E (France bidding zone), yields from
+ERA5.
+
 ## Version history
 
 | Version | Date | Change |

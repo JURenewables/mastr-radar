@@ -671,3 +671,31 @@ def summary() -> None:
 
 if __name__ == "__main__":
     app()
+
+
+@app.command("fr-download")
+def fr_download() -> None:
+    """France (kick-off): download the national register snapshot (RTE / ODRÉ) into data/fr/."""
+    from mastr_radar import fr_register
+
+    s = load_settings()
+    try:
+        p = fr_register.download(s.data_dir / "fr" / "register.csv")
+    except fr_register.FranceCheckError as exc:
+        typer.echo(f"DOWNLOAD FAILED: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"Saved {p}")
+
+
+@app.command("fr-report")
+def fr_report() -> None:
+    """France (kick-off): describe the downloaded register as JSON and Markdown."""
+    from mastr_radar import fr_register
+
+    s = load_settings()
+    try:
+        j, m = fr_register.write_report(s.data_dir / "fr" / "register.csv", s.data_dir / "reports")
+    except (fr_register.FranceCheckError, FileNotFoundError) as exc:
+        typer.echo(f"CHECK FAILED: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(m.read_text())
