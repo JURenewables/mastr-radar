@@ -233,6 +233,11 @@ def build(
             from mastr_radar import targets
 
             files += targets.build(units_path.parent, out_dir, as_of, auctions_dir / "dwd")
+            from mastr_radar import pipeline_tracker
+
+            files += pipeline_tracker.build(
+                units_path.parent, out_dir, as_of, list(auction_rounds), auctions_dir
+            )
     if (units_path.parent / "unit_details.parquet").exists():
         from mastr_radar import colocation
 
@@ -387,9 +392,10 @@ def check_explorer_files(
             market_risk.check(out_dir)
         except market_risk.RiskCheckError as exc:
             problems.append(str(exc))
-        from mastr_radar import outlook, runup, targets
+        from mastr_radar import outlook, pipeline_tracker, runup, targets
 
         for mod, err in (
+            (pipeline_tracker, pipeline_tracker.PipelineCheckError),
             (runup, runup.RunupCheckError),
             (outlook, outlook.OutlookCheckError),
             (targets, targets.TargetsCheckError),
