@@ -16,8 +16,8 @@ const REPORTS = [
   {
     href: "/reports/wind-auction",
     icon: "wind",
-    title: "Onshore wind auction report",
-    text: "The latest round in detail: who won, prices, merit order by site, correction factor, states and turbines. Then the context of every round since 2019: price and volume history, who is successful, and the turbine strategy of the main bidders.",
+    title: "Onshore wind auction intelligence report",
+    text: "Executive summary and 20 exhibits, each with a finding and a \"So what\": prices and competition, merit order, wind yield and correction factor, project IRR, capex and market value, winners and momentum, build-out risk, turbines and OEM strategy, pipeline outlook and implications for IPPs.",
     tag: "Updated with every round",
   },
 ];
