@@ -40,9 +40,14 @@ export function Footer() {
             </a>
             , © GeoBasis-DE / BKG and the sources on each page. Data processed by Wattlas.
           </p>
-          <Link href="/methodology" className="underline decoration-white/30 underline-offset-2 hover:text-brand-ink">
-            Methodology
-          </Link>
+          <span className="flex gap-4">
+            <Link href="/methodology" className="underline decoration-white/30 underline-offset-2 hover:text-brand-ink">
+              Methodology
+            </Link>
+            <Link href="/sources" className="underline decoration-white/30 underline-offset-2 hover:text-brand-ink">
+              Data sources
+            </Link>
+          </span>
         </div>
       </div>
     </footer>
