@@ -891,15 +891,18 @@ page shows wind farms that share a site with a battery or a solar park.
   (`costs.json`), plus 506 €/kW ancillary investment. Opex 49 €/kW/yr
   (years 1–10), 57 (11–20), 2024 level, indexed 2 %/yr from operation start
   (bid year + 2).
-- **Solar investment:** Fraunhofer ISE midpoint per edition (700, 665,
-  800 €/kWp for 2018, 2021, 2024), interpolated by bid year; low case Danish
-  Energy Agency 458 €/kWp. Opex 13.3 €/kWp/yr; degradation 0.25 %/yr.
+- **Solar investment:** by bid year, interpolated: Fraunhofer ISE midpoints
+  700 (2018) and 665 €/kWp (2021); IRENA's German utility-scale average 527
+  (2024); 492 (2026, mean of IRENA 2024 and the Danish Energy Agency's 458);
+  updated 1 Dec 2026 (was ISE 800 for 2024). Low case Danish Energy Agency
+  458 €/kWp. Opex 13.3 €/kWp/yr; degradation 0.25 %/yr.
 - **Revenue, base case:** EEG award value for 20 years: wind award ×
   correction factor (`received_ct_est` in `awards.json`), solar the round's
   average award (no price per award is published), × our modelled yield.
-- **Full-life case:** operation until year 25 (wind) or 30 (solar)
-  (Fraunhofer ISE 2024); the years after the EEG period earn the SMARD
-  capture price of the last 12 complete months, held flat.
+- **Full-life case:** operation until year 30 (wind) or 40 (solar),
+  in line with typical land-lease terms (assumption updated 1 Dec 2026;
+  Fraunhofer ISE 2024 assumes 25 and 30); the years after the EEG period earn the
+  merchant price path (v1.20; before: SMARD capture price held flat).
 - **Finance:** wind 79 % debt at 4.94 % over 19 years, equity target 8 %,
   WACC 5.8 %; solar 80 % debt at 5.0 % over 20 years, equity 6.5 %, WACC
   5.3 % (WindGuard 2024, Fraunhofer ISE 2024). Pre-tax, nominal, no residual
@@ -957,6 +960,65 @@ projects are worth most" (map by value, table by state), "What moves the
 return" (sensitivity). `/wind`: section "Wind with batteries and solar"
 (map, per year, largest sites). Header: separate "Wind costs" and "Solar
 costs". The Outlook page is unchanged.
+
+
+## v1.20: merchant price path for awarded projects (1 Dec 2026)
+
+What past awards earn when the market pays more than the award, and after
+the EEG years. No forecast of EEG costs, award prices or future rounds.
+
+- **Price path** (`config/profitability.yaml`, `merchant`): German wholesale
+  baseload from the open Ariadne scenarios (Kopernikus-Projekt Ariadne 2025,
+  PyPSA-DE v0.1.1, KN2045_Mix, `Price|Secondary Energy|Electricity`, CC BY
+  4.0), real 2020 → nominal with the Destatis CPI 2025 (1.219) and 2 %/yr,
+  real flat after 2045. Start: SMARD baseload of the last 12 complete months
+  in the year the period ends, linear to the next scenario year. Wind and
+  solar earn baseload × their capture rate of the last 12 months, held flat.
+- **Full-life case** (`project_irr_full`): EEG years at the award, then the
+  path until year 30 (wind) / 40 (solar).
+- **EEG, then merchant, the main case** (projects stay in the EEG for all
+  20 years, then sell merchant; per project: `project_irr_merchant`,
+  `equity_irr_merchant`, `npv_merchant`, `hurdle_merchant`): full life; in the EEG years the
+  higher of award and market value (annual approximation), with the
+  2022–23 revenue cap (90 % of revenue above award + 3 ct, Dec 2022 to Jun
+  2023, as a share of the year).
+- **EEG, then PPA** (alternative; per project: `project_irr_ppa`,
+  `equity_irr_ppa`, `npv_ppa`, `hurdle_ppa`): as the main case, but after the
+  EEG years a PPA at the market path less `ppa_discount` (10 %).
+- **Hurdle rates** (`hurdles` per technology): regulated (EEG award floor and
+  opex; = WACC), contracted (PPA revenue; WACC + 1 pt) and merchant (market
+  revenue: the upside above the award in the EEG years and merchant sales
+  after them; WACC + 2.5 pt); contracted and merchant are Wattlas
+  assumptions. `npv_*` discounts each stream at its hurdle; `hurdle_*` weights
+  each hurdle by the stream's share of revenue (present value at the
+  regulated hurdle): the IRR the case must clear.
+- **Calibration (1 Dec 2026):** the path starts from the average of the last
+  `anchor_years` (3) complete SMARD years, not the last 12 months; capture
+  rates fall linearly from the anchor years' rate to `capture_target` (wind
+  75 %, solar 40 % in 2035), flat after; revenue-linked costs per technology:
+  `marketing_ct` (0.3 ct/kWh, every kWh) and `lease_share` (8 % of revenue
+  above the award level); `project_irr_post_tax` (main case, `tax_rate` 30 %
+  on profit after straight-line depreciation over `depreciation_years`,
+  losses carried forward). New per technology: `implied_price`, per round
+  the factor on future market prices (`scale`) at which the round's median
+  project (EEG, then merchant) earns exactly its hurdle, with the implied
+  2030 and 2030–45 average market value (€/MWh) and a `status`
+  (solved / award_clears / above_range). `merchant` adds `capture_target`,
+  `anchor_years`, `anchor_baseload`.
+- **Hurdle benchmarks** (`assumptions.hurdle_benchmarks`, hand-checked):
+  `levels` (published cost of capital per source: wind and solar range in %,
+  what it measures, regulated / range / merchant / historic) and `premiums`
+  (merchant over contracted or regulated, in points), plus the 10-year Bund
+  yield with period and source. Check: ranges 0–20 % with low ≤ high, every
+  entry has a source and url.
+- **New block `merchant`:** source, url, doi, method, capture_rate, years
+  (to 2060) and €/MWh per year for baseload, wind_onshore, solar, and low /
+  high (lowest and highest of the six PyPSA-DE scenarios, baseload).
+- **Summaries:** `overall`, `by_round`, `by_state` add the eight metrics of
+  the two full-life cases.
+- **Check:** project fields as listed; merchant years ascending, values
+  within 10–600 €/MWh; merchant IRR ≥ full-life IRR where both exist (the
+  award is a floor).
 
 ## v1.13: champions of the energy transition, technology combinations, multi-asset hubs (approved 26 Nov 2026)
 
@@ -1267,4 +1329,5 @@ status and ≥ 1 MW.
 | 1.17 | 2026-11-30 | Register-based auction attribution: `local` (small company with office and turbines close together, new bucket "Local companies (likely)"). Approved by the user; the also-approved `nearby` rule was dropped after a back-test (49 % right). |
 | 1.18 | 2026-12-01 | Repowering targets (`outlook/targets.json`): old onshore parks per owner company with seller signals, shown on `/repowering` with CSV download. Requested by the user ("do it"). |
 | 1.19 | 2026-12-01 | Competitor pipeline tracker (`auctions/pipeline.json`): wind and large solar by register stage per company group, new permits of the last 90 days; shown on `/players`. Requested by the user ("develop next product"). |
+| 1.20 | 2026-12-01 | Merchant price path in `costs/profitability.json`: Ariadne wholesale price scenario (open, CC BY 4.0) × today's capture rates; full-life case to year 30 (wind) / 40 (solar) per land-lease terms (was 25/30) on that path; new EEG-then-merchant case (award as floor in the EEG years) per project and in the summaries; new `merchant` block. No EEG or auction forecast. Requested by the user ("do it"). |
 | 1.15 | 2026-11-26 | Renewables segment staff and capacity for utilities (RWE, Vattenfall, EnBW); group vs segment in the lean-vs-heavy matrix; revenue per employee. Approved by the user. |

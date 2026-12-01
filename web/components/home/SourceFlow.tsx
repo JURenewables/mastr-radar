@@ -22,6 +22,8 @@ const SHORT: Record<string, string> = {
   "gas-h2": "Gas & H₂ networks",
   costs: "Cost studies",
   scenarios: "Targets & scenarios",
+  ariadne: "Ariadne price path",
+  coc: "Cost of capital",
   companies: "Company reports",
   "energy-charts": "Energy-Charts check",
 };
@@ -38,7 +40,7 @@ const OUT = [
   { href: "/wind", label: "Auctions & winners" },
   { href: "/players", label: "Competitor pipeline" },
   { href: "/repowering", label: "Repowering targets" },
-  { href: "/costs/wind", label: "Costs & returns" },
+  { href: "/profitability", label: "Profitability" },
   { href: "/grid", label: "Grid & flows" },
   { href: "/explore", label: "Explorer & CSV" },
   { href: "/connect", label: "Your AI (MCP)" },

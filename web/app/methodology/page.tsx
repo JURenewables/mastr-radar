@@ -273,6 +273,62 @@ export default async function Methodology() {
           </p>
         </Section>
 
+        <Section title="Project economics and merchant prices">
+          <p>
+            For every past onshore wind and solar award with the needed data, a cash-flow model estimates
+            investment (Deutsche WindGuard 2024 formula for wind; Fraunhofer ISE and the Danish Energy
+            Agency for solar), yield (DWD-based model), opex and financing, and computes project IRR,
+            equity IRR and value per kW, pre-tax and nominal. Three cases: the EEG award only for 20
+            years; the full life (30 years wind, 40 years solar, in line with land-lease terms) with the
+            award only in the EEG years and merchant sales afterwards; and the main case, EEG, then
+            merchant. Projects stay in the EEG for all 20 years: the floating market premium pays the award
+            as a floor, and when the market pays more, the project keeps it. After the EEG years the
+            project sells merchant at the market price path. An alternative case, EEG, then PPA, sells
+            under a PPA 10 % below the market price instead. Each revenue stream is valued at the hurdle
+            for its risk: the regulated hurdle for the EEG award floor and opex (= WACC), the contracted
+            hurdle for PPA revenue (WACC + 1 point) and the merchant hurdle for market revenue, i.e. the
+            upside above the award in the EEG years and merchant sales after them (WACC + 2.5 points;
+            contracted and merchant are our assumptions). The hurdle IRR of a project weights each hurdle
+            by its share of revenue (present value at the regulated hurdle): hurdle = regulated × floor
+            share + merchant × market share (+ contracted × PPA share). Example: if 38 % of a wind
+            project&apos;s revenue is the award floor and 62 % market revenue, its hurdle is 5.8 % × 0.38 +
+            8.3 % × 0.62 ≈ 7.35 %. Why these levels: the regulated hurdle is the nominal WACC in
+            Fraunhofer ISE&apos;s 2024 cost of electricity study, because EEG income is fixed by law; a PPA
+            fixes the price but is agreed years later and carries the buyer&apos;s credit and profile risk
+            (+1 point); merchant revenue carries full price risk (+2.5 points). The two premiums are our
+            assumptions from market practice, not taken from a study. We benchmark them against published
+            figures: IRENA finds onshore wind and PV cost of capital about 200–300 bp above the government
+            bond, which with today&apos;s Bund yield gives 5.4–6.4 %; Agora Energiewende uses 5.5–9 % (wind)
+            and 4–8 % (PV) from low- to high-risk financing; Grant Thornton reports 100–300 bp more for
+            merchant than for contracted projects. German figures from 2019–21 (1–2.5 %) date from the
+            zero-interest years. Rates used: wind regulated 5.8 %, contracted 6.8 %, merchant 8.3 %,
+            equity target 8 %, debt 79 % at 4.94 %; solar regulated 5.3 %, contracted 6.3 %, merchant
+            7.8 %, equity target 6.5 %, debt 80 % at 5.0 % (WACC, equity and debt from Deutsche WindGuard
+            2024 and Fraunhofer ISE 2024).
+          </p>
+          <p>
+            The merchant price path uses what wind and solar actually earned on the day-ahead market in
+            each past year (SMARD), then the wholesale price of the open Ariadne technology-mix scenario
+            (Kopernikus-Projekt Ariadne 2025, PyPSA-DE, CC BY 4.0), converted to nominal euros and
+            multiplied by today&apos;s capture rate of each technology. It is a scenario, not a forecast;
+            award values are the past auction results, and no future EEG or auction prices are forecast.
+            The 2022–23 revenue cap (90 % of revenue above award + 3 ct skimmed, December 2022 to June
+            2023) is applied as a yearly approximation. Not counted: negative-price hours without
+            premium and lenders sizing debt on the award floor.
+          </p>
+          <p>
+            Calibration: winners in competitive auctions should bid roughly at their hurdle, so our model
+            is checked against that. The price path starts from the average of the last three complete
+            years, not one unusual year; capture rates fall from today&apos;s level to 75 % (wind) and 40 %
+            (solar) of baseload by 2035, as wind and solar keep growing; direct marketing and balancing
+            cost 0.3 ct/kWh, and leases take 8 % of revenue above the award level (our assumptions from
+            market practice). An after-tax IRR (30 % trade and corporate tax, straight-line depreciation)
+            is shown next to the pre-tax one. For each round we also solve for the market price at which
+            the median winner earns exactly its hurdle: the market the winners need, shown on the cost
+            pages and in the auction report.
+          </p>
+        </Section>
+
         <Section title="Known limitations">
           <ul className="list-disc space-y-2 pl-6">
             <li>

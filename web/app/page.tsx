@@ -18,7 +18,7 @@ const TILES: { href: string; icon: string; title: string; text: string; tint: st
   { href: "/solar", icon: "solar", title: "Solar", text: "Parks, rooftops, batteries", tint: "var(--tech-solar)" },
   { href: "/outlook", icon: "outlook", title: "Outlook", text: "Targets to 2045", tint: "var(--accent)" },
   { href: "/repowering", icon: "repower", title: "Repowering", text: "Old turbines, new ones", tint: "var(--tech-wind-onshore)" },
-  { href: "/costs/wind", icon: "costs", title: "Costs & returns", text: "What it costs, what it earns", tint: "var(--tech-solar)" },
+  { href: "/profitability", icon: "costs", title: "Profitability", text: "What projects cost and earn", tint: "var(--tech-solar)" },
   { href: "/players", icon: "players", title: "Players", text: "Who builds the most", tint: "var(--lime)" },
   { href: "/grid", icon: "grid", title: "Grid", text: "Bottlenecks and flows", tint: "var(--tech-hydro)" },
   { href: "/hubs", icon: "hubs", title: "Hubs", text: "Where it all meets", tint: "var(--tech-storage)" },

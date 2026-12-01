@@ -40,13 +40,13 @@ describe("mcp protocol", () => {
     expect(((await handleBody({ foo: 1 })) as any).error.code).toBe(-32600);
   });
 
-  it("lists the v1 tools, resources and prompts", async () => {
+  it("lists the tools, resources and prompts", async () => {
     const tools = (await rpc("tools/list")).result.tools.map((t: any) => t.name);
     expect(tools).toEqual([
       "list_datasets", "describe_dataset", "run_sql", "get_kpis",
       "find_units", "auction_round", "auction_winners", "company_profile",
       "region_profile", "grid_redispatch", "cross_border_flows", "whats_new",
-      "energy_outlook", "data_centres",
+      "energy_outlook", "data_centres", "project_economics", "competitor_pipeline", "repowering_targets",
     ]);
     const res = (await rpc("resources/list")).result.resources.map((r: any) => r.uri);
     expect(res).toContain("mastr-radar://dictionary");
@@ -182,5 +182,16 @@ describe("mcp typed tools (v2)", () => {
     expect(bad.structuredContent.error.code).toBe("bad_input");
     const inj = await tool("company_profile", { name: "x' OR 1=1; DROP VIEW units; --" });
     expect(["not_found", "bad_input"]).toContain(inj.structuredContent.error.code);
+  });
+
+  it("project economics, pipeline and repowering targets", async () => {
+    const e = await tool("project_economics", { technology: "wind", part: "rounds" });
+    expect(e.isError).toBeFalsy();
+    expect(e.structuredContent.data.by_round.length).toBeGreaterThan(5);
+    expect((await tool("project_economics", { technology: "coal" })).isError).toBe(true);
+    const p = await tool("competitor_pipeline", { top: 5 });
+    expect(p.structuredContent.data.groups.length).toBe(5);
+    const t = await tool("repowering_targets", { state: "Niedersachsen", top: 3 });
+    expect(t.structuredContent.data.rows.length).toBe(3);
   });
 });

@@ -22,7 +22,7 @@ export const ASK_INDEX: AskEntry[] = [
   { href: "/wind#colocation", title: "Wind with batteries and solar", keywords: ["co-location", "colocation", "battery next to wind", "hybrid", "wind and solar", "grid connection"] },
   { href: "/solar#solar-prices", title: "Solar auction prices and winners", keywords: ["solar auction", "pv auction", "ground-mounted", "freiflächen", "solar price"] },
   { href: "/solar#rooftops", title: "Rooftop and balcony solar", keywords: ["rooftop", "balcony", "balkonkraftwerk", "home solar"] },
-  { href: "/costs/wind#profit", title: "Returns of awarded wind projects", keywords: ["irr", "return", "profitability", "npv", "rendite", "earn"] },
+  { href: "/profitability", title: "Profitability of awarded wind and solar projects", keywords: ["irr", "return", "profitability", "npv", "rendite", "earn"] },
   { href: "/costs/wind#capex", title: "What an onshore wind farm costs", keywords: ["wind cost", "capex", "opex", "turbine price", "lcoe", "windguard"] },
   { href: "/costs/solar#capex", title: "What a solar park costs", keywords: ["solar cost", "pv cost", "€/kwp", "module price"] },
   { href: "/players#champions", title: "Champions of the energy transition", keywords: ["champion", "best developer", "ranking", "leader", "players", "lean", "employees", "staff"] },

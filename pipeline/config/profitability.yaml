@@ -14,45 +14,106 @@ wind:
   price_trend_from: costs.json
   opex_eur_kw: {years_1_10: 49, years_11_20: 57, year: 2024, source: windguard}
   years: 20
-  life_years: 25                   # Fraunhofer ISE 2024 (p. 16), for the full-life case
+  life_years: 30                   # typical land-lease term; often longer (user, 1 Dec 2026). Fraunhofer ISE 2024 uses 25
   debt_share: 0.79                 # WindGuard 2024 (p. 22)
   debt_rate: 0.0494                # WindGuard 2024 (p. 24), KfW 270 after Oct 2024
   debt_years: 19                   # WindGuard 2024 (p. 25), mean repayment period
   equity_target: 0.08              # WindGuard 2024 (p. 23)
   wacc_nominal: 0.058              # Fraunhofer ISE 2024 (p. 16), for the NPV ("value")
+  # Hurdle rates (user, 1 Dec 2026): each revenue stream is discounted at the
+  # hurdle for its risk. Regulated = EEG award floor (= WACC above); contracted
+  # = PPA revenue; merchant = market revenue (upside above the award in the
+  # EEG years, merchant sales after them). Contracted and merchant: Wattlas
+  # assumptions (WACC + 1 pt, WACC + 2.5 pt).
+  hurdles: {regulated: 0.058, contracted: 0.068, merchant: 0.083}
+  # Calibration (user, 1 Dec 2026): costs and tax that bidders face.
+  marketing_ct: 0.3                # direct marketing, forecasting and balancing, ct/kWh (market practice 0.2–0.5)
+  lease_share: 0.08                # leases as share of revenue above the award level (contracts typically 6–12 % of revenue)
+  tax_rate: 0.30                   # trade tax (~14 %) + corporate tax incl. solidarity surcharge (15.8 %)
+  depreciation_years: 16           # AfA table for wind turbines
+  ppa_discount: 0.10               # EEG, then PPA: PPA price below the capture price (Wattlas assumption)
   opex_inflation: 0.02
   # Plausible input bounds; awards outside are left out and counted.
   bounds: {flh: [1000, 5000], ct: [3, 12], mw: [0.5, 10]}
 
 solar:
-  # Investment €/kWp: Fraunhofer ISE midpoint per edition, interpolated by bid
-  # year (2018: 700, 2021: 665, 2024: 800); low case Danish Energy Agency 458 (€2025).
-  capex_mid_by_year: {2018: 700, 2021: 665, 2024: 800}
+  # Investment €/kWp by bid year, interpolated (updated 1 Dec 2026, user): 2018
+  # and 2021 Fraunhofer ISE midpoints (700, 665); 2024 IRENA weighted average for
+  # German utility-scale PV (527 €/kW, from 570 USD/kW, costs.json); 2026 the
+  # mean of IRENA 2024 and the Danish Energy Agency 2025 (458 €/kWp), as module
+  # prices kept falling. Fraunhofer ISE's 2024 range (700–900) sits well above
+  # observed German costs. Low case: Danish Energy Agency 458.
+  capex_mid_by_year: {2018: 700, 2021: 665, 2024: 527, 2026: 492}
   capex_low: 458
   opex_eur_kwp: 13.3               # Fraunhofer ISE 2024 (p. 16)
   degradation: 0.0025              # Fraunhofer ISE 2024 / DEA
   years: 20
-  life_years: 30                   # Fraunhofer ISE 2024 (p. 16), for the full-life case
+  life_years: 40                   # long land leases seen in the market (user, 1 Dec 2026). Fraunhofer ISE 2024 uses 30
   debt_share: 0.80                 # Fraunhofer ISE 2024 (p. 16)
   debt_rate: 0.05                  # Fraunhofer ISE 2024 (p. 16)
   debt_years: 20                   # assumed: the EEG support period
   equity_target: 0.065             # Fraunhofer ISE 2024 (p. 16)
   wacc_nominal: 0.053              # Fraunhofer ISE 2024 (p. 16)
+  hurdles: {regulated: 0.053, contracted: 0.063, merchant: 0.078}   # as wind: WACC, +1 pt, +2.5 pt
+  marketing_ct: 0.3
+  lease_share: 0.08
+  tax_rate: 0.30
+  depreciation_years: 20           # AfA table for PV
+  ppa_discount: 0.10
   opex_inflation: 0.02
   bounds: {yield: [700, 1400], ct: [3, 12]}
+
+# Hurdle benchmarks (hand-checked, 1 Dec 2026): published cost-of-capital
+# figures to compare our three hurdles with. Nominal, project level unless
+# noted. Ranges in % (wind = onshore wind, solar = ground-mounted PV);
+# premiums in percentage points. Figures cited as facts with source.
+hurdle_benchmarks:
+  bund_10y: {value: 3.42, period: "Oct 2026", source: "ECB Data Portal, long-term interest rate for convergence purposes, Germany (IRS.M.DE.L.L40.CI.0000.EUR.N.Z)", url: "https://data.ecb.europa.eu/data/datasets/IRS"}
+  levels:
+    - {id: ise, source: "Fraunhofer ISE (2024), Levelized Cost of Electricity", year: 2024, what: "Nominal WACC used for German onshore wind and PV (our regulated hurdle)", applies: regulated, wind: [5.8, 5.8], solar: [5.3, 5.3], url: "https://www.ise.fraunhofer.de/content/dam/ise/en/documents/publications/studies/EN2024_ISE_Study_Levelized_Cost_of_Electricity_Renewable_Energy_Technologies.pdf"}
+    - {id: irena_today, source: "IRENA (2023), The cost of financing for renewable power, applied to today's Bund yield", year: 2023, what: "Onshore wind and PV cost of capital sit about 200–300 bp above the local government bond; with the German 10-year Bund at 3.42 % (Oct 2026) that gives 5.4–6.4 %", applies: regulated, wind: [5.4, 6.4], solar: [5.4, 6.4], url: "https://www.irena.org/Publications/2023/May/The-cost-of-financing-for-renewable-power"}
+    - {id: agora, source: "Agora Energiewende (2025), A new investment instrument for onshore wind and solar PV, Fig. 6", year: 2025, what: "WACC range in the LCOE sensitivity, low-risk (state-backed) to high-risk financing", applies: range, wind: [5.5, 9.0], solar: [4.0, 8.0], url: "https://www.agora-energiewende.org/publications/a-new-investment-instrument-for-onshore-wind-and-solar-pv"}
+    - {id: hirth, source: "Sánchez Canales & Hirth (2026), De-risking renewable energy investments (arXiv 2605.23400), after Đukan et al. (2025)", year: 2026, what: "Cost of equity 10 % for German onshore wind; most merchant parks in the sample cannot carry debt, so their WACC approaches the cost of equity", applies: merchant, wind: [10.0, 10.0], solar: null, url: "https://arxiv.org/abs/2605.23400"}
+    - {id: irena_hist, source: "IRENA (2023), survey of 2019–2021 financing", year: 2023, what: "Germany had the lowest cost of capital surveyed: 1.1 % onshore wind, 1.4 % PV, in the zero-rate years (historic)", applies: historic, wind: [1.1, 1.1], solar: [1.4, 1.4], url: "https://www.irena.org/Publications/2023/May/The-cost-of-financing-for-renewable-power"}
+    - {id: aures, source: "Fraunhofer ISI et al. (2021), AURES II D5.2 Renewable energy financing conditions in Europe", year: 2021, what: "German onshore wind WACC 1.3–2.5 % in 2019, the lowest in the EU (historic)", applies: historic, wind: [1.3, 2.5], solar: null, url: "https://www.isi.fraunhofer.de/content/dam/isi/dokumente/ccx/2021/AURES_II_D5_2_financing_conditions.pdf"}
+  premiums:
+    - {id: gt, source: "Grant Thornton UK & Clean Energy Pipeline (2026), Renewable Energy Cost of Capital and Valuation report 2025/26", year: 2026, what: "Fully merchant projects: discount rate uplift of 100–300 bp over contracted equivalents (global survey)", compare: merchant_over_contracted, range: [1.0, 3.0], url: "https://www.grantthornton.co.uk/news-centre/cost-of-capital---2026/"}
+    - {id: may_neuhoff, source: "May & Neuhoff (2017), cited in AURES II D5.2 (2021)", year: 2017, what: "Market-price exposure (tradable green certificates) adds about 1.2 pp to the wind risk premium compared with feed-in tariffs", compare: merchant_over_regulated, range: [1.2, 1.2], url: "https://www.isi.fraunhofer.de/content/dam/isi/dokumente/ccx/2021/AURES_II_D5_2_financing_conditions.pdf"}
 
 sensitivity:
   capex_pct: 10
   price_ct: 0.5
   rate_points: 1.0
 
-# Full-life case: years after the 20 EEG years until life_years earn the
-# capture price of the last 12 complete months from SMARD (data/market/),
-# held flat. A scenario, not a forecast.
 market_file: market/market_values.json
 
+# Merchant price path (contract v1.20, 1 Dec 2026). Wholesale baseload price
+# from the open Ariadne scenarios; what wind and solar earn = baseload × their
+# capture rate of the last 12 complete months (SMARD), held flat. Today's
+# SMARD baseload is the start; linear to the first scenario year after it.
+# No EEG or auction forecast: past awards keep their award value.
+merchant:
+  source: "Kopernikus-Projekt Ariadne (2025): Szenarien zur Klimaneutralität 2045, PyPSA-DE v0.1.1, scenario KN2045_Mix (technology mix), Price|Secondary Energy|Electricity, Germany. CC BY 4.0"
+  url: https://ariadne2.apps.ece.iiasa.ac.at/en
+  doi: https://doi.org/10.48485/pik.2025.003
+  anchor_years: 3                  # start level: average of the last 3 complete years, not one unusual year
+  # Capture rate falls linearly from the anchor years' rate to this level, flat after (cannibalisation).
+  capture_target: {year: 2035, wind_onshore: 0.75, solar: 0.40}
+  real_eur2020_mwh: {2025: 104.5, 2030: 81.3, 2035: 88.6, 2040: 79.2, 2045: 73.8}
+  # Lowest and highest of the six PyPSA-DE scenarios (ExPol, KN2045_*), for the chart band.
+  low_eur2020_mwh: {2025: 100.7, 2030: 78.3, 2035: 70.1, 2040: 69.4, 2045: 66.9}
+  high_eur2020_mwh: {2025: 104.8, 2030: 84.6, 2035: 89.2, 2040: 80.9, 2045: 76.0}
+  cpi_2025_vs_2020: 1.219          # Destatis consumer price index 2025 (2020 = 100)
+  inflation: 0.02                  # after 2025; real price held flat after 2045
+  # EEG years: the floating market premium pays the award as a floor; when
+  # the technology's market value is higher, the project earns that (annual
+  # approximation; no negative-price hours).
+
 notes:
-  - "Full-life case: operation until year 25 (wind) or 30 (solar), Fraunhofer ISE 2024 lifetimes; the years after the EEG period earn today's market value (SMARD capture price of the last 12 months), held flat."
+  - "Full-life case: operation until year 30 (wind) or 40 (solar), in line with typical land-lease terms (the real limit; Fraunhofer ISE 2024 assumes 25 and 30); the years after the EEG period earn the merchant price path (Ariadne scenario, see merchant)."
+  - "Hurdles: the EEG award floor and opex at the regulated hurdle (= WACC), PPA revenue at the contracted hurdle (WACC + 1 pt), market revenue (upside above the award in the EEG years, merchant sales after them) at the merchant hurdle (WACC + 2.5 pt). The hurdle IRR of a case weights each hurdle by its share of revenue."
+  - "EEG, then PPA (alternative): as the main case, but after the EEG years a PPA at the market price path less 10 %."
+  - "EEG, then merchant (main case): projects stay in the EEG for all 20 years; the floating market premium pays the award as a floor and the project keeps market value above it. After the EEG years the project sells merchant on the market price path until the end of the land lease. Market value = past SMARD values, then the Ariadne wholesale path × today's capture rate."
   - "Base case: revenue counts only the EEG award value for 20 years (wind: award × correction factor as estimated in awards.json; solar: average award of the round). Market prices above the award, operation after year 20 and residual value are not counted."
   - "Pre-tax, nominal. No trade tax, no balancing or direct marketing income, no curtailment compensation."
   - "Yields come from our DWD-based model (wind: calibrated full-load hours; solar: radiation × performance ratio); individual sites can differ substantially."

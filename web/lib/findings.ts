@@ -64,7 +64,7 @@ export async function loadFindings(): Promise<Finding[]> {
   });
   safe(() => {
     const last = profit.wind.by_round.at(-1);
-    return { href: "/costs/wind#profit", area: "Wind costs", stat: pct(last.project_irr.median), statLabel: "median project return, latest round", title: `Awarded wind projects earned a median ${pct(profit.wind.overall.project_irr.median)} since 2019; the newest round leaves almost no margin.` };
+    return { href: "/profitability", area: "Profitability", stat: pct(last.project_irr.median), statLabel: "median project return, latest round", title: `Awarded wind projects earned a median ${pct(profit.wind.overall.project_irr.median)} since 2019; the newest round leaves almost no margin.` };
   });
   safe(() => {
     const top = players.champions.rows.slice(0, 3).map((x: any) => x.group);

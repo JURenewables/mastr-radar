@@ -82,7 +82,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         pages: [
           { href: "/wind", label: "Wind & auctions" },
           { href: "/players", label: "Players" },
-          { href: "/costs/wind", label: "Returns" },
+          { href: "/profitability", label: "Profitability" },
         ],
       },
       {
@@ -96,7 +96,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         licence: "Bundesnetzagentur, Datenlizenz Deutschland – Namensnennung, data processed",
         pages: [
           { href: "/solar", label: "Solar & auctions" },
-          { href: "/costs/solar", label: "Solar returns" },
+          { href: "/profitability#solar", label: "Solar returns" },
         ],
       },
     ],
@@ -120,7 +120,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         pages: [
           { href: "/wind", label: "Site quality" },
           { href: "/repowering", label: "Repowering targets" },
-          { href: "/costs/wind", label: "Returns" },
+          { href: "/profitability", label: "Profitability" },
         ],
       },
       {
@@ -134,7 +134,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         licence: "Deutscher Wetterdienst, CC BY 4.0",
         pages: [
           { href: "/solar", label: "Solar yields" },
-          { href: "/costs/solar", label: "Solar returns" },
+          { href: "/profitability#solar", label: "Solar returns" },
         ],
       },
       {
@@ -163,12 +163,13 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         publisher: "Bundesnetzagentur",
         url: "https://www.smard.de/",
         what: "Generation per technology, demand and day-ahead prices in 15-minute and hourly steps.",
-        how: "Drives the daily generation view and the capture prices (what wind and solar actually earn) used in the return estimates.",
+        how: "Drives the daily generation view and the capture prices (what wind and solar actually earn, per year since 2019 and over the last 12 months) used in the return estimates and as the start of the merchant price path.",
         cadence: "Daily",
         licence: "Bundesnetzagentur | SMARD.de, CC BY 4.0",
         pages: [
           { href: "/monitor", label: "A day of generation" },
-          { href: "/costs/wind", label: "Market values" },
+          { href: "/profitability", label: "Market values" },
+          { href: "/reports/wind-auction", label: "Auction report" },
         ],
       },
       {
@@ -242,6 +243,34 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         pages: [
           { href: "/costs/wind", label: "Wind costs" },
           { href: "/costs/solar", label: "Solar costs" },
+        ],
+      },
+      {
+        id: "coc",
+        name: "Cost-of-capital benchmarks",
+        publisher: "IRENA, Fraunhofer ISI (AURES II), Agora Energiewende, Grant Thornton, Sánchez Canales & Hirth; ECB for the Bund yield",
+        url: "https://www.irena.org/Publications/2023/May/The-cost-of-financing-for-renewable-power",
+        what: "Published cost of capital and risk premiums for onshore wind and solar: levels for Germany, premiums of merchant over contracted and regulated revenue, and the 10-year Bund yield.",
+        how: "Benchmark for our regulated, contracted and merchant hurdles on the cost pages and in the auction report; each figure links its study.",
+        cadence: "When a new study appears; Bund yield updated by hand",
+        licence: "Figures cited with source; IRENA material free to use with attribution; arXiv paper CC BY 4.0",
+        pages: [
+          { href: "/profitability", label: "Hurdle benchmark" },
+          { href: "/reports/wind-auction", label: "Auction report" },
+        ],
+      },
+      {
+        id: "ariadne",
+        name: "Ariadne scenarios to 2045",
+        publisher: "Kopernikus-Projekt Ariadne (PIK and partners, funded by the Federal Research Ministry)",
+        url: "https://ariadne2.apps.ece.iiasa.ac.at/en",
+        what: "Open scenarios for a climate-neutral Germany in 2045, including the wholesale electricity price per five-year step (PyPSA-DE model, six scenarios).",
+        how: "The merchant price path of the return model: the technology-mix scenario's wholesale price, times what wind and solar capture today. Used for the full-life and merchant cases of past awards; no EEG or award forecast.",
+        cadence: "When a new scenario report appears (current: 2025)",
+        licence: "CC BY 4.0, © Ariadne Konsortium; cite the scenario report (doi 10.48485/pik.2025.003)",
+        pages: [
+          { href: "/profitability", label: "Market price path" },
+          { href: "/reports/wind-auction", label: "Auction report" },
         ],
       },
       {

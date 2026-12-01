@@ -13,9 +13,11 @@ export const PLAIN_TEXT: Record<string, string> = {
   "/repowering":
     "Many wind turbines from the 2000s are reaching the end of their life. Replacing them with fewer, much bigger turbines on the same site is called repowering. This page shows where that is due, and what the next auctions are likely to bring.",
   "/costs/wind":
-    "What it costs to build and run a wind farm (CAPEX = building costs, OPEX = yearly running costs), how different studies compare, and whether today's auction prices still earn a fair return for the investors.",
+    "What it costs to build and run a wind farm (CAPEX = building costs, OPEX = yearly running costs), and how different studies compare. What projects earn is on the Profitability page.",
+  "/profitability":
+    "Whether the wind and solar projects that won government auctions earn enough for their investors. IRR is the yearly return on the money invested; the hurdle is the return investors need for the risk. Projects get a guaranteed minimum price for 20 years and keep any market price above it, then sell on the market.",
   "/costs/solar":
-    "What it costs to build a solar park or a rooftop system, how costs have fallen since 2010, and whether today's auction prices still pay off.",
+    "What it costs to build a solar park or a rooftop system, and how costs have fallen since 2010.",
   "/players":
     "The companies behind the build-out: developers who plan and build wind and solar farms, investors and big utilities. Who wins the most, who builds fastest, and who does more with fewer staff.",
   "/grid":
@@ -45,8 +47,9 @@ export const PAGE_ART: Record<string, { short: string; icons: [string, string, s
   "/solar": { short: "Solar parks, rooftops and balconies, and the auctions behind the big parks.", icons: ["solar", "tag", "battery"] },
   "/outlook": { short: "Are we building fast enough, and how much power will we need?", icons: ["outlook", "home", "dc"] },
   "/repowering": { short: "Old turbines make way for fewer, bigger ones. Where, and when.", icons: ["repower", "wind", "map"] },
-  "/costs/wind": { short: "What a wind farm costs to build and run, and what it earns.", icons: ["costs", "wind", "chart"] },
-  "/costs/solar": { short: "What solar costs to build, how fast that fell, and what it earns.", icons: ["costs", "solar", "chart"] },
+  "/profitability": { short: "What awarded wind and solar projects earn, and the return investors need.", icons: ["costs", "chart", "tag"] },
+  "/costs/wind": { short: "What a wind farm costs to build and run.", icons: ["costs", "wind", "chart"] },
+  "/costs/solar": { short: "What solar costs to build, and how fast that fell.", icons: ["costs", "solar", "chart"] },
   "/players": { short: "The companies behind the build-out, and who is winning.", icons: ["players", "wind", "solar"] },
   "/grid": { short: "Getting power from the windy north to the cities in the south.", icons: ["grid", "wind", "map"] },
   "/hubs": { short: "Places where wind, solar, batteries, gas and hydrogen meet.", icons: ["hubs", "battery", "h2"] },
