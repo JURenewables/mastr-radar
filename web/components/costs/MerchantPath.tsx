@@ -1,16 +1,16 @@
 "use client";
 
-// Market price path (costs/profitability.json → market_path): baseload with the
+// Merchant price path (costs/profitability.json → merchant): baseload with the
 // scenario band, and what the technology earns at today's capture rate.
 import * as Plot from "@observablehq/plot";
 
 import { PlotFigure } from "@/components/explorer/PlotFigure";
-import type { MarketPath } from "@/lib/irrModel";
+import type { Merchant } from "@/lib/irrModel";
 import { cssVar } from "@/lib/theme";
 
 const axis = () => ({ style: { fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") } });
 
-export function PricePath({ m, kind, awardEur, height = 240 }: { m: MarketPath & { start_year?: number; actual_until?: number | null }; kind: "wind" | "solar" | "both"; awardEur?: number | null; height?: number }) {
+export function MerchantPath({ m, kind, awardEur, height = 240 }: { m: Merchant & { start_year?: number; actual_until?: number | null }; kind: "wind" | "solar" | "both"; awardEur?: number | null; height?: number }) {
   const d = m.years.map((y, i) => ({ d: new Date(Date.UTC(y, 6, 1)), y, base: m.baseload[i], wind: m.wind_onshore[i], solar: m.solar[i], lo: m.low?.[i] ?? null, hi: m.high?.[i] ?? null }));
   const band = d.filter((x) => x.lo != null && x.hi != null);
   const now = d.find((x) => x.y === (m.start_year ?? m.years[0])) ?? d[0];

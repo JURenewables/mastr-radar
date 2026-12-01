@@ -12,8 +12,8 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { IrrTornado } from "@/components/costs/IrrTornado";
 import { PlotFigure } from "@/components/explorer/PlotFigure";
-import { tornado, type MarketPath } from "@/lib/irrModel";
-import { PricePath } from "@/components/costs/PricePath";
+import { tornado, type Merchant } from "@/lib/irrModel";
+import { MerchantPath } from "@/components/costs/MerchantPath";
 import { CATEGORY_COLOR, CATEGORY_ORDER } from "@/components/monitor/Auctions";
 import { HeroScene } from "@/components/home/Illustrations";
 import { Logo, LogoMark } from "@/components/layout/Logo";
@@ -30,10 +30,10 @@ interface Award {
   lat: number | null; lon: number | null;
 }
 type Q = { p25: number; median: number; p75: number; n: number };
-interface ProfRound { round: string; bid_date: string; projects: number; project_irr: Q; equity_irr: Q; npv: Q; capex: Q; ct: Q; flh: Q; project_irr_full: Q; max_capex: Q; project_irr_ppa?: Q | null; equity_irr_ppa?: Q | null; hurdle_ppa?: Q | null; npv_ppa?: Q | null }
+interface ProfRound { round: string; bid_date: string; projects: number; project_irr: Q; equity_irr: Q; npv: Q; capex: Q; ct: Q; flh: Q; project_irr_full: Q; max_capex: Q; project_irr_merchant?: Q | null; equity_irr_merchant?: Q | null; hurdle_merchant?: Q | null; npv_merchant?: Q | null }
 interface Prof {
   as_of: string;
-  market_path?: MarketPath | null;
+  merchant?: Merchant | null;
   assumptions: { wind: { wacc_nominal: number; equity_target: number; debt_share: number; debt_rate: number; debt_years: number; years: number; life_years: number; ancillary_eur_kw: number; opex_inflation: number; opex_eur_kw: { years_1_10: number; years_11_20: number } } & Record<string, unknown> };
   market: { last_12m: { baseload: number; solar: number; wind_onshore: number }; monthly: { month: string; baseload: number; wind_onshore: number }[]; period: string[] };
   wind: {
@@ -107,13 +107,13 @@ function ChapterBand({ n, title, lead }: { n: number; title: string; lead: strin
   );
 }
 
-function MethodBlock({ a, path }: { a: Prof["assumptions"]["wind"]; path: MarketPath | null }) {
+function MethodBlock({ a, merchant }: { a: Prof["assumptions"]["wind"]; merchant: Merchant | null }) {
   const f = a.hik_formula as { a: number; b: number; c: number; d: number };
   const steps = [
     { t: "Capex", d: `WindGuard 2024 cost formula from rated power, specific power (W/m²) and hub height, set to the bid year with the WindGuard turbine-price trend, plus ${a.ancillary_eur_kw} €/kW ancillary costs (grid, roads, planning).` },
     { t: "Yield", d: "DWD 200 m wind grid at the site, extrapolated to hub height; generic power curve from rated power and rotor; minus 12% for wake, availability and electrical losses; calibrated against MaStR declared site ratios → full-load hours." },
     { t: "Revenue", d: `Round's average award × the EEG correction factor for the site quality (§ 36h) = received ct/kWh, × full-load hours, flat for ${a.years} years from two years after the bid.` },
-    { t: "Returns", d: `Year 0: −capex. Years 1–${a.years}: revenue − opex. Project IRR on these flows; equity IRR after debt service; NPV at the WACC. Main case EEG + PPA: the award as a floor with market value above it kept, then a PPA to year ${a.life_years}.` },
+    { t: "Returns", d: `Year 0: −capex. Years 1–${a.years}: revenue − opex. Project IRR on these flows; equity IRR after debt service; NPV at the WACC. Two upside cases: full life on the merchant path, and the merchant case.` },
   ];
   const rows: [string, string, string][] = [
     ["Capex formula", `${f.a} ${f.b} × MW ${f.c} × W/m² + ${f.d} × hub m (€/kW, clamped 700–2,000)`, "WindGuard 2024"],
@@ -122,12 +122,12 @@ function MethodBlock({ a, path }: { a: Prof["assumptions"]["wind"]; path: Market
     ["EEG period", `${a.years} years, award value flat (nominal)`, "EEG 2023"],
     ["Debt", `${pct(a.debt_share)} of capex at ${pct(a.debt_rate, 2)}, annuity over ${a.debt_years} years`, "WindGuard 2024 (KfW 270)"],
     ["WACC (for NPV)", pct(a.wacc_nominal, 1), "Fraunhofer ISE 2024"],
-    ["Hurdle (EEG + PPA)", `Award floor and opex at the WACC ${pct(a.wacc_nominal, 1)}; market value above the award at ${pct(a.wacc_nominal + Number(a.market_premium ?? 0.025), 1)} (+${pct(Number(a.market_premium ?? 0.025), 1)}); PPA revenue at ${pct(a.wacc_nominal + Number(a.ppa_premium ?? 0.01), 1)} (+${pct(Number(a.ppa_premium ?? 0.01), 1)}); hurdle IRR per project = WACC + each premium × its share of revenue`, "Wattlas assumption"],
+    ["Merchant hurdle", `Market revenue discounted at ${pct(a.wacc_nominal + Number(a.merchant_premium ?? 0.025), 1)} (WACC ${pct(a.wacc_nominal, 1)} + ${pct(Number(a.merchant_premium ?? 0.025), 1)} risk premium); hurdle IRR per project = WACC + premium × market share of revenue, between ${pct(a.wacc_nominal, 1)} and ${pct(a.wacc_nominal + Number(a.merchant_premium ?? 0.025), 1)}`, "Wattlas assumption"],
     ["Equity target", pct(a.equity_target, 1), "WindGuard 2024"],
-    ["Full-life case", `Life ${a.life_years} years (land-lease term): EEG years at the award only, then +${a.life_years - a.years} years under a PPA`, "Land-lease practice"],
-    ["Market price path", path ? `Past years: what wind actually earned (SMARD). From today: wholesale price of the Ariadne scenario (PyPSA-DE, technology mix), ${Math.round(path.baseload[path.years.indexOf(path.start_year ?? path.years[0])] ?? 0)} €/MWh today to ${Math.round(path.baseload[path.years.indexOf(2035)] ?? 0)} in 2035 (nominal); wind at today's capture rate ${pct(path.capture_rate.wind_onshore)}` : "–", "SMARD; Ariadne 2025 (CC BY 4.0)"],
-    ["EEG + PPA (main case)", `20 EEG years at the higher of award and market value (floating market premium: the award is a floor, the upside is kept), then a PPA at the market price ${pct(Number(a.ppa_discount ?? 0.1))} below capture until year ${a.life_years}`, "EEG § 20; Wattlas assumption for the PPA"],
-    ["Not included", "Taxes, direct-marketing fees, curtailment pay, negative-price hours, residual value", "–"],
+    ["Full-life case", `Life ${a.life_years} years (land-lease term): EEG years at the award, then +${a.life_years - a.years} years on the merchant price path`, "Land-lease practice"],
+    ["Merchant price path", merchant ? `Wholesale price: Ariadne scenario (PyPSA-DE, technology mix), from ${Math.round(merchant.baseload[0])} €/MWh today (SMARD) to ${Math.round(merchant.baseload[merchant.years.indexOf(2035)] ?? 0)} in 2035 (nominal); wind at today's capture rate ${pct(merchant.capture_rate.wind_onshore)}` : "–", "Ariadne 2025 (CC BY 4.0), SMARD"],
+    ["Merchant case", "Full life; in the EEG years the higher of award and market value (the award is a floor)", "EEG floating market premium"],
+    ["Not included", "Taxes, direct-marketing fees, curtailment pay, PPA premia, residual value", "–"],
   ];
   return (
     <div>
@@ -222,13 +222,13 @@ export function WindAuctionReport({ version }: { version: string }) {
   if (!d || !m) return <Loading height={700} />;
   const { a, rounds, r, prev, ra, pa, tot, market, econRound, econR, proj, col, profRounds, avg4 } = m;
   const { prof, risk, out, states, stats, coloc, runup, rep } = d;
-  const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "method", "irr", "irrtrend", "capex", "sens", "market", "eegppa", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "runup", "permits", "grid", "hybrid", "oem", "size", "oemstrategy", "pipeline"];
+  const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "runup", "permits", "grid", "hybrid", "oem", "size", "oemstrategy", "pipeline"];
   const N = (k: string) => ORDER.indexOf(k) + 1;
-  const KICK: Record<string, string> = { target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", method: "How the IRR is built", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs affordable capex", sens: "Sensitivities", market: "Market value", eegppa: "EEG + PPA", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
+  const KICK: Record<string, string> = { target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", method: "How the IRR is built", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs affordable capex", sens: "Sensitivities", market: "Market value", merchant: "Merchant outlook", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
   const CHAPTERS = [
     { n: 1, title: "Market context, prices and competition", lead: "How far the 2030 target is, how much was on offer, how many wanted it, and what it cost.", keys: ["target", "backlog", "glance", "trend", "competition"] },
     { n: 2, title: "Sites, yield and merit order", lead: "Where the projects are, how windy their sites are, and what the EEG correction adds.", keys: ["merit", "yield", "correction", "breakeven", "winrate", "geo"] },
-    { n: 3, title: "Project economics", lead: "What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures.", keys: ["method", "irr", "irrtrend", "capex", "sens", "market", "eegppa", "irrstate"] },
+    { n: 3, title: "Project economics", lead: "What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures.", keys: ["method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "irrstate"] },
     { n: 4, title: "Winners and competitive landscape", lead: "Who won this round, how the owner mix is shifting, and which players gain or lose ground.", keys: ["winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk"] },
     { n: 5, title: "Execution and project development", lead: "Permit timing, conversion of permits into awards, grid connection and hybrid sites.", keys: ["runup", "permits", "grid", "hybrid"] },
     { n: 6, title: "Technology and OEM strategy", lead: "Which turbines win, how big they get, and how the main bidders buy.", keys: ["oem", "size", "oemstrategy"] },
@@ -301,8 +301,8 @@ export function WindAuctionReport({ version }: { version: string }) {
   ]);
   const sens = prof?.wind.sensitivity;
   const mkt = prof?.market;
-  const merch = prof?.market_path ?? null;
-  const tor = sens && prof ? tornado("wind", sens.representative, prof.assumptions.wind, merch, merch ? "ppa" : "award") : null;
+  const merch = prof?.merchant ?? null;
+  const tor = sens && prof ? tornado("wind", sens.representative, prof.assumptions.wind, merch, merch ? "merchant" : "award") : null;
   const swing = (k: "project" | "equity") => (tor ? tor.rows.filter((x) => x[k][0] != null && x[k][1] != null).map((x) => ({ d: x.driver, v: Math.abs(x[k][1]! - x[k][0]!) })).sort((x, y) => y.v - x.v) : []);
   const swP = swing("project");
   const swE = swing("equity");
@@ -443,7 +443,7 @@ export function WindAuctionReport({ version }: { version: string }) {
   // ----- executive summary -----
   const has: Record<string, boolean> = {
     target: installed != null && target != null && needPerYear != null, backlog: backlog.length > 0, breakeven: be.length > 10, winrate: winQ.length > 0,
-    method: !!(econR && econRound), irr: !!(econR && econRound), irrtrend: !!(econR && econRound), capex: !!(econR && econRound), sens: !!(econR && econRound && sens), market: !!(econR && econRound && mv.length > 0), eegppa: !!(econR && econRound && merch && econR.project_irr_ppa),
+    method: !!(econR && econRound), irr: !!(econR && econRound), irrtrend: !!(econR && econRound), capex: !!(econR && econRound), sens: !!(econR && econRound && sens), market: !!(econR && econRound && mv.length > 0), merchant: !!(econR && econRound && merch && econR.project_irr_merchant),
     irrstate: irrState.length > 3, concentration: conc.length > 2, momentum: dumb.length > 0, benchmark: bench.length > 3, speed: speed.length > 0, risk: unbuilt != null,
     runup: run.length > 0 && !!runNow?.permit, permits: permitsConv.length > 0, grid: voltRows.length > 0, hybrid: combos.length > 0, size: sizeTrend.length > 2, pipeline: !!out,
   };
@@ -743,18 +743,18 @@ export function WindAuctionReport({ version }: { version: string }) {
           <Exhibit n={N("method")} chapter={chapterFor("method")} kicker="Method" title="How we get from an award to an IRR: one cash-flow model per awarded project, with published cost and financing benchmarks" source="Wattlas profitability model; Deutsche WindGuard 2024, Fraunhofer ISE 2024, DWD, SMARD"
             sowhat={[
               `Applied to ${int(prof!.wind.projects.rows.length)} awards since 2019 (${int(irrs.length)} in this round)${prof!.wind.skipped ? `; ${int(prof!.wind.skipped)} left out for missing turbine data or implausible inputs` : ""}.`,
-              "Base case is deliberately conservative: only the EEG award for 20 years, no market upside, no PPA, no residual value.",
+              "Base case is deliberately conservative: only the EEG award for 20 years, no merchant upside, no residual value.",
               "Pre-tax, nominal, per kW. No trade tax, direct-marketing fees or curtailment pay; real sites can differ substantially from the modelled yield.",
             ]}>
-            <MethodBlock a={prof!.assumptions.wind} path={merch} />
+            <MethodBlock a={prof!.assumptions.wind} merchant={merch} />
           </Exhibit>
 
           <Exhibit n={N("irr")} chapter={chapterFor("irr")} kicker="Returns" title={`On the award alone, the median project earns ${pct(econR.project_irr.median, 1)} project IRR, ${econR.project_irr.median >= wacc ? "above" : "below"} the ${pct(wacc, 1)} WACC`} source={`Wattlas profitability model (${econRound.id === r.id ? "this round" : `round of ${day(econRound.bid_date)}`}); capex/opex Deutsche WindGuard 2024; yields DWD`}
             note={econRound.id !== r.id ? `Economics for this round follow with the next model update; shown: round of ${day(econRound.bid_date)}.` : undefined}
             sowhat={[
               aboveWacc != null && `${pct(aboveWacc)} of ${irrs.length} projects reach the WACC from the EEG award alone.`,
-              `Full-life case (${prof!.assumptions.wind.life_years} years, PPA after year 20): median ${pct(econR.project_irr_full.median, 1)}${econR.project_irr_ppa ? `; EEG + PPA ${pct(econR.project_irr_ppa.median, 1)}` : ""}.`,
-              `Market value of wind over the last 12 months: ${int(mkt?.last_12m.wind_onshore)} €/MWh vs an award of ${int(awardEur)} €/MWh, so the market value above the award, kept under the EEG, and a later PPA carry the case.`,
+              `Full-life case (${prof!.assumptions.wind.life_years} years, merchant price path after year 20): median ${pct(econR.project_irr_full.median, 1)}${econR.project_irr_merchant ? `; merchant case ${pct(econR.project_irr_merchant.median, 1)}` : ""}.`,
+              `Market value of wind over the last 12 months: ${int(mkt?.last_12m.wind_onshore)} €/MWh vs an award of ${int(awardEur)} €/MWh, so merchant revenue and PPAs, not the premium, carry the case.`,
             ]}>
             <PlotFigure height={0} deps={[irrHist]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 44, ...axis(), x: { label: "Project IRR (pre-tax, nominal) →", tickFormat: "%", domain: [-0.04, 0.12] }, y: { label: "Projects", grid: true }, marks: [Plot.rectY(irrHist, { ...Plot.binX({ y: "count" }, { x: "v", thresholds: 32 }), fill: WIND(), inset: 0.5 }), Plot.ruleX([wacc], { stroke: ACCENT(), strokeWidth: 2 }), Plot.text([wacc], { x: (v) => v, frameAnchor: "top", text: () => `WACC ${pct(wacc, 1)}`, dy: 8, dx: 4, textAnchor: "start", fill: ACCENT(), fontWeight: 700 }), Plot.ruleY([0])] })} />
           </Exhibit>
@@ -762,9 +762,9 @@ export function WindAuctionReport({ version }: { version: string }) {
           <Exhibit n={N("irrtrend")} chapter={chapterFor("irrtrend")} kicker="Return trend" title={`Modelled returns have fallen with the award price: median project IRR ${pct(econTrend[0]?.project_irr.median ?? 0, 1)} → ${pct(econR.project_irr.median, 1)} over ${econTrend.length} rounds`} source="Wattlas profitability model; base case counts only the EEG award for 20 years"
             sowhat={[
               "The base case is a floor: market prices above the award, PPAs and life beyond year 20 are not counted.",
-              econR.project_irr_ppa && `EEG + PPA (market value above the award kept, then a PPA to year ${prof!.assumptions.wind.life_years}): median ${pct(econR.project_irr_ppa.median, 1)} in this round, so the upside above the award, not the award itself, makes these bids work.`,
+              econR.project_irr_merchant && `Merchant case (market value above the award counts, ${prof!.assumptions.wind.life_years}-year life): median ${pct(econR.project_irr_merchant.median, 1)} in this round, so the market, not the award, makes these bids work.`,
               `Equity IRR (${pct(prof!.assumptions.wind.debt_share)} debt at ${pct(prof!.assumptions.wind.debt_rate, 2)}) median ${pct(econR.equity_irr.median, 1)}: leverage amplifies thin margins.`,
-              "Bidders who still win at these prices must expect lower capex or count on market value above the award and a PPA afterwards.",
+              "Bidders who still win at these prices must expect lower capex or rely on merchant upside.",
             ]}>
             <PlotFigure height={0} deps={[econTrend]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 44, marginRight: 58, ...axis(), x: { type: "utc", label: null }, y: { label: "Project IRR", grid: true, tickFormat: "%" }, marks: [
               Plot.areaY(econTrend, { x: (x) => new Date(x.bid_date), y1: (x) => x.project_irr.p25, y2: (x) => x.project_irr.p75, fill: WIND(), fillOpacity: 0.15 }),
@@ -773,7 +773,7 @@ export function WindAuctionReport({ version }: { version: string }) {
               Plot.ruleY([wacc], { stroke: ACCENT(), strokeDasharray: "3 3" }),
               Plot.text([econTrend.at(-1)!], { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr_full.median, text: () => "full life", dx: 4, textAnchor: "start", fill: "#0f9fa8" }),
               Plot.text([econTrend.at(-1)!], { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr.median, text: () => "EEG only", dx: 6, textAnchor: "start", fill: WIND() }),
-              ...(econTrend.every((x) => x.project_irr_ppa) ? [Plot.line(econTrend, { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr_ppa!.median, stroke: "#7c3aed", strokeWidth: 2 }), Plot.text([econTrend.at(-1)!], { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr_ppa!.median, text: () => "EEG + PPA", dx: 4, textAnchor: "start", fill: "#7c3aed" })] : []),
+              ...(econTrend.every((x) => x.project_irr_merchant) ? [Plot.line(econTrend, { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr_merchant!.median, stroke: "#7c3aed", strokeWidth: 2 }), Plot.text([econTrend.at(-1)!], { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr_merchant!.median, text: () => "merchant", dx: 4, textAnchor: "start", fill: "#7c3aed" })] : []),
               Plot.ruleY([0]),
             ] })} />
           </Exhibit>
@@ -788,16 +788,16 @@ export function WindAuctionReport({ version }: { version: string }) {
           </Exhibit>
 
           {sens && (
-            <Exhibit n={N("sens")} chapter={chapterFor("sens")} kicker="Sensitivities" title={swP.length > 1 ? `${merch ? "EEG + PPA: " : ""}${merch ? swP[0].d.split(" ±")[0].toLowerCase() : swP[0].d.split(" ±")[0]} and ${swP[1].d.split(" ±")[0].toLowerCase()} move the project IRR most; ${swP[0].d.split(" ±")[0].toLowerCase()} alone swings it by ${(swP[0].v * 100).toFixed(1)} pp` : "What moves the return"} source="Wattlas profitability model, representative project"
+            <Exhibit n={N("sens")} chapter={chapterFor("sens")} kicker="Sensitivities" title={swP.length > 1 ? `${merch ? "In the merchant case, " : ""}${merch ? swP[0].d.split(" ±")[0].toLowerCase() : swP[0].d.split(" ±")[0]} and ${swP[1].d.split(" ±")[0].toLowerCase()} move the project IRR most; ${swP[0].d.split(" ±")[0].toLowerCase()} alone swings it by ${(swP[0].v * 100).toFixed(1)} pp` : "What moves the return"} source="Wattlas profitability model, representative project"
               note={`Representative project = median of awards since 2025: ${int(sens.representative.capex)} €/kW capex, ${ct(sens.representative.ct)} ct/kWh received, ${int(sens.representative.flh)} full-load hours. Each bar changes one input and keeps the rest at base.`}
               sowhat={[
                 swP.length > 1 && `Project IRR: ${swP[0].d.toLowerCase()} (${(swP[0].v * 100).toFixed(1)} pp swing) and ${swP[1].d.toLowerCase()} (${(swP[1].v * 100).toFixed(1)} pp) matter most.`,
                 swE.length > 0 && swP.length > 0 && `Equity IRR swings about ${(swE[0].v / swP[0].v).toFixed(1)}× as much: with ${pct(prof!.assumptions.wind.debt_share)} debt, the owners carry every change on a thin slice of capital.`,
                 "Interest and debt share move only the equity IRR; the project IRR ignores financing.",
                 (() => { const l = tor?.rows.find((x) => x.driver.startsWith("Life")); return l && l.project[1] != null && l.project[0] != null && `Five years more or less on the land lease move the project IRR from ${pct(l.project[0], 1)} to ${pct(l.project[1], 1)}.`; })(),
-                (() => { const w = tor?.rows.find((x) => x.driver.startsWith("Award")); return merch && w && w.project[0] != null && w.project[1] != null && Math.abs(w.project[1] - w.project[0]) < 0.003 && "With today's market values the award value barely matters: the market pays more in almost every year, so the award works as insurance against a price crash."; })(),
+                (() => { const w = tor?.rows.find((x) => x.driver.startsWith("Award")); return merch && w && w.project[0] != null && w.project[1] != null && Math.abs(w.project[1] - w.project[0]) < 0.003 && "In the merchant case the award value barely matters: the market pays more in almost every year, so the award only insures against a price crash."; })(),
               ]}>
-              <IrrTornado kind="wind" rep={sens.representative} assumptions={prof!.assumptions.wind} path={merch} mode={merch ? "ppa" : "award"} />
+              <IrrTornado kind="wind" rep={sens.representative} assumptions={prof!.assumptions.wind} merchant={merch} mode={merch ? "merchant" : "award"} />
             </Exhibit>
           )}
 
@@ -811,17 +811,17 @@ export function WindAuctionReport({ version }: { version: string }) {
               <PlotFigure height={0} deps={[mv]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, marginRight: 62, ...axis(), x: { type: "utc", label: null }, y: { label: "€/MWh", grid: true, zero: true }, marks: [Plot.line(mv, { x: "d", y: "base", stroke: GREY, strokeWidth: 2 }), Plot.line(mv, { x: "d", y: "wind", stroke: WIND(), strokeWidth: 2.5 }), Plot.ruleY([awardEur], { stroke: ACCENT(), strokeDasharray: "4 3" }), Plot.text([mv.at(-1)!], { x: "d", y: "base", text: () => "baseload", dx: 4, textAnchor: "start", fill: GREY }), Plot.text([mv.at(-1)!], { x: "d", y: "wind", text: () => "wind", dx: 4, textAnchor: "start", fill: WIND() }), Plot.text([mv[0]], { x: "d", y: () => awardEur, text: () => `award ${int(awardEur)} €/MWh`, dy: -8, textAnchor: "start", fill: ACCENT() })] })} />
             </Exhibit>
           )}
-          {merch && econR.project_irr_ppa && econR.equity_irr_ppa && (
-            <Exhibit n={N("eegppa")} chapter={chapterFor("eegppa")} kicker="EEG + PPA" title={`Staying in the EEG and selling under a PPA afterwards, this round's median project reaches ${pct(econR.project_irr_ppa.median, 1)} project IRR; wind earns about ${int(merch.wind_onshore[merch.years.indexOf(2035)] ?? 0)} €/MWh in 2035 on the open Ariadne path`} source="Kopernikus-Projekt Ariadne (2025), PyPSA-DE KN2045_Mix, CC BY 4.0; SMARD capture rates; Wattlas profitability model"
+          {merch && econR.project_irr_merchant && econR.equity_irr_merchant && (
+            <Exhibit n={N("merchant")} chapter={chapterFor("merchant")} kicker="Merchant outlook" title={`On the open Ariadne price path, wind earns about ${int(merch.wind_onshore[merch.years.indexOf(2035)] ?? 0)} €/MWh in 2035; counting that, this round's median project reaches ${pct(econR.project_irr_merchant.median, 1)} project IRR`} source="Kopernikus-Projekt Ariadne (2025), PyPSA-DE KN2045_Mix, CC BY 4.0; SMARD capture rates; Wattlas profitability model"
               note={`Baseload band: lowest to highest of six PyPSA-DE scenarios. Wind = baseload × today's capture rate (${pct(merch.capture_rate.wind_onshore)}), held flat; nominal (Destatis CPI, then 2 %/yr). A scenario, not a forecast; award values are the past auction results, nothing about future rounds is forecast.`}
               sowhat={[
-                `EEG + PPA for this round: project IRR ${pct(econR.project_irr_ppa.median, 1)}, equity IRR ${pct(econR.equity_irr_ppa.median, 1)} (median), vs ${pct(econR.project_irr.median, 1)} on the award alone.`,
-                econR.hurdle_ppa && `Risk priced in: market value above the award is discounted at ${pct(wacc + Number(prof!.assumptions.wind.market_premium ?? 0.025), 1)} and PPA revenue at ${pct(wacc + Number(prof!.assumptions.wind.ppa_premium ?? 0.01), 1)} instead of ${pct(wacc, 1)}, so the hurdle rises to ${pct(econR.hurdle_ppa.median, 1)}; the median project clears it by ${((econR.project_irr_ppa.median - econR.hurdle_ppa.median) * 100).toFixed(1)} pp${econR.npv_ppa ? ` (risk-adjusted value ${int(econR.npv_ppa.median)} €/kW)` : ""}.`,
+                `Merchant case for this round: project IRR ${pct(econR.project_irr_merchant.median, 1)}, equity IRR ${pct(econR.equity_irr_merchant.median, 1)} (median), vs ${pct(econR.project_irr.median, 1)} on the award alone.`,
+                econR.hurdle_merchant && `Merchant risk priced in: market revenue is discounted at ${pct(wacc + Number(prof!.assumptions.wind.merchant_premium ?? 0.025), 1)} instead of ${pct(wacc, 1)}, so the hurdle rises to ${pct(econR.hurdle_merchant.median, 1)}; the median project clears it by ${((econR.project_irr_merchant.median - econR.hurdle_merchant.median) * 100).toFixed(1)} pp${econR.npv_merchant ? ` (risk-adjusted value ${int(econR.npv_merchant.median)} €/kW)` : ""}.`,
                 "With market value far above the award, the award works as insurance against low prices, not as income: bidders price the floor, not the revenue.",
-                "Capture rates will fall as wind build-out grows; at −20 % market price the case weakens markedly (see sensitivities).",
-                `Equity IRRs here assume the same ${pct(prof!.assumptions.wind.debt_share)} debt as the award case; lenders size debt on the award floor, so treat these equity returns as an upper bound.`,
+                "Capture rates will fall as wind build-out grows; at −20 % merchant price the case weakens markedly (see sensitivities).",
+                `Equity IRRs here assume the same ${pct(prof!.assumptions.wind.debt_share)} debt as the award case; lenders size debt on the award floor, so treat merchant equity returns as an upper bound.`,
               ]}>
-              <PricePath m={merch} kind="wind" awardEur={(econRound.received_ct_est ?? econRound.avg_ct) * 10} />
+              <MerchantPath m={merch} kind="wind" awardEur={(econRound.received_ct_est ?? econRound.avg_ct) * 10} />
             </Exhibit>
           )}
         </>
@@ -1022,7 +1022,7 @@ export function WindAuctionReport({ version }: { version: string }) {
         <h3 className="mt-1 text-2xl font-extrabold tracking-[-0.02em]">What this means for developers and IPPs</h3>
         <ul className="mt-4 grid gap-3 text-sm leading-relaxed md:grid-cols-2">
           <li><b>Price:</b> plan bids around {ct(r.avg_ct - 0.2)}–{ct(r.avg_ct + 0.2)} ct for an average site; the cap is irrelevant while the pool is this deep.</li>
-          <li><b>Returns:</b> the EEG award alone {econR && econR.project_irr.median < wacc ? "does not cover a market WACC" : "is close to a market WACC"}; plan the PPA after the EEG years and price the market upside before bidding.</li>
+          <li><b>Returns:</b> the EEG award alone {econR && econR.project_irr.median < wacc ? "does not cover a market WACC" : "is close to a market WACC"}; secure PPAs or merchant upside before bidding.</li>
           <li><b>Capex:</b> {econR ? `close the ~${int(Math.max(0, econR.capex.median - econR.max_capex.median))} €/kW gap through turbine frame deals, BoP and financing.` : "turbine prices and BoP are the main levers."}</li>
           <li><b>Sites:</b> weaker sites stay competitive thanks to the correction factor; large rotors make inland sites bankable.</li>
           <li><b>Competition:</b> citizen and municipal bidders with low cost of capital set the pace in many regions; partnering can help.</li>

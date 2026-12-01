@@ -198,12 +198,12 @@ export const TOOLS_V2 = [
   {
     name: "project_economics",
     title: "Project economics of awarded projects",
-    description: "Modelled returns of past onshore wind and solar auction awards (Wattlas model, pre-tax, nominal, per kW): project and equity IRR, NPV, capex, affordable capex, by round and by state, in three cases: EEG award only (20 years); full life (award only, then a PPA to the end of the land-lease term); and EEG + PPA, the main case (projects stay in the EEG: the higher of award and market value in the EEG years, then a PPA). Also the hurdle rates, the assumptions with sources, the market price path (SMARD actuals for past years, then the open Ariadne scenario × today's capture rates) and sensitivities of a representative project. No forecast of EEG or award prices.",
+    description: "Modelled returns of past onshore wind and solar auction awards (Wattlas model, pre-tax, nominal, per kW): project and equity IRR, NPV, capex, affordable capex, by round and by state, in three cases: EEG award only (20 years), full life (land-lease term, then market), and merchant case (the higher of award and market value in the EEG years). Also the assumptions with sources, the merchant price path (SMARD actuals for past years, then the open Ariadne scenario × today's capture rates) and sensitivities of a representative project. No forecast of EEG or award prices.",
     inputSchema: {
       type: "object",
       properties: {
         technology: { type: "string", enum: ["wind", "solar"], description: "wind (onshore) or solar." },
-        part: { type: "string", enum: ["rounds", "states", "prices", "assumptions", "all"], description: "Which part (default: all)." },
+        part: { type: "string", enum: ["rounds", "states", "merchant", "assumptions", "all"], description: "Which part (default: all)." },
         bid_date: { type: "string", description: "Limit rounds to one bid date, YYYY-MM-DD." },
       },
       required: ["technology"],
@@ -411,7 +411,7 @@ export async function callV2(name: string, a: Record<string, unknown>, asOf: str
       const tech = str(a.technology, "technology");
       if (tech !== "wind" && tech !== "solar") throw new InputError("'technology' must be wind or solar.");
       const part = str(a.part, "part") ?? "all";
-      if (!["rounds", "states", "prices", "assumptions", "all"].includes(part)) throw new InputError("'part' must be rounds, states, prices, assumptions or all.");
+      if (!["rounds", "states", "merchant", "assumptions", "all"].includes(part)) throw new InputError("'part' must be rounds, states, merchant, assumptions or all.");
       const bd = a.bid_date;
       if (bd !== undefined && !isDate(bd)) throw new InputError("'bid_date' must be YYYY-MM-DD.");
       const d = readData("costs/profitability.json");
@@ -419,9 +419,9 @@ export async function callV2(name: string, a: Record<string, unknown>, asOf: str
       const data: Record<string, unknown> = { as_of: d.as_of, projects_modelled: b.projects.rows.length, skipped: b.skipped, overall: b.overall };
       if (part === "rounds" || part === "all") data.by_round = bd ? b.by_round.filter((r: { bid_date: string }) => r.bid_date === bd) : b.by_round;
       if (part === "states" || part === "all") data.by_state = b.by_state;
-      if (part === "prices" || part === "all") { data.market_path = d.market_path; data.market_last_12m = d.market?.last_12m; }
+      if (part === "merchant" || part === "all") { data.merchant_path = d.merchant; data.market_last_12m = d.market?.last_12m; }
       if (part === "assumptions" || part === "all") { data.assumptions = d.assumptions[tech]; data.notes = d.assumptions.notes; data.sensitivity = b.sensitivity; }
-      return { files: ["costs/profitability.json"], data, caveats: ["Model estimates with stated assumptions, not company figures or a valuation; yields from a DWD-based model.", "Metrics are p25/median/p75 per group. project_irr = award only; project_irr_full = award only, then a PPA; *_ppa = EEG + PPA (award as floor, market value above it kept, then a PPA); npv_ppa discounts the award floor at the WACC, market upside at WACC + market_premium and PPA revenue at WACC + ppa_premium; hurdle_ppa is the IRR the case must clear.", "Market price path: SMARD actuals, then the Ariadne scenario (CC BY 4.0) × today's capture rates; a scenario, not a forecast. Equity IRR assumes the same debt share in every case."] };
+      return { files: ["costs/profitability.json"], data, caveats: ["Model estimates with stated assumptions, not company figures or a valuation; yields from a DWD-based model.", "Metrics are p25/median/p75 per group. project_irr = award only; project_irr_full = full life on the merchant path; *_merchant = award as floor plus market upside; npv_merchant discounts market revenue at WACC + merchant premium, hurdle_merchant is the IRR the merchant case must clear.", "Merchant path: Ariadne scenario (CC BY 4.0) × today's capture rates; a scenario, not a forecast. Equity IRR assumes the same debt share in every case."] };
     }
 
     case "competitor_pipeline": {

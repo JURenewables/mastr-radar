@@ -1,9 +1,9 @@
 // The Wattlas profitability model for one representative project, in the
 // browser. Mirrors pipeline/src/mastr_radar/profitability.py (cashflows,
-// _eeg_ppa) so the tornado can move more inputs than the published cases,
-// using only the assumptions and the market price path in costs/profitability.json.
+// _merchant) so the tornado can move more inputs than the published cases,
+// using only the assumptions and the merchant path in costs/profitability.json.
 
-export interface MarketPath {
+export interface Merchant {
   years: number[];
   baseload: number[];
   wind_onshore: number[];
@@ -11,13 +11,11 @@ export interface MarketPath {
   low?: number[];
   high?: number[];
   capture_rate: Record<string, number>;
-  start_year?: number;
-  actual_until?: number | null;
   source: string;
   method: string;
 }
 
-export type Case = "award" | "ppa";
+export type Case = "award" | "merchant";
 
 export interface ModelInputs {
   kind: "wind" | "solar";
@@ -32,14 +30,12 @@ export interface ModelInputs {
   market: (year: number) => number | null; // ct/kWh the technology earns in a calendar year
   marketScale: number;
   start: number; // first calendar year of operation
-  eegPpa: boolean; // EEG years at max(award, market), then a PPA to end of life
-  ppaDiscount: number; // PPA price below the capture price
+  merchant: boolean; // full life + award as floor in the EEG years
   debtShare: number;
   debtRate: number;
   debtYears: number;
   wacc: number;
-  marketPremium: number; // hurdle add-on for market value above the award
-  ppaPremium: number; // hurdle add-on for PPA revenue
+  premium: number; // merchant hurdle premium on market revenue
 }
 
 const npv = (r: number, cfs: number[]) => cfs.reduce((s, cf, t) => s + cf / (1 + r) ** t, 0);
@@ -59,8 +55,8 @@ export function irr(cfs: number[]): number | null {
   return (lo + hi) / 2;
 }
 
-/** ct/kWh per calendar year from the published market price path (clamped to its years). */
-export function marketFn(m: MarketPath | null | undefined, kind: "wind" | "solar"): (y: number) => number | null {
+/** ct/kWh per calendar year from the published merchant path (clamped to its years). */
+export function marketFn(m: Merchant | null | undefined, kind: "wind" | "solar"): (y: number) => number | null {
   if (!m) return () => null;
   const s = kind === "wind" ? m.wind_onshore : m.solar;
   return (y) => {
@@ -77,33 +73,28 @@ export function run(m: ModelInputs): { project: number | null; equity: number | 
   const floorRev: number[] = [];
   const rev: number[] = [];
   const net = m.opex.map((o, t) => {
-    const p = m.eegPpa ? Math.max(m.ct, mk(t) ?? 0) : m.ct;
+    const p = m.merchant ? Math.max(m.ct, mk(t) ?? 0) : m.ct;
     const e = m.energy * (1 - m.degradation) ** t;
     floorRev.push(e * m.ct / 100);
     rev.push(e * p / 100);
     return e * p / 100 - o;
   });
-  const ppaRev: number[] = m.opex.map(() => 0);
-  if (m.eegPpa) {
+  if (m.merchant) {
     const last = m.opex.at(-1)!;
     for (let i = 0; i < m.lifeYears - m.years; i++) {
       const p = mk(m.years + i);
       if (p == null) break;
-      const r = m.energy * (1 - m.degradation) ** (m.years + i) * p * (1 - m.ppaDiscount) / 100;
+      const r = m.energy * (1 - m.degradation) ** (m.years + i) * p / 100;
       floorRev.push(0);
       rev.push(r);
-      ppaRev.push(r);
       net.push(r - last * (1 + m.opexInflation) ** (i + 1));
     }
   }
   const debt = m.debtShare * m.capex;
   const service = m.debtRate ? (debt * m.debtRate) / (1 - (1 + m.debtRate) ** -m.debtYears) : debt / m.debtYears;
   const pv = (xs: number[]) => xs.reduce((s, x, t) => s + x / (1 + m.wacc) ** (t + 1), 0);
-  // hurdle: WACC + market premium on the upside share + PPA premium on the PPA share (PV at WACC)
   const pvAll = pv(rev);
-  const pvPpa = pv(ppaRev);
-  const pvUp = pvAll - pv(floorRev) - pvPpa;
-  const hurdle = !m.eegPpa ? m.wacc : pvAll > 0 ? m.wacc + (m.marketPremium * pvUp + m.ppaPremium * pvPpa) / pvAll : null;
+  const hurdle = m.merchant && pvAll > 0 ? m.wacc + m.premium * (1 - pv(floorRev) / pvAll) : m.merchant ? null : m.wacc;
   return {
     hurdle,
     project: irr([-m.capex, ...net]),
@@ -118,7 +109,7 @@ export function baseInputs(
   kind: "wind" | "solar",
   rep: Record<string, number>,
   a: Record<string, unknown>,
-  path: MarketPath | null,
+  merchant: Merchant | null,
   mode: Case,
   opexScale = 1,
   inflation?: number,
@@ -143,17 +134,15 @@ export function baseInputs(
     degradation: kind === "wind" ? 0 : n("degradation"),
     years,
     lifeYears: n("life_years") ?? years,
-    market: marketFn(path, kind),
+    market: marketFn(merchant, kind),
     marketScale: 1,
     start: START,
-    eegPpa: mode === "ppa" && !!path,
-    ppaDiscount: n("ppa_discount") ?? 0.1,
+    merchant: mode === "merchant" && !!merchant,
     debtShare: n("debt_share"),
     debtRate: n("debt_rate"),
     debtYears: n("debt_years"),
     wacc: n("wacc_nominal"),
-    marketPremium: n("market_premium") ?? 0.025,
-    ppaPremium: n("ppa_premium") ?? 0.01,
+    premium: n("merchant_premium") ?? 0.025,
   };
 }
 
@@ -170,10 +159,10 @@ export function tornado(
   kind: "wind" | "solar",
   rep: Record<string, number>,
   a: Record<string, unknown>,
-  path: MarketPath | null,
-  mode: Case = "ppa",
+  merchant: Merchant | null,
+  mode: Case = "merchant",
 ): { base: { project: number | null; equity: number | null; hurdle: number | null }; rows: TornadoRow[] } {
-  const b = baseInputs(kind, rep, a, path, mode);
+  const b = baseInputs(kind, rep, a, merchant, mode);
   const infl = b.opexInflation;
   const both = (lo: Partial<ModelInputs>, hi: Partial<ModelInputs>) => {
     const l = run({ ...b, ...lo });
@@ -185,14 +174,13 @@ export function tornado(
     { driver: kind === "wind" ? "Wind yield ±10 %" : "Solar yield ±10 %", low: `${r0(b.energy * 0.9)}`, high: `${r0(b.energy * 1.1)}`, ...both({ energy: b.energy * 0.9 }, { energy: b.energy * 1.1 }) },
     { driver: "Award value ±0.5 ct", low: `${(b.ct - 0.5).toFixed(2)} ct`, high: `${(b.ct + 0.5).toFixed(2)} ct`, ...both({ ct: b.ct - 0.5 }, { ct: b.ct + 0.5 }) },
     { driver: "Capex ±10 %", low: `${r0(b.capex * 0.9)} €`, high: `${r0(b.capex * 1.1)} €`, ...both({ capex: b.capex * 0.9 }, { capex: b.capex * 1.1 }) },
-    { driver: "Opex ±20 %", low: "−20 %", high: "+20 %", ...both(baseInputs(kind, rep, a, path, mode, 0.8), baseInputs(kind, rep, a, path, mode, 1.2)) },
+    { driver: "Opex ±20 %", low: "−20 %", high: "+20 %", ...both(baseInputs(kind, rep, a, merchant, mode, 0.8), baseInputs(kind, rep, a, merchant, mode, 1.2)) },
     { driver: "Interest ±1 pt", low: `${((b.debtRate - 0.01) * 100).toFixed(1)} %`, high: `${((b.debtRate + 0.01) * 100).toFixed(1)} %`, ...both({ debtRate: b.debtRate - 0.01 }, { debtRate: b.debtRate + 0.01 }) },
     { driver: "Debt share ±10 pt", low: `${Math.round((b.debtShare - 0.1) * 100)} %`, high: `${Math.round(Math.min(0.9, b.debtShare + 0.1) * 100)} %`, ...both({ debtShare: b.debtShare - 0.1 }, { debtShare: Math.min(0.9, b.debtShare + 0.1) }) },
-    { driver: "Opex inflation 1–3 %", low: `${((infl - 0.01) * 100).toFixed(0)} %`, high: `${((infl + 0.01) * 100).toFixed(0)} %`, ...both(baseInputs(kind, rep, a, path, mode, 1, infl - 0.01), baseInputs(kind, rep, a, path, mode, 1, infl + 0.01)) },
+    { driver: "Opex inflation 1–3 %", low: `${((infl - 0.01) * 100).toFixed(0)} %`, high: `${((infl + 0.01) * 100).toFixed(0)} %`, ...both(baseInputs(kind, rep, a, merchant, mode, 1, infl - 0.01), baseInputs(kind, rep, a, merchant, mode, 1, infl + 0.01)) },
   ];
-  if (b.eegPpa) {
-    rows.push({ driver: "Market price ±20 %", low: "−20 %", high: "+20 %", ...both({ marketScale: 0.8 }, { marketScale: 1.2 }) });
-    rows.push({ driver: "PPA discount 0–20 %", low: "0 %", high: "20 %", ...both({ ppaDiscount: 0 }, { ppaDiscount: 0.2 }) });
+  if (b.merchant) {
+    rows.push({ driver: "Merchant price ±20 %", low: "−20 %", high: "+20 %", ...both({ marketScale: 0.8 }, { marketScale: 1.2 }) });
     rows.push({ driver: `Life ${b.lifeYears} ±5 y (lease)`, low: `${b.lifeYears - 5} y`, high: `${b.lifeYears + 5} y`, ...both({ lifeYears: b.lifeYears - 5 }, { lifeYears: b.lifeYears + 5 }) });
   }
   return { base: run(b), rows };
