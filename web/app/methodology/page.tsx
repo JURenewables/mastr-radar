@@ -273,6 +273,29 @@ export default async function Methodology() {
           </p>
         </Section>
 
+        <Section title="Project economics and merchant prices">
+          <p>
+            For every past onshore wind and solar award with the needed data, a cash-flow model estimates
+            investment (Deutsche WindGuard 2024 formula for wind; Fraunhofer ISE and the Danish Energy
+            Agency for solar), yield (DWD-based model), opex and financing, and computes project IRR,
+            equity IRR and value per kW, pre-tax and nominal. Three cases: the EEG award only for 20
+            years; the full life (30 years wind, 40 years solar, in line with land-lease terms) with the
+            years after the EEG period on the merchant price path; and the merchant case, where in the EEG
+            years the project earns the higher of award and market value, because the floating market
+            premium pays the award only as a floor.
+          </p>
+          <p>
+            The merchant price path uses what wind and solar actually earned on the day-ahead market in
+            each past year (SMARD), then the wholesale price of the open Ariadne technology-mix scenario
+            (Kopernikus-Projekt Ariadne 2025, PyPSA-DE, CC BY 4.0), converted to nominal euros and
+            multiplied by today&apos;s capture rate of each technology. It is a scenario, not a forecast;
+            award values are the past auction results, and no future EEG or auction prices are forecast.
+            The 2022–23 revenue cap (90 % of revenue above award + 3 ct skimmed, December 2022 to June
+            2023) is applied as a yearly approximation. Not counted: negative-price hours without
+            premium, direct-marketing fees, taxes and lenders sizing debt on the award floor.
+          </p>
+        </Section>
+
         <Section title="Known limitations">
           <ul className="list-disc space-y-2 pl-6">
             <li>

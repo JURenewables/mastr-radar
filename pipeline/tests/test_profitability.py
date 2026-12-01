@@ -86,6 +86,13 @@ def test_merchant_path(cfg):
     assert q["wind_onshore"][2027] == pytest.approx(q["baseload"][2027] * 100 / 120)
 
 
+def test_revenue_cap():
+    # half of 2023 under the cap: 90 % of the excess over award + 3 ct skimmed
+    assert profitability._capped(20.0, 7.0, 2023, {}) == pytest.approx(20 - 0.5 * 0.9 * 10)
+    assert profitability._capped(20.0, 7.0, 2025, {}) == 20.0
+    assert profitability._capped(9.0, 7.0, 2023, {}) == 9.0
+
+
 def test_wind_project_skips_bad_inputs(cfg):
     assert (
         profitability.wind_project(_wind_award(full_load_hours=None), cfg["wind"], {2024: 1})

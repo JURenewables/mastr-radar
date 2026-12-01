@@ -156,6 +156,17 @@ def _price(path: dict | None, tech: str, year: int) -> float | None:
     return s[y] / 10
 
 
+# Revenue cap (Strompreisbremsegesetz, Dec 2022 to Jun 2023): 90 % of market
+# revenue above the award + 3 ct/kWh was skimmed. Share of the year it applied.
+CAP_SHARE = {2022: 1 / 12, 2023: 6 / 12}
+
+
+def _capped(p: float, ct: float, year: int, a: dict) -> float:
+    """ct/kWh after the 2022–23 revenue cap (annual approximation)."""
+    share = CAP_SHARE.get(year, 0.0)
+    return p - share * 0.9 * max(0.0, p - (ct + 3.0))
+
+
 def _merchant(
     energy: list[float],
     ct: float,
@@ -182,7 +193,9 @@ def _merchant(
         tail.append(energy[years + i] * p / 100 - opex[-1] * (1 + infl) ** (i + 1))
     eeg_award = [energy[t] * ct / 100 - opex[t] for t in range(years)]
     eeg_merch = [
-        energy[t] * max(ct, _price(path, tech, start + t)) / 100 - opex[t] for t in range(years)
+        energy[t] * _capped(max(ct, _price(path, tech, start + t)), ct, start + t, a) / 100
+        - opex[t]
+        for t in range(years)
     ]
     res = cashflows(capex, eeg_merch + tail, a)
     return {

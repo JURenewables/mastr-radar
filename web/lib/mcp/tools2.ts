@@ -195,6 +195,53 @@ export const TOOLS_V2 = [
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
+  {
+    name: "project_economics",
+    title: "Project economics of awarded projects",
+    description: "Modelled returns of past onshore wind and solar auction awards (Wattlas model, pre-tax, nominal, per kW): project and equity IRR, NPV, capex, affordable capex, by round and by state, in three cases: EEG award only (20 years), full life (land-lease term, then market), and merchant case (the higher of award and market value in the EEG years). Also the assumptions with sources, the merchant price path (SMARD actuals for past years, then the open Ariadne scenario × today's capture rates) and sensitivities of a representative project. No forecast of EEG or award prices.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        technology: { type: "string", enum: ["wind", "solar"], description: "wind (onshore) or solar." },
+        part: { type: "string", enum: ["rounds", "states", "merchant", "assumptions", "all"], description: "Which part (default: all)." },
+        bid_date: { type: "string", description: "Limit rounds to one bid date, YYYY-MM-DD." },
+      },
+      required: ["technology"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "competitor_pipeline",
+    title: "Competitor pipeline",
+    description: "Wind and large solar projects per company group by register stage (early, permitted, awarded, built in the last 12 months), MW by planned commissioning year, top states, and new permits of the last 90 days. Groups via the MaStR operator IDs and hand-checked group rules.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        group: { type: "string", description: "Company group, e.g. 'RWE' (part of the name is enough)." },
+        technology: { type: "string", enum: ["wind_onshore", "solar"], description: "Limit new permits to one technology." },
+        top: { type: "integer", minimum: 1, maximum: 100, default: 20, description: "Number of groups (by total pipeline MW)." },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "repowering_targets",
+    title: "Repowering targets",
+    description: "Old onshore wind parks (turbines of 1 MW or more, 15+ years) per owner company and district with seller signals: owner type, single park, small office, EEG end, turbine model, wind speed, planned turbines nearby and repowering potential MW. Legal entities only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        state: { type: "string", description: "German state, e.g. 'Niedersachsen'." },
+        owner_type: { type: "string", description: "Filter by owner type as in the data, e.g. 'citizen/local', 'utility'." },
+        single_site: { type: "boolean", description: "Only owners with a single park." },
+        top: { type: "integer", minimum: 1, maximum: 200, default: 25, description: "Number of rows (by potential MW)." },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
 ] as const;
 
 export const V2_NAMES = new Set<string>(TOOLS_V2.map((t) => t.name));
@@ -360,6 +407,55 @@ export async function callV2(name: string, a: Record<string, unknown>, asOf: str
       const largest = await sel(`SELECT name, technology, status, round(capacity_kw/1000, 2) AS mw, registration_date, commissioning_date, planned_commissioning_date, state, district, operator_name FROM units WHERE ${w} ORDER BY capacity_kw DESC LIMIT 25`, 25);
       return { files: ["units.parquet"], data: { since: a.since, totals, largest }, caveats: ["Units of 100 kW and more, by the date they were registered; registrations can come weeks after commissioning, and planned units can be withdrawn."] };
     }
+    case "project_economics": {
+      const tech = str(a.technology, "technology");
+      if (tech !== "wind" && tech !== "solar") throw new InputError("'technology' must be wind or solar.");
+      const part = str(a.part, "part") ?? "all";
+      if (!["rounds", "states", "merchant", "assumptions", "all"].includes(part)) throw new InputError("'part' must be rounds, states, merchant, assumptions or all.");
+      const bd = a.bid_date;
+      if (bd !== undefined && !isDate(bd)) throw new InputError("'bid_date' must be YYYY-MM-DD.");
+      const d = readData("costs/profitability.json");
+      const b = d[tech];
+      const data: Record<string, unknown> = { as_of: d.as_of, projects_modelled: b.projects.rows.length, skipped: b.skipped, overall: b.overall };
+      if (part === "rounds" || part === "all") data.by_round = bd ? b.by_round.filter((r: { bid_date: string }) => r.bid_date === bd) : b.by_round;
+      if (part === "states" || part === "all") data.by_state = b.by_state;
+      if (part === "merchant" || part === "all") { data.merchant_path = d.merchant; data.market_last_12m = d.market?.last_12m; }
+      if (part === "assumptions" || part === "all") { data.assumptions = d.assumptions[tech]; data.notes = d.assumptions.notes; data.sensitivity = b.sensitivity; }
+      return { files: ["costs/profitability.json"], data, caveats: ["Model estimates with stated assumptions, not company figures or a valuation; yields from a DWD-based model.", "Metrics are p25/median/p75 per group. project_irr = award only; project_irr_full = full life on the merchant path; *_merchant = award as floor plus market upside.", "Merchant path: Ariadne scenario (CC BY 4.0) × today's capture rates; a scenario, not a forecast. Equity IRR assumes the same debt share in every case."] };
+    }
+
+    case "competitor_pipeline": {
+      const g = str(a.group, "group");
+      const tech = str(a.technology, "technology");
+      if (tech && !["wind_onshore", "solar"].includes(tech)) throw new InputError("'technology' must be wind_onshore or solar.");
+      const top = num(a.top, "top", 1, 100) ?? 20;
+      const d = readData("auctions/pipeline.json");
+      type G = { group: string; mw: Record<string, Record<string, number>> };
+      const tot = (x: G) => Object.values(x.mw).reduce((s, m) => s + (m.early ?? 0) + (m.permitted ?? 0) + (m.awarded ?? 0), 0);
+      let groups = (d.groups as G[]).slice().sort((x, y) => tot(y) - tot(x));
+      if (g) groups = groups.filter((x) => x.group.toLowerCase().includes(g.toLowerCase()));
+      if (g && !groups.length) throw new InputError(`No group matching '${g}'.`);
+      const f: string[] = d.recent.fields;
+      let recent = (d.recent.rows as unknown[][]).map((r) => Object.fromEntries(f.map((k, i) => [k, r[i]])) as Record<string, unknown>);
+      if (g) recent = recent.filter((r) => String(r.group ?? "").toLowerCase().includes(g.toLowerCase()));
+      if (tech) recent = recent.filter((r) => r.technology === tech);
+      return { files: ["auctions/pipeline.json"], data: { as_of: d.as_of, stages: d.stages, rules: d.rules, totals: d.totals, by_category: d.by_category, groups: groups.slice(0, top), new_permits_90d: recent.slice(0, 200) }, caveats: ["Stages from the register status and award links; projects registered by anonymous project companies may be missing from a group.", "Built = commissioned in the last 12 months."] };
+    }
+
+    case "repowering_targets": {
+      const st = str(a.state, "state");
+      const ot = str(a.owner_type, "owner_type");
+      const top = num(a.top, "top", 1, 200) ?? 25;
+      const d = readData("outlook/targets.json");
+      const f: string[] = d.fields;
+      let rows = (d.rows as unknown[][]).map((r) => Object.fromEntries(f.map((k, i) => [k, r[i]])) as Record<string, unknown>);
+      if (st) { const sr = region(st, "state"); rows = rows.filter((r) => r.state === sr.name); }
+      if (ot) rows = rows.filter((r) => String(r.owner_type ?? "").toLowerCase() === ot.toLowerCase());
+      if (a.single_site === true) rows = rows.filter((r) => r.single_site === true);
+      rows.sort((x, y) => Number(y.potential_mw ?? 0) - Number(x.potential_mw ?? 0));
+      return { files: ["outlook/targets.json"], data: { as_of: d.as_of, assumptions: d.assumptions, totals: d.totals, by_owner_type: d.by_owner_type, matching: rows.length, rows: rows.slice(0, top) }, caveats: ["Seller signals are indications from the register, not confirmed sale intentions.", "Potential MW is a rough estimate for repowering on the same site."] };
+    }
+
     case "energy_outlook": {
       const part = str(a.part, "part") ?? "all";
       if (!["supply", "demand", "all"].includes(part)) throw new InputError("'part' must be supply, demand or all.");

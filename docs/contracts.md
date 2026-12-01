@@ -976,7 +976,9 @@ the EEG years. No forecast of EEG costs, award prices or future rounds.
   path until year 30 (wind) / 40 (solar).
 - **Merchant case** (new per project: `project_irr_merchant`,
   `equity_irr_merchant`, `npv_merchant`): full life; in the EEG years the
-  higher of award and market value (annual approximation).
+  higher of award and market value (annual approximation), with the
+  2022–23 revenue cap (90 % of revenue above award + 3 ct, Dec 2022 to Jun
+  2023, as a share of the year).
 - **New block `merchant`:** source, url, doi, method, capture_rate, years
   (to 2060) and €/MWh per year for baseload, wind_onshore, solar, and low /
   high (lowest and highest of the six PyPSA-DE scenarios, baseload).
