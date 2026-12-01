@@ -397,3 +397,49 @@ def test_local_groups():
     assert got["L"] == ("Local companies (likely)", "local")
     assert "F" not in got  # owns turbines far from its office
     assert "B" not in got  # office shared by many companies
+
+
+def test_pipeline_tracker_stages_and_groups():
+    """Stages from status, permit and award; group by award, name, then office."""
+    from datetime import date
+
+    import pandas as pd
+
+    from mastr_radar import pipeline_tracker as pt
+
+    def u(i, status, permit=None, award=None, op="O1", name="Windpark X GmbH & Co. KG", com=None):
+        return {
+            "unit_id": f"SEE{i}", "technology": "wind_onshore", "status": status,
+            "capacity_kw": 5000.0, "commissioning_date": com,
+            "planned_commissioning_date": "2028-06-30", "state": "Hessen", "district": "Fulda",
+            "operator_id": op, "operator_name": name, "operator_is_person": False,
+            "wind_park": "WP X", "award_no": award, "permit_date": permit,
+            "permit_registered": "2026-11-20" if permit else None, "park_name": None,
+        }  # fmt: skip
+
+    df = pd.DataFrame(
+        [
+            u(1, "planned"),
+            u(2, "planned", permit="2026-01-01", op="O2", name="wpd windpark Nr. 9 GmbH & Co. KG"),
+            u(3, "planned", permit="2025-01-01", award="WIN25-2/001", op="O3"),
+            u(4, "operating", com="2026-05-01", op="O4"),
+            u(5, "operating", com="2010-05-01"),
+            u(6, "planned", permit="2026-01-01", op="O5"),
+        ]
+    )
+    df["stage"] = pt.stage_of(df, date(2026, 11, 30), 12)
+    assert df["stage"].tolist() == ["early", "permitted", "awarded", "built", None, "permitted"]
+    df = df[df["stage"].notna()].copy()
+    df["award_key"] = df["award_no"].map(pt.norm_award)
+    ops = pd.DataFrame(
+        [
+            {"operator_id": "O5", "name": "Windpark Y GmbH & Co. KG", "addr": "hq|1|28000"},
+            {"operator_id": "W1", "name": "wpd onshore GmbH", "addr": "hq|1|28000"},
+        ]
+    )
+    award = {"WIN25-2-001": ("UKA", "developer")}
+    out = pt.assign(df, award, ops, CFG, {})
+    got = dict(zip(out["unit_id"], zip(out["group"], out["how"], strict=True), strict=True))
+    assert got["SEE2"] == ("wpd", "name") and got["SEE3"] == ("UKA", "award")
+    assert got["SEE6"] == ("wpd", "office")
+    assert pd.isna(got["SEE1"][0]) and got["SEE1"][1] == "none"

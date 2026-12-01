@@ -1177,7 +1177,39 @@ companies and units ≥ 1 MW). Older small units and private owners count only
 in `totals.not_listed`.
 
 | Key | Content |
+|---|
+## v1.19: competitor pipeline tracker (approved 1 Dec 2026)
+
+New file **`auctions/pipeline.json`** (station 3, `pipeline_tracker.py`),
+shown on `/players`. Reads `units.parquet`, `unit_details.parquet`, internal
+`operators.parquet`, the cached BNetzA award lists and `auctions/awards.json`
+/ `solar_awards.json` written earlier in station 3.
+
+**Scope:** onshore wind (all sizes) and solar units ≥ 1 MW. **Stages:**
+`early` (planned, no permit date), `permitted` (planned, permit date, no
+award), `awarded` (planned with an award number in MaStR or on a BNetzA award
+list), `built` (commissioned in the 12 months before the as-of date).
+Totals match `outlook.json` (permitted pool, awarded not built).
+
+**Group:** the award's group from the auction files; else the operator's
+company name (auction group rules); else its office address (same rule as
+office attribution; addresses never published). Citizen and municipal
+buckets count only by category.
+
+| Key | Content |
 |---|---|
+| `as_of`, `rules` | data date; `solar_min_kw`, `recent_days` (90), `built_months` (12), `top_groups` (40), `recent_from` |
+| `techs`, `stages` | `["wind_onshore","solar"]`, `["early","permitted","awarded","built"]` |
+| `totals` | tech → stage → units, mw, attributed_mw |
+| `by_category`, `by_state` | tech → category or state → stage → MW |
+| `groups` | top 40 by pipeline + built MW: group, category, `mw` and `units` (tech → stage), `planned_year_mw` (as-of year + 4), `recent_permits_mw`, `top_states` (3), `how_mw` (award, name, office) |
+| `recent` | `fields`, `rows`: permit_registered, technology, group, owner, park, district, state, units, mw, stage, planned_year; permits registered in the last 90 days, per operator and park; companies and units ≥ 1 MW only |
+
+**Check:** stages and techs match; ≥ 10 groups, no duplicates; attributed ≤
+total; every recent row has an owner and the right length.
+
+---
+---|
 | `as_of` | data date |
 | `assumptions` | `eeg_years`, `next_wave_years`, `owner_min_kw`, `planned_km`, `small_office_max`, `replacement_ratio`, `new_turbine_mw` |
 | `totals` | `past`, `next` (units, MW, all owners), `listed` (holdings, MW), `not_listed` (units, MW) |
@@ -1234,4 +1266,5 @@ status and ≥ 1 MW.
 | 1.16 | 2026-11-29 | Energy outlook (`outlook/supply.json`, `outlook/demand.json`: targets, scenarios and benchmarks vs register trend; demand by sector; adoption) and data centres (`datacentres/sites.json`, `siting.json`, `economics.json`). Approved by the user. |
 | 1.17 | 2026-11-30 | Register-based auction attribution: `local` (small company with office and turbines close together, new bucket "Local companies (likely)"). Approved by the user; the also-approved `nearby` rule was dropped after a back-test (49 % right). |
 | 1.18 | 2026-12-01 | Repowering targets (`outlook/targets.json`): old onshore parks per owner company with seller signals, shown on `/repowering` with CSV download. Requested by the user ("do it"). |
+| 1.19 | 2026-12-01 | Competitor pipeline tracker (`auctions/pipeline.json`): wind and large solar by register stage per company group, new permits of the last 90 days; shown on `/players`. Requested by the user ("develop next product"). |
 | 1.15 | 2026-11-26 | Renewables segment staff and capacity for utilities (RWE, Vattenfall, EnBW); group vs segment in the lean-vs-heavy matrix; revenue per employee. Approved by the user. |
