@@ -3,6 +3,13 @@
  "format": "tar + zstd archive with the explorer files of that day (without days/)",
  "snapshots": [
   {
+   "date": "2026-12-01",
+   "tag": "data-2026-12-01",
+   "name": "Data 2026-12-01 (contract 1.16)",
+   "published": "2026-12-01T10:45:22Z",
+   "url": "https://github.com/JURenewables/mastr-radar/releases/download/data-2026-12-01/data-2026-12-01.tar.zst"
+  },
+  {
    "date": "2026-11-30",
    "tag": "data-2026-11-30",
    "name": "Data 2026-11-30 (contract 1.16)",
