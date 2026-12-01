@@ -79,6 +79,89 @@ def _address_groups(ops: pd.DataFrame, cfg: dict) -> dict[str, str]:
     return out
 
 
+def _op_grouper(ops: pd.DataFrame, cfg: dict):
+    """Operator → group: by its name, then by its office address."""
+    addr_group = _address_groups(ops, cfg)
+    op_addr = dict(zip(ops["operator_id"], ops["addr"], strict=True))
+    buckets = {g["group"] for g in cfg["groups"] if g.get("bucket")}
+
+    def op_group(oid, name) -> str | None:
+        g = attribute(name, cfg)[0] if isinstance(name, str) else None
+        if g and g not in buckets:
+            return g
+        return addr_group.get(op_addr.get(oid))
+
+    return op_group
+
+
+def deal_matches(extract_dir: Path, deals: list[dict], awards: list[dict], ops, cfg) -> list[dict]:
+    """Register units that may belong to a public deal, for review.
+
+    Candidates: units of the deal's technology of 1 MW or more, owned by
+    companies, in the stated state, whose municipality or park name contains
+    the park name. Name matches are only an indication (CLAUDE.md: never match
+    on names alone); confirmed matches go into auction_reviewed.yaml with
+    their MaStR IDs. Flags awards that our attribution could not allocate.
+    """
+    tech_of = {"wind": "wind_onshore", "solar": "solar"}
+    wanted = [d for d in deals if d.get("parks") and d.get("technology") in tech_of]
+    if not wanted:
+        return []
+    u = pq.read_table(
+        extract_dir / "units.parquet",
+        columns=["unit_id", "technology", "status", "capacity_kw", "operator_id", "operator_name",
+                 "operator_is_person", "municipality", "wind_park", "state", "commissioning_date"],
+    ).to_pandas()  # fmt: skip
+    u = u[u["technology"].isin(tech_of.values()) & (u["capacity_kw"] >= 1000)]
+    u = u[~u["operator_is_person"].fillna(False).astype(bool)]
+    det = pq.read_table(
+        extract_dir / "unit_details.parquet", columns=["unit_id", "park_name", "award_no"]
+    ).to_pandas()
+    u = u.merge(det, on="unit_id", how="left")
+    text = (
+        u["municipality"].fillna("") + " | " + u["wind_park"].fillna("") + " | "
+        + u["park_name"].fillna("")
+    ).str.lower()  # fmt: skip
+    aw = {norm_award(a["award_no"]): a for a in awards}
+    buckets = {g["group"] for g in cfg["groups"] if g.get("bucket")}
+    op_group = _op_grouper(ops, cfg)
+    out = []
+    for d in wanted:
+        for park in d["parks"]:
+            mask = (u["technology"] == tech_of[d["technology"]]) & text.str.contains(
+                park["name"].lower(), regex=False
+            )
+            if park.get("state"):
+                mask &= u["state"] == park["state"]
+            g = u[mask]
+            if g.empty:
+                out.append({"deal": d["id"], "park": park["name"], "units": 0})
+                continue
+            keys = {k for k in g["award_no"].map(norm_award) if k}
+            linked = [aw[k] for k in keys if k in aw]
+            unalloc = [a for a in linked if not a.get("group") or a["group"] in buckets]
+            ops_ = g.groupby(["operator_id", "operator_name"], dropna=False)["capacity_kw"].sum()
+            top = ops_.sort_values().index[-1] if len(ops_) else (None, None)
+            out.append({
+                "deal": d["id"], "park": park["name"], "state": park.get("state"),
+                "units": int(len(g)), "mw": round(float(g["capacity_kw"].sum()) / 1000, 1),
+                "operating": int((g["status"] == "operating").sum()),
+                "operator": top[1], "operator_group": op_group(*top),
+                "awards": len(linked), "awards_unallocated": len(unalloc),
+                "award_groups": sorted({a["group"] for a in linked if a.get("group")}),
+                "seller": d.get("seller"), "buyer": d.get("buyer"), "mw_reported": d.get("mw"),
+            })  # fmt: skip
+    # Match quality per deal: matched MW (all its parks) against the reported MW.
+    tot: dict[str, float] = {}
+    for r in out:
+        tot[r["deal"]] = tot.get(r["deal"], 0.0) + (r.get("mw") or 0.0)
+    rep = {d["id"]: d.get("mw") for d in wanted}
+    for r in out:
+        mw_rep, mw = rep.get(r["deal"]), tot[r["deal"]]
+        r["mw_match"] = bool(mw_rep and mw and abs(mw / mw_rep - 1) <= 0.2)
+    return out
+
+
 def linked_turbines(extract_dir: Path, awards: list[dict]) -> pd.DataFrame:
     """Onshore wind units with an award number, joined to their award."""
     aw = pd.DataFrame(awards)
@@ -170,15 +253,8 @@ def strategies(
     m: pd.DataFrame, awards: list[dict], ops: pd.DataFrame, cfg: dict, deals: list[dict] = ()
 ) -> dict:
     """Per group: volume, standardisation, hold vs sell, and who buys."""
-    addr_group = _address_groups(ops, cfg)
-    op_addr = dict(zip(ops["operator_id"], ops["addr"], strict=True))
+    op_group = _op_grouper(ops, cfg)
     buckets = {g["group"] for g in cfg["groups"] if g.get("bucket")}
-
-    def op_group(oid, name) -> str | None:
-        g = attribute(name, cfg)[0] if isinstance(name, str) else None
-        if g and g not in buckets:
-            return g
-        return addr_group.get(op_addr.get(oid))
 
     aw = pd.DataFrame(awards)
     named = aw[aw["attribution"].isin(NAMED) & aw["group"].notna() & ~aw["group"].isin(buckets)]
@@ -299,7 +375,20 @@ def build(extract_dir: Path, out_dir: Path, as_of: date) -> list[dict]:
         "parks": parks(m, as_of),
         "strategies": strategies(m, awards, ops, cfg, pub["deals"]),
         "public_deals": pub,
+        "deal_matches": (dm := deal_matches(extract_dir, pub["deals"], awards, ops, cfg)),
     }
+    good = [r for r in dm if r.get("mw_match")]
+    out["deal_match_summary"] = {
+        "deals_with_parks": len({r["deal"] for r in dm}),
+        "deals_matched": len({r["deal"] for r in good}),
+        "mw_matched": round(sum(r.get("mw") or 0 for r in good), 1),
+        "still_seller_or_unknown": len({
+            r["deal"] for r in good
+            if r.get("operator_group") is None
+            or (r.get("seller") and attribute(r["seller"], cfg)[0] == r["operator_group"])
+        }),
+        "awards_unallocated": sum(r.get("awards_unallocated") or 0 for r in good),
+    }  # fmt: skip
     check_data(out)
     path = out_dir / FILE
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -1264,6 +1264,15 @@ transactions of the last years.
 - **Public deals:** hand-checked list (date, technology, stage, MW, seller,
   buyer, their type, price if published, note, source, source_url). Legal
   entities only; a selection, not complete.
+- **Deal matches (review list):** for deals that name parks (`parks`:
+  name, state), register units of the technology (≥ 1 MW, companies only)
+  whose municipality or park name contains the park name in that state: units,
+  MW, current operator and its group, linked awards and how many our
+  attribution left unallocated, and `mw_match` (matched MW within 20 % of the
+  reported MW). Name matches are an indication only; confirmed matches go into
+  `auction_reviewed.yaml` with MaStR IDs. `deal_match_summary` counts them.
+  Deals carry optional `scope` (germany / europe), `flow` (entry / exit) and
+  `status` (reported).
 - **Check:** at least 200 parks; summary consistent; hold/sell shares add up
   to 1; every deal has a date and a source.
 
