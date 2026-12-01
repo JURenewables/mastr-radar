@@ -109,6 +109,23 @@ def _get(url: str, tries: int = 4) -> requests.Response:
     raise AssertionError("unreachable")
 
 
+def _round_page(rnd: dict) -> str:
+    """Round page text. A new round sits at ``live_path`` (below the programme
+    page) until BNetzA moves it to ``BeendeteAusschreibungen/{path}``; try both."""
+    programme = rnd.get("programme", "Wind_Onshore")
+    urls = [ROUND_PAGE.format(programme=programme, path=rnd["path"])]
+    if rnd.get("live_path"):
+        live = f"{BASE}/DE/Fachthemen/ElektrizitaetundGas/Ausschreibungen/{programme}/"
+        urls.insert(0, live + rnd["live_path"])
+    for i, url in enumerate(urls):
+        try:
+            return _get(url).text
+        except Exception:
+            if i == len(urls) - 1:
+                raise
+    raise AssertionError("unreachable")
+
+
 def fetch(rounds: list[dict], cache_dir: Path, grids: bool = True) -> int:
     """Download what is not cached yet: round pages, award lists, DWD wind grid."""
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -116,10 +133,7 @@ def fetch(rounds: list[dict], cache_dir: Path, grids: bool = True) -> int:
     for rnd in rounds:
         page = cache_dir / f"{rnd['id']}.html"
         if not page.exists():  # finished rounds do not change
-            url = ROUND_PAGE.format(
-                programme=rnd.get("programme", "Wind_Onshore"), path=rnd["path"]
-            )
-            page.write_text(_get(url).text, encoding="utf-8")
+            page.write_text(_round_page(rnd), encoding="utf-8")
             new += 1
         xlsx = cache_dir / f"{rnd['id']}.xlsx"
         if not xlsx.exists() and not rnd.get("no_list"):  # no_list: BNetzA publishes none

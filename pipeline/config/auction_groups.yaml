@@ -78,6 +78,7 @@ groups:
   # Named only through reviewed assignments (auction_reviewed.yaml):
   - {group: European Energy, category: developer, match: "^european energy\\b"}
   - {group: WindBauer, category: developer, match: "^windbauer\\b"}
+  - {group: ÖkoStrom Saar, category: developer, match: "ökostrom saar|oekostrom saar"}
   - {group: Statkraft, category: developer, match: "statkraft"}
   - {group: Ørsted, category: developer, match: "\\børsted\\b|\\borsted\\b"}
   - {group: GP JOULE, category: developer, match: "gp joule"}
@@ -193,6 +194,9 @@ groups:
   - {group: EAM, category: municipal, match: "^eam natur"}
   - {group: HessenEnergie, category: municipal, match: "^hessenenergie"}
   - {group: Bayernwerk (E.ON), category: utility, match: "bayernwerk"}
+  # Bidders named after their own company (round 1 Nov 2026):
+  - {group: E.DIS (E.ON), category: utility, match: "\\be\\.dis"}
+  - {group: VERBUND, category: utility, match: "^verbund\\b"}
   - {group: Elektrizitätswerke Schönau, category: utility, match: "elektrizitätswerke schönau|\\bews\\b"}
   - {group: MIBRAG, category: utility, match: "\\bmibrag\\b"}
   - {group: TEAG, category: municipal, match: "\\bteag\\b"}

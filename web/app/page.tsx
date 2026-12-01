@@ -25,6 +25,7 @@ const TILES: { href: string; icon: string; title: string; text: string; tint: st
   { href: "/datacentres", icon: "dc", title: "Data centres", text: "Big new consumers", tint: "var(--tech-wind-offshore)" },
   { href: "/explore", icon: "explore", title: "Explorer", text: "All 9.6 M units", tint: "var(--accent)" },
   { href: "/connect", icon: "ai", title: "Your AI", text: "Plug in via MCP", tint: "var(--lime)" },
+  { href: "/downloads", icon: "download", title: "Downloads", text: "Reports and CSV sheets", tint: "var(--tech-wind-onshore)" },
 ];
 
 export default async function Home() {

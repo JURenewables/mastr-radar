@@ -137,3 +137,14 @@ html {
 .tinted .bg-surface { background: var(--paper); }
 .chapter-explain summary { background: rgba(255, 255, 255, 0.12); color: var(--brand-muted); }
 .chapter-explain > div { color: var(--brand-muted); }
+
+/* Print-ready reports (/reports/*): A4, no site chrome, page breaks per part. */
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  html, body { background: #fff !important; }
+  header:not(.brand-hero), footer, nav, .no-print { display: none !important; }
+  .report-part { break-before: page; margin-top: 0; }
+  .report-block, .report table, figure, svg { break-inside: avoid; }
+  .report .brand-hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
