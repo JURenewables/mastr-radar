@@ -246,6 +246,20 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         ],
       },
       {
+        id: "coc",
+        name: "Cost-of-capital benchmarks",
+        publisher: "IRENA, Fraunhofer ISI (AURES II), Agora Energiewende, Grant Thornton, Sánchez Canales & Hirth; ECB for the Bund yield",
+        url: "https://www.irena.org/Publications/2023/May/The-cost-of-financing-for-renewable-power",
+        what: "Published cost of capital and risk premiums for onshore wind and solar: levels for Germany, premiums of merchant over contracted and regulated revenue, and the 10-year Bund yield.",
+        how: "Benchmark for our regulated, contracted and merchant hurdles on the cost pages and in the auction report; each figure links its study.",
+        cadence: "When a new study appears; Bund yield updated by hand",
+        licence: "Figures cited with source; IRENA material free to use with attribution; arXiv paper CC BY 4.0",
+        pages: [
+          { href: "/costs/wind", label: "Hurdle benchmark" },
+          { href: "/reports/wind-auction", label: "Auction report" },
+        ],
+      },
+      {
         id: "ariadne",
         name: "Ariadne scenarios to 2045",
         publisher: "Kopernikus-Projekt Ariadne (PIK and partners, funded by the Federal Research Ministry)",

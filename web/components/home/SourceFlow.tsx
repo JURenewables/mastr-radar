@@ -23,6 +23,7 @@ const SHORT: Record<string, string> = {
   costs: "Cost studies",
   scenarios: "Targets & scenarios",
   ariadne: "Ariadne price path",
+  coc: "Cost of capital",
   companies: "Company reports",
   "energy-charts": "Energy-Charts check",
 };

@@ -50,6 +50,23 @@ solar:
   opex_inflation: 0.02
   bounds: {yield: [700, 1400], ct: [3, 12]}
 
+# Hurdle benchmarks (hand-checked, 1 Dec 2026): published cost-of-capital
+# figures to compare our three hurdles with. Nominal, project level unless
+# noted. Ranges in % (wind = onshore wind, solar = ground-mounted PV);
+# premiums in percentage points. Figures cited as facts with source.
+hurdle_benchmarks:
+  bund_10y: {value: 3.42, period: "Oct 2026", source: "ECB Data Portal, long-term interest rate for convergence purposes, Germany (IRS.M.DE.L.L40.CI.0000.EUR.N.Z)", url: "https://data.ecb.europa.eu/data/datasets/IRS"}
+  levels:
+    - {id: ise, source: "Fraunhofer ISE (2024), Levelized Cost of Electricity", year: 2024, what: "Nominal WACC used for German onshore wind and PV (our regulated hurdle)", applies: regulated, wind: [5.8, 5.8], solar: [5.3, 5.3], url: "https://www.ise.fraunhofer.de/content/dam/ise/en/documents/publications/studies/EN2024_ISE_Study_Levelized_Cost_of_Electricity_Renewable_Energy_Technologies.pdf"}
+    - {id: irena_today, source: "IRENA (2023), The cost of financing for renewable power, applied to today's Bund yield", year: 2023, what: "Onshore wind and PV cost of capital sit about 200–300 bp above the local government bond; with the German 10-year Bund at 3.42 % (Oct 2026) that gives 5.4–6.4 %", applies: regulated, wind: [5.4, 6.4], solar: [5.4, 6.4], url: "https://www.irena.org/Publications/2023/May/The-cost-of-financing-for-renewable-power"}
+    - {id: agora, source: "Agora Energiewende (2025), A new investment instrument for onshore wind and solar PV, Fig. 6", year: 2025, what: "WACC range in the LCOE sensitivity, low-risk (state-backed) to high-risk financing", applies: range, wind: [5.5, 9.0], solar: [4.0, 8.0], url: "https://www.agora-energiewende.org/publications/a-new-investment-instrument-for-onshore-wind-and-solar-pv"}
+    - {id: hirth, source: "Sánchez Canales & Hirth (2026), De-risking renewable energy investments (arXiv 2605.23400), after Đukan et al. (2025)", year: 2026, what: "Cost of equity 10 % for German onshore wind; most merchant parks in the sample cannot carry debt, so their WACC approaches the cost of equity", applies: merchant, wind: [10.0, 10.0], solar: null, url: "https://arxiv.org/abs/2605.23400"}
+    - {id: irena_hist, source: "IRENA (2023), survey of 2019–2021 financing", year: 2023, what: "Germany had the lowest cost of capital surveyed: 1.1 % onshore wind, 1.4 % PV, in the zero-rate years (historic)", applies: historic, wind: [1.1, 1.1], solar: [1.4, 1.4], url: "https://www.irena.org/Publications/2023/May/The-cost-of-financing-for-renewable-power"}
+    - {id: aures, source: "Fraunhofer ISI et al. (2021), AURES II D5.2 Renewable energy financing conditions in Europe", year: 2021, what: "German onshore wind WACC 1.3–2.5 % in 2019, the lowest in the EU (historic)", applies: historic, wind: [1.3, 2.5], solar: null, url: "https://www.isi.fraunhofer.de/content/dam/isi/dokumente/ccx/2021/AURES_II_D5_2_financing_conditions.pdf"}
+  premiums:
+    - {id: gt, source: "Grant Thornton UK & Clean Energy Pipeline (2026), Renewable Energy Cost of Capital and Valuation report 2025/26", year: 2026, what: "Fully merchant projects: discount rate uplift of 100–300 bp over contracted equivalents (global survey)", compare: merchant_over_contracted, range: [1.0, 3.0], url: "https://www.grantthornton.co.uk/news-centre/cost-of-capital---2026/"}
+    - {id: may_neuhoff, source: "May & Neuhoff (2017), cited in AURES II D5.2 (2021)", year: 2017, what: "Market-price exposure (tradable green certificates) adds about 1.2 pp to the wind risk premium compared with feed-in tariffs", compare: merchant_over_regulated, range: [1.2, 1.2], url: "https://www.isi.fraunhofer.de/content/dam/isi/dokumente/ccx/2021/AURES_II_D5_2_financing_conditions.pdf"}
+
 sensitivity:
   capex_pct: 10
   price_ct: 0.5

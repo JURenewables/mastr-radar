@@ -547,6 +547,7 @@ def build(
             "wind": wa,
             "solar": sa,
             "notes": cfg["notes"],
+            "hurdle_benchmarks": cfg["hurdle_benchmarks"],
             "sources": costs["sources"],
         },
         "market": market,
@@ -618,6 +619,14 @@ def _validate(d: dict) -> None:
         ]  # fmt: skip
         if bad:
             problems.append(f"{tech}: merchant IRR below full-life IRR for {len(bad)} projects.")
+    hb = (d.get("assumptions") or {}).get("hurdle_benchmarks") or {}
+    for b in hb.get("levels", []):
+        for tech in ("wind", "solar"):
+            r = b.get(tech)
+            if r is not None and not (0 <= r[0] <= r[1] <= 20):
+                problems.append(f"hurdle benchmark {b['id']}: {tech} range {r} invalid.")
+        if not b.get("source") or not b.get("url"):
+            problems.append(f"hurdle benchmark {b.get('id')}: source or url missing.")
     m = d.get("merchant")
     if m:
         ys = m.get("years", [])

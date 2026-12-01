@@ -990,6 +990,12 @@ the EEG years. No forecast of EEG costs, award prices or future rounds.
   assumptions. `npv_*` discounts each stream at its hurdle; `hurdle_*` weights
   each hurdle by the stream's share of revenue (present value at the
   regulated hurdle): the IRR the case must clear.
+- **Hurdle benchmarks** (`assumptions.hurdle_benchmarks`, hand-checked):
+  `levels` (published cost of capital per source: wind and solar range in %,
+  what it measures, regulated / range / merchant / historic) and `premiums`
+  (merchant over contracted or regulated, in points), plus the 10-year Bund
+  yield with period and source. Check: ranges 0–20 % with low ≤ high, every
+  entry has a source and url.
 - **New block `merchant`:** source, url, doi, method, capture_rate, years
   (to 2060) and €/MWh per year for baseload, wind_onshore, solar, and low /
   high (lowest and highest of the six PyPSA-DE scenarios, baseload).

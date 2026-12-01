@@ -6,6 +6,7 @@ import * as Plot from "@observablehq/plot";
 import { useEffect, useMemo, useState } from "react";
 
 import { DotMap, diverging } from "@/components/costs/DotMap";
+import { HurdleBenchmark, type Benchmarks } from "@/components/costs/HurdleBenchmark";
 import { IrrTornado } from "@/components/costs/IrrTornado";
 import { MerchantPath } from "@/components/costs/MerchantPath";
 import { PlotFigure } from "@/components/explorer/PlotFigure";
@@ -31,7 +32,7 @@ interface Block {
 interface ProfitFile {
   merchant?: Merchant | null;
   as_of: string;
-  assumptions: { wind: Record<string, unknown>; solar: Record<string, unknown>; notes: string[] };
+  assumptions: { wind: Record<string, unknown>; solar: Record<string, unknown>; notes: string[]; hurdle_benchmarks?: Benchmarks };
   market: { period: [string, string]; last_12m: { baseload: number; solar: number; wind_onshore: number }; source: string } | null;
   wind: Block;
   solar: Block;
@@ -97,7 +98,7 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
   );
 }
 
-function Rates({ a, solar, example }: { a: Record<string, unknown>; solar: boolean; example?: { label: string; hurdle: number | null; irr: number | null } }) {
+function Rates({ a, solar, example, bench }: { a: Record<string, unknown>; solar: boolean; bench?: Benchmarks; example?: { label: string; hurdle: number | null; irr: number | null } }) {
   const h = (a.hurdles as { regulated: number; contracted: number; merchant: number }) ?? { regulated: a.wacc_nominal as number, contracted: (a.wacc_nominal as number) + 0.01, merchant: (a.wacc_nominal as number) + 0.025 };
   const n = (k: string) => a[k] as number;
   const rows: [string, string, string][] = [
@@ -121,6 +122,7 @@ function Rates({ a, solar, example }: { a: Record<string, unknown>; solar: boole
         ))}
       </dl>
       <HurdleHow h={h} solar={solar} example={example} />
+      {bench && <HurdleBenchmark b={bench} h={h} kind={solar ? "solar" : "wind"} />}
     </div>
   );
 }
@@ -285,7 +287,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           <Stat label="Estimated investment" value={`${n0(med(last.capex)!)} ${unit}`} sub="latest round, median" />
           <Stat label="Affordable investment" value={`${n0(med(last.max_capex)!)} ${unit}`} sub={`to earn ${pct(wacc)}`} />
         </div>
-        <Rates a={d.assumptions[tech]} solar={solar} example={{ label: mon(last.bid_date!), hurdle: med(last.hurdle_merchant), irr: med(last.project_irr_merchant) }} />
+        <Rates a={d.assumptions[tech]} solar={solar} bench={d.assumptions.hurdle_benchmarks} example={{ label: mon(last.bid_date!), hurdle: med(last.hurdle_merchant), irr: med(last.project_irr_merchant) }} />
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <div className="min-w-0">
             <p className="mb-2 text-sm font-semibold">Median project IRR per round (band: middle half of projects)</p>

@@ -296,7 +296,12 @@ export default async function Methodology() {
             Fraunhofer ISE&apos;s 2024 cost of electricity study, because EEG income is fixed by law; a PPA
             fixes the price but is agreed years later and carries the buyer&apos;s credit and profile risk
             (+1 point); merchant revenue carries full price risk (+2.5 points). The two premiums are our
-            assumptions from market practice, not taken from a study. Rates used: wind regulated 5.8 %, contracted 6.8 %, merchant 8.3 %,
+            assumptions from market practice, not taken from a study. We benchmark them against published
+            figures: IRENA finds onshore wind and PV cost of capital about 200–300 bp above the government
+            bond, which with today&apos;s Bund yield gives 5.4–6.4 %; Agora Energiewende uses 5.5–9 % (wind)
+            and 4–8 % (PV) from low- to high-risk financing; Grant Thornton reports 100–300 bp more for
+            merchant than for contracted projects. German figures from 2019–21 (1–2.5 %) date from the
+            zero-interest years. Rates used: wind regulated 5.8 %, contracted 6.8 %, merchant 8.3 %,
             equity target 8 %, debt 79 % at 4.94 %; solar regulated 5.3 %, contracted 6.3 %, merchant
             7.8 %, equity target 6.5 %, debt 80 % at 5.0 % (WACC, equity and debt from Deutsche WindGuard
             2024 and Fraunhofer ISE 2024).
