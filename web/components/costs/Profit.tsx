@@ -6,6 +6,7 @@ import * as Plot from "@observablehq/plot";
 import { useEffect, useMemo, useState } from "react";
 
 import { DotMap, diverging } from "@/components/costs/DotMap";
+import { IrrTornado } from "@/components/costs/IrrTornado";
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import { Loading, Section, Stat } from "@/components/monitor/ui";
 import { cssVar } from "@/lib/theme";
@@ -106,46 +107,6 @@ function CapexChart({ b, unit }: { b: Block; unit: string }) {
           marks: [
             Plot.line(data, { x: "d", y: "v", stroke: "s", strokeWidth: 2.2 }),
             Plot.dot(data, { x: "d", y: "v", fill: "s", r: 2.5, tip: true, title: (x: { d: Date; v: number; s: string }) => `${x.s}: ${n0(x.v)} ${unit}` }),
-          ],
-        })
-      }
-    />
-  );
-}
-
-function Tornado({ b, irrKey }: { b: Block; irrKey: "project_irr" }) {
-  const s = b.sensitivity;
-  const base = s.base[irrKey] ?? 0;
-  const eqBase = s.base.equity_irr;
-  const items = [
-    { name: `Investment −${s.steps.capex_pct} %`, v: s.cases.capex_minus[irrKey] },
-    { name: `Investment +${s.steps.capex_pct} %`, v: s.cases.capex_plus[irrKey] },
-    { name: `Price +${s.steps.price_ct} ct`, v: s.cases.price_plus[irrKey] },
-    { name: `Price −${s.steps.price_ct} ct`, v: s.cases.price_minus[irrKey] },
-  ].map((x) => ({ ...x, delta: ((x.v ?? base) - base) * 100 }));
-  const rate = eqBase != null && s.cases.rate_plus.equity_irr != null && s.cases.rate_minus.equity_irr != null
-    ? [
-        { name: `Interest −${s.steps.rate_points} pt (equity IRR)`, delta: (s.cases.rate_minus.equity_irr - eqBase) * 100 },
-        { name: `Interest +${s.steps.rate_points} pt (equity IRR)`, delta: (s.cases.rate_plus.equity_irr - eqBase) * 100 },
-      ]
-    : [];
-  const all = [...items, ...rate];
-  return (
-    <PlotFigure
-      deps={[b]}
-      render={(width) =>
-        Plot.plot({
-          width,
-          height: 60 + all.length * 30,
-          marginLeft: Math.min(230, width * 0.45),
-          ...axis(),
-          x: { label: "change in IRR (percentage points)", grid: true },
-          y: { label: null, domain: all.map((x) => x.name) },
-          marks: [
-            Plot.barX(all, { x: "delta", y: "name", fill: (x: { delta: number }) => (x.delta >= 0 ? "#1d4ed8" : "#dc2626"), rx: 3 }),
-            Plot.text(all.filter((x) => x.delta >= 0), { x: "delta", y: "name", text: (x: { delta: number }) => `+${x.delta.toFixed(1)}`, dx: 16, fill: "currentColor", fontSize: 11 }),
-            Plot.text(all.filter((x) => x.delta < 0), { x: "delta", y: "name", text: (x: { delta: number }) => `−${Math.abs(x.delta).toFixed(1)}`, dx: -16, fill: "currentColor", fontSize: 11 }),
-            Plot.ruleX([0]),
           ],
         })
       }
@@ -300,11 +261,12 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
         asOf={d.as_of}
         source={src}
         takeaways={[
-          "Interest rates change the owners' return, not the project return: the project IRR ignores how the project is financed.",
-          "Investment and the bid price are the two big levers; a few tenths of a cent on the bid can decide whether a project earns its cost of capital.",
+          `${solar ? "Yield" : "Wind yield"}, the award value, capex and opex are the big levers on the project IRR; a few tenths of a cent on the bid can decide whether a project earns its cost of capital.`,
+          "Interest and debt share change the owners' return, not the project return: the project IRR ignores how the project is financed. High leverage makes the equity IRR swing several times as much.",
+          `A longer life at today's market value is the largest single upside${solar ? "" : " for wind"}: it is why low bids can still make sense.`,
         ]}
       >
-        <Tornado b={b} irrKey="project_irr" />
+        <IrrTornado kind={tech} rep={b.sensitivity.representative} assumptions={d.assumptions[tech]} marketCt={mkt ? (solar ? mkt.solar : mkt.wind_onshore) / 10 : null} />
       </Section>
     </>
   );
