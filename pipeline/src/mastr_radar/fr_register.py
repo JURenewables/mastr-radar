@@ -58,10 +58,18 @@ def download(dest: Path, url: str | None = None, attempts: int = 5, timeout: int
 
 
 # Column guesses from the RTE glossary; the report says which exist.
-CAPACITY_COLS = ("puissMaxInstal", "puissMaxInstallee", "puissMaxRac")
+CAPACITY_COLS = ("puisMaxInstallee", "puissMaxInstal", "puissMaxInstallee", "puisMaxRac")
 TECH_COLS = ("filiere", "technologie", "codeFiliere", "codeTechnologie")
-DATE_COLS = ("dateMiseEnservice", "dateMiseEnService", "dateRaccordement", "dateDeraccordement")
-PLACE_COLS = ("region", "departement", "codeINSEECommune", "commune", "codeIRIS", "codeEPCI")
+DATE_COLS = ("dateMiseEnservice", "dateRaccordement", "dateDeraccordement")
+PLACE_COLS = (
+    "region",
+    "departement",
+    "codeINSEECommune",
+    "commune",
+    "codeIRIS",
+    "codeEPCI",
+    "posteSource",
+)
 
 
 def _first(cols: list[str], options: tuple[str, ...]) -> str | None:
@@ -95,6 +103,17 @@ def report(path: Path, sep: str | None = None, min_rows: int | None = None) -> d
         "place_columns": [c for c in (_first(cols, (t,)) for t in PLACE_COLS) if c],
     }
     tech = _first(cols, ("filiere", "codeFiliere"))
+    techno = _first(cols, ("technologie",))
+    if tech and techno and cap:
+        g2 = df.groupby([tech, techno], dropna=False)[cap].agg(["size", "sum"])
+        out["by_technology_detail"] = [
+            {
+                "technology": f"{a} / {b}",
+                "rows": int(r["size"]),
+                "capacity_sum": round(float(r["sum"]), 1),
+            }
+            for (a, b), r in g2.sort_values("sum", ascending=False).head(25).iterrows()
+        ]
     if tech and cap:
         g = (
             df.groupby(tech, dropna=False)[cap]
@@ -133,6 +152,14 @@ def report_markdown(r: dict) -> str:
         lines += [
             f"| {t['technology']} | {t['rows']:,} | {t['capacity_sum']:,.0f} |"
             for t in r["by_technology"][:20]
+        ]
+    if r.get("by_technology_detail"):
+        lines.append(
+            "\n| Technology (detail) | Rows | Capacity (sum, file unit) |\n|---|---:|---:|"
+        )
+        lines += [
+            f"| {t['technology']} | {t['rows']:,} | {t['capacity_sum']:,.0f} |"
+            for t in r["by_technology_detail"]
         ]
     lines.append("\n| Column | Filled | Example |\n|---|---:|---|")
     lines += [f"| `{c['name']}` | {c['filled']:.0%} | {c['example'] or ''} |" for c in r["columns"]]
