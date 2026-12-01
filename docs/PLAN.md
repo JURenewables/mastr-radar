@@ -528,6 +528,22 @@ correctly. Design and decisions: `docs/platform-plan.md`.
   players chapter into execution, so the execution report now shows them.
 - [ ] **WP124. Smaller reports: one or two topic exhibits each** (user
   comments in earlier sessions).
+- [x] **WP125. Wind economics cleanup (2 Dec 2026).** One case only (EEG with
+  market upside, then merchant to year 30); EEG-only IRR, award-only break-even
+  and estimated-vs-affordable capex removed (wind and solar); returns shown
+  against each project's blended hurdle; capture price vs baseload explained;
+  break-even market price reworded; returns by state with yield and received
+  award as drivers; grid connection of the largest winners; project vs
+  corporate finance exhibit; appendix with all assumptions, hurdle method,
+  Ariadne price path and terms, linked from the method exhibit.
+- [ ] **WP126. Hybrid timing and ownership in the pipeline.** Add wind
+  commissioning year and same-owner flag (operator ID, then company group) per
+  co-location site in `colocation.py` (contract change), and show it on the
+  hybrid exhibit. First look (1 Dec, approximate, 1.5 km radius): most solar
+  came 6+ years after the wind; about a fifth share an owner.
+- [ ] **WP127. Price path check.** The median winner's break-even 2030 wind
+  capture price (~62 €/MWh) is well below our Ariadne-based path (~87 €/MWh);
+  review the path (capture-rate decline, anchor) or add a lower case.
 - Note: `outlook.json` `service_fleet` was first filled from the published
   units file; the next daily `aggregate` run rebuilds it from the extract.
 - Note: `profit-build` is not in the daily workflow; rerun it after any

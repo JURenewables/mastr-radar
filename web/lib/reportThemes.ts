@@ -26,7 +26,7 @@ export interface Series {
 const WIND_THEMES: Theme[] = [
   { id: "full", title: "Onshore wind auction report", coverTitle: "The wind auction, decoded.", text: "Everything in one report: market and prices, sites and merit order, project economics, winners and deals, execution, technology and outlook.", chapters: [1, 2, 3, 4, 5, 6, 7], icon: "wind" },
   { id: "market", title: "Market, prices and sites", coverTitle: "Prices, competition and sites.", text: "The 2030 gap, award prices and competition, merit order by site quality, wind yield and correction factor, win rates and geography.", chapters: [1, 2], icon: "chart" },
-  { id: "economics", title: "Project economics", coverTitle: "What awarded projects earn.", text: "How the IRR is built, returns by round, capex vs affordable capex, sensitivities, EEG then merchant, hurdle benchmark and what bidders price in.", chapters: [3], icon: "costs" },
+  { id: "economics", title: "Project economics", coverTitle: "What awarded projects earn.", text: "How the IRR is built, returns against the hurdle by round, sensitivities, capture prices, the market price path, hurdle benchmark, break-even market price and returns by state.", chapters: [3], icon: "costs" },
   { id: "players", title: "Players, strategies and deals", coverTitle: "Who wins, who sells, who buys.", text: "Winners and owner mix, concentration and momentum, player benchmark, keep vs sell, scaling, transactions and price ranges.", chapters: [4, 7], icon: "players" },
   { id: "execution", title: "Execution, technology and outlook", coverTitle: "From award to turbine.", text: "Permit timing and registration waves, time to build by year, company and maker, build-out risk, bid splitting, grid connection, parks built from several bids, turbines, OEM strategy, the service fleet and the pipeline ahead.", chapters: [5, 6, 7], icon: "repower" },
 ];
@@ -51,7 +51,7 @@ export const THEMES = WIND_THEMES;
 
 /** Exhibits that belong to one wind theme only although their chapter is shared. */
 export const THEME_KEYS: Partial<Record<ThemeId, { only?: string[]; without?: string[] }>> = {
-  players: { only: ["winners", "mix", "concentration", "momentum", "benchmark", "sellhold", "scaling", "deals", "prices"] },
+  players: { only: ["winners", "mix", "concentration", "momentum", "benchmark", "sellhold", "scaling", "financing", "deals", "prices"] },
   execution: { without: ["deals", "prices"] },
 };
 
