@@ -2,7 +2,7 @@
 
 **You are here: contract v1.16 (29 Nov 2026): Energy outlook, Data centres, Repowering, landing page with findings and Ask, plain-words intros, /built page, evals (tools 24/24, routing 23/24), transparent Ask box. Open: ANTHROPIC_API_KEY in Vercel for Claude answers (then the weekly Claude eval runs); WP93; MCP registry listings; confidence labels and accessibility (review items 4–5)**
 
-Progress: Part 1 done (25 / 25) · Part 2: 16 / 23 · Report depth: 1 / 6
+Progress: Part 1 done (25 / 25) · Part 2: 16 / 23 · Report depth: 5 / 6
 
 Each work package (WP) takes about 30 minutes and ends with something
 committed and checked. "Done when" is the test for ticking it off.
@@ -513,19 +513,23 @@ correctly. Design and decisions: `docs/platform-plan.md`.
   cross-tech exhibit no longer claims a move into solar; new exhibit "Where
   batteries go" (share of awarded solar capacity with storage on site by state
   and yield band).
-- [ ] **WP120. Wind report: time to build.** Share of awards operating within
+- [x] **WP120. Wind report: time to build.** Share of awards operating within
   24 / 30 / 36 months per award year (not plain medians: unfinished projects
   bias recent years), by bidder type, by company and by turbine maker.
-- [ ] **WP121. Auction reports: registration timing.** Bring the run-up view
+- [x] **WP121. Auction reports: registration timing.** Bring the run-up view
   (first MaStR registration vs bid date, trend over rounds) into the wind and
   solar auction reports.
-- [ ] **WP122. Wind report: bid splitting.** How often groups split a park into
+- [x] **WP122. Wind report: bid splitting.** How often groups split a park into
   single-turbine bids, by group and over time, and the effect on success.
-- [ ] **WP123. O&M market.** Who services German wind fleets (OEM vs
-  independent), from hand-collected public sources; opex from WindGuard. Not
-  in MaStR.
+- [x] **WP123. O&M market.** Service-fleet view from the register (contract
+  v1.22): operating onshore fleet by maker and age band, legacy makers; opex
+  from WindGuard. Who services each turbine is not in MaStR; a hand-collected
+  ISP market view stays a follow-up. Speed and build-out risk moved from the
+  players chapter into execution, so the execution report now shows them.
 - [ ] **WP124. Smaller reports: one or two topic exhibits each** (user
   comments in earlier sessions).
+- Note: `outlook.json` `service_fleet` was first filled from the published
+  units file; the next daily `aggregate` run rebuilds it from the extract.
 - Note: `profit-build` is not in the daily workflow; rerun it after any
   change to `pipeline/config/profitability.yaml`.
 

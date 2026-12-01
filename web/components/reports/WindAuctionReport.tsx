@@ -21,7 +21,7 @@ import { DealsByBuyer, DealsTable, HoldSell, ParksPanel, PriceRanges, Scaling, m
 import { HurdleBenchmark, suggestHurdles, type Benchmarks } from "@/components/costs/HurdleBenchmark";
 import { CATEGORY_COLOR, CATEGORY_ORDER } from "@/components/monitor/Auctions";
 import { Logo, LogoMark } from "@/components/layout/Logo";
-import { BackPage, Chapter, Exhibit } from "@/components/reports/kit";
+import { BackPage, Chapter, Exhibit, MiniTable } from "@/components/reports/kit";
 import { Loading } from "@/components/monitor/ui";
 import type { AuctionCategory, AuctionRound, Auctions } from "@/lib/monitor";
 import { cssVar } from "@/lib/theme";
@@ -32,7 +32,7 @@ interface Award {
   rank_group: string; category: AuctionCategory; kw: number; state: string | null; turbines: number | null;
   maker: string | null; model: string | null; hub_height_m: number | null; rotor_diameter_m: number | null;
   full_load_hours: number | null; quality_pct: number | null; correction_factor: number | null; received_ct_est: number | null;
-  lat: number | null; lon: number | null;
+  lat: number | null; lon: number | null; months_to_operation?: number | null; turbines_operating?: number | null;
 }
 type Q = { p25: number; median: number; p75: number; n: number };
 interface ProfRound { round: string; bid_date: string; projects: number; project_irr: Q; equity_irr: Q; npv: Q; capex: Q; ct: Q; flh: Q; project_irr_full: Q; max_capex: Q; project_irr_merchant?: Q | null; equity_irr_merchant?: Q | null; hurdle_merchant?: Q | null; npv_merchant?: Q | null; project_irr_ppa?: Q | null; hurdle_ppa?: Q | null; npv_ppa?: Q | null; project_irr_post_tax?: Q | null }
@@ -59,8 +59,10 @@ interface Risk {
 }
 interface Stats { targets_2030_mw: Record<string, number> }
 interface Coloc { combos: { tier: string; combo: string; sites: number; wind_mw: number; battery_mw: number; solar_mw: number; planned_sites: number }[]; by_group: { group: string; battery_mw: number; solar_mw: number; "wind+battery": number; "wind+solar": number; "wind+solar+battery": number }[] }
-interface RunupR { id: string; bid_date: string; permit: { median_days: number; share_last_8_weeks: number } | null; eligible_earlier: { share_1plus: number; share_2plus: number } | null }
-interface Rep { added_mw_by_year: Record<string, number>; retired_mw_by_year: Record<string, number> }
+interface RunupR { id: string; bid_date: string; permit_deadline?: string | null; permit: { median_days: number; share_last_8_weeks: number } | null; eligible_earlier: { share_1plus: number; share_2plus: number } | null }
+interface ServiceFleet { bands: string[]; older_than_years: number; total_mw: number; older_mw: number; older_share: number; legacy_mw: number; legacy_share: number; makers: { maker: string; kind: "current" | "legacy" | "other"; units: number; mw: number; mw_by_band: number[] }[] }
+interface Rep { added_mw_by_year: Record<string, number>; retired_mw_by_year: Record<string, number>; service_fleet?: ServiceFleet | null }
+interface Weekly { weeks: string[]; units: number[]; mw: number[] }
 interface OutlookW { next_bid_dates: string[]; permitted_pool_mw: number; permitted_pool_by_permit_year_mw: Record<string, number>; awarded_not_built_mw: number; avg_volume_mw: number | null; rounds_covered: number | null }
 
 // ---------- formatting ----------
@@ -155,14 +157,14 @@ function MethodBlock({ a, merchant, example, bench }: { a: Prof["assumptions"]["
 export function WindAuctionReport({ version, base = "/data", themeId = "full", edition }: { version: string; base?: string; themeId?: ThemeId; edition?: { label: string; frozen: boolean; asOf?: string } }) {
   const th = theme(themeId, "wind") ?? THEMES[0];
   const params = useSearchParams();
-  const [d, setD] = useState<{ a: Auctions; awards: Award[]; prof: Prof | null; risk: Risk | null; out: OutlookW | null; states: GeoJSON.FeatureCollection | null; stats: Stats | null; coloc: Coloc | null; runup: RunupR[]; rep: Rep | null; strat: StrategyFile | null } | null>(null);
+  const [d, setD] = useState<{ a: Auctions; awards: Award[]; prof: Prof | null; risk: Risk | null; out: OutlookW | null; states: GeoJSON.FeatureCollection | null; stats: Stats | null; coloc: Coloc | null; runup: RunupR[]; weekly: Weekly | null; rep: Rep | null; strat: StrategyFile | null } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const j = (p: string) => fetch(`${base}/${p}?v=${version}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     Promise.all([j("auctions/onshore.json"), j("auctions/awards.json"), j("costs/profitability.json"), j("auctions/market_risk.json"), j("outlook/outlook.json"), j("boundaries/states.geojson"), j("monitor/stats.json"), j("auctions/colocation.json"), j("auctions/runup.json"), j("auctions/strategy.json")])
       .then(([a, w, prof, risk, out, states, stats, coloc, runup, strat]) => {
         if (!a || !w) return setFailed(true);
-        setD({ a, awards: w.awards, prof, risk, out: out?.auction_outlook?.wind ?? null, states, stats, coloc, runup: runup?.wind?.rounds ?? [], rep: out?.repowering ?? null, strat });
+        setD({ a, awards: w.awards, prof, risk, out: out?.auction_outlook?.wind ?? null, states, stats, coloc, runup: runup?.wind?.rounds ?? [], weekly: runup?.wind?.weekly_permits ?? null, rep: out?.repowering ?? null, strat });
       })
       .catch(() => setFailed(true));
   }, [version, base]);
@@ -199,17 +201,17 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
   if (failed) return <p className="py-10 text-ink-muted">Auction data is not available.</p>;
   if (!d || !m) return <Loading height={700} />;
   const { a, rounds, r, prev, ra, pa, tot, market, econRound, econR, proj, col, profRounds, avg4 } = m;
-  const { prof, risk, out, states, stats, coloc, runup, rep } = d;
-  const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "sellhold", "scaling", "runup", "permits", "grid", "hybrid", "parks", "oem", "size", "oemstrategy", "pipeline", "deals", "prices"];
+  const { prof, risk, out, states, stats, coloc, runup, rep, awards } = d;
+  const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "sellhold", "scaling", "runup", "regwave", "buildtime", "speed", "buildco", "risk", "split", "permits", "grid", "hybrid", "parks", "oem", "size", "oemstrategy", "service", "pipeline", "deals", "prices"];
   const N = (k: string) => ORDER.indexOf(k) + 1;
-  const KICK: Record<string, string> = { target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", method: "How the IRR is built", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs affordable capex", sens: "Sensitivities", market: "Market value", merchant: "EEG, then merchant", hurdles: "Hurdle benchmark", implied: "What bidders price in", sellhold: "Keep or sell", scaling: "Scaling", parks: "One park, several bids", deals: "Transactions", prices: "Price ranges", techcompare: "Wind vs solar", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
+  const KICK: Record<string, string> = { regwave: "Registration waves", buildtime: "Time to build", buildco: "Speed by company and maker", split: "Bid splitting", service: "O&M and service fleet", target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", method: "How the IRR is built", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs affordable capex", sens: "Sensitivities", market: "Market value", merchant: "EEG, then merchant", hurdles: "Hurdle benchmark", implied: "What bidders price in", sellhold: "Keep or sell", scaling: "Scaling", parks: "One park, several bids", deals: "Transactions", prices: "Price ranges", techcompare: "Wind vs solar", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
   const CHAPTERS = [
     { n: 1, title: "Market context, prices and competition", lead: "How far the 2030 target is, how much was on offer, how many wanted it, and what it cost.", keys: ["target", "backlog", "glance", "trend", "competition"] },
     { n: 2, title: "Sites, yield and merit order", lead: "Where the projects are, how windy their sites are, and what the EEG correction adds.", keys: ["merit", "yield", "correction", "breakeven", "winrate", "geo"] },
     { n: 3, title: "Project economics", lead: "What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures.", keys: ["method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate"] },
-    { n: 4, title: "Winners and competitive landscape", lead: "Who won this round, how the owner mix is shifting, and which players gain or lose ground.", keys: ["winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "sellhold", "scaling"] },
-    { n: 5, title: "Execution and project development", lead: "Permit timing, conversion of permits into awards, grid connection and hybrid sites.", keys: ["runup", "permits", "grid", "hybrid", "parks"] },
-    { n: 6, title: "Technology and OEM strategy", lead: "Which turbines win, how big they get, and how the main bidders buy.", keys: ["oem", "size", "oemstrategy"] },
+    { n: 4, title: "Winners and competitive landscape", lead: "Who won this round, how the owner mix is shifting, and which players gain or lose ground.", keys: ["winners", "mix", "concentration", "momentum", "benchmark", "sellhold", "scaling"] },
+    { n: 5, title: "Execution and project development", lead: "Permit timing, registration waves, how fast awards get built and by whom, build-out risk, bid splitting, permits, grid connection and hybrid sites.", keys: ["runup", "regwave", "buildtime", "speed", "buildco", "risk", "split", "permits", "grid", "hybrid", "parks"] },
+    { n: 6, title: "Technology, OEM strategy and service", lead: "Which turbines win, how big they get, how the main bidders buy, and who services the fleet.", keys: ["oem", "size", "oemstrategy", "service"] },
     { n: 7, title: "Outlook and implications", lead: "How much is waiting to bid, and what it means for developers and IPPs.", keys: ["pipeline", "deals", "prices"] },
   ];
   const label = day(r.bid_date);
@@ -401,6 +403,55 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
     { d: new Date(x.bid_date), k: "Eligible in 2+ earlier rounds (re-bids)", v: x.eligible_earlier!.share_2plus },
   ]);
   const runNow = runup.find((x) => x.id === r.id) ?? runup.at(-1);
+
+  // ----- registration waves: permits per week and per-round timing -----
+  const weekRows = d.weekly ? d.weekly.weeks.map((w, k) => ({ d: new Date(`${w}T00:00:00`), mw: d.weekly!.mw[k] })).filter((x) => x.d >= new Date("2023-01-01T00:00:00")) : [];
+  const deadlines = runup.filter((x) => x.permit_deadline && x.permit_deadline >= "2023-01-01").map((x) => ({ d: new Date(`${x.permit_deadline}T00:00:00`) }));
+  const permMed = runup.filter((x) => x.permit && x.bid_date >= "2021-01-01").map((x) => ({ d: new Date(`${x.bid_date}T00:00:00`), v: -x.permit!.median_days / 7 }));
+  const peakWeek = weekRows.length ? weekRows.reduce((m0, x) => (x.mw > m0.mw ? x : m0), weekRows[0]) : null;
+
+  // ----- time to build: share of awards with half their turbines running within H months -----
+  const asOfD = new Date(`${version.slice(0, 10)}T00:00:00`);
+  const ageMo = (x: Award) => (asOfD.getTime() - new Date(`${x.bid_date}T00:00:00`).getTime()) / (30.44 * 864e5);
+  const HORIZONS = [18, 24, 30, 36];
+  const awYears = [...new Set(awards.map((x) => x.bid_date.slice(0, 4)))].sort();
+  const builtWithin = (xs: Award[], h: number) => { const el = xs.filter((x) => ageMo(x) >= h); return el.length >= 20 ? { v: el.filter((x) => x.months_to_operation != null && x.months_to_operation <= h).length / el.length, n: el.length } : null; };
+  const buildRows = awYears.flatMap((y) => HORIZONS.map((h) => ({ y, h, r: builtWithin(awards.filter((x) => x.bid_date.startsWith(y)), h) }))).filter((x) => x.r).map((x) => ({ d: new Date(`${x.y}-07-01T00:00:00`), k: `within ${x.h} months`, v: x.r!.v, n: x.r!.n, y: x.y }));
+  const b24 = buildRows.filter((x) => x.k === "within 24 months");
+  const b24first = b24.find((x) => x.y === "2019") ?? b24[0];
+  const b24last = b24.at(-1);
+
+  // ----- speed by company and maker: awards old enough to be judged (36+ months) -----
+  const judged = awards.filter((x) => ageMo(x) >= 36);
+  const speedBy = (key: (x: Award) => string | null, min: number) => {
+    const g = new Map<string, Award[]>();
+    for (const x of judged) { const k = key(x); if (k) g.set(k, [...(g.get(k) ?? []), x]); }
+    return [...g].filter(([, xs]) => xs.length >= min).map(([k, xs]) => {
+      const done = xs.map((x) => x.months_to_operation).filter((v): v is number => v != null && v >= 0).sort((p, q) => p - q);
+      return { k, n: xs.length, med: done.length ? done[Math.floor(done.length / 2)] : NaN, within30: xs.filter((x) => x.months_to_operation != null && x.months_to_operation <= 30).length / xs.length };
+    }).filter((x) => Number.isFinite(x.med)).sort((p, q) => p.med - q.med);
+  };
+  const BAD_GROUP = new Set(["Partnerships (GbR)", "Local companies (likely)", "Citizen wind farms", "Raiffeisen & farmers", "Stadtwerke (other)"]);
+  const coSpeed = speedBy((x) => (x.group && x.category !== "unattributed" && !BAD_GROUP.has(x.group) ? x.group : null), 15);
+  const makerSpeed = speedBy((x) => (x.maker ? makerOf(x.maker) : null), 20).filter((x) => x.k !== "Other");
+
+  // ----- bid splitting: single-turbine awards -----
+  const splitRows = awYears.map((y) => { const xs = awards.filter((x) => x.bid_date.startsWith(y) && x.turbines != null); const kw = xs.reduce((t, x) => t + x.kw, 0) || 1; return { y, n: xs.length, share: xs.filter((x) => x.turbines === 1).length / (xs.length || 1), kwShare: xs.filter((x) => x.turbines === 1).reduce((t, x) => t + x.kw, 0) / kw }; }).filter((x) => x.n >= 50);
+  const splitPlot = splitRows.flatMap((x) => [{ d: new Date(`${x.y}-07-01T00:00:00`), k: "Share of awards", v: x.share }, { d: new Date(`${x.y}-07-01T00:00:00`), k: "Share of awarded capacity", v: x.kwShare }]);
+  const splitEarly = splitRows.filter((x) => x.y >= "2023" && x.y <= "2024");
+  const splitLate = splitRows.filter((x) => x.y >= "2025");
+  const avgShare = (xs: typeof splitRows) => (xs.length ? xs.reduce((t, x) => t + x.share, 0) / xs.length : NaN);
+  const splitGroups = (() => {
+    const g = new Map<string, Award[]>();
+    for (const x of awards) if (x.bid_date >= "2025-01-01" && x.turbines != null && x.group && x.category !== "unattributed" && !BAD_GROUP.has(x.group)) g.set(x.group, [...(g.get(x.group) ?? []), x]);
+    return [...g].filter(([, xs]) => xs.length >= 20).map(([k, xs]) => ({ k, n: xs.length, single: xs.filter((x) => x.turbines === 1).length / xs.length, turbines: xs.reduce((t, x) => t + (x.turbines ?? 0), 0) })).sort((p, q) => q.n - p.n).slice(0, 10);
+  })();
+
+  // ----- O&M: service fleet by maker and age band -----
+  const sf = d.rep?.service_fleet ?? null;
+  const sfMakers = sf ? sf.makers.filter((x) => x.mw >= 150) : [];
+  const sfRows = sf ? sfMakers.flatMap((x) => sf.bands.map((b, k) => ({ maker: x.maker, kind: x.kind, band: b, v: x.mw_by_band[k] / 1000 }))) : [];
+  const opex = prof?.assumptions.wind.opex_eur_kw ?? null;
   const VOLT: Record<string, string> = { "Höchstspannung": "Extra-high voltage", Hochspannung: "High voltage", "Umspannebene Hochspannung/Mittelspannung": "HV/MV substation", Mittelspannung: "Medium voltage" };
   const VOLTS = ["Extra-high voltage", "High voltage", "HV/MV substation", "Medium voltage", "Low / other"];
   const voltRows = Object.entries(a.success?.voltage_by_category ?? {}).flatMap(([c, v]) => {
@@ -428,7 +479,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
     target: installed != null && target != null && needPerYear != null, backlog: backlog.length > 0, breakeven: be.length > 10, winrate: winQ.length > 0,
     method: !!(econR && econRound), irr: !!(econR && econRound), irrtrend: !!(econR && econRound), capex: !!(econR && econRound), sens: !!(econR && econRound && sens), market: !!(econR && econRound && mv.length > 0), merchant: !!(econR && econRound && merch && econR.project_irr_merchant), hurdles: !!(econR && econRound && benchR), sellhold: !!d.strat, scaling: !!d.strat, parks: !!d.strat, deals: !!d.strat, prices: (d.strat?.public_deals.price_points?.length ?? 0) > 0, techcompare: !!(econR && econRound && solarLast), implied: (prof?.wind.implied_price?.filter((x) => x.eur_mwh_2030 != null).length ?? 0) > 2 && !!merch,
     irrstate: irrState.length > 3, concentration: conc.length > 2, momentum: dumb.length > 0, benchmark: bench.length > 3, speed: speed.length > 0, risk: unbuilt != null,
-    runup: run.length > 0 && !!runNow?.permit, permits: permitsConv.length > 0, grid: voltRows.length > 0, hybrid: combos.length > 0, size: sizeTrend.length > 2, pipeline: !!out,
+    runup: run.length > 0 && !!runNow?.permit, regwave: weekRows.length > 20, buildtime: b24.length > 2, buildco: coSpeed.length > 3, split: splitRows.length > 3, service: !!sf && sfMakers.length > 3, permits: permitsConv.length > 0, grid: voltRows.length > 0, hybrid: combos.length > 0, size: sizeTrend.length > 2, pipeline: !!out,
   };
   const tk = THEME_KEYS[th.id];
   const allowed = new Set(CHAPTERS.filter((c) => th.chapters.includes(c.n)).flatMap((c) => c.keys).filter((k) => (!tk?.only || tk.only.includes(k) || !CHAPTERS.find((c) => c.keys.includes(k) && [4, 7].includes(c.n))) && !tk?.without?.includes(k)));
@@ -941,32 +992,6 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
         </Exhibit>
       )}
 
-      {speed.length > 0 && (
-        <Exhibit n={N("speed")} chapter={chapterFor("speed")} kicker="Speed to COD" title={`From award to operation takes ${int(Math.min(...speed.map((x) => x.months)))}–${int(Math.max(...speed.map((x) => x.months)))} months (median) depending on owner type`} source={SRC}
-          note={`Median months from bid date to commissioning; realised share: turbines awarded before ${a.drivers_realised_cutoff ?? "three years ago"} that are running.`}
-          sowhat={[
-            `Fastest: ${[...speed].sort((x, y) => x.months - y.months)[0].c} (${int([...speed].sort((x, y) => x.months - y.months)[0].months)} months).`,
-            "Most awards are built well within the 36-month deadline.",
-            "Faster COD means earlier revenue and less exposure to cost inflation.",
-          ]}>
-          <PlotFigure height={0} deps={[speed]} render={(width) => Plot.plot({ width, height: 30 * speed.length + 40, marginLeft: 130, ...axis(), x: { label: "Median months to operation", grid: true }, y: { label: null, domain: speed.map((x) => x.c) }, marks: [Plot.barX(speed, { y: "c", x: "months", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], rx: 3 }), Plot.text(speed, { y: "c", x: "months", text: (x) => `${x.months.toFixed(1)} mo · ${Number.isFinite(x.real) ? pct(Math.min(1, x.real)) : "–"} built`, dx: -6, textAnchor: "end", fill: "white", fontWeight: 600 })] })} />
-        </Exhibit>
-      )}
-
-      {unbuilt != null && (
-        <Exhibit n={N("risk")} chapter={chapterFor("risk")} kicker="Build-out risk" title={`${mw(unbuilt)} of awarded wind is not built yet; ${mw(expiring ?? 0)} of it lapses within 12 months`} source={`${SRC}; award lapses 36 months after publication (EEG §36e)`}
-          sowhat={[
-            `${mw(risk!.wind.past_deadline_unbuilt_kw)} is already past its deadline without commissioning.`,
-            risk!.wind.exposure.length > 0 && `Exposed bidders: ${risk!.wind.exposure.map((x) => `${x.company} (${x.kind}, ${mw(x.unbuilt_kw)} unbuilt)`).join("; ")}.`,
-            "Lapsed awards are not re-tendered automatically, which can tighten later rounds.",
-          ]}>
-          <PlotFigure height={0} deps={[risk]} render={(width) => {
-            const rows = risk!.wind.rounds.slice(-12).flatMap((x) => [{ d: x.bid_date, k: "Operating", v: x.operating_kw / 1000 }, { d: x.bid_date, k: "Not yet built", v: x.unbuilt_kw / 1000 }]);
-            return Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x), ticks: tickEvery(risk!.wind.rounds.slice(-12).map((x) => x.bid_date), width) }, y: { label: "MW", grid: true }, color: { domain: ["Operating", "Not yet built"], range: [WIND(), "#fda4af"], legend: true }, marks: [Plot.barY(rows, { x: "d", y: "v", fill: "k" }), Plot.ruleY([0])] });
-          }} />
-        </Exhibit>
-      )}
-
       {d.strat && (() => {
         const st = d.strat!;
         const sellers = st.strategies.groups.filter((g) => g.model === "sells projects").map((g) => g.group);
@@ -996,7 +1021,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
       })()}
 
       {/* ===== Chapter 5 ===== */}
-      {inTheme(5) && !firstOf(5) && <Chapter n={dn(5)} title="Execution and project development" lead="Permit timing, conversion of permits into awards, grid connection and hybrid sites." />}
+      {inTheme(5) && !firstOf(5) && <Chapter n={dn(5)} title="Execution and project development" lead="Permit timing, registration waves, how fast awards get built and by whom, build-out risk, bid splitting, permits, grid connection and hybrid sites." />}
 
       {run.length > 0 && runNow?.permit && (
         <Exhibit n={N("runup")} chapter={chapterFor("runup")} kicker="Permit timing" title={`${pct(runNow.permit.share_last_8_weeks)} of awarded turbines got their permit in the last 8 weeks before the bid; ${pct(runNow.eligible_earlier?.share_2plus ?? 0)} had been eligible in two or more earlier rounds`} source="Marktstammdatenregister (permit dates), BNetzA award lists; analysis Wattlas"
@@ -1006,6 +1031,83 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
             "Plan permits to land before a bid deadline; a missed deadline costs three months.",
           ]}>
           <PlotFigure height={0} deps={[run]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: null, tickFormat: "%", domain: [0, 1], grid: true }, color: { domain: ["Permitted in the last 8 weeks before the bid", "Eligible in 2+ earlier rounds (re-bids)"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.line(run, { x: "d", y: "v", stroke: "k", strokeWidth: 2 }), Plot.dot(run, { x: "d", y: "v", fill: "k", r: 2.5 })] })} />
+        </Exhibit>
+      )}
+
+      {weekRows.length > 20 && (
+        <Exhibit n={N("regwave")} chapter={chapterFor("regwave")} kicker={KICK.regwave} title={peakWeek ? `Permits arrive in waves before each deadline: up to ${mw(peakWeek.mw * 1000)} registered in a single week (${day(peakWeek.d.toISOString().slice(0, 10))})` : "Permits arrive in waves before each deadline"} source="Marktstammdatenregister (permit registrations), Bundesnetzagentur (bid dates and permit deadlines); analysis Wattlas"
+          note={`Top: all onshore wind permits registered per week (MW) since 2023; dashed lines are permit deadlines. Bottom: median weeks between the permit of awarded turbines and the bid date, per round. The latest weeks are incomplete (late registrations).`}
+          sowhat={[
+            "Developers time permit registration to the deadline: the register fills in bursts, not evenly.",
+            permMed.length > 3 && `Awarded turbines got their permit a median ${int(permMed.at(-1)!.v)} weeks before the latest bid, vs ${int(permMed[0].v)} weeks in ${permMed[0].d.getFullYear()}.`,
+            "A permit wave right before a deadline signals the volume and competition of the next round.",
+          ]}>
+          <PlotFigure height={0} deps={[weekRows, deadlines]} render={(width) => Plot.plot({ width, height: 200, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "MW per week", grid: true }, marks: [Plot.rectY(weekRows, { x1: "d", x2: (x: { d: Date }) => new Date(x.d.getTime() + 6 * 864e5), y: "mw", fill: WIND() }), Plot.ruleX(deadlines, { x: "d", stroke: "#ef4444", strokeDasharray: "3 3" }), Plot.ruleY([0])] })} />
+          {permMed.length > 3 && <PlotFigure height={0} deps={[permMed]} render={(width) => Plot.plot({ width, height: 150, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "weeks before bid", grid: true, zero: true }, marks: [Plot.line(permMed, { x: "d", y: "v", stroke: WIND(), strokeWidth: 2, marker: "dot" })] })} />}
+        </Exhibit>
+      )}
+
+      {b24.length > 2 && (
+        <Exhibit n={N("buildtime")} chapter={chapterFor("buildtime")} kicker={KICK.buildtime} title={b24first && b24last ? `Building takes longer: ${pct(b24last.v)} of ${b24last.y} awards were running within 24 months, vs ${pct(b24first.v)} for ${b24first.y}` : "How fast awards get built"} source={`${SRC}; award ↔ unit links`}
+          note="Share of awards per award year with at least half their turbines in operation within 18, 24, 30 or 36 months of the bid date. Only award years old enough for each horizon (at least 20 awards) are shown; unfinished awards count as not built. Plain medians would flatter recent years because only fast projects are finished. Late registrations can lower the latest values slightly."
+          sowhat={[
+            "Most awards make the 30-month mark, but fewer are running within two years than before.",
+            "Longer build times push revenue back and raise exposure to cost and rate changes between bid and COD.",
+            "The realisation deadline is the outer limit, not the plan: grid and turbine slots should be secured for 24–30 months.",
+          ]}>
+          <PlotFigure height={0} deps={[buildRows]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 44, ...axis(), x: { type: "utc", label: "award year" }, y: { label: "share built", grid: true, tickFormat: "%", domain: [0, 1] }, color: { domain: HORIZONS.map((h) => `within ${h} months`), range: ["#bfdbfe", "#60a5fa", "#2563eb", "#1e3a8a"], legend: true }, marks: [Plot.line(buildRows, { x: "d", y: "v", stroke: "k", strokeWidth: 2.5, marker: "dot" })] })} />
+        </Exhibit>
+      )}
+
+      {speed.length > 0 && (
+        <Exhibit n={N("speed")} chapter={chapterFor("speed")} kicker="Speed to COD" title={`From award to operation takes ${int(Math.min(...speed.map((x) => x.months)))}–${int(Math.max(...speed.map((x) => x.months)))} months (median) depending on owner type`} source={SRC}
+          note={`Median months from bid date to commissioning; realised share: turbines awarded before ${a.drivers_realised_cutoff ?? "three years ago"} that are running.`}
+          sowhat={[
+            `Fastest: ${[...speed].sort((x, y) => x.months - y.months)[0].c} (${int([...speed].sort((x, y) => x.months - y.months)[0].months)} months).`,
+            "Most awards are built well within the 36-month deadline.",
+            "Faster COD means earlier revenue and less exposure to cost inflation.",
+          ]}>
+          <PlotFigure height={0} deps={[speed]} render={(width) => Plot.plot({ width, height: 30 * speed.length + 40, marginLeft: 130, ...axis(), x: { label: "Median months to operation", grid: true }, y: { label: null, domain: speed.map((x) => x.c) }, marks: [Plot.barX(speed, { y: "c", x: "months", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], rx: 3 }), Plot.text(speed, { y: "c", x: "months", text: (x) => `${x.months.toFixed(1)} mo · ${Number.isFinite(x.real) ? pct(Math.min(1, x.real)) : "–"} built`, dx: -6, textAnchor: "end", fill: "white", fontWeight: 600 })] })} />
+        </Exhibit>
+      )}
+
+      {coSpeed.length > 3 && (
+        <Exhibit n={N("buildco")} chapter={chapterFor("buildco")} kicker={KICK.buildco} title={`${coSpeed[0].k} builds fastest (${int(coSpeed[0].med)} months median), ${coSpeed.at(-1)!.k} slowest (${int(coSpeed.at(-1)!.med)}): a spread of more than a year between groups`} source={`${SRC}; award ↔ unit links`}
+          note="Awards at least 36 months old, so every project had its full window. Median months from bid date to operation of the finished awards (half the turbines running), and the share running within 30 months. Groups with at least 15 such awards; makers with at least 20."
+          sowhat={[
+            `Fastest groups: ${coSpeed.slice(0, 3).map((x) => `${x.k} (${int(x.med)} mo)`).join(", ")}.`,
+            makerSpeed.length > 1 && `By maker: ${makerSpeed.map((x) => `${x.k} ${int(x.med)} mo`).join(", ")}.`,
+            "Owner type explains little: the spread between groups is far wider than between owner types in the previous exhibit.",
+          ]}>
+          <PlotFigure height={0} deps={[coSpeed]} render={(width) => Plot.plot({ width, height: 26 * coSpeed.length + 40, marginLeft: 140, ...axis(), x: { label: "median months to operation", grid: true }, y: { label: null, domain: coSpeed.map((x) => x.k) }, marks: [Plot.barX(coSpeed, { y: "k", x: "med", fill: WIND(), rx: 3 }), Plot.text(coSpeed, { y: "k", x: "med", text: (x: { med: number; within30: number; n: number }) => `${x.med.toFixed(0)} mo · ${pct(x.within30)} in 30 mo · ${x.n} awards`, dx: 4, textAnchor: "start", fontSize: 10 }), Plot.ruleX([0])] })} />
+          {makerSpeed.length > 1 && <div className="mt-3"><MiniTable head={["Maker", "Awards", "Median months", "Within 30 months"]} right={[1, 2, 3]} rows={makerSpeed.map((x) => [x.k, int(x.n), int(x.med), pct(x.within30)])} /></div>}
+        </Exhibit>
+      )}
+
+      {unbuilt != null && (
+        <Exhibit n={N("risk")} chapter={chapterFor("risk")} kicker="Build-out risk" title={`${mw(unbuilt)} of awarded wind is not built yet; ${mw(expiring ?? 0)} of it lapses within 12 months`} source={`${SRC}; award lapses 36 months after publication (EEG §36e)`}
+          sowhat={[
+            `${mw(risk!.wind.past_deadline_unbuilt_kw)} is already past its deadline without commissioning.`,
+            risk!.wind.exposure.length > 0 && `Exposed bidders: ${risk!.wind.exposure.map((x) => `${x.company} (${x.kind}, ${mw(x.unbuilt_kw)} unbuilt)`).join("; ")}.`,
+            "Lapsed awards are not re-tendered automatically, which can tighten later rounds.",
+          ]}>
+          <PlotFigure height={0} deps={[risk]} render={(width) => {
+            const rows = risk!.wind.rounds.slice(-12).flatMap((x) => [{ d: x.bid_date, k: "Operating", v: x.operating_kw / 1000 }, { d: x.bid_date, k: "Not yet built", v: x.unbuilt_kw / 1000 }]);
+            return Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x), ticks: tickEvery(risk!.wind.rounds.slice(-12).map((x) => x.bid_date), width) }, y: { label: "MW", grid: true }, color: { domain: ["Operating", "Not yet built"], range: [WIND(), "#fda4af"], legend: true }, marks: [Plot.barY(rows, { x: "d", y: "v", fill: "k" }), Plot.ruleY([0])] });
+          }} />
+        </Exhibit>
+      )}
+
+      {splitRows.length > 3 && (
+        <Exhibit n={N("split")} chapter={chapterFor("split")} kicker={KICK.split} title={`Bids get split into single turbines: ${pct(avgShare(splitLate))} of awards since 2025 cover one turbine, up from ${pct(avgShare(splitEarly))} in 2023–24`} source={SRC}
+          note="Share of awards (and of awarded capacity) that cover a single turbine, per award year. Groups: awards since 2025, groups with at least 20 awards. The register does not show losing bids, so we cannot measure the effect on win rates directly."
+          sowhat={[
+            "Splitting a park into one bid per turbine spreads the risk: in oversubscribed rounds, some turbines win even if others fall above the cut-off.",
+            "It also leaves room to price turbines on better and weaker spots differently; the parks exhibit shows how many parks end up built from several awards.",
+            splitGroups.length > 0 && `Most split since 2025: ${[...splitGroups].sort((p, q) => q.single - p.single).slice(0, 3).map((x) => `${x.k} (${pct(x.single)} single-turbine)`).join(", ")}.`,
+          ]}>
+          <PlotFigure height={0} deps={[splitPlot]} render={(width) => Plot.plot({ width, height: 210, marginLeft: 44, ...axis(), x: { type: "utc", label: "award year" }, y: { label: "single-turbine", grid: true, tickFormat: "%", domain: [0, 1] }, color: { domain: ["Share of awards", "Share of awarded capacity"], range: [WIND(), GREY], legend: true }, marks: [Plot.line(splitPlot, { x: "d", y: "v", stroke: "k", strokeWidth: 2.5, marker: "dot" })] })} />
+          {splitGroups.length > 0 && <div className="mt-3"><MiniTable head={["Group (since 2025)", "Awards", "Turbines", "Single-turbine"]} right={[1, 2, 3]} rows={splitGroups.map((x) => [x.k, int(x.n), int(x.turbines), pct(x.single)])} /></div>}
         </Exhibit>
       )}
 
@@ -1055,7 +1157,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
         </Exhibit>
       )}
 
-      {inTheme(6) && !firstOf(6) && <Chapter n={dn(6)} title="Technology and OEM strategy" lead="Which turbines win, how big they get, and how the main bidders buy." />}
+      {inTheme(6) && !firstOf(6) && <Chapter n={dn(6)} title="Technology, OEM strategy and service" lead="Which turbines win, how big they get, how the main bidders buy, and who services the fleet." />}
 
       <Exhibit n={N("oem")} chapter={chapterFor("oem")} kicker="OEM share" title={`${oemNow[0]?.[0]} won ${pct((oemNow[0]?.[1] ?? 0) / tot)} of this round${oemPrev.length ? ` (previous round ${pct((oemPrev.find(([k]) => k === oemNow[0]?.[0])?.[1] ?? 0) / pTot)})` : ""}; the top three makers supply ${pct(oemNow.slice(0, 3).reduce((s, [, v]) => s + v, 0) / tot)}`} source={SRC}
         sowhat={[
@@ -1085,6 +1187,19 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
         ]}>
         <PlotFigure height={0} deps={[mix]} render={(width) => Plot.plot({ width, height: 26 * profiles.length + 60, marginLeft: 120, ...axis(), x: { label: "Share of awarded MW", tickFormat: "%", domain: [0, 1] }, y: { label: null, domain: profiles.map((p) => p.group) }, color: { domain: MAIN_MAKERS, range: MAIN_MAKERS.map((k) => MAKER_COLOR[k]), legend: true }, marks: [Plot.barX(mix, { y: "g", x: "v", fill: "maker", order: MAIN_MAKERS })] })} />
       </Exhibit>
+
+      {sf && sfMakers.length > 3 && (
+        <Exhibit n={N("service")} chapter={chapterFor("service")} kicker={KICK.service} title={`${mw(sf.older_mw * 1000)} of the onshore fleet (${pct(sf.older_share)}) is ${sf.older_than_years}+ years old, and ${mw(sf.legacy_mw * 1000)} comes from makers that no longer exist`} source={`Marktstammdatenregister (operating units, maker, commissioning year); opex: Deutsche WindGuard (2024), Kostensituation der Windenergie an Land; analysis Wattlas`}
+          note={`Operating onshore capacity (GW) by maker and age (years since the commissioning year). Legacy makers: brands no longer in business or absorbed into another group (e.g. Senvion/REpower, NEG Micon, Fuhrländer, Tacke). The register records the operator, not the service provider, so who maintains each turbine is not shown.${opex ? ` Opex benchmark: ${int(opex.years_1_10)} €/kW a year in years 1–10, ${int(opex.years_11_20)} €/kW in years 11–20 (maintenance, lease, commercial and technical management, insurance).` : ""}`}
+          sowhat={[
+            "New turbines usually come with the maker's long-term service contract; as fleets age and contracts end, owners can retender service to independents or bring it in-house.",
+            `Legacy fleets (${pct(sf.legacy_share)} of capacity) have no original maker to service them: that work goes to successors and independent service providers.`,
+            opex ? `Opex rises with age (${int(opex.years_1_10)} → ${int(opex.years_11_20)} €/kW a year in the WindGuard benchmark): for older parks the service contract and technical management matter more for returns.` : null,
+          ]}>
+          <PlotFigure height={0} deps={[sfRows]} render={(width) => Plot.plot({ width, height: 26 * sfMakers.length + 60, marginLeft: 130, ...axis(), x: { label: "operating GW", grid: true }, y: { label: null, domain: sfMakers.map((x) => x.maker), tickFormat: (m: string) => (sfMakers.find((x) => x.maker === m)?.kind === "legacy" ? `${m} †` : m) }, color: { domain: sf.bands, range: ["#dbeafe", "#93c5fd", "#3b82f6", "#1d4ed8", "#1e3a8a"], legend: true }, marks: [Plot.barX(sfRows, { y: "maker", x: "v", fill: "band", order: sf.bands, inset: 0.5 }), Plot.ruleX([0])] })} />
+          <p className="mt-2 text-xs text-ink-muted">† maker no longer in business or absorbed. Age bands in years.</p>
+        </Exhibit>
+      )}
 
       {/* ===== Chapter 6 ===== */}
       {inTheme(7) && !firstOf(7) && <Chapter n={dn(7)} title="Outlook and implications" lead="How much is waiting to bid, and what it means for developers and IPPs." />}

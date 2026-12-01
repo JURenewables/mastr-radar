@@ -33,7 +33,7 @@ interface Prof {
   market: { annual?: Record<string, { baseload: number; solar: number; wind_onshore: number }>; last_12m: { baseload: number; solar: number } };
   solar: { by_round: ProfRound[]; sensitivity?: { representative: Record<string, number> }; implied_price?: { round: string; bid_date: string; eur_mwh_2030?: number }[] };
 }
-interface RunupSolar { rounds: { id: string; bid_date: string; awards: number; unit: { n: number; median_days: number } | null }[] }
+interface RunupSolar { rounds: { id: string; bid_date: string; awards: number; unit: { n: number; median_days: number; share_before_bid?: number | null } | null }[]; weekly_ground_mounted?: { weeks: string[]; units: number[]; mw: number[] } }
 interface OutlookSolar { next_bid_dates: string[]; recent_rounds: { bid_date: string; avg_ct: number; ceiling_ct: number; volume_mw: number }[] }
 
 const SUN = "#f59e0b";
@@ -49,9 +49,9 @@ const CHAPTERS: ChapterDef[] = [
   { n: 2, title: "Sites, yield and design", lead: "Where the parks go, how sunny they are, how they are built and where they connect.", keys: ["geo", "yield", "design", "batteries", "gridlevel"] },
   { n: 3, title: "Project economics", lead: "What a typical awarded park earns. Model estimates, not company figures.", keys: ["irr", "capex", "capture", "sens", "implied"] },
   { n: 4, title: "Winners, strategies and deals", lead: "Who wins, how the owner mix moves, who builds portfolios, and who buys solar parks.", keys: ["winners", "mix", "momentum", "portfolios", "crosstech", "deals"] },
-  { n: 5, title: "Build-out and outlook", lead: "How fast awards get built, what stays unbuilt, who is exposed, and what comes next.", keys: ["speed", "buildout", "exposure", "outlook"] },
+  { n: 5, title: "Build-out and outlook", lead: "How fast awards get built, what stays unbuilt, who is exposed, and what comes next.", keys: ["speed", "regwave", "buildout", "exposure", "outlook"] },
 ];
-const KICK: Record<string, string> = { target: "2030 target gap", trend: "Price trend", competition: "Competition", innovation: "Innovation rounds", geo: "Geography", yield: "Solar yield", design: "Design: batteries and trackers", batteries: "Where batteries go", gridlevel: "Grid level", irr: "Project returns", capex: "Capex vs break-even capex", capture: "Capture rate", sens: "Sensitivities", implied: "What bidders price in", winners: "Winners", mix: "Owner mix", momentum: "Momentum", portfolios: "Portfolios", crosstech: "Wind players in solar", deals: "Solar deals", speed: "Time to registration", buildout: "Built and unbuilt", exposure: "Exposure", outlook: "Outlook" };
+const KICK: Record<string, string> = { target: "2030 target gap", trend: "Price trend", competition: "Competition", innovation: "Innovation rounds", geo: "Geography", yield: "Solar yield", design: "Design: batteries and trackers", batteries: "Where batteries go", gridlevel: "Grid level", irr: "Project returns", capex: "Capex vs break-even capex", capture: "Capture rate", sens: "Sensitivities", implied: "What bidders price in", winners: "Winners", mix: "Owner mix", momentum: "Momentum", portfolios: "Portfolios", crosstech: "Wind players in solar", deals: "Solar deals", speed: "Time to registration", regwave: "Registration waves", buildout: "Built and unbuilt", exposure: "Exposure", outlook: "Outlook" };
 
 export function SolarAuctionReport({ version, base = "/data", themeId = "full", edition }: { version: string; base?: string; themeId?: ThemeId; edition?: EditionInfo }) {
   const th = theme(themeId, "solar") ?? THEMES[0];
@@ -186,6 +186,11 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
 
   // ----- chapter 5 -----
   const run = (runup?.rounds ?? []).filter((x) => x.unit && x.unit.n >= 10).map((x) => ({ d: new Date(`${x.bid_date}T00:00:00`), v: x.unit!.median_days / 30.4, n: x.unit!.n }));
+  const wk = runup?.weekly_ground_mounted;
+  const solWeeks = wk ? wk.weeks.map((w, k) => ({ d: new Date(`${w}T00:00:00`), mw: wk.mw[k] })).filter((x) => x.d >= new Date("2023-01-01T00:00:00")) : [];
+  const solBids = (runup?.rounds ?? []).filter((x) => x.bid_date >= "2023-01-01").map((x) => ({ d: new Date(`${x.bid_date}T00:00:00`) }));
+  const solBefore = (runup?.rounds ?? []).filter((x) => x.unit && x.unit.n >= 10 && x.unit.share_before_bid != null).map((x) => ({ d: new Date(`${x.bid_date}T00:00:00`), v: x.unit!.share_before_bid! }));
+  const solPeak = solWeeks.length ? solWeeks.reduce((m0, x) => (x.mw > m0.mw ? x : m0), solWeeks[0]) : null;
   const runMed = run.length ? run.slice(-4).reduce((s, x) => s + x.v, 0) / Math.min(4, run.length) : null;
   const rr = (risk?.rounds ?? []).filter((x) => x.programme === "solar");
   const buildRows = rr.flatMap((x) => [{ d: day(x.bid_date), k: "Operating", v: x.operating_kw / 1000 }, { d: day(x.bid_date), k: "Not yet operating", v: x.unbuilt_kw / 1000 }]);
@@ -199,7 +204,7 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
     yield: yieldRows.length > 2, design: designRows.length > 2, batteries: batState.length > 3, gridlevel: voltEntries.length > 0,
     irr: !!econR && irrRows.length > 0, capex: !!econR, capture: capRows.length > 2, sens: !!(rep && prof), implied: implied.length > 1,
     winners: winBars.length > 0, momentum: dumb.length > 0, portfolios: pfRows.length > 0, crosstech: cross.length > 0, deals: deals.length > 0,
-    speed: run.length > 2, buildout: buildRows.length > 0, exposure: exp.length > 0, outlook: !!out,
+    speed: run.length > 2, regwave: solWeeks.length > 20, buildout: buildRows.length > 0, exposure: exp.length > 0, outlook: !!out,
   };
   const { shown, chaps, dn, N, chapterFor } = numbering(CHAPTERS, has, th.chapters);
 
@@ -497,6 +502,20 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
             "Later rounds look faster because slow parks are not registered yet; read the last points as provisional.",
           ]}>
           <PlotFigure height={0} deps={[run]} render={(width) => Plot.plot({ width, height: 200, marginLeft: 40, ...axis(), x: { label: null, type: "utc" }, y: { label: "months", grid: true }, marks: [Plot.line(run, { x: "d", y: "v", stroke: SUN, strokeWidth: 2.5, marker: "dot" }), Plot.ruleY([0])] })} />
+        </Exhibit>
+      )}
+
+      {solWeeks.length > 20 && (
+        <Exhibit n={N("regwave")} chapter={chapterFor("regwave")} kicker={KICK.regwave} source="Marktstammdatenregister (large ground-mounted solar), Bundesnetzagentur (bid dates); analysis Wattlas"
+          title={solPeak ? `Ground-mounted solar enters the register in waves: up to ${mw(solPeak.mw * 1000)} in one week (${day(solPeak.d.toISOString().slice(0, 10))})` : "Registration waves"}
+          note="Top: large ground-mounted solar registered per week (MW) since 2023; grey lines are solar bid dates. Bottom: share of linked awarded parks already registered before their bid date, per round (rounds with ≥ 10 linked parks). The latest weeks are incomplete (late registrations)."
+          sowhat={[
+            "Unlike wind, solar bids need no registered permit, so most parks appear only when they are built, months after the award.",
+            solBefore.length > 2 && `Only ${pct(solBefore.at(-1)!.v)} of the latest round's linked parks were registered before the bid (${pct(solBefore[0].v)} in the first round shown).`,
+            "Register waves therefore show construction, not bidding: they lag the auction calendar by most of a year.",
+          ]}>
+          <PlotFigure height={0} deps={[solWeeks, solBids]} render={(width) => Plot.plot({ width, height: 200, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "MW per week", grid: true }, marks: [Plot.rectY(solWeeks, { x1: "d", x2: (x: { d: Date }) => new Date(x.d.getTime() + 6 * 864e5), y: "mw", fill: SUN }), Plot.ruleX(solBids, { x: "d", stroke: GREY, strokeDasharray: "3 3" }), Plot.ruleY([0])] })} />
+          {solBefore.length > 2 && <PlotFigure height={0} deps={[solBefore]} render={(width) => Plot.plot({ width, height: 140, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "registered before bid", grid: true, tickFormat: "%", zero: true }, marks: [Plot.line(solBefore, { x: "d", y: "v", stroke: SUN_DARK, strokeWidth: 2, marker: "dot" })] })} />}
         </Exhibit>
       )}
 

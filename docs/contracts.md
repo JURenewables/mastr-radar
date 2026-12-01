@@ -1346,6 +1346,23 @@ status and ≥ 1 MW.
 
 ---
 
+## v1.22: service fleet for the O&M view (1 Dec 2026)
+
+`outlook/outlook.json` → `repowering.service_fleet` (nullable): the operating
+onshore wind fleet by maker brand (`config/wind_brands.yaml`) and age band.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `bands` | string[] | Age band labels, e.g. `0–4` … `20+` (years since commissioning year) |
+| `older_than_years` | int | Threshold for `older_mw` (config, Wattlas assumption) |
+| `total_mw`, `older_mw`, `legacy_mw` | float | Operating MW: all, at or above the threshold, from legacy makers |
+| `older_share`, `legacy_share` | float | Shares of `total_mw` |
+| `makers[]` | object | `maker`, `kind` (`current` / `legacy` / `other`), `units`, `mw`, `mw_by_band` (float per band) |
+
+`current` = brands in `config/outlook.yaml` `current_makers`; `legacy` = makers
+no longer in business or absorbed; `other` = unknown or small makers. Requested
+by the user ("build everything now").
+
 ## Version history
 
 | Version | Date | Change |
@@ -1370,5 +1387,6 @@ status and ≥ 1 MW.
 | 1.18 | 2026-12-01 | Repowering targets (`outlook/targets.json`): old onshore parks per owner company with seller signals, shown on `/repowering` with CSV download. Requested by the user ("do it"). |
 | 1.19 | 2026-12-01 | Competitor pipeline tracker (`auctions/pipeline.json`): wind and large solar by register stage per company group, new permits of the last 90 days; shown on `/players`. Requested by the user ("develop next product"). |
 | 1.20 | 2026-12-01 | Merchant price path in `costs/profitability.json`: Ariadne wholesale price scenario (open, CC BY 4.0) × today's capture rates; full-life case to year 30 (wind) / 40 (solar) per land-lease terms (was 25/30) on that path; new EEG-then-merchant case (award as floor in the EEG years) per project and in the summaries; new `merchant` block. No EEG or auction forecast. Requested by the user ("do it"). |
+| 1.22 | 2026-12-01 | Service fleet for the O&M view (`outlook/outlook.json` → `repowering.service_fleet`): operating onshore fleet by maker and age band, legacy makers. Requested by the user ("build everything now"). |
 | 1.21 | 2026-12-01 | Parks built from several awards, player strategies (volume, standardisation, keep vs sell, buyers) and a hand-checked list of public German wind and solar deals (`auctions/strategy.json`). Requested by the user. |
 | 1.15 | 2026-11-26 | Renewables segment staff and capacity for utilities (RWE, Vattenfall, EnBW); group vs segment in the lean-vs-heavy matrix; revenue per employee. Approved by the user. |
