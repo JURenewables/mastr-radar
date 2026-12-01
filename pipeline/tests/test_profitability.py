@@ -49,11 +49,11 @@ def test_wind_project_capex_from_formula(cfg):
     assert p["capex"] == round(hik + 506)
     assert p["revenue"] == 210
     assert p["project_irr"] is not None and p["project_irr_full"] > p["project_irr"]
-    # the award is a floor: the merchant case can only add to the full-life case
-    assert p["project_irr_merchant"] >= p["project_irr_full"]
+    # the award is a floor: EEG + PPA can only add to the full-life case
+    assert p["project_irr_ppa"] >= p["project_irr_full"]
     # the hurdle sits between the WACC and WACC + premium
     w = cfg["wind"]["wacc_nominal"]
-    assert w < p["hurdle_merchant"] < w + cfg["wind"]["merchant_premium"]
+    assert w < p["hurdle_ppa"] < w + cfg["wind"]["market_premium"]
     # a higher price can only raise the return and the affordable investment
     q = profitability.wind_project(_wind_award(received_ct_est=8.0), cfg["wind"], trend)
     assert q["project_irr"] > p["project_irr"] and q["max_capex"] > p["max_capex"]
@@ -64,27 +64,27 @@ def _path(cfg):
         "period": ["2025-11", "2026-10"],
         "last_12m": {"baseload": 120.0, "wind_onshore": 100.0, "solar": 60.0},
     }
-    return profitability.merchant_path(cfg["merchant"], market)
+    return profitability.market_path(cfg["market_path"], market)
 
 
-def test_merchant_path(cfg):
+def test_market_path(cfg):
     p = _path(cfg)
     assert p["start_year"] == 2026 and p["baseload"][2026] == 120.0
-    m = cfg["merchant"]
+    m = cfg["market_path"]
     nominal_2030 = m["real_eur2020_mwh"][2030] * m["cpi_2025_vs_2020"] * 1.02**5
     assert p["baseload"][2030] == pytest.approx(nominal_2030)
     assert p["baseload"][2028] == pytest.approx(120 + (nominal_2030 - 120) / 2)
     assert p["wind_onshore"][2040] == pytest.approx(p["baseload"][2040] * 100 / 120)
     # real price flat after the last scenario year
     assert p["baseload"][2051] == pytest.approx(p["baseload"][2050] * 1.02)
-    assert profitability.merchant_path(m, None) is None
+    assert profitability.market_path(m, None) is None
     # past complete years use what the technologies actually earned
     market = {
         "period": ["2025-11", "2026-10"],
         "last_12m": {"baseload": 120.0, "wind_onshore": 100.0, "solar": 60.0},
         "annual": {"2024": {"baseload": 79.0, "wind_onshore": 66.0, "solar": 46.0}},
     }
-    q = profitability.merchant_path(m, market)
+    q = profitability.market_path(m, market)
     assert q["actual_until"] == 2024 and q["wind_onshore"][2024] == 66.0
     assert q["wind_onshore"][2027] == pytest.approx(q["baseload"][2027] * 100 / 120)
 

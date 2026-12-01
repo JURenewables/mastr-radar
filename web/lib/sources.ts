@@ -163,7 +163,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         publisher: "Bundesnetzagentur",
         url: "https://www.smard.de/",
         what: "Generation per technology, demand and day-ahead prices in 15-minute and hourly steps.",
-        how: "Drives the daily generation view and the capture prices (what wind and solar actually earn, per year since 2019 and over the last 12 months) used in the return estimates and as the start of the merchant price path.",
+        how: "Drives the daily generation view and the capture prices (what wind and solar actually earn, per year since 2019 and over the last 12 months) used in the return estimates and as the start of the market price path.",
         cadence: "Daily",
         licence: "Bundesnetzagentur | SMARD.de, CC BY 4.0",
         pages: [
@@ -251,11 +251,11 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         publisher: "Kopernikus-Projekt Ariadne (PIK and partners, funded by the Federal Research Ministry)",
         url: "https://ariadne2.apps.ece.iiasa.ac.at/en",
         what: "Open scenarios for a climate-neutral Germany in 2045, including the wholesale electricity price per five-year step (PyPSA-DE model, six scenarios).",
-        how: "The merchant price path of the return model: the technology-mix scenario's wholesale price, times what wind and solar capture today. Used for the full-life and merchant cases of past awards; no EEG or award forecast.",
+        how: "The market price path of the return model: the technology-mix scenario's wholesale price, times what wind and solar capture today. Sets the market value above the award in the EEG years and the PPA price after them, for past awards; no EEG or award forecast.",
         cadence: "When a new scenario report appears (current: 2025)",
         licence: "CC BY 4.0, © Ariadne Konsortium; cite the scenario report (doi 10.48485/pik.2025.003)",
         pages: [
-          { href: "/costs/wind#merchant", label: "Merchant price path" },
+          { href: "/costs/wind#market", label: "Market price path" },
           { href: "/reports/wind-auction", label: "Auction report" },
         ],
       },

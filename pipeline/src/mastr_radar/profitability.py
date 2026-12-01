@@ -1,4 +1,4 @@
-"""Profitability of awarded projects (contract v1.12, WP95; merchant path v1.20).
+"""Profitability of awarded projects (contract v1.12, WP95; EEG + PPA case v1.20).
 
 auctions/awards.json, auctions/solar_awards.json, auctions/solar.json and
 costs/costs.json + config/profitability.yaml → costs/profitability.json.
@@ -25,13 +25,13 @@ WIND_FIELDS = [
     "round", "bid_date", "group", "state", "lat", "lon", "model", "mw_turbine", "turbines",
     "hub_m", "rotor_m", "flh", "quality_pct", "ct", "capex", "opex", "revenue",
     "project_irr", "equity_irr", "npv", "project_irr_full", "max_capex",
-    "project_irr_merchant", "equity_irr_merchant", "npv_merchant", "hurdle_merchant",
+    "project_irr_ppa", "equity_irr_ppa", "npv_ppa", "hurdle_ppa",
 ]  # fmt: skip
 SOLAR_FIELDS = [
     "round", "bid_date", "group", "state", "lat", "lon", "mw", "yield", "ct", "capex",
     "revenue", "project_irr", "equity_irr", "npv", "project_irr_low_capex",
     "project_irr_full", "max_capex",
-    "project_irr_merchant", "equity_irr_merchant", "npv_merchant", "hurdle_merchant",
+    "project_irr_ppa", "equity_irr_ppa", "npv_ppa", "hurdle_ppa",
 ]  # fmt: skip
 TECH_KEY = {"wind": "wind_onshore", "solar": "solar"}
 
@@ -101,7 +101,7 @@ def _interp(points: dict[int, float], year: int) -> float:
 # ---------- wind ----------
 
 
-def merchant_path(m: dict, market: dict | None, last_year: int = 2075) -> dict | None:
+def market_path(m: dict, market: dict | None, last_year: int = 2075) -> dict | None:
     """€/MWh per calendar year (nominal) for baseload, wind_onshore and solar.
 
     Start: SMARD baseload of the last 12 complete months, in the year the
@@ -167,7 +167,7 @@ def _capped(p: float, ct: float, year: int, a: dict) -> float:
     return p - share * 0.9 * max(0.0, p - (ct + 3.0))
 
 
-def _merchant(
+def _eeg_ppa(
     energy: list[float],
     ct: float,
     opex: list[float],
@@ -177,48 +177,64 @@ def _merchant(
     a: dict,
     capex: float,
 ) -> dict:
-    """Full-life flows: EEG years at max(award, market), then the market path.
+    """EEG + PPA: 20 EEG years at max(award, market), then a PPA until end of life.
 
-    Returns the full-life IRR with the award only in the EEG years
-    (``project_irr_full``) and the merchant case (``*_merchant``).
+    In the EEG years the floating market premium pays the award as a floor and
+    the project keeps market value above it. After the EEG period the project
+    sells under a PPA at the market path less a PPA discount. Also returns the
+    full-life IRR with the award only in the EEG years (``project_irr_full``).
     """
-    none = {"project_irr_full": None, "project_irr_merchant": None,
-            "equity_irr_merchant": None, "npv_merchant": None, "hurdle_merchant": None}  # fmt: skip
+    none = {"project_irr_full": None, "project_irr_ppa": None,
+            "equity_irr_ppa": None, "npv_ppa": None, "hurdle_ppa": None}  # fmt: skip
     if not path or tech not in path:
         return none
     life, years, infl = a.get("life_years", a["years"]), a["years"], a["opex_inflation"]
-    tail = []
-    for i in range(life - years):
-        p = _price(path, tech, start + years + i)
-        tail.append(energy[years + i] * p / 100 - opex[-1] * (1 + infl) ** (i + 1))
-    eeg_award = [energy[t] * ct / 100 - opex[t] for t in range(years)]
-    eeg_merch = [
+    ppa = 1 - a["ppa_discount"]
+    tail_rev = [
+        energy[years + i] * _price(path, tech, start + years + i) * ppa / 100
+        for i in range(life - years)
+    ]
+    tail_cost = [opex[-1] * (1 + infl) ** (i + 1) for i in range(life - years)]
+    tail = [r - c for r, c in zip(tail_rev, tail_cost, strict=True)]
+    floor_rev = [energy[t] * ct / 100 for t in range(years)]
+    eeg_rev = [
         energy[t] * _capped(max(ct, _price(path, tech, start + t)), ct, start + t, a) / 100
-        - opex[t]
         for t in range(years)
     ]
-    res = cashflows(capex, eeg_merch + tail, a)
-    # Risk-adjusted value: the award floor (EEG years) is discounted at the WACC,
-    # market revenue above it and all revenue after the EEG years at the WACC
-    # plus the merchant premium. Opex sits with the floor.
-    w, wm = a["wacc_nominal"], a["wacc_nominal"] + a["merchant_premium"]
-    floor = [energy[t] * ct / 100 for t in range(years)] + [0.0] * len(tail)
-    total = [*eeg_merch, *tail]
-    cost = opex + [opex[-1] * (1 + infl) ** (i + 1) for i in range(len(tail))]
-    upside = [total[t] + cost[t] - floor[t] for t in range(len(total))]
-    pv_floor = sum((floor[t] - cost[t]) / (1 + w) ** (t + 1) for t in range(len(total)))
-    pv_up = sum(upside[t] / (1 + wm) ** (t + 1) for t in range(len(total)))
-    pv_rev_f = sum(floor[t] / (1 + w) ** (t + 1) for t in range(len(total)))
-    pv_rev_u = sum(upside[t] / (1 + w) ** (t + 1) for t in range(len(total)))
-    share = pv_rev_u / (pv_rev_f + pv_rev_u) if pv_rev_f + pv_rev_u > 0 else 0.0
+    eeg_award = [floor_rev[t] - opex[t] for t in range(years)]
+    eeg = [eeg_rev[t] - opex[t] for t in range(years)]
+    res = cashflows(capex, eeg + tail, a)
+    # Risk-adjusted value: the award floor and opex at the WACC, market value
+    # above the award in the EEG years at WACC + market premium, PPA revenue
+    # after the EEG years at WACC + PPA premium.
+    w = a["wacc_nominal"]
+    rates = {"floor": w, "upside": w + a["market_premium"], "ppa": w + a["ppa_premium"]}
+    parts = {
+        "floor": floor_rev + [0.0] * len(tail),
+        "upside": [eeg_rev[t] - floor_rev[t] for t in range(years)] + [0.0] * len(tail),
+        "ppa": [0.0] * years + tail_rev,
+    }
+    cost = opex + tail_cost
+
+    def pv(xs: list[float], r: float) -> float:
+        return sum(x / (1 + r) ** (t + 1) for t, x in enumerate(xs))
+
+    value = sum(pv(parts[k], rates[k]) for k in parts) - pv(cost, w) - capex
+    rev_w = {k: pv(v, w) for k, v in parts.items()}
+    total = sum(rev_w.values())
+    hurdle = w + (
+        (a["market_premium"] * rev_w["upside"] + a["ppa_premium"] * rev_w["ppa"]) / total
+        if total > 0
+        else 0.0
+    )
     return {
         "project_irr_full": irr([-capex, *eeg_award, *tail]),
-        "project_irr_merchant": res["project_irr"],
-        "equity_irr_merchant": res["equity_irr"],
-        "npv_merchant": round(pv_floor + pv_up - capex),
-        # Hurdle the merchant case must clear: WACC plus the premium on the
-        # merchant share of revenue (present value at the WACC).
-        "hurdle_merchant": round(w + a["merchant_premium"] * share, 4),
+        "project_irr_ppa": res["project_irr"],
+        "equity_irr_ppa": res["equity_irr"],
+        "npv_ppa": round(value),
+        # Hurdle the EEG + PPA case must clear: WACC plus each premium on its
+        # share of revenue (present value at the WACC).
+        "hurdle_ppa": round(hurdle, 4),
     }
 
 
@@ -262,7 +278,7 @@ def wind_project(
     net = [rev - x for x in opex]
     res = cashflows(capex, net, a)
     life = a.get("life_years", a["years"])
-    mer = _merchant([flh] * life, ct, opex, start, path, "wind_onshore", a, capex)
+    mer = _eeg_ppa([flh] * life, ct, opex, start, path, "wind_onshore", a, capex)
     return {
         "round": aw["round"],
         "bid_date": aw["bid_date"],
@@ -315,7 +331,7 @@ def solar_project(aw: dict, ct: float | None, a: dict, path: dict | None = None)
         a["opex_eur_kwp"] * (1 + a["opex_inflation"]) ** (start + t - 2024)
         for t in range(a["years"])
     ]
-    mer = _merchant(energy, ct, opex, start, path, "solar", a, capex)
+    mer = _eeg_ppa(energy, ct, opex, start, path, "solar", a, capex)
     return {
         "round": aw["round"],
         "bid_date": aw["bid_date"],
@@ -409,8 +425,8 @@ def _sensitivity(rep: dict, a: dict, s: dict, kind: str) -> dict:
     return {"representative": rep, "base": base, "cases": cases, "steps": s}
 
 
-def _merchant_out(m: dict, path: dict | None) -> dict | None:
-    """Published merchant path: yearly €/MWh (nominal) to 2060."""
+def _path_out(m: dict, path: dict | None) -> dict | None:
+    """Published market price path: yearly €/MWh (nominal) to 2060."""
     if not path:
         return None
     ys = [y for y in sorted(path["baseload"]) if y <= 2060]
@@ -446,7 +462,7 @@ def build(
         market = json.loads((data_dir / cfg["market_file"]).read_text())
     elif (out_dir / FILE).exists():  # keep the last published market values
         market = json.loads((out_dir / FILE).read_text()).get("market")
-    path = merchant_path(cfg["merchant"], market)
+    path = market_path(cfg["market_path"], market)
     costs = json.loads((out_dir / "costs" / "costs.json").read_text())
     wg = next(s for s in costs["wind_onshore"]["capex_trend"] if s["source"] == "windguard")
     trend = {int(y): v for y, v in wg["points"]}
@@ -473,7 +489,7 @@ def build(
         else:
             solar_skipped += int(aw.get("programme") == "solar")
 
-    mm = ["project_irr_merchant", "equity_irr_merchant", "npv_merchant", "hurdle_merchant"]
+    mm = ["project_irr_ppa", "equity_irr_ppa", "npv_ppa", "hurdle_ppa"]
     wm = [
         "project_irr",
         "equity_irr",
@@ -510,7 +526,7 @@ def build(
             "sources": costs["sources"],
         },
         "market": market,
-        "merchant": _merchant_out(cfg["merchant"], path),
+        "market_path": _path_out(cfg["market_path"], path),
         "wind": {
             "projects": _compact(wind, WIND_FIELDS),
             "skipped": wind_skipped,
@@ -573,19 +589,19 @@ def _validate(d: dict) -> None:
             problems.append(f"{tech}: by_round does not add up to the projects.")
         bad = [
             r for r in rows
-            if None not in (r["project_irr_merchant"], r["project_irr_full"])
-            and r["project_irr_merchant"] < r["project_irr_full"] - 1e-3
+            if None not in (r["project_irr_ppa"], r["project_irr_full"])
+            and r["project_irr_ppa"] < r["project_irr_full"] - 1e-3
         ]  # fmt: skip
         if bad:
-            problems.append(f"{tech}: merchant IRR below full-life IRR for {len(bad)} projects.")
-    m = d.get("merchant")
+            problems.append(f"{tech}: EEG + PPA IRR below full-life IRR for {len(bad)} projects.")
+    m = d.get("market_path")
     if m:
         ys = m.get("years", [])
         if ys != sorted(ys) or not ys:
-            problems.append("merchant: years missing or out of order.")
+            problems.append("market_path: years missing or out of order.")
         for k in ("baseload", "wind_onshore", "solar"):
             v = m.get(k, [])
             if len(v) != len(ys) or not all(10 <= x <= 600 for x in v):
-                problems.append(f"merchant: {k} missing or out of 10–600 €/MWh.")
+                problems.append(f"market_path: {k} missing or out of 10–600 €/MWh.")
     if problems:
         raise ProfitabilityCheckError("Profitability check failed:\n- " + "\n- ".join(problems))

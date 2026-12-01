@@ -20,10 +20,11 @@ wind:
   debt_years: 19                   # WindGuard 2024 (p. 25), mean repayment period
   equity_target: 0.08              # WindGuard 2024 (p. 23)
   wacc_nominal: 0.058              # Fraunhofer ISE 2024 (p. 16), for the NPV ("value")
-  # Merchant hurdle: market revenue (above the award, and after the EEG years)
-  # carries price risk, so it is discounted at the WACC plus this premium.
-  # Wattlas assumption (user, 1 Dec 2026); tested ±1 pt in the tornado.
-  merchant_premium: 0.025
+  # EEG + PPA case (user, 1 Dec 2026): projects stay in the EEG (award as a
+  # floor, market value above it kept), then sell under a PPA. Wattlas assumptions:
+  market_premium: 0.025            # hurdle add-on for market value above the award (uncertain upside)
+  ppa_premium: 0.010               # hurdle add-on for PPA revenue after the EEG years (contracted, price set later)
+  ppa_discount: 0.10               # PPA price below the technology's capture price (profile, balancing, credit)
   opex_inflation: 0.02
   # Plausible input bounds; awards outside are left out and counted.
   bounds: {flh: [1000, 5000], ct: [3, 12], mw: [0.5, 10]}
@@ -42,7 +43,9 @@ solar:
   debt_years: 20                   # assumed: the EEG support period
   equity_target: 0.065             # Fraunhofer ISE 2024 (p. 16)
   wacc_nominal: 0.053              # Fraunhofer ISE 2024 (p. 16)
-  merchant_premium: 0.025          # as wind: hurdle on market revenue = WACC + premium
+  market_premium: 0.025            # as wind
+  ppa_premium: 0.010
+  ppa_discount: 0.10
   opex_inflation: 0.02
   bounds: {yield: [700, 1400], ct: [3, 12]}
 
@@ -53,12 +56,12 @@ sensitivity:
 
 market_file: market/market_values.json
 
-# Merchant price path (contract v1.20, 1 Dec 2026). Wholesale baseload price
+# Market price path (contract v1.20, 1 Dec 2026). Wholesale baseload price
 # from the open Ariadne scenarios; what wind and solar earn = baseload × their
 # capture rate of the last 12 complete months (SMARD), held flat. Today's
 # SMARD baseload is the start; linear to the first scenario year after it.
 # No EEG or auction forecast: past awards keep their award value.
-merchant:
+market_path:
   source: "Kopernikus-Projekt Ariadne (2025): Szenarien zur Klimaneutralität 2045, PyPSA-DE v0.1.1, scenario KN2045_Mix (technology mix), Price|Secondary Energy|Electricity, Germany. CC BY 4.0"
   url: https://ariadne2.apps.ece.iiasa.ac.at/en
   doi: https://doi.org/10.48485/pik.2025.003
@@ -73,9 +76,9 @@ merchant:
   # approximation; no negative-price hours).
 
 notes:
-  - "Full-life case: operation until year 30 (wind) or 40 (solar), in line with typical land-lease terms (the real limit; Fraunhofer ISE 2024 assumes 25 and 30); the years after the EEG period earn the merchant price path (Ariadne scenario, see merchant)."
-  - "Hurdle: market revenue carries price risk, so the merchant case is valued with the WACC for the award floor and WACC + 2.5 pt for market revenue (risk-adjusted NPV); the hurdle IRR is the WACC plus the premium on the merchant share of revenue."
-  - "Merchant case: the full life, and in the EEG years the higher of award and market value (the award is a floor under the floating market premium). Market value = Ariadne wholesale price path × today's capture rate of the technology."
+  - "Full-life case: operation until year 30 (wind) or 40 (solar), in line with typical land-lease terms (the real limit; Fraunhofer ISE 2024 assumes 25 and 30); EEG years at the award only, then a PPA."
+  - "EEG + PPA case (main case): projects stay in the EEG for 20 years; the floating market premium pays the award as a floor and the project keeps market value above it. After the EEG period a PPA at the market price path less 10 %. Market value = past SMARD values, then the Ariadne wholesale path × today's capture rate."
+  - "Hurdle: the award floor and opex at the WACC, market value above the award at WACC + 2.5 pt, PPA revenue at WACC + 1 pt (risk-adjusted NPV); the hurdle IRR is the WACC plus each premium on its share of revenue."
   - "Base case: revenue counts only the EEG award value for 20 years (wind: award × correction factor as estimated in awards.json; solar: average award of the round). Market prices above the award, operation after year 20 and residual value are not counted."
   - "Pre-tax, nominal. No trade tax, no balancing or direct marketing income, no curtailment compensation."
   - "Yields come from our DWD-based model (wind: calibrated full-load hours; solar: radiation × performance ratio); individual sites can differ substantially."
