@@ -335,6 +335,21 @@ datasets:
       auction_outlook: "Wind: next bid dates, permitted pool without award, awarded not built, average volume, rounds covered, recent rounds, oversubscription; solar: next bid dates, recent rounds, oversubscription"
     questions: ["Where is the most repowering potential?", "How many permitted wind projects are waiting for an award?"]
 
+  - file: outlook/targets.json
+    title: Repowering targets (onshore wind)
+    grain: one row per owner company and district with onshore turbines of 1 MW or more aged 15 years or older
+    licence: mastr
+    caveats: ["Screening signals, not a valuation: whether a site can be repowered depends on the new permit.", "Only companies and turbines of 1 MW or more are listed by name; older small turbines and private owners count only in the totals.", "single_site and small_office come from the register (operator's other turbines, companies at its address); addresses are never published.", "planned_mw_nearby: planned onshore turbines of any owner within planned_km of the holding's centre."]
+    fields:
+      as_of: "Data date"
+      assumptions: "eeg_years, next_wave_years, owner_min_kw, planned_km, small_office_max, replacement_ratio, new_turbine_mw"
+      totals: "Turbines and MW past EEG support and in the next wave (all owners), holdings and MW listed, units and MW not listed"
+      by_owner_type: "Per owner type (group, citizen, municipal, other): holdings, MW, MW past EEG support, MW with no planned turbines nearby"
+      screen: "Holdings past EEG support, owner outside the known groups, nothing planned nearby: holdings, MW, single-site MW, potential MW, MW by state"
+      fields: "Column names of rows"
+      rows: "owner, group (known group or null), owner_type, single_site (operator has turbines in this district only), small_office (at most small_office_max companies at its address), status (past = EEG support ended, next = 15–20 years), turbines, mw, year_first, year_last, eeg_end (year support ends for the oldest turbine), model, hub_m, rotor_m, wind_ms (DWD mean at 100 m), planned_mw_nearby, potential_mw (illustration), park, state, district, lat, lon"
+    questions: ["Which old wind parks could be bought and repowered?", "Who owns wind parks past EEG support with no repowering planned?", "How much repowering potential sits with single-site companies in Lower Saxony?"]
+
   - file: costs/costs.json
     title: Cost benchmarks, onshore wind and solar PV
     grain: per technology; breakdowns, one row per source in comparisons, series per source in trends

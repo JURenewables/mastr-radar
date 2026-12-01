@@ -48,3 +48,54 @@ def test_outlook_check_rejects_broken_dates():
     ]
     with pytest.raises(outlook.OutlookCheckError):
         outlook.check_data(good)
+
+
+def test_repowering_targets():
+    """Old company parks become rows with seller signals; private and small units do not."""
+    import yaml
+
+    from mastr_radar import auctions as wa
+    from mastr_radar import targets
+
+    def unit(
+        i, op, name, kw=2000, year=2003, status="operating", dk="03452", lat=53.4, person=False
+    ):
+        return {
+            "unit_id": f"SEE{i}", "status": status, "capacity_kw": kw,
+            "commissioning_date": f"{year}-06-01", "state": "Niedersachsen", "district": "Aurich",
+            "district_key": dk, "lat": lat, "lon": 7.4, "operator_id": op, "operator_name": name,
+            "operator_is_person": person, "manufacturer": "Enercon GmbH", "turbine_model": "E-66",
+            "hub_height_m": 85.0, "rotor_diameter_m": 70.0, "wind_park": "WP Test",
+        }  # fmt: skip
+
+    units = pd.DataFrame(
+        [
+            unit(1, "A", "Windpark Test GmbH & Co. KG"),
+            unit(2, "A", "Windpark Test GmbH & Co. KG"),
+            unit(3, "B", "wpd windpark Nr. 1 GmbH & Co. KG", year=2010, lat=50.0),
+            unit(4, "B", "wpd windpark Nr. 1 GmbH & Co. KG", year=2015, dk="09999", lat=50.0),
+            unit(5, "C", "Max Mustermann", person=True),
+            unit(6, "D", "Klein GmbH", kw=600),
+            unit(7, "E", "Neu GmbH", status="planned", year=2027, lat=50.001),
+        ]
+    )
+    cfg = yaml.safe_load(outlook.CONFIG.read_text())["repowering"]
+    gcfg = yaml.safe_load(wa.GROUPS_CONFIG.read_text())
+    d = targets.targets(units, None, date(2026, 11, 30), cfg, gcfg)
+    rows = [dict(zip(d["fields"], r, strict=True)) for r in d["rows"]]
+    assert [r["owner"] for r in rows] == [
+        "Windpark Test GmbH & Co. KG",
+        "wpd windpark Nr. 1 GmbH & Co. KG",
+    ]
+    a, b = rows
+    assert (
+        a["status"] == "past"
+        and a["turbines"] == 2
+        and a["single_site"]
+        and a["owner_type"] == "other"
+    )
+    assert a["eeg_end"] == 2023 and a["planned_mw_nearby"] == 0
+    assert b["status"] == "next" and b["group"] == "wpd" and not b["single_site"]
+    assert b["planned_mw_nearby"] == 2.0  # planned turbine ~100 m away
+    assert d["screen"]["holdings"] == 1 and d["totals"]["not_listed"]["units"] == 2
+    targets.check_data(d, min_rows=2)

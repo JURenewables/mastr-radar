@@ -5,6 +5,9 @@ repowering:
   next_wave_years: 15      # turbines aged 15–19 years: the next wave
   replacement_ratio: 0.5   # one new turbine for every two old ones (spacing of larger rotors)
   owner_min_kw: 1000       # owner names only for units of 1 MW or more (privacy rule)
+  targets:                 # repowering targets table (contract v1.18)
+    planned_km: 2.0        # planned onshore turbines within this distance count as "repowering under way"
+    small_office_max: 3    # at most this many companies at the owner's address = independent office
 auction_outlook:
   wind_bid_months: [2, 5, 8, 11]   # Gebotstermine onshore wind: 1 Feb, May, Aug, Nov
   solar_bid_months: [3, 7, 12]     # ground-mounted solar: 1 Mar, Jul, Dec

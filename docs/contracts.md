@@ -1162,7 +1162,42 @@ right group only 49 % of the time (65–80 % at the strictest settings, on few
 awards).
 
 | File | Change |
+|---|
+## v1.18: repowering targets (approved 1 Dec 2026)
+
+New file **`outlook/targets.json`** (station 3, `targets.py`), shown on
+`/repowering`. Reads `units.parquet`, internal `operators.parquet` and, when
+cached, the DWD wind grid. Settings: `repowering.targets` in
+`pipeline/config/outlook.yaml`.
+
+**Grain:** one row per operator company (MaStR `operator_id`) and district,
+over its operating onshore turbines of ≥ 1 MW commissioned 15 or more years
+before the as-of year. Only legal entities (privacy rule: names only for
+companies and units ≥ 1 MW). Older small units and private owners count only
+in `totals.not_listed`.
+
+| Key | Content |
 |---|---|
+| `as_of` | data date |
+| `assumptions` | `eeg_years`, `next_wave_years`, `owner_min_kw`, `planned_km`, `small_office_max`, `replacement_ratio`, `new_turbine_mw` |
+| `totals` | `past`, `next` (units, MW, all owners), `listed` (holdings, MW), `not_listed` (units, MW) |
+| `by_owner_type` | `group`, `citizen`, `municipal`, `other` → holdings, mw, past_mw, no_plan_mw |
+| `screen` | rule text; holdings, mw, single_site_mw, potential_mw, by_state_mw for: past EEG support, owner type ≠ group, planned_mw_nearby = 0 |
+| `fields`, `rows` | `owner`, `group`, `owner_type`, `single_site`, `small_office`, `status` (past/next), `turbines`, `mw`, `year_first`, `year_last`, `eeg_end`, `model`, `hub_m`, `rotor_m`, `wind_ms`, `planned_mw_nearby`, `potential_mw`, `park`, `state`, `district`, `lat`, `lon` |
+
+Signals: `owner_type` from the company name (auction group rules);
+`single_site` = the operator has operating onshore turbines in this district
+only; `small_office` = at most 3 companies registered at its address
+(addresses are never published); `planned_mw_nearby` = planned onshore
+turbines of any owner within 2 km of the holding's centre; `wind_ms` = DWD
+mean wind speed at 100 m; `potential_mw` = one new turbine per two old ones
+at last year's average size (illustration). Rows sorted past first, then MW.
+
+**Check:** fields match; ≥ 500 rows; every row has a valid owner type and
+status and ≥ 1 MW.
+
+---
+---|
 | `awards.json` | `attribution` adds `local` |
 | `onshore.json` | `attribution_kw` adds `local`; `winners_by_year`, `race` and the citizen totals include the new bucket |
 
@@ -1198,4 +1233,5 @@ awards).
 | 1.14 | 2026-11-26 | Champions without corporate finance (efficiency = MW per employee instead), scale relative to the leader, breadth = renewable auction types; lean vs heavy segments; battery builders. Approved by the user. |
 | 1.16 | 2026-11-29 | Energy outlook (`outlook/supply.json`, `outlook/demand.json`: targets, scenarios and benchmarks vs register trend; demand by sector; adoption) and data centres (`datacentres/sites.json`, `siting.json`, `economics.json`). Approved by the user. |
 | 1.17 | 2026-11-30 | Register-based auction attribution: `local` (small company with office and turbines close together, new bucket "Local companies (likely)"). Approved by the user; the also-approved `nearby` rule was dropped after a back-test (49 % right). |
+| 1.18 | 2026-12-01 | Repowering targets (`outlook/targets.json`): old onshore parks per owner company with seller signals, shown on `/repowering` with CSV download. Requested by the user ("do it"). |
 | 1.15 | 2026-11-26 | Renewables segment staff and capacity for utilities (RWE, Vattenfall, EnBW); group vs segment in the lean-vs-heavy matrix; revenue per employee. Approved by the user. |
