@@ -37,7 +37,7 @@ export function MerchantPath({ m, kind, awardEur, height = 240 }: { m: Merchant 
             ...(now !== d[0] ? [Plot.ruleX([now.d], { stroke: cssVar("--ink-muted"), strokeDasharray: "2 3" }), Plot.text([now], { x: "d", y: () => 0, text: () => "actual ← | → Ariadne path", dy: -8, textAnchor: "middle", fill: cssVar("--ink-muted"), fontSize: 10 })] : []),
             Plot.line(d, { x: "d", y: "base", stroke: "#64748b", strokeWidth: 2 }),
             Plot.text([last], { x: "d", y: "base", text: () => "baseload", dx: 4, textAnchor: "start", fill: "#64748b" }),
-            ...tech.flatMap((t) => [
+            ...tech.map((t) => ({ ...t, label: width < 500 ? t.label.replace("onshore ", "") : t.label })).flatMap((t) => [
               Plot.line(d, { x: "d", y: t.k, stroke: t.color, strokeWidth: 2.5 }),
               Plot.text([last], { x: "d", y: t.k, text: () => t.label, dx: 4, textAnchor: "start", fill: t.color, fontWeight: 700 }),
             ]),
