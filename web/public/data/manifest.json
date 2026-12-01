@@ -1,7 +1,7 @@
 {
   "contract_version": "1.16",
   "as_of": "2026-12-01",
-  "generated_at": "2026-12-01T10:45:08+00:00",
+  "generated_at": "2026-12-01T14:09:54+00:00",
   "pipeline_version": "0.1.0",
   "incomplete_after": {
     "biomass": "2026-07-09",
@@ -54,38 +54,38 @@
     },
     {
       "name": "auctions/onshore.json",
-      "rows": 34,
-      "bytes": 326213
+      "rows": 35,
+      "bytes": 337643
     },
     {
       "name": "auctions/awards.json",
-      "rows": 5218,
-      "bytes": 3271858
+      "rows": 5446,
+      "bytes": 3412601
     },
     {
       "name": "auctions/solar.json",
       "rows": 40,
-      "bytes": 152137
+      "bytes": 152455
     },
     {
       "name": "auctions/solar_awards.json",
       "rows": 2875,
-      "bytes": 1759697
+      "bytes": 1759717
     },
     {
       "name": "auctions/company_facts.json",
       "rows": 13,
-      "bytes": 10147
+      "bytes": 10336
     },
     {
       "name": "auctions/market_risk.json",
-      "rows": 51,
-      "bytes": 15388
+      "rows": 52,
+      "bytes": 15804
     },
     {
       "name": "auctions/players.json",
       "rows": 18,
-      "bytes": 57025
+      "bytes": 57371
     },
     {
       "name": "costs/costs.json",
@@ -104,23 +104,28 @@
     },
     {
       "name": "costs/profitability.json",
-      "rows": 7672,
-      "bytes": 1153265
+      "rows": 7896,
+      "bytes": 1187960
     },
     {
       "name": "auctions/runup.json",
-      "rows": 34,
-      "bytes": 94238
+      "rows": 35,
+      "bytes": 97918
     },
     {
       "name": "outlook/outlook.json",
       "rows": 309,
-      "bytes": 224354
+      "bytes": 224519
     },
     {
       "name": "outlook/targets.json",
       "rows": 2846,
-      "bytes": 567806
+      "bytes": 567926
+    },
+    {
+      "name": "auctions/pipeline.json",
+      "rows": 339,
+      "bytes": 77064
     },
     {
       "name": "auctions/colocation.json",
@@ -179,8 +184,8 @@
     },
     {
       "name": "dictionary.json",
-      "rows": 34,
-      "bytes": 46750
+      "rows": 35,
+      "bytes": 48479
     }
   ]
 }
