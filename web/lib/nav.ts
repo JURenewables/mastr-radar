@@ -39,6 +39,7 @@ export const NAV: NavGroup[] = [
       { href: "/profitability", title: "Profitability", text: "What awarded wind and solar projects earn: IRR by round, EEG then merchant, hurdles with a benchmark, the market price winners need." },
       { href: "/costs/wind", title: "Wind costs", text: "CAPEX and OPEX by component, sources compared, turbine prices." },
       { href: "/costs/solar", title: "Solar costs", text: "Investment by component and segment, the trend since 2010, award prices." },
+      { href: "/transactions", title: "Transactions", text: "German wind, solar and storage deals since 2023, corporate moves, price ranges, who keeps or sells, parks built from several bids." },
       { href: "/players", title: "Players", text: "Developers, IPPs and utilities compared: champions, lean vs heavy, staff, capacity worldwide." },
     ],
   },

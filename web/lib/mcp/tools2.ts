@@ -242,6 +242,22 @@ export const TOOLS_V2 = [
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
+  {
+    name: "transactions",
+    title: "Transactions, strategies and parks",
+    description: "German wind, solar and battery storage deals since 2023 (hand-checked from company, fund, utility and advisor releases: date, stage, MW, seller, buyer, their type, price if published, source link), corporate moves and European deals touching Germany, acquisition price points in €m per MW, which developers keep or sell their awarded parks (register view plus public deals), scaling (volume vs turbine standardisation) and wind parks built from several auction awards.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        part: { type: "string", enum: ["deals", "prices", "strategies", "parks", "all"], description: "Which part (default: deals)." },
+        technology: { type: "string", enum: ["wind", "solar", "bess", "mixed"], description: "Limit deals to one technology." },
+        company: { type: "string", description: "Limit deals to a seller or buyer (part of the name), or strategies to a group." },
+        since: { type: "string", description: "Deals from this date, YYYY or YYYY-MM-DD." },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
 ] as const;
 
 export const V2_NAMES = new Set<string>(TOOLS_V2.map((t) => t.name));
@@ -454,6 +470,31 @@ export async function callV2(name: string, a: Record<string, unknown>, asOf: str
       if (a.single_site === true) rows = rows.filter((r) => r.single_site === true);
       rows.sort((x, y) => Number(y.potential_mw ?? 0) - Number(x.potential_mw ?? 0));
       return { files: ["outlook/targets.json"], data: { as_of: d.as_of, assumptions: d.assumptions, totals: d.totals, by_owner_type: d.by_owner_type, matching: rows.length, rows: rows.slice(0, top) }, caveats: ["Seller signals are indications from the register, not confirmed sale intentions.", "Potential MW is a rough estimate for repowering on the same site."] };
+    }
+
+    case "transactions": {
+      const part = str(a.part, "part") ?? "deals";
+      if (!["deals", "prices", "strategies", "parks", "all"].includes(part)) throw new InputError("'part' must be deals, prices, strategies, parks or all.");
+      const tech = str(a.technology, "technology");
+      const co = str(a.company, "company")?.toLowerCase();
+      const since = str(a.since, "since", 10);
+      if (since && !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(since)) throw new InputError("'since' must be YYYY, YYYY-MM or YYYY-MM-DD.");
+      const d = readData("auctions/strategy.json");
+      const data: Record<string, unknown> = { as_of: d.as_of };
+      type D = { date: string; technology: string; seller: string | null; buyer: string };
+      if (part === "deals" || part === "all") {
+        data.deals = (d.public_deals.deals as D[]).filter((x) => (!tech || x.technology === tech) && (!since || x.date >= since) && (!co || `${x.seller ?? ""} ${x.buyer}`.toLowerCase().includes(co)));
+        data.notes = d.public_deals.notes;
+      }
+      if (part === "prices" || part === "all") data.price_points = d.public_deals.price_points;
+      if (part === "strategies" || part === "all") {
+        const gs = d.strategies.groups as { group: string }[];
+        data.groups = co ? gs.filter((g) => g.group.toLowerCase().includes(co)) : gs.slice(0, 40);
+        data.buyers = d.strategies.buyers;
+        data.deal_match_summary = d.deal_match_summary;
+      }
+      if (part === "parks" || part === "all") data.parks = d.parks;
+      return { files: ["auctions/strategy.json"], data, caveats: ["Deals: a hand-checked selection of announced deals, not complete; MW as reported; prices only where published.", "Keep vs sell from the register understates sales: parks are usually sold as share deals that keep the project company and its address.", "Park = grid connection point (Lokation) of the awarded turbines."] };
     }
 
     case "energy_outlook": {

@@ -18,6 +18,8 @@ export const PLAIN_TEXT: Record<string, string> = {
     "Whether the wind and solar projects that won government auctions earn enough for their investors. IRR is the yearly return on the money invested; the hurdle is the return investors need for the risk. Projects get a guaranteed minimum price for 20 years and keep any market price above it, then sell on the market.",
   "/costs/solar":
     "What it costs to build a solar park or a rooftop system, and how costs have fallen since 2010.",
+  "/transactions":
+    "Wind and solar parks are often built by one company and then sold to another, usually a fund, a utility or a large energy company. This page lists the publicly announced deals, the prices where they are known, and which companies keep or sell what they build.",
   "/players":
     "The companies behind the build-out: developers who plan and build wind and solar farms, investors and big utilities. Who wins the most, who builds fastest, and who does more with fewer staff.",
   "/grid":
@@ -50,6 +52,7 @@ export const PAGE_ART: Record<string, { short: string; icons: [string, string, s
   "/profitability": { short: "What awarded wind and solar projects earn, and the return investors need.", icons: ["costs", "chart", "tag"] },
   "/costs/wind": { short: "What a wind farm costs to build and run.", icons: ["costs", "wind", "chart"] },
   "/costs/solar": { short: "What solar costs to build, and how fast that fell.", icons: ["costs", "solar", "chart"] },
+  "/transactions": { short: "Who sells wind and solar parks, who buys them, and at what price.", icons: ["players", "tag", "chart"] },
   "/players": { short: "The companies behind the build-out, and who is winning.", icons: ["players", "wind", "solar"] },
   "/grid": { short: "Getting power from the windy north to the cities in the south.", icons: ["grid", "wind", "map"] },
   "/hubs": { short: "Places where wind, solar, batteries, gas and hydrogen meet.", icons: ["hubs", "battery", "h2"] },

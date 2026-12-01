@@ -27,6 +27,14 @@ export function ProfitCompare({ version }: { version: string }) {
   }, [version]);
   if (failed) return <p className="py-6 text-ink-muted">Profitability data is not available.</p>;
   if (!d) return <Loading height={320} />;
+  if (med(d.wind.by_round.at(-1)?.project_irr_merchant) == null) {
+    return (
+      <p className="rounded-[16px] border border-rule bg-paper p-4 text-sm text-ink-muted">
+        The comparison of returns against hurdles is calculated with the next data update and appears here once it has run.
+        Until then, the award-only returns are on the wind and solar tabs below.
+      </p>
+    );
+  }
   const tech = [
     { k: "wind" as const, label: "Onshore wind", color: cssVar("--tech-wind-onshore"), path: "wind_onshore" as const, unit: "€/kW" },
     { k: "solar" as const, label: "Solar PV", color: cssVar("--tech-solar"), path: "solar" as const, unit: "€/kWp" },

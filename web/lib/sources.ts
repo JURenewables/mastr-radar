@@ -246,6 +246,20 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         ],
       },
       {
+        id: "deals",
+        name: "Deal announcements",
+        publisher: "Companies, funds, utilities, advisors (law firms, M&A advisors) and trade press",
+        url: "https://www.renewable-energy-industry.com/news/press-releases",
+        what: "Publicly announced sales and purchases of German wind, solar and storage parks, portfolios, project rights and companies, and the few published prices.",
+        how: "The deal list, corporate moves and price ranges on the Transactions page and in the auction report; each deal links its source. Park names are checked against the register for review.",
+        cadence: "Hand-checked, updated when new deals are announced",
+        licence: "Facts cited with source; no texts copied",
+        pages: [
+          { href: "/transactions", label: "Transactions" },
+          { href: "/reports/wind-auction", label: "Auction report" },
+        ],
+      },
+      {
         id: "coc",
         name: "Cost-of-capital benchmarks",
         publisher: "IRENA, Fraunhofer ISI (AURES II), Agora Energiewende, Grant Thornton, Sánchez Canales & Hirth; ECB for the Bund yield",

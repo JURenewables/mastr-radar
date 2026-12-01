@@ -15,6 +15,7 @@ import { PlotFigure } from "@/components/explorer/PlotFigure";
 import { tornado, type Merchant } from "@/lib/irrModel";
 import { MerchantPath } from "@/components/costs/MerchantPath";
 import { ProfitCompare } from "@/components/costs/ProfitCompare";
+import { DealsByBuyer, DealsTable, HoldSell, ParksPanel, PriceRanges, Scaling, modelRefs, scalingStats, type StrategyFile } from "@/components/players/Transactions";
 import { HurdleBenchmark, suggestHurdles, type Benchmarks } from "@/components/costs/HurdleBenchmark";
 import { CATEGORY_COLOR, CATEGORY_ORDER } from "@/components/monitor/Auctions";
 import { HeroScene } from "@/components/home/Illustrations";
@@ -191,14 +192,14 @@ function Exhibit({ n, kicker, title, children, sowhat, source, note, chapter }: 
 // ---------- report ----------
 export function WindAuctionReport({ version }: { version: string }) {
   const params = useSearchParams();
-  const [d, setD] = useState<{ a: Auctions; awards: Award[]; prof: Prof | null; risk: Risk | null; out: OutlookW | null; states: GeoJSON.FeatureCollection | null; stats: Stats | null; coloc: Coloc | null; runup: RunupR[]; rep: Rep | null } | null>(null);
+  const [d, setD] = useState<{ a: Auctions; awards: Award[]; prof: Prof | null; risk: Risk | null; out: OutlookW | null; states: GeoJSON.FeatureCollection | null; stats: Stats | null; coloc: Coloc | null; runup: RunupR[]; rep: Rep | null; strat: StrategyFile | null } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const j = (p: string) => fetch(`/data/${p}?v=${version}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    Promise.all([j("auctions/onshore.json"), j("auctions/awards.json"), j("costs/profitability.json"), j("auctions/market_risk.json"), j("outlook/outlook.json"), j("boundaries/states.geojson"), j("monitor/stats.json"), j("auctions/colocation.json"), j("auctions/runup.json")])
-      .then(([a, w, prof, risk, out, states, stats, coloc, runup]) => {
+    Promise.all([j("auctions/onshore.json"), j("auctions/awards.json"), j("costs/profitability.json"), j("auctions/market_risk.json"), j("outlook/outlook.json"), j("boundaries/states.geojson"), j("monitor/stats.json"), j("auctions/colocation.json"), j("auctions/runup.json"), j("auctions/strategy.json")])
+      .then(([a, w, prof, risk, out, states, stats, coloc, runup, strat]) => {
         if (!a || !w) return setFailed(true);
-        setD({ a, awards: w.awards, prof, risk, out: out?.auction_outlook?.wind ?? null, states, stats, coloc, runup: runup?.wind?.rounds ?? [], rep: out?.repowering ?? null });
+        setD({ a, awards: w.awards, prof, risk, out: out?.auction_outlook?.wind ?? null, states, stats, coloc, runup: runup?.wind?.rounds ?? [], rep: out?.repowering ?? null, strat });
       })
       .catch(() => setFailed(true));
   }, [version]);
@@ -236,17 +237,17 @@ export function WindAuctionReport({ version }: { version: string }) {
   if (!d || !m) return <Loading height={700} />;
   const { a, rounds, r, prev, ra, pa, tot, market, econRound, econR, proj, col, profRounds, avg4 } = m;
   const { prof, risk, out, states, stats, coloc, runup, rep } = d;
-  const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "runup", "permits", "grid", "hybrid", "oem", "size", "oemstrategy", "pipeline"];
+  const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "sellhold", "scaling", "runup", "permits", "grid", "hybrid", "parks", "oem", "size", "oemstrategy", "pipeline", "deals", "prices"];
   const N = (k: string) => ORDER.indexOf(k) + 1;
-  const KICK: Record<string, string> = { target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", method: "How the IRR is built", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs affordable capex", sens: "Sensitivities", market: "Market value", merchant: "EEG, then merchant", hurdles: "Hurdle benchmark", implied: "What bidders price in", techcompare: "Wind vs solar", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
+  const KICK: Record<string, string> = { target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", method: "How the IRR is built", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs affordable capex", sens: "Sensitivities", market: "Market value", merchant: "EEG, then merchant", hurdles: "Hurdle benchmark", implied: "What bidders price in", sellhold: "Keep or sell", scaling: "Scaling", parks: "One park, several bids", deals: "Transactions", prices: "Price ranges", techcompare: "Wind vs solar", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
   const CHAPTERS = [
     { n: 1, title: "Market context, prices and competition", lead: "How far the 2030 target is, how much was on offer, how many wanted it, and what it cost.", keys: ["target", "backlog", "glance", "trend", "competition"] },
     { n: 2, title: "Sites, yield and merit order", lead: "Where the projects are, how windy their sites are, and what the EEG correction adds.", keys: ["merit", "yield", "correction", "breakeven", "winrate", "geo"] },
     { n: 3, title: "Project economics", lead: "What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures.", keys: ["method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate"] },
-    { n: 4, title: "Winners and competitive landscape", lead: "Who won this round, how the owner mix is shifting, and which players gain or lose ground.", keys: ["winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk"] },
-    { n: 5, title: "Execution and project development", lead: "Permit timing, conversion of permits into awards, grid connection and hybrid sites.", keys: ["runup", "permits", "grid", "hybrid"] },
+    { n: 4, title: "Winners and competitive landscape", lead: "Who won this round, how the owner mix is shifting, and which players gain or lose ground.", keys: ["winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "sellhold", "scaling"] },
+    { n: 5, title: "Execution and project development", lead: "Permit timing, conversion of permits into awards, grid connection and hybrid sites.", keys: ["runup", "permits", "grid", "hybrid", "parks"] },
     { n: 6, title: "Technology and OEM strategy", lead: "Which turbines win, how big they get, and how the main bidders buy.", keys: ["oem", "size", "oemstrategy"] },
-    { n: 7, title: "Outlook and implications", lead: "How much is waiting to bid, and what it means for developers and IPPs.", keys: ["pipeline"] },
+    { n: 7, title: "Outlook and implications", lead: "How much is waiting to bid, and what it means for developers and IPPs.", keys: ["pipeline", "deals", "prices"] },
   ];
   const label = day(r.bid_date);
   const SRC = "Bundesnetzagentur (round results, award list), Marktstammdatenregister; analysis Wattlas";
@@ -462,7 +463,7 @@ export function WindAuctionReport({ version }: { version: string }) {
   // ----- executive summary -----
   const has: Record<string, boolean> = {
     target: installed != null && target != null && needPerYear != null, backlog: backlog.length > 0, breakeven: be.length > 10, winrate: winQ.length > 0,
-    method: !!(econR && econRound), irr: !!(econR && econRound), irrtrend: !!(econR && econRound), capex: !!(econR && econRound), sens: !!(econR && econRound && sens), market: !!(econR && econRound && mv.length > 0), merchant: !!(econR && econRound && merch && econR.project_irr_merchant), hurdles: !!(econR && econRound && benchR), techcompare: !!(econR && econRound && solarLast), implied: (prof?.wind.implied_price?.filter((x) => x.eur_mwh_2030 != null).length ?? 0) > 2 && !!merch,
+    method: !!(econR && econRound), irr: !!(econR && econRound), irrtrend: !!(econR && econRound), capex: !!(econR && econRound), sens: !!(econR && econRound && sens), market: !!(econR && econRound && mv.length > 0), merchant: !!(econR && econRound && merch && econR.project_irr_merchant), hurdles: !!(econR && econRound && benchR), sellhold: !!d.strat, scaling: !!d.strat, parks: !!d.strat, deals: !!d.strat, prices: (d.strat?.public_deals.price_points?.length ?? 0) > 0, techcompare: !!(econR && econRound && solarLast), implied: (prof?.wind.implied_price?.filter((x) => x.eur_mwh_2030 != null).length ?? 0) > 2 && !!merch,
     irrstate: irrState.length > 3, concentration: conc.length > 2, momentum: dumb.length > 0, benchmark: bench.length > 3, speed: speed.length > 0, risk: unbuilt != null,
     runup: run.length > 0 && !!runNow?.permit, permits: permitsConv.length > 0, grid: voltRows.length > 0, hybrid: combos.length > 0, size: sizeTrend.length > 2, pipeline: !!out,
   };
@@ -996,6 +997,34 @@ export function WindAuctionReport({ version }: { version: string }) {
         </Exhibit>
       )}
 
+      {d.strat && (() => {
+        const st = d.strat!;
+        const sellers = st.strategies.groups.filter((g) => g.model === "sells projects").map((g) => g.group);
+        const dm = st.deal_match_summary;
+        return (
+          <>
+            <Exhibit n={N("sellhold")} chapter={chapterFor("sellhold")} kicker="Keep or sell" title={`Developers such as ${sellers.slice(0, 3).join(", ")} sell what they win; utilities keep it, but the register hides most sales`} source="Marktstammdatenregister, Bundesnetzagentur award lists, public deal announcements; analysis Wattlas"
+              note="Share of a group's operating awarded parks still operated by the group, by another group, or unclear (operator by name, then office address). Labels add the group's public sales from the deal list."
+              sowhat={[
+                "Parks are usually sold as share deals: the project company keeps its name and address and the developer stays on as operator, so the register still shows the developer.",
+                dm && `Of ${dm.deals_with_parks} public deals naming parks, ${dm.deals_matched} match the register; in ${dm.still_seller_or_unknown} the register still shows the seller or no group.`,
+                "For competitor analysis: count a group's public sales, not its register footprint, to judge whether it builds to own or to sell.",
+              ]}>
+              <HoldSell groups={st.strategies.groups} top={14} />
+            </Exhibit>
+            <Exhibit n={N("scaling")} chapter={chapterFor("scaling")} kicker="Scaling" title={(() => { const sc = scalingStats(st.strategies.groups); return sc.top ? `${sc.top.group} wins most and builds ${Math.round((sc.top.top_model_share ?? 0) * 100)}% with one model; the ten largest groups use their main maker for a median ${Math.round((sc.bigMaker ?? 0) * 100)}% of their MW` : "Volume and turbine standardisation"; })()} source="Bundesnetzagentur award lists, Marktstammdatenregister; analysis Wattlas"
+              note="Awarded MW since 2019 against the share of the group's main turbine model; dot size = awards. Turbine prices are not published; standardisation is a proxy for buying power."
+              sowhat={[
+                "Framework orders and repeat designs lower turbine prices and engineering cost per MW.",
+                "Scale spreads permitting, grid, legal and financing teams over more MW: lower overhead per MW lets volume players bid lower.",
+                "Smaller developers mix makers from park to park; they compete on sites and local acceptance rather than on purchasing.",
+              ]}>
+              <Scaling groups={st.strategies.groups} />
+            </Exhibit>
+          </>
+        );
+      })()}
+
       {/* ===== Chapter 5 ===== */}
       {!firstOf(5) && <Chapter n={5} title="Execution and project development" lead="Permit timing, conversion of permits into awards, grid connection and hybrid sites." />}
 
@@ -1044,6 +1073,18 @@ export function WindAuctionReport({ version }: { version: string }) {
         </Exhibit>
       )}
 
+      {d.strat && (
+        <Exhibit n={N("parks")} chapter={chapterFor("parks")} kicker="One park, several bids" title={`${d.strat.parks.summary.multi_award_parks} wind parks were built from several awards, ${Math.round(((d.strat.parks.summary.mw_multi ?? 0) / (d.strat.parks.summary.mw_total || 1)) * 100)}% of awarded MW`} source="Marktstammdatenregister (grid connection point), Bundesnetzagentur award lists; analysis Wattlas"
+          note="Awards grouped by the grid connection point (Lokation) their turbines share."
+          sowhat={[
+            `Parks with several awards are larger (median ${d.strat.parks.summary.median_mw_multi} vs ${d.strat.parks.summary.median_mw_single} MW) and share grid connection, substation, roads, permits, O&M and financing: the main synergies.`,
+            `${d.strat.parks.summary.multi_round_parks} parks were bid across rounds, a median ${d.strat.parks.summary.median_months_first_last_bid} months apart with ${d.strat.parks.summary.median_ct_spread_split_rounds} ct/kWh between their awards: splitting manages permit timing and price risk.`,
+            "Bid strategy: splitting a park keeps each bid small enough to win at a good price and lets later turbines catch better rounds.",
+          ]}>
+          <ParksPanel p={d.strat.parks} />
+        </Exhibit>
+      )}
+
       {!firstOf(6) && <Chapter n={6} title="Technology and OEM strategy" lead="Which turbines win, how big they get, and how the main bidders buy." />}
 
       <Exhibit n={N("oem")} chapter={chapterFor("oem")} kicker="OEM share" title={`${oemNow[0]?.[0]} won ${pct((oemNow[0]?.[1] ?? 0) / tot)} of this round${oemPrev.length ? ` (previous round ${pct((oemPrev.find(([k]) => k === oemNow[0]?.[0])?.[1] ?? 0) / pTot)})` : ""}; the top three makers supply ${pct(oemNow.slice(0, 3).reduce((s, [, v]) => s + v, 0) / tot)}`} source={SRC}
@@ -1086,6 +1127,31 @@ export function WindAuctionReport({ version }: { version: string }) {
             "With a pool this deep, expect continued oversubscription and further price pressure.",
           ]}>
           <PlotFigure height={0} deps={[pool]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 48, ...axis(), x: { type: "band", label: "Year of permit" }, y: { label: "MW permitted, not awarded", grid: true }, marks: [Plot.barY(pool, { x: "y", y: "v", fill: WIND(), rx: 3 }), Plot.ruleY([out.avg_volume_mw ?? 0], { stroke: ACCENT(), strokeDasharray: "4 3" }), Plot.text([0], { x: () => pool[0]?.y, y: () => out.avg_volume_mw ?? 0, text: () => "one round", dy: -8, textAnchor: "start", fill: ACCENT() }), Plot.ruleY([0])] })} />
+        </Exhibit>
+      )}
+
+      {d.strat && (
+        <Exhibit n={N("deals")} chapter={chapterFor("deals")} kicker="Transactions" title={`${d.strat.public_deals.deals.filter((x) => x.scope !== "europe").length} announced German deals since 2023: developers sell, funds and utilities buy`} source="Company, fund, utility and advisor releases as linked; compiled by Wattlas"
+          note="A hand-checked selection of announced deals, not a complete list; MW as reported. Full list on the Transactions page."
+          sowhat={[
+            "Funds and asset managers buy parks under construction or just finished; utilities and municipal utilities buy finished or ready-to-build parks.",
+            "Whole developers change hands: TotalEnergies (VSB), Vattenfall (Solizer), KKR (Encavis), CIP (Ørsted's onshore business).",
+            "Exit routes for awarded projects are deep: a developer that wins can usually sell before or at commissioning.",
+          ]}>
+          <DealsByBuyer deals={d.strat.public_deals.deals} />
+          <div className="mt-4"><DealsTable deals={d.strat.public_deals.deals} limit={12} /></div>
+        </Exhibit>
+      )}
+
+      {d.strat && (d.strat.public_deals.price_points?.length ?? 0) > 0 && (
+        <Exhibit n={N("prices")} chapter={chapterFor("prices")} kicker="Price ranges" title="Disclosed prices are rare: operating wind at about €1.2–1.7m per MW, battery rights at about €0.15m" source="Deal announcements, Energiekontor results, Enerdatics, Voltpark; model values Wattlas"
+          note="€m per MW. Dots: disclosed deal prices and a listed developer's sales revenue per MW sold; grey bars: published ranges; dashed: our model value (estimate, not a market price)."
+          sowhat={[
+            "Use disclosed prices as orientation: they mix countries, turbine ages and stages.",
+            "Ready-to-build rights are worth a fraction of a built park; the premium depends on grid access, permit quality and the award.",
+            "Our model values a newly built park above disclosed deals; given its market path, treat it as an upper reference.",
+          ]}>
+          <PriceRanges points={d.strat.public_deals.price_points ?? []} model={modelRefs(d.prof)} />
         </Exhibit>
       )}
 
