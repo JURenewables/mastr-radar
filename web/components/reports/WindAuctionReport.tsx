@@ -12,6 +12,8 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import { CATEGORY_COLOR, CATEGORY_ORDER } from "@/components/monitor/Auctions";
+import { HeroScene } from "@/components/home/Illustrations";
+import { Logo, LogoMark } from "@/components/layout/Logo";
 import { Loading } from "@/components/monitor/ui";
 import type { AuctionCategory, AuctionRound, Auctions } from "@/lib/monitor";
 import { cssVar } from "@/lib/theme";
@@ -80,43 +82,40 @@ function sumBy<T>(rows: T[], key: (r: T) => string, val: (r: T) => number) {
 
 // ---------- layout ----------
 function Chapter({ n, title, lead }: { n: number; title: string; lead: string }) {
+  return <section className="report-chapter"><ChapterBand n={n} title={title} lead={lead} /></section>;
+}
+
+function ChapterBand({ n, title, lead }: { n: number; title: string; lead: string }) {
   return (
-    <section className="report-part mt-16 break-before-page">
-      <div className="brand-hero rounded-[24px] p-6 text-brand-ink sm:p-8 print:rounded-none">
-        <p className="text-sm font-bold text-lime">Chapter {n}</p>
-        <h2 className="mt-1 text-3xl leading-tight sm:text-4xl">{title}</h2>
-        <p className="mt-2 max-w-2xl text-brand-muted">{lead}</p>
+    <section className="mt-14 print:mt-6">
+      <div className="brand-hero flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-[18px] px-5 py-4 text-brand-ink">
+        <span className="figures text-3xl font-extrabold text-lime">{n}</span>
+        <h2 className="text-2xl leading-tight sm:text-3xl">{title}</h2>
+        <p className="w-full text-sm text-brand-muted">{lead}</p>
       </div>
     </section>
   );
 }
 
-function Exhibit({ n, kicker, title, children, sowhat, source, note }: { n: number; kicker: string; title: string; children: ReactNode; sowhat: (string | false | null | undefined)[]; source: string; note?: string }) {
+function Exhibit({ n, kicker, title, children, sowhat, source, note, chapter }: { n: number; kicker: string; title: string; children: ReactNode; sowhat: (string | false | null | undefined)[]; source: string; note?: string; chapter?: { n: number; title: string; lead: string } }) {
   const pts = sowhat.filter(Boolean) as string[];
   return (
-    <figure className="report-block mt-10 break-inside-avoid border-t-2 border-ink pt-4">
+    <div className="report-block break-inside-avoid">
+    {chapter && <ChapterBand {...chapter} />}
+    <figure className={`${chapter ? "mt-5" : "mt-10 print:mt-5"} border-t-2 border-ink pt-3`}>
       <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Exhibit {n} · {kicker}</p>
-      <h3 className="mt-1 max-w-3xl text-[1.35rem] font-extrabold leading-snug tracking-[-0.02em] sm:text-2xl">{title}</h3>
-      <div className="mt-4 grid gap-5 lg:grid-cols-[1fr_17rem] print:grid-cols-[1fr_15rem]">
+      <h3 className="mt-1 max-w-3xl text-[1.35rem] font-extrabold leading-snug tracking-[-0.02em] sm:text-2xl print:text-[17px]">{title}</h3>
+      <div className="mt-3 grid gap-5 lg:grid-cols-[1fr_16rem] print:grid-cols-[1fr_12.5rem] print:gap-4">
         <div className="min-w-0">{children}</div>
-        <aside className="rounded-[16px] bg-surface p-4 text-sm leading-relaxed">
+        <aside className="rounded-[16px] bg-surface p-4 text-sm leading-relaxed print:p-3 print:text-[11px] print:leading-snug">
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">So what</p>
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-2 space-y-2 print:space-y-1.5">
             {pts.map((p) => <li key={p} className="flex gap-2"><span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />{p}</li>)}
           </ul>
         </aside>
       </div>
       <figcaption className="mt-2 text-[11px] text-ink-muted">{note && <>{note} </>}Source: {source}</figcaption>
     </figure>
-  );
-}
-
-function Kpi({ label, value, delta, good }: { label: string; value: string; delta?: string; good?: boolean | null }) {
-  return (
-    <div className="rounded-[14px] border border-rule bg-paper p-3">
-      <p className="text-[11px] text-ink-muted">{label}</p>
-      <p className="figures mt-0.5 text-xl font-extrabold tracking-tight">{value}</p>
-      {delta && <p className={`figures text-[11px] font-semibold ${good == null ? "text-ink-muted" : good ? "text-accent" : "text-[#dc2626]"}`}>{delta}</p>}
     </div>
   );
 }
@@ -169,8 +168,18 @@ export function WindAuctionReport({ version }: { version: string }) {
   if (!d || !m) return <Loading height={700} />;
   const { a, rounds, r, prev, ra, pa, tot, market, econRound, econR, proj, col, profRounds, avg4 } = m;
   const { prof, risk, out, states, stats, coloc, runup, rep } = d;
-  const ORDER = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "irr", "irrtrend", "capex", "sens", "market", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "runup", "permits", "grid", "hybrid", "oem", "size", "oemstrategy", "pipeline"];
+  const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "irr", "irrtrend", "capex", "sens", "market", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "runup", "permits", "grid", "hybrid", "oem", "size", "oemstrategy", "pipeline"];
   const N = (k: string) => ORDER.indexOf(k) + 1;
+  const KICK: Record<string, string> = { target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs affordable capex", sens: "Sensitivities", market: "Market value", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
+  const CHAPTERS = [
+    { n: 1, title: "Market context, prices and competition", lead: "How far the 2030 target is, how much was on offer, how many wanted it, and what it cost.", keys: ["target", "backlog", "glance", "trend", "competition"] },
+    { n: 2, title: "Sites, yield and merit order", lead: "Where the projects are, how windy their sites are, and what the EEG correction adds.", keys: ["merit", "yield", "correction", "breakeven", "winrate", "geo"] },
+    { n: 3, title: "Project economics", lead: "What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures.", keys: ["irr", "irrtrend", "capex", "sens", "market", "irrstate"] },
+    { n: 4, title: "Winners and competitive landscape", lead: "Who won this round, how the owner mix is shifting, and which players gain or lose ground.", keys: ["winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk"] },
+    { n: 5, title: "Execution and project development", lead: "Permit timing, conversion of permits into awards, grid connection and hybrid sites.", keys: ["runup", "permits", "grid", "hybrid"] },
+    { n: 6, title: "Technology and OEM strategy", lead: "Which turbines win, how big they get, and how the main bidders buy.", keys: ["oem", "size", "oemstrategy"] },
+    { n: 7, title: "Outlook and implications", lead: "How much is waiting to bid, and what it means for developers and IPPs.", keys: ["pipeline"] },
+  ];
   const label = day(r.bid_date);
   const SRC = "Bundesnetzagentur (round results, award list), Marktstammdatenregister; analysis Wattlas";
 
@@ -365,6 +374,19 @@ export function WindAuctionReport({ version }: { version: string }) {
   const hybRows = hybGroups.flatMap((x) => [{ g: x.g, k: "Battery", v: x.b }, { g: x.g, k: "Solar", v: x.s }]);
 
   // ----- executive summary -----
+  const has: Record<string, boolean> = {
+    target: installed != null && target != null && needPerYear != null, backlog: backlog.length > 0, breakeven: be.length > 10, winrate: winQ.length > 0,
+    irr: !!(econR && econRound), irrtrend: !!(econR && econRound), capex: !!(econR && econRound), sens: !!(econR && econRound && sens), market: !!(econR && econRound && mv.length > 0),
+    irrstate: irrState.length > 3, concentration: conc.length > 2, momentum: dumb.length > 0, benchmark: bench.length > 3, speed: speed.length > 0, risk: unbuilt != null,
+    runup: run.length > 0 && !!runNow?.permit, permits: permitsConv.length > 0, grid: voltRows.length > 0, hybrid: combos.length > 0, size: sizeTrend.length > 2, pipeline: !!out,
+  };
+  const ORDER = ORDER_ALL.filter((k) => has[k] ?? true);
+  const shown = new Set(ORDER);
+  const firstOf = (n: number) => CHAPTERS.find((c) => c.n === n)?.keys.find((k) => shown.has(k)) ?? null;
+  const chapterFor = (k: string) => {
+    const c = CHAPTERS.find((x) => x.keys.includes(k));
+    return c && firstOf(c.n) === k ? { n: c.n, title: c.title, lead: c.lead } : undefined;
+  };
   const exec: { h: string; t: string; ex: number }[] = [
     ...(needPerYear != null && target != null ? [{ h: `2030 target needs ~${(needPerYear / 1000).toFixed(1)} GW a year`, t: `${int((target - (installed ?? 0)) / 1000)} GW left to build in ${yearsLeft} years${netNow ? `; ${asYear} adds about ${(netNow / 1000).toFixed(1)} GW net` : ""}. Tender volumes will stay high.`, ex: N("target") }] : []),
     { h: `Price down to ${ct(r.avg_ct)} ct/kWh`, t: `${dAvg != null ? `${sign(dAvg)} ct vs the previous round` : ""}${yearAgo && yearAgo.id !== r.id ? `, ${sign(r.avg_ct - yearAgo.avg_ct)} ct in a year` : ""}; awards now sit ${ct((r.ceiling_ct ?? 0) - r.avg_ct)} ct below the cap.`, ex: N("trend") },
@@ -379,85 +401,163 @@ export function WindAuctionReport({ version }: { version: string }) {
 
   return (
     <article className="report mx-auto max-w-5xl">
-      {/* ===== Cover ===== */}
-      <header className="brand-hero rounded-[28px] p-6 text-brand-ink sm:p-10 print:rounded-none">
-        <p className="text-sm font-bold text-lime">Wattlas · Auction intelligence</p>
-        <h1 className="mt-3 text-[2.2rem] leading-[1.02] sm:text-6xl">German onshore wind auction</h1>
-        <p className="mt-2 text-2xl font-extrabold text-lime sm:text-3xl">Round of {label}</p>
-        <p className="mt-4 max-w-2xl text-brand-muted">Prices, competition, sites and merit order, project economics, winners, turbines and outlook, in the context of all {rounds.length} rounds since May 2019.</p>
-        <div className="mt-6 flex flex-wrap gap-2 text-sm">
-          <span className="rounded-full bg-white/10 px-3 py-1">Published {r.published ? day(r.published) : "–"}</span>
-          <span className="rounded-full bg-white/10 px-3 py-1">Data as of {day(version)}</span>
-          <span className="rounded-full bg-white/10 px-3 py-1">{r.awards ?? ra.length} awards · {mw(kwOf(r))}</span>
-        </div>
-        <div className="no-print mt-6 flex flex-wrap gap-2">
-          <button type="button" onClick={() => window.print()} className="rounded-full bg-lime px-4 py-2 text-sm font-bold text-brand-deep">Download PDF</button>
-          <select aria-label="Round" value={r.id} onChange={(e) => { const u = new URL(window.location.href); u.searchParams.set("round", e.target.value); window.location.href = u.toString(); }} className="rounded-full bg-white/10 px-3 py-2 text-sm">
-            {[...rounds].reverse().map((x) => <option key={x.id} value={x.id} className="text-ink">{day(x.bid_date)}</option>)}
-          </select>
+      {/* ===== Cover (full page, landing-page look) ===== */}
+      <header className="report-cover brand-hero relative overflow-hidden rounded-[28px] text-brand-ink print:rounded-none">
+        <div className="relative z-10 flex min-h-[620px] flex-col p-6 sm:p-10 print:min-h-[265mm]">
+          <div className="flex items-center justify-between gap-3">
+            <Logo />
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-muted"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-lime" />Auction intelligence</span>
+          </div>
+          <div className="mt-12 grid flex-1 items-center gap-6 lg:grid-cols-[1.1fr_0.9fr] print:grid-cols-[1.1fr_0.9fr]">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-lime">Onshore wind · Germany</p>
+              <h1 className="mt-4 text-[2.6rem] leading-[1.0] sm:text-6xl">The wind auction, <span className="text-lime">decoded.</span></h1>
+              <p className="mt-5 text-2xl font-extrabold sm:text-3xl">Round of {label}</p>
+              <p className="mt-4 max-w-md text-brand-muted">Prices, competition, sites, project economics, winners, execution and turbines, in the context of all {rounds.length} rounds since May 2019. {ORDER.length} exhibits, each with a finding and what it means.</p>
+              <div className="mt-6 grid max-w-md grid-cols-3 gap-2">
+                {[
+                  ["Awarded", mw(kwOf(r))],
+                  ["Average award", `${ct(r.avg_ct)} ct`],
+                  ["Bid vs volume", over ? `${over.toFixed(1)}×` : "–"],
+                ].map(([k, v]) => (
+                  <div key={k} className="rounded-[14px] bg-white/10 p-3">
+                    <p className="text-[11px] text-brand-muted">{k}</p>
+                    <p className="figures text-xl font-extrabold">{v}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <HeroScene className="mx-auto w-full max-w-[420px]" />
+          </div>
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-3 border-t border-white/15 pt-4 text-xs text-brand-muted">
+            <span>Published by the Bundesnetzagentur {r.published ? day(r.published) : ""} · Data as of {day(version)}</span>
+            <span>mastr-radar.vercel.app · Free, updated daily</span>
+          </div>
+          <div className="no-print mt-5 flex flex-wrap gap-2">
+            <button type="button" onClick={() => window.print()} className="rounded-full bg-lime px-4 py-2 text-sm font-bold text-brand-deep">Download PDF</button>
+            <select aria-label="Round" value={r.id} onChange={(e) => { const u = new URL(window.location.href); u.searchParams.set("round", e.target.value); window.location.href = u.toString(); }} className="rounded-full bg-white/10 px-3 py-2 text-sm">
+              {[...rounds].reverse().map((x) => <option key={x.id} value={x.id} className="text-ink">{day(x.bid_date)}</option>)}
+            </select>
+          </div>
         </div>
       </header>
 
-      {/* ===== Executive summary ===== */}
-      <section className="mt-10 break-inside-avoid">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Executive summary</p>
-        <h2 className="mt-1 text-3xl leading-tight sm:text-4xl">{exec.length} things to know about this round</h2>
-        <ol className="mt-6 grid gap-3 md:grid-cols-2">
-          {exec.map((e, k) => (
-            <li key={e.h} className="flex gap-3 rounded-[16px] border border-rule bg-paper p-4">
-              <span className="figures flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-extrabold text-paper">{k + 1}</span>
-              <div>
-                <p className="font-extrabold leading-snug">{e.h}</p>
-                <p className="mt-1 text-sm text-ink-muted">{e.t} <span className="whitespace-nowrap text-xs">→ Exhibit {e.ex}</span></p>
-              </div>
-            </li>
+      {/* ===== Contents ===== */}
+      <section className="report-page mt-12">
+        <div className="flex items-center gap-3"><LogoMark size={22} /><p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Contents</p></div>
+        <h2 className="mt-2 text-3xl leading-tight sm:text-4xl">What is in this report</h2>
+        <div className="mt-6 gap-x-10 md:columns-2 print:columns-2 [&>div]:mb-5 [&>div]:break-inside-avoid">
+          <div className="border-t-2 border-ink pt-2">
+            <p className="flex justify-between text-sm font-extrabold"><span>Executive summary</span><span className="text-ink-muted">{exec.length} key messages</span></p>
+          </div>
+          {CHAPTERS.map((c) => (
+            <div key={c.n} className="border-t-2 border-ink pt-2">
+              <p className="text-sm font-extrabold"><span className="text-accent">{c.n}</span>&nbsp;&nbsp;{c.title}</p>
+              <ul className="mt-1.5 space-y-0.5 text-[13px]">
+                {c.keys.filter((k) => shown.has(k)).map((k) => (
+                  <li key={k} className="flex gap-2"><span className="figures w-6 shrink-0 text-ink-muted">{N(k)}</span><span>{KICK[k]}</span></li>
+                ))}
+                {c.n === 7 && <li className="flex gap-2"><span className="w-6 shrink-0" /><span>Implications for developers and IPPs</span></li>}
+              </ul>
+            </div>
           ))}
-        </ol>
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Kpi label="Awarded" value={mw(kwOf(r))} delta={awardedShare ? `${pct(awardedShare)} of volume` : undefined} />
-          <Kpi label="Average award" value={`${ct(r.avg_ct)} ct`} delta={dAvg != null ? `${sign(dAvg)} ct vs prev.` : undefined} good={dAvg != null ? dAvg <= 0 ? null : null : null} />
-          <Kpi label="Oversubscription" value={over ? `${over.toFixed(2)}×` : "–"} delta={market ? `${int(market.submitted_mw)} MW bid` : undefined} />
-          <Kpi label="Received (est.)" value={`${ct(r.received_ct_est)} ct`} delta={uplift != null ? `${sign(uplift)} ct correction` : undefined} />
-          <Kpi label="Full-load hours (est.)" value={`${int(r.full_load_hours_avg)} h`} delta={prev?.full_load_hours_avg && r.full_load_hours_avg ? `${sign(r.full_load_hours_avg - prev.full_load_hours_avg, 0, " h")} vs prev.` : undefined} />
-          <Kpi label="Site quality" value={`${r.quality_pct_avg ?? "–"}%`} delta={prev?.quality_pct_avg && r.quality_pct_avg ? `${sign(r.quality_pct_avg - prev.quality_pct_avg, 1, " pp")} vs prev.` : undefined} />
-          <Kpi label="Median project IRR" value={econR ? pct(econR.project_irr.median, 1) : "–"} delta={econRound && econRound.id !== r.id ? `round of ${day(econRound.bid_date)}` : m.profPrev && econR ? `${pp(econR.project_irr.median - m.profPrev.project_irr.median)} vs prev.` : undefined} />
-          <Kpi label="Turbines" value={int(r.turbines)} delta={`${oemNow[0]?.[0] ?? ""} ${oemNow[0] ? pct(oemNow[0][1] / tot) : ""}`} />
+          <div className="border-t-2 border-ink pt-2">
+            <p className="text-sm font-extrabold">Appendix</p>
+            <p className="mt-1.5 text-[13px]">Largest awards · method, sources and caveats</p>
+          </div>
+        </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-2 print:grid-cols-2">
+          <div className="rounded-[18px] bg-surface p-5">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">How to read this report</p>
+            <ul className="mt-3 space-y-2 text-[13px] leading-snug">
+              <li><b>Title = finding.</b> Every exhibit states its conclusion in the headline.</li>
+              <li><b>So what.</b> The grey box says what the finding means for developers and IPPs.</li>
+              <li><b>Context.</b> This round is highlighted in green against earlier rounds.</li>
+              <li><b>Estimates</b> (yield, returns, break-even) come from the Wattlas model and are marked as such.</li>
+            </ul>
+          </div>
+          <div className="brand-hero rounded-[18px] p-5 text-brand-ink">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-lime">About the data</p>
+            <p className="mt-3 text-[13px] leading-snug text-brand-muted">Bundesnetzagentur round results, award lists and press releases, linked turbine by turbine to the Marktstammdatenregister ({int(r.turbines)} turbines in this round). Wind from the DWD atlas, prices from SMARD, costs from Deutsche WindGuard. Rebuilt every night by Wattlas, the free atlas of Germany&apos;s energy transition.</p>
+            <p className="mt-3 text-[12px] font-semibold text-lime">mastr-radar.vercel.app/reports/wind-auction</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== Executive summary ===== */}
+      <section className="report-page mt-12">
+        <div className="flex items-center gap-3"><LogoMark size={22} /><p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Executive summary</p></div>
+        <h2 className="mt-2 max-w-3xl text-3xl leading-tight sm:text-4xl">{exec.length} things to know about the {label} round</h2>
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_15rem] print:grid-cols-[1fr_13rem]">
+          <ol className="divide-y divide-rule border-y border-rule">
+            {exec.map((e, k) => (
+              <li key={e.h} className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 py-3">
+                <span className="figures text-xl font-extrabold text-accent">{k + 1}</span>
+                <div>
+                  <p className="font-extrabold leading-snug">{e.h}</p>
+                  <p className="mt-0.5 text-[13px] leading-snug text-ink-muted">{e.t}</p>
+                </div>
+                <span className="figures whitespace-nowrap text-[11px] font-semibold text-ink-muted">Ex. {e.ex}</span>
+              </li>
+            ))}
+          </ol>
+          <aside className="self-start rounded-[18px] bg-surface p-4">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">Round in numbers</p>
+            <dl className="mt-2 divide-y divide-rule text-sm">
+              {([
+                ["Awarded", mw(kwOf(r)), awardedShare ? `${pct(awardedShare)} of volume` : ""],
+                ["Average award", `${ct(r.avg_ct)} ct`, dAvg != null ? `${sign(dAvg)} ct vs prev.` : ""],
+                ["Range", `${ct(r.min_ct)}–${ct(r.max_ct)}`, `cap ${ct(r.ceiling_ct)} ct`],
+                ["Oversubscription", over ? `${over.toFixed(2)}×` : "–", market ? `${int(market.submitted_mw)} MW bid` : ""],
+                ["Received (est.)", `${ct(r.received_ct_est)} ct`, uplift != null ? `${sign(uplift)} ct correction` : ""],
+                ["Full-load hours", `${int(r.full_load_hours_avg)} h`, prev?.full_load_hours_avg && r.full_load_hours_avg ? `${sign(r.full_load_hours_avg - prev.full_load_hours_avg, 0, " h")} vs prev.` : ""],
+                ["Site quality", `${r.quality_pct_avg ?? "–"}%`, "of reference site"],
+                ["Median project IRR", econR ? pct(econR.project_irr.median, 1) : "–", "EEG award only"],
+                ["Turbines", int(r.turbines), oemNow[0] ? `${oemNow[0][0]} ${pct(oemNow[0][1] / tot)}` : ""],
+              ] as [string, string, string][]).map(([k, v, dl]) => (
+                <div key={k} className="flex items-baseline justify-between gap-2 py-1.5">
+                  <dt className="text-[12px] text-ink-muted">{k}</dt>
+                  <dd className="text-right"><span className="figures font-extrabold">{v}</span>{dl && <span className="figures block text-[10px] text-ink-muted">{dl}</span>}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
         </div>
       </section>
 
       {/* ===== Chapter 1 ===== */}
-      <Chapter n={1} title="Market context, prices and competition" lead="How far the 2030 target is, how much was on offer, how many wanted it, and what it cost." />
+      {!firstOf(1) && <Chapter n={1} title="Market context, prices and competition" lead="How far the 2030 target is, how much was on offer, how many wanted it, and what it cost." />}
 
       {installed != null && target != null && needPerYear != null && (
-        <Exhibit n={N("target")} kicker="2030 target" title={`Reaching ${int(target / 1000)} GW onshore by 2030 needs about ${(needPerYear / 1000).toFixed(1)} GW of net additions a year; ${asYear} is on course for ${netNow != null ? `${(netNow / 1000).toFixed(1)} GW` : "less"}`} source={"Marktstammdatenregister, EEG 2023 §4; analysis Wattlas"}
+        <Exhibit n={N("target")} chapter={chapterFor("target")} kicker="2030 target" title={`Reaching ${int(target / 1000)} GW onshore by 2030 needs about ${(needPerYear / 1000).toFixed(1)} GW of net additions a year; ${asYear} is on course for ${netNow != null ? `${(netNow / 1000).toFixed(1)} GW` : "less"}`} source={"Marktstammdatenregister, EEG 2023 §4; analysis Wattlas"}
           note={`Installed ${int(installed / 1000)} GW onshore in operation (as of ${day(version)}); ${asYear} is not yet complete and late registrations add to it.`}
           sowhat={[
             `${int((target - installed) / 1000)} GW still to build in ${yearsLeft} years: the market has to roughly ${netNow ? `${(needPerYear / netNow).toFixed(1)}×` : "multiply"} its current pace.`,
             "Policy pressure keeps tender volumes high, which favours bidders with deep permitted pipelines.",
             "Supply chain, cranes and grid connections become the bottleneck, not awards.",
           ]}>
-          <PlotFigure deps={[netYears]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), x: { type: "band", label: null }, y: { label: "MW net added per year", grid: true }, marks: [Plot.barY(netYears, { x: "y", y: "net", fill: (x) => (x.cur ? ACCENT() : WIND()), rx: 2 }), Plot.ruleY([needPerYear], { stroke: "#dc2626", strokeDasharray: "5 3", strokeWidth: 2 }), Plot.text([0], { x: () => netYears[0]?.y, y: () => needPerYear, text: () => `needed ${int(needPerYear)} MW/yr`, dy: -8, textAnchor: "start", fill: "#dc2626", fontWeight: 700 }), Plot.ruleY([0])] })} />
+          <PlotFigure height={0} deps={[netYears]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), x: { type: "band", label: null }, y: { label: "MW net added per year", grid: true }, marks: [Plot.barY(netYears, { x: "y", y: "net", fill: (x) => (x.cur ? ACCENT() : WIND()), rx: 2 }), Plot.ruleY([needPerYear], { stroke: "#dc2626", strokeDasharray: "5 3", strokeWidth: 2 }), Plot.text([0], { x: () => netYears[0]?.y, y: () => needPerYear, text: () => `needed ${int(needPerYear)} MW/yr`, dy: -8, textAnchor: "start", fill: "#dc2626", fontWeight: 700 }), Plot.ruleY([0])] })} />
         </Exhibit>
       )}
 
       {backlog.length > 0 && (
-        <Exhibit n={N("backlog")} kicker="Backlog" title={`Awards run ahead of construction: ${mw(aw3 * 1000)} awarded vs ${mw(built3 * 1000)} commissioned since ${asYear - 2}`} source={"Marktstammdatenregister, Bundesnetzagentur; analysis Wattlas"}
+        <Exhibit n={N("backlog")} chapter={chapterFor("backlog")} kicker="Backlog" title={`Awards run ahead of construction: ${mw(aw3 * 1000)} awarded vs ${mw(built3 * 1000)} commissioned since ${asYear - 2}`} source={"Marktstammdatenregister, Bundesnetzagentur; analysis Wattlas"}
           sowhat={[
             "A growing backlog of awarded projects is heading into construction in the next 2–3 years.",
             "Turbine slots, transformers and installation crews will be scarce: secure them early.",
             "Projects that cannot build within 36 months lose their award (Exhibit " + N("risk") + ").",
           ]}>
-          <PlotFigure deps={[backlog]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), fx: { label: null }, x: { axis: null, domain: ["Awarded in auctions", "Commissioned"] }, y: { label: "MW", grid: true }, color: { domain: ["Awarded in auctions", "Commissioned"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.barY(backlog, { fx: "y", x: "k", y: "v", fill: "k", rx: 2 }), Plot.ruleY([0])] })} />
+          <PlotFigure height={0} deps={[backlog]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), fx: { label: null }, x: { axis: null, domain: ["Awarded in auctions", "Commissioned"] }, y: { label: "MW", grid: true }, color: { domain: ["Awarded in auctions", "Commissioned"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.barY(backlog, { fx: "y", x: "k", y: "v", fill: "k", rx: 2 }), Plot.ruleY([0])] })} />
         </Exhibit>
       )}
 
-      <Exhibit n={N("glance")} kicker="Round at a glance" title={`${mw(kwOf(r))} awarded at ${ct(r.avg_ct)} ct/kWh on average, the ${dAvg != null && dAvg < 0 ? "lowest" : "latest"} level since ${rounds.find((x) => x.avg_ct <= r.avg_ct && x.id !== r.id)?.bid_date.slice(0, 4) ?? "auctions began in 2019"}`} source={SRC}
+      <Exhibit n={N("glance")} chapter={chapterFor("glance")} kicker="Round at a glance" title={`${mw(kwOf(r))} awarded at ${ct(r.avg_ct)} ct/kWh on average, the ${dAvg != null && dAvg < 0 ? "lowest" : "latest"} level since ${rounds.find((x) => x.avg_ct <= r.avg_ct && x.id !== r.id)?.bid_date.slice(0, 4) ?? "auctions began in 2019"}`} source={SRC}
         sowhat={[
           a4 != null && `Average award ${sign(r.avg_ct - a4)} ct vs the mean of the previous four rounds (${ct(a4)} ct).`,
           `Spread ${ct(r.min_ct)}–${ct(r.max_ct)} ct: ${ct((r.max_ct ?? 0) - (r.min_ct ?? 0))} ct between the cheapest and dearest winner.`,
           r.ceiling_ct != null && `The ${ct(r.ceiling_ct)} ct cap no longer binds; bids clear ${pct(1 - r.avg_ct / r.ceiling_ct)} below it.`,
         ]}>
-        <PlotFigure deps={[recent]} render={(width) => Plot.plot({ width, height: 250, marginLeft: 40, ...axis(), x: { type: "utc", label: null }, y: { label: "ct/kWh", grid: true, domain: [0, Math.max(...recent.map((x) => x.ceiling_ct ?? x.avg_ct)) + 0.6] }, marks: [
+        <PlotFigure height={0} deps={[recent]} render={(width) => Plot.plot({ width, height: 250, marginLeft: 40, ...axis(), x: { type: "utc", label: null }, y: { label: "ct/kWh", grid: true, domain: [0, Math.max(...recent.map((x) => x.ceiling_ct ?? x.avg_ct)) + 0.6] }, marks: [
           Plot.areaY(recent, { x: (x) => new Date(x.bid_date), y1: "min_ct", y2: "max_ct", fill: WIND(), fillOpacity: 0.14, curve: "step" }),
           Plot.line(recent.filter((x) => x.ceiling_ct), { x: (x) => new Date(x.bid_date), y: "ceiling_ct", stroke: GREY, strokeDasharray: "4 3", curve: "step" }),
           Plot.line(recent, { x: (x) => new Date(x.bid_date), y: "avg_ct", stroke: WIND(), strokeWidth: 2.5 }),
@@ -468,92 +568,92 @@ export function WindAuctionReport({ version }: { version: string }) {
         <p className="text-[11px] text-ink-muted">Line: volume-weighted average award; band: lowest to highest award; dashed: price cap. Last {recent.length} rounds.</p>
       </Exhibit>
 
-      <Exhibit n={N("trend")} kicker="Price trend" title={`Awards fell ${ct((Math.max(...rounds.map((x) => x.avg_ct)) - r.avg_ct))} ct/kWh from the ${ct(Math.max(...rounds.map((x) => x.avg_ct)))} ct peak, while volumes stayed high`} source={SRC}
+      <Exhibit n={N("trend")} chapter={chapterFor("trend")} kicker="Price trend" title={`Awards fell ${ct((Math.max(...rounds.map((x) => x.avg_ct)) - r.avg_ct))} ct/kWh from the ${ct(Math.max(...rounds.map((x) => x.avg_ct)))} ct peak, while volumes stayed high`} source={SRC}
         sowhat={[
           `Since the peak, each round has cleared lower: competition, not the cap, now sets the price.`,
           `${mw(rounds.slice(Math.max(0, m.i - 3), m.i + 1).reduce((s, x) => s + kwOf(x), 0))} awarded in the last four rounds vs ${mw(rounds.slice(Math.max(0, m.i - 7), Math.max(0, m.i - 3)).reduce((s, x) => s + kwOf(x), 0))} in the four before.`,
           "Lower awards shift value from the EEG premium to market revenues and PPAs.",
         ]}>
-        <PlotFigure deps={[rounds]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 44, marginRight: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x), ticks: rounds.filter((_, k) => k % 4 === 0).map((x) => x.bid_date) }, y: { label: "MW awarded", grid: true }, marks: [
+        <PlotFigure height={0} deps={[rounds]} render={(width) => Plot.plot({ width, height: 190, marginLeft: 44, marginRight: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x), ticks: rounds.filter((_, k) => k % 4 === 0).map((x) => x.bid_date) }, y: { label: "MW awarded", grid: true }, marks: [
           Plot.barY(rounds.slice(0, m.i + 1), { x: "bid_date", y: (x) => kwOf(x) / 1000, fill: (x) => (x.id === r.id ? ACCENT() : `color-mix(in srgb, ${WIND()} 30%, white)`), rx: 2 }),
           Plot.ruleY([0]),
         ] })} />
-        <PlotFigure deps={[rounds]} render={(width) => Plot.plot({ width, height: 150, marginLeft: 44, marginRight: 40, ...axis(), x: { type: "band", label: null, axis: null }, y: { label: "ct/kWh", grid: true, domain: [3, 8] }, marks: [
+        <PlotFigure height={0} deps={[rounds]} render={(width) => Plot.plot({ width, height: 120, marginLeft: 44, marginRight: 40, ...axis(), x: { type: "band", label: null, axis: null }, y: { label: "ct/kWh", grid: true, domain: [3, 8] }, marks: [
           Plot.line(rounds.slice(0, m.i + 1), { x: "bid_date", y: "avg_ct", stroke: WIND(), strokeWidth: 2 }),
           Plot.dot([r], { x: "bid_date", y: "avg_ct", fill: ACCENT(), r: 5 }),
         ] })} />
         <p className="text-[11px] text-ink-muted">Bars: MW awarded per round (this round highlighted); line: average award. All rounds since May 2019.</p>
       </Exhibit>
 
-      <Exhibit n={N("competition")} kicker="Competition" title={over ? `${over.toFixed(1)} MW bid for every MW on offer: the ${risk?.wind.market.filter((x) => x.submitted_mw > x.tender_mw).length ?? ""} rounds we track were all oversubscribed` : "Bids, volume and awards"} source={`${SRC}; bid volumes from BNetzA press releases and trade press (links in methodology)`}
+      <Exhibit n={N("competition")} chapter={chapterFor("competition")} kicker="Competition" title={over ? `${over.toFixed(1)} MW bid for every MW on offer: the ${risk?.wind.market.filter((x) => x.submitted_mw > x.tender_mw).length ?? ""} rounds we track were all oversubscribed` : "Bids, volume and awards"} source={`${SRC}; bid volumes from BNetzA press releases and trade press (links in methodology)`}
         sowhat={[
           market && `${int(market.submitted_mw - market.tender_mw)} MW of bids went home empty-handed${market.bids ? `; ${market.bids - (r.awards ?? 0)} of ${market.bids} bids lost` : ""}.`,
           "Unsuccessful permitted projects return in the next rounds, so competition is likely to stay high.",
           "Bid discipline matters: the clearing price is set by the marginal bid in a deep pool.",
         ]}>
         {comp.length ? (
-          <PlotFigure deps={[comp]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 48, ...axis(), fx: { label: null, tickFormat: (x: string) => mon(x) }, x: { axis: null, domain: ["Tendered", "Bids submitted", "Awarded"] }, y: { label: "MW", grid: true }, color: { domain: ["Tendered", "Bids submitted", "Awarded"], range: [GREY, WIND(), ACCENT()], legend: true }, marks: [Plot.barY(comp, { fx: "d", x: "k", y: "v", fill: "k", rx: 2 }), Plot.ruleY([0])] })} />
+          <PlotFigure height={0} deps={[comp]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 48, ...axis(), fx: { label: null, tickFormat: (x: string) => mon(x) }, x: { axis: null, domain: ["Tendered", "Bids submitted", "Awarded"] }, y: { label: "MW", grid: true }, color: { domain: ["Tendered", "Bids submitted", "Awarded"], range: [GREY, WIND(), ACCENT()], legend: true }, marks: [Plot.barY(comp, { fx: "d", x: "k", y: "v", fill: "k", rx: 2 }), Plot.ruleY([0])] })} />
         ) : <p className="text-sm text-ink-muted">Bid volumes not yet published for these rounds.</p>}
       </Exhibit>
 
       {/* ===== Chapter 2 ===== */}
-      <Chapter n={2} title="Sites, yield and merit order" lead="Where the projects are, how windy their sites are, and what the EEG correction adds." />
+      {!firstOf(2) && <Chapter n={2} title="Sites, yield and merit order" lead="Where the projects are, how windy their sites are, and what the EEG correction adds." />}
 
-      <Exhibit n={N("merit")} kicker="Merit order" title={Number.isFinite(mR) && Number.isFinite(mP) ? `The merit order ${mR >= mP ? "moved up" : "moved down"}: the median awarded site yields ${int(mR)} full-load hours, ${sign(mR - mP, 0, " h")} vs the previous round` : `Merit order of the ${label} awards`} source={`${SRC}; yield: DWD wind atlas, Wattlas model`}
+      <Exhibit n={N("merit")} chapter={chapterFor("merit")} kicker="Merit order" title={Number.isFinite(mR) && Number.isFinite(mP) ? `The merit order ${mR >= mP ? "moved up" : "moved down"}: the median awarded site yields ${int(mR)} full-load hours, ${sign(mR - mP, 0, " h")} vs the previous round` : `Merit order of the ${label} awards`} source={`${SRC}; yield: DWD wind atlas, Wattlas model`}
         note="BNetzA does not publish individual bids, so awards are ranked by site (estimated full-load hours), best first."
         sowhat={[
           weakPrev != null ? `${pct(weak)} of capacity on sites below 80% quality (previous round ${pct(weakPrev)}).` : `${pct(weak)} of capacity on sites below 80% quality.`,
           `The top quarter of capacity reaches ${int(curR.find((x) => x.share >= 0.25)?.flh)} h, the bottom quarter ${int(curR.find((x) => x.share >= 0.75)?.flh)} h.`,
           `Weaker sites remain competitive because the correction factor compensates them (Exhibit ${N("correction")}).`,
         ]}>
-        <PlotFigure deps={[meritData]} render={(width) => Plot.plot({ width, height: 260, marginLeft: 48, ...axis(), x: { label: "Share of awarded capacity →", tickFormat: "%", domain: [0, 1] }, y: { label: "Full-load hours", grid: true, zero: true }, color: { domain: [day(r.bid_date), prev ? day(prev.bid_date) : ""], range: [ACCENT(), GREY], legend: true }, marks: [Plot.line(meritData, { x: "share", y: "flh", stroke: "round", curve: "step-before", strokeWidth: 2.5 }), Plot.ruleX([0.5], { stroke: "#cbd5e1", strokeDasharray: "3 3" }), Plot.ruleY([0])] })} />
+        <PlotFigure height={0} deps={[meritData]} render={(width) => Plot.plot({ width, height: 260, marginLeft: 48, ...axis(), x: { label: "Share of awarded capacity →", tickFormat: "%", domain: [0, 1] }, y: { label: "Full-load hours", grid: true, zero: true }, color: { domain: [day(r.bid_date), prev ? day(prev.bid_date) : ""], range: [ACCENT(), GREY], legend: true }, marks: [Plot.line(meritData, { x: "share", y: "flh", stroke: "round", curve: "step-before", strokeWidth: 2.5 }), Plot.ruleX([0.5], { stroke: "#cbd5e1", strokeDasharray: "3 3" }), Plot.ruleY([0])] })} />
       </Exhibit>
 
-      <Exhibit n={N("yield")} kicker="Wind yield" title={r.full_load_hours_avg && prev?.full_load_hours_avg ? `Average yield ${r.full_load_hours_avg >= prev.full_load_hours_avg ? "up" : "down"} to ${int(r.full_load_hours_avg)} full-load hours (${sign(r.full_load_hours_avg - prev.full_load_hours_avg, 0, " h")}); site quality ${r.quality_pct_avg}%` : "Wind yield and site quality"} source={`${SRC}; DWD wind atlas`}
+      <Exhibit n={N("yield")} chapter={chapterFor("yield")} kicker="Wind yield" title={r.full_load_hours_avg && prev?.full_load_hours_avg ? `Average yield ${r.full_load_hours_avg >= prev.full_load_hours_avg ? "up" : "down"} to ${int(r.full_load_hours_avg)} full-load hours (${sign(r.full_load_hours_avg - prev.full_load_hours_avg, 0, " h")}); site quality ${r.quality_pct_avg}%` : "Wind yield and site quality"} source={`${SRC}; DWD wind atlas`}
         sowhat={[
           flhTrend.length > 4 && `Over the last ${flhTrend.length} rounds yields ranged ${int(Math.min(...flhTrend.map((x) => x.flh)))}–${int(Math.max(...flhTrend.map((x) => x.flh)))} h.`,
           "Bigger rotors and taller towers lift yields even on inland sites.",
           "Higher yields at lower prices keep revenue per kW roughly stable; capex decides the return.",
         ]}>
-        <PlotFigure deps={[flhTrend]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 48, ...axis(), x: { type: "utc", label: null }, y: { label: "Full-load hours (est.)", grid: true }, marks: [Plot.line(flhTrend, { x: "d", y: "flh", stroke: WIND(), strokeWidth: 2 }), Plot.dot(flhTrend, { x: "d", y: "flh", fill: (x) => (x.cur ? ACCENT() : WIND()), r: (x) => (x.cur ? 6 : 3) }), Plot.text(flhTrend.filter((x) => x.cur), { x: "d", y: "flh", text: (x) => `${int(x.flh)} h`, dy: -12, fontWeight: 700 })] })} />
-        <PlotFigure deps={[flhTrend]} render={(width) => Plot.plot({ width, height: 150, marginLeft: 48, ...axis(), x: { type: "utc", label: null }, y: { label: "Site quality %", grid: true }, marks: [Plot.line(flhTrend.filter((x) => Number.isFinite(x.q)), { x: "d", y: "q", stroke: "#0f9fa8", strokeWidth: 2 }), Plot.dot(flhTrend.filter((x) => Number.isFinite(x.q)), { x: "d", y: "q", fill: (x) => (x.cur ? ACCENT() : "#0f9fa8"), r: 3 })] })} />
+        <PlotFigure height={0} deps={[flhTrend]} render={(width) => Plot.plot({ width, height: 180, marginLeft: 48, ...axis(), x: { type: "utc", label: null }, y: { label: "Full-load hours (est.)", grid: true }, marks: [Plot.line(flhTrend, { x: "d", y: "flh", stroke: WIND(), strokeWidth: 2 }), Plot.dot(flhTrend, { x: "d", y: "flh", fill: (x) => (x.cur ? ACCENT() : WIND()), r: (x) => (x.cur ? 6 : 3) }), Plot.text(flhTrend.filter((x) => x.cur), { x: "d", y: "flh", text: (x) => `${int(x.flh)} h`, dy: -12, fontWeight: 700 })] })} />
+        <PlotFigure height={0} deps={[flhTrend]} render={(width) => Plot.plot({ width, height: 120, marginLeft: 48, ...axis(), x: { type: "utc", label: null }, y: { label: "Site quality %", grid: true }, marks: [Plot.line(flhTrend.filter((x) => Number.isFinite(x.q)), { x: "d", y: "q", stroke: "#0f9fa8", strokeWidth: 2 }), Plot.dot(flhTrend.filter((x) => Number.isFinite(x.q)), { x: "d", y: "q", fill: (x) => (x.cur ? ACCENT() : "#0f9fa8"), r: 3 })] })} />
       </Exhibit>
 
-      <Exhibit n={N("correction")} kicker="Correction factor" title={uplift != null ? `The correction factor adds ${ct(uplift)} ct/kWh on average: projects receive about ${ct(r.received_ct_est)} ct, not ${ct(r.avg_ct)} ct` : "Award value and value received"} source={`${SRC}; EEG §36h correction tables`}
+      <Exhibit n={N("correction")} chapter={chapterFor("correction")} kicker="Correction factor" title={uplift != null ? `The correction factor adds ${ct(uplift)} ct/kWh on average: projects receive about ${ct(r.received_ct_est)} ct, not ${ct(r.avg_ct)} ct` : "Award value and value received"} source={`${SRC}; EEG §36h correction tables`}
         note="Received value = award × correction factor for the estimated site quality (Gütefaktor), capacity-weighted."
         sowhat={[
           `Average correction factor ${r.correction_factor_avg?.toFixed(3) ?? "–"}: sites below the reference earn a premium.`,
           "Comparing awards across regions needs the received value, not the headline price.",
           south > 0 ? `Bavaria and Baden-Württemberg won ${pct(south)} of capacity.` : "Southern states won no capacity in this round.",
         ]}>
-        <PlotFigure deps={[corr]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "utc", label: null }, y: { label: "ct/kWh", grid: true, domain: [3, 9] }, color: { domain: ["Award value", "Received after correction (est.)"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.line(corr, { x: "d", y: "v", stroke: "k", strokeWidth: 2 }), Plot.dot(corr, { x: "d", y: "v", fill: "k", r: 2.5 })] })} />
+        <PlotFigure height={0} deps={[corr]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "utc", label: null }, y: { label: "ct/kWh", grid: true, domain: [3, 9] }, color: { domain: ["Award value", "Received after correction (est.)"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.line(corr, { x: "d", y: "v", stroke: "k", strokeWidth: 2 }), Plot.dot(corr, { x: "d", y: "v", fill: "k", r: 2.5 })] })} />
       </Exhibit>
 
       {be.length > 10 && (
-        <Exhibit n={N("breakeven")} kicker="Bid strategy" title={`To earn the WACC on the award alone, the median project would need about ${ct(beMed)} ct/kWh received, vs ${ct(recMed)} ct it actually gets`} source="Wattlas profitability model; capex Deutsche WindGuard 2024; yields DWD"
+        <Exhibit n={N("breakeven")} chapter={chapterFor("breakeven")} kicker="Bid strategy" title={`To earn the WACC on the award alone, the median project would need about ${ct(beMed)} ct/kWh received, vs ${ct(recMed)} ct it actually gets`} source="Wattlas profitability model; capex Deutsche WindGuard 2024; yields DWD"
           note="Break-even = received value at which the project NPV at the WACC is zero, scaled from the model's price sensitivity per project; received = award × correction factor."
           sowhat={[
             fit ? `Every extra 100 full-load hours lowers the break-even by about ${ct(Math.abs(fit.b * 100))} ct/kWh.` : null,
             `Gap of ${ct(beMed - recMed)} ct/kWh at the median: winners assume lower capex, cheaper money or market revenue above the award.`,
             "Use the break-even curve to test your own bid against site quality.",
           ]}>
-          <PlotFigure deps={[be]} render={(width) => Plot.plot({ width, height: 260, marginLeft: 44, ...axis(), x: { label: "Full-load hours (est.) →", grid: true }, y: { label: "ct/kWh", grid: true }, color: { domain: ["Break-even (WACC)", "Received"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.dot(be, { x: "flh", y: "req", r: 2.5, fill: WIND(), fillOpacity: 0.55 }), Plot.dot(be, { x: "flh", y: "ct", r: 2, fill: ACCENT(), fillOpacity: 0.7 }), ...(fit ? [Plot.line([Math.min(...be.map((x) => x.flh)), Math.max(...be.map((x) => x.flh))].map((x) => ({ x, y: fit.a + fit.b * x })), { x: "x", y: "y", stroke: WIND(), strokeWidth: 2 })] : [])] })} />
+          <PlotFigure height={0} deps={[be]} render={(width) => Plot.plot({ width, height: 260, marginLeft: 44, ...axis(), x: { label: "Full-load hours (est.) →", grid: true }, y: { label: "ct/kWh", grid: true }, color: { domain: ["Break-even (WACC)", "Received"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.dot(be, { x: "flh", y: "req", r: 2.5, fill: WIND(), fillOpacity: 0.55 }), Plot.dot(be, { x: "flh", y: "ct", r: 2, fill: ACCENT(), fillOpacity: 0.7 }), ...(fit ? [Plot.line([Math.min(...be.map((x) => x.flh)), Math.max(...be.map((x) => x.flh))].map((x) => ({ x, y: fit.a + fit.b * x })), { x: "x", y: "y", stroke: WIND(), strokeWidth: 2 })] : [])] })} />
         </Exhibit>
       )}
 
       {winQ.length > 0 && (
-        <Exhibit n={N("winrate")} kicker="Win rate" title={`Almost every mature permitted project eventually wins: ${pct(Math.min(...winQ.map((x) => x.awarded_share ?? 0)))}–${pct(Math.max(...winQ.map((x) => x.awarded_share ?? 0)))} across all site-quality bands`} source="Marktstammdatenregister (permits), BNetzA award lists; analysis Wattlas"
+        <Exhibit n={N("winrate")} chapter={chapterFor("winrate")} kicker="Win rate" title={`Almost every mature permitted project eventually wins: ${pct(Math.min(...winQ.map((x) => x.awarded_share ?? 0)))}–${pct(Math.max(...winQ.map((x) => x.awarded_share ?? 0)))} across all site-quality bands`} source="Marktstammdatenregister (permits), BNetzA award lists; analysis Wattlas"
           note="Share of turbines permitted at least two years ago that have received an award, by site quality."
           sowhat={[
             "Site quality hardly decides whether a project wins, only how much it receives.",
             "The real filter is the permit: securing BImSchG permits is the scarce asset.",
             `Overall ${pct(a.success?.mature_pool_awarded_share ?? 0)} of the mature permitted pool has an award.`,
           ]}>
-          <PlotFigure deps={[winQ]} render={(width) => Plot.plot({ width, height: 200, marginLeft: 44, ...axis(), x: { type: "band", label: "Site quality band", domain: winQ.map((x) => x.band) }, y: { label: "Awarded share", tickFormat: "%", domain: [0, 1], grid: true }, marks: [Plot.barY(winQ, { x: "band", y: "awarded_share", fill: WIND(), rx: 3 }), Plot.text(winQ, { x: "band", y: "awarded_share", text: (x) => pct(x.awarded_share), dy: -8 })] })} />
+          <PlotFigure height={0} deps={[winQ]} render={(width) => Plot.plot({ width, height: 200, marginLeft: 44, ...axis(), x: { type: "band", label: "Site quality band", domain: winQ.map((x) => x.band) }, y: { label: "Awarded share", tickFormat: "%", domain: [0, 1], grid: true }, marks: [Plot.barY(winQ, { x: "band", y: "awarded_share", fill: WIND(), rx: 3 }), Plot.text(winQ, { x: "band", y: "awarded_share", text: (x) => pct(x.awarded_share), dy: -8 })] })} />
         </Exhibit>
       )}
 
-      <Exhibit n={N("geo")} kicker="Geography" title={`${byState.slice(0, 3).map(([s]) => s).join(", ")} won ${pct(byState.slice(0, 3).reduce((s, [, v]) => s + v, 0) / tot)} of capacity`} source={`${SRC}; boundaries © GeoBasis-DE / BKG`}
+      <Exhibit n={N("geo")} chapter={chapterFor("geo")} kicker="Geography" title={`${byState.slice(0, 3).map(([s]) => s).join(", ")} won ${pct(byState.slice(0, 3).reduce((s, [, v]) => s + v, 0) / tot)} of capacity`} source={`${SRC}; boundaries © GeoBasis-DE / BKG`}
         sowhat={[
           `${byState.length} states won awards; the largest single award was ${mw(Math.max(...ra.map((x) => x.kw)))}.`,
           "The north wins on wind; NRW wins on many smaller, often citizen-owned projects.",
@@ -561,35 +661,35 @@ export function WindAuctionReport({ version }: { version: string }) {
         ]}>
         <div className="grid gap-4 md:grid-cols-[1.1fr_1fr]">
           {states ? (
-            <PlotFigure deps={[pts, states]} render={(width) => Plot.plot({ width, height: Math.min(420, width * 1.15), projection: { type: "mercator", domain: states }, color: { domain: CATEGORY_ORDER.map((c) => CAT_LABEL[c]), range: CATEGORY_ORDER.map((c) => CATEGORY_COLOR[c]), legend: false }, r: { range: [2, 11] }, marks: [Plot.geo(states, { fill: "#f1f5f4", stroke: "#cbd5e1" }), Plot.dot(pts, { x: "lon", y: "lat", r: "kw", fill: (x) => CAT_LABEL[x.category as AuctionCategory], fillOpacity: 0.75, stroke: "white", strokeWidth: 0.5 })] })} />
+            <PlotFigure height={0} deps={[pts, states]} render={(width) => Plot.plot({ width, height: Math.min(340, width * 1.15), projection: { type: "mercator", domain: states }, color: { domain: CATEGORY_ORDER.map((c) => CAT_LABEL[c]), range: CATEGORY_ORDER.map((c) => CATEGORY_COLOR[c]), legend: false }, r: { range: [2, 11] }, marks: [Plot.geo(states, { fill: "#f1f5f4", stroke: "#cbd5e1" }), Plot.dot(pts, { x: "lon", y: "lat", r: "kw", fill: (x) => CAT_LABEL[x.category as AuctionCategory], fillOpacity: 0.75, stroke: "white", strokeWidth: 0.5 })] })} />
           ) : null}
-          <PlotFigure deps={[byState]} render={(width) => Plot.plot({ width, height: 24 * Math.min(12, byState.length) + 30, marginLeft: 150, ...axis(), x: { label: "MW", grid: true }, y: { label: null }, marks: [Plot.barX(byState.slice(0, 12), { y: "0", x: (x) => x[1] / 1000, fill: WIND(), rx: 3, sort: { y: "-x" } }), Plot.text(byState.slice(0, 12), { y: "0", x: (x) => x[1] / 1000, text: (x) => pct(x[1] / tot), dx: 4, textAnchor: "start" })] })} />
+          <PlotFigure height={0} deps={[byState]} render={(width) => Plot.plot({ width, height: 24 * Math.min(12, byState.length) + 30, marginLeft: 150, ...axis(), x: { label: "MW", grid: true }, y: { label: null }, marks: [Plot.barX(byState.slice(0, 12), { y: "0", x: (x) => x[1] / 1000, fill: WIND(), rx: 3, sort: { y: "-x" } }), Plot.text(byState.slice(0, 12), { y: "0", x: (x) => x[1] / 1000, text: (x) => pct(x[1] / tot), dx: 4, textAnchor: "start" })] })} />
         </div>
         <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-ink-muted">{CATEGORY_ORDER.map((c) => <span key={c} className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: CATEGORY_COLOR[c] }} />{CAT_LABEL[c]}</span>)}<span>· dot size = MW</span></div>
       </Exhibit>
 
       {/* ===== Chapter 3 ===== */}
-      <Chapter n={3} title="Project economics" lead="What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures." />
+      {!firstOf(3) && <Chapter n={3} title="Project economics" lead="What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures." />}
 
       {econR && econRound ? (
         <>
-          <Exhibit n={N("irr")} kicker="Returns" title={`On the award alone, the median project earns ${pct(econR.project_irr.median, 1)} project IRR, ${econR.project_irr.median >= wacc ? "above" : "below"} the ${pct(wacc, 1)} WACC`} source={`Wattlas profitability model (${econRound.id === r.id ? "this round" : `round of ${day(econRound.bid_date)}`}); capex/opex Deutsche WindGuard 2024; yields DWD`}
+          <Exhibit n={N("irr")} chapter={chapterFor("irr")} kicker="Returns" title={`On the award alone, the median project earns ${pct(econR.project_irr.median, 1)} project IRR, ${econR.project_irr.median >= wacc ? "above" : "below"} the ${pct(wacc, 1)} WACC`} source={`Wattlas profitability model (${econRound.id === r.id ? "this round" : `round of ${day(econRound.bid_date)}`}); capex/opex Deutsche WindGuard 2024; yields DWD`}
             note={econRound.id !== r.id ? `Economics for this round follow with the next model update; shown: round of ${day(econRound.bid_date)}.` : undefined}
             sowhat={[
               aboveWacc != null && `${pct(aboveWacc)} of ${irrs.length} projects reach the WACC from the EEG award alone.`,
               `Full-life case (25 years, market value after year 20): median ${pct(econR.project_irr_full.median, 1)}.`,
               `Market value of wind over the last 12 months: ${int(mkt?.last_12m.wind_onshore)} €/MWh vs an award of ${int(awardEur)} €/MWh, so merchant revenue and PPAs, not the premium, carry the case.`,
             ]}>
-            <PlotFigure deps={[irrHist]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 44, ...axis(), x: { label: "Project IRR (pre-tax, nominal) →", tickFormat: "%", domain: [-0.04, 0.12] }, y: { label: "Projects", grid: true }, marks: [Plot.rectY(irrHist, { ...Plot.binX({ y: "count" }, { x: "v", thresholds: 32 }), fill: WIND(), inset: 0.5 }), Plot.ruleX([wacc], { stroke: ACCENT(), strokeWidth: 2 }), Plot.text([wacc], { x: (v) => v, frameAnchor: "top", text: () => `WACC ${pct(wacc, 1)}`, dy: 8, dx: 4, textAnchor: "start", fill: ACCENT(), fontWeight: 700 }), Plot.ruleY([0])] })} />
+            <PlotFigure height={0} deps={[irrHist]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 44, ...axis(), x: { label: "Project IRR (pre-tax, nominal) →", tickFormat: "%", domain: [-0.04, 0.12] }, y: { label: "Projects", grid: true }, marks: [Plot.rectY(irrHist, { ...Plot.binX({ y: "count" }, { x: "v", thresholds: 32 }), fill: WIND(), inset: 0.5 }), Plot.ruleX([wacc], { stroke: ACCENT(), strokeWidth: 2 }), Plot.text([wacc], { x: (v) => v, frameAnchor: "top", text: () => `WACC ${pct(wacc, 1)}`, dy: 8, dx: 4, textAnchor: "start", fill: ACCENT(), fontWeight: 700 }), Plot.ruleY([0])] })} />
           </Exhibit>
 
-          <Exhibit n={N("irrtrend")} kicker="Return trend" title={`Modelled returns have fallen with the award price: median project IRR ${pct(econTrend[0]?.project_irr.median ?? 0, 1)} → ${pct(econR.project_irr.median, 1)} over ${econTrend.length} rounds`} source="Wattlas profitability model; base case counts only the EEG award for 20 years"
+          <Exhibit n={N("irrtrend")} chapter={chapterFor("irrtrend")} kicker="Return trend" title={`Modelled returns have fallen with the award price: median project IRR ${pct(econTrend[0]?.project_irr.median ?? 0, 1)} → ${pct(econR.project_irr.median, 1)} over ${econTrend.length} rounds`} source="Wattlas profitability model; base case counts only the EEG award for 20 years"
             sowhat={[
               "The base case is a floor: market prices above the award, PPAs and life beyond year 20 are not counted.",
               `Equity IRR (${pct(prof!.assumptions.wind.debt_share)} debt at ${pct(prof!.assumptions.wind.debt_rate, 2)}) median ${pct(econR.equity_irr.median, 1)}: leverage amplifies thin margins.`,
               "Bidders who still win at these prices must expect lower capex or rely on merchant upside.",
             ]}>
-            <PlotFigure deps={[econTrend]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "Project IRR", grid: true, tickFormat: "%" }, marks: [
+            <PlotFigure height={0} deps={[econTrend]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "Project IRR", grid: true, tickFormat: "%" }, marks: [
               Plot.areaY(econTrend, { x: (x) => new Date(x.bid_date), y1: (x) => x.project_irr.p25, y2: (x) => x.project_irr.p75, fill: WIND(), fillOpacity: 0.15 }),
               Plot.line(econTrend, { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr.median, stroke: WIND(), strokeWidth: 2.5 }),
               Plot.line(econTrend, { x: (x) => new Date(x.bid_date), y: (x) => x.project_irr_full.median, stroke: "#0f9fa8", strokeDasharray: "5 3", strokeWidth: 2 }),
@@ -600,35 +700,35 @@ export function WindAuctionReport({ version }: { version: string }) {
             ] })} />
           </Exhibit>
 
-          <Exhibit n={N("capex")} kicker="Capex and opex" title={`At ${ct(econRound.avg_ct)} ct the award pays for about ${int(econR.max_capex.median)} €/kW of capex; estimated capex is ${int(econR.capex.median)} €/kW`} source="Wattlas profitability model; capex from Deutsche WindGuard 2024 cost formula with turbine price trend; opex WindGuard"
+          <Exhibit n={N("capex")} chapter={chapterFor("capex")} kicker="Capex and opex" title={`At ${ct(econRound.avg_ct)} ct the award pays for about ${int(econR.max_capex.median)} €/kW of capex; estimated capex is ${int(econR.capex.median)} €/kW`} source="Wattlas profitability model; capex from Deutsche WindGuard 2024 cost formula with turbine price trend; opex WindGuard"
             sowhat={[
               `Gap: ${int(econR.capex.median - econR.max_capex.median)} €/kW (${pct((econR.capex.median - econR.max_capex.median) / econR.capex.median)}) would have to come from cheaper turbines, better financing or market revenue.`,
               `Opex assumed ${prof!.assumptions.wind.opex_eur_kw.years_1_10} €/kW/yr (years 1–10) and ${prof!.assumptions.wind.opex_eur_kw.years_11_20} €/kW/yr (11–20).`,
               "Turbine price negotiations and BoP costs are the main levers for bidders now.",
             ]}>
-            <PlotFigure deps={[capexGap]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 48, ...axis(), x: { type: "utc", label: null }, y: { label: "€/kW", grid: true }, color: { domain: ["Estimated capex", "Affordable capex at the award (earns the WACC)"], range: [GREY, ACCENT()], legend: true }, marks: [Plot.line(capexGap, { x: "d", y: "v", stroke: "k", strokeWidth: 2.5 }), Plot.dot(capexGap, { x: "d", y: "v", fill: "k", r: 2.5 })] })} />
+            <PlotFigure height={0} deps={[capexGap]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 48, ...axis(), x: { type: "utc", label: null }, y: { label: "€/kW", grid: true }, color: { domain: ["Estimated capex", "Affordable capex at the award (earns the WACC)"], range: [GREY, ACCENT()], legend: true }, marks: [Plot.line(capexGap, { x: "d", y: "v", stroke: "k", strokeWidth: 2.5 }), Plot.dot(capexGap, { x: "d", y: "v", fill: "k", r: 2.5 })] })} />
           </Exhibit>
 
           {sens && (
-            <Exhibit n={N("sens")} kicker="Sensitivities" title="Capex and price move equity returns most; financing matters for equity, not for the project" source="Wattlas profitability model, representative project"
+            <Exhibit n={N("sens")} chapter={chapterFor("sens")} kicker="Sensitivities" title="Capex and price move equity returns most; financing matters for equity, not for the project" source="Wattlas profitability model, representative project"
               note={`Representative project: ${int(sens.representative.capex)} €/kW, ${ct(sens.representative.ct)} ct/kWh, ${int(sens.representative.flh)} h; base equity IRR ${pct(sens.base.equity_irr, 1)}.`}
               sowhat={[
                 `±${sens.steps.capex_pct}% capex moves equity IRR by about ${pp((tornado[0].hi - tornado[0].lo) / 2)}.`,
                 `±${sens.steps.price_ct} ct on the award moves it by about ${pp((tornado[1].hi - tornado[1].lo) / 2)}.`,
                 `±${sens.steps.rate_points} pt interest moves it by about ${pp((tornado[2].hi - tornado[2].lo) / 2)}.`,
               ]}>
-              <PlotFigure deps={[tornado]} render={(width) => Plot.plot({ width, height: 170, marginLeft: 110, ...axis(), x: { label: "Equity IRR", tickFormat: "%", grid: true, domain: [Math.min(...tornado.map((t) => t.lo)) - 0.04, Math.max(...tornado.map((t) => t.hi)) + 0.04] }, y: { label: null, domain: tornado.map((t) => t.k) }, marks: [Plot.barX(tornado, { y: "k", x1: "lo", x2: "hi", fill: WIND(), rx: 3 }), Plot.ruleX([sens.base.equity_irr], { stroke: ACCENT(), strokeWidth: 2 }), Plot.text(tornado, { y: "k", x: "lo", text: (t) => pct(t.lo, 1), dx: -4, textAnchor: "end" }), Plot.text(tornado, { y: "k", x: "hi", text: (t) => pct(t.hi, 1), dx: 4, textAnchor: "start" })] })} />
+              <PlotFigure height={0} deps={[tornado]} render={(width) => Plot.plot({ width, height: 170, marginLeft: 110, ...axis(), x: { label: "Equity IRR", tickFormat: "%", grid: true, domain: [Math.min(...tornado.map((t) => t.lo)) - 0.04, Math.max(...tornado.map((t) => t.hi)) + 0.04] }, y: { label: null, domain: tornado.map((t) => t.k) }, marks: [Plot.barX(tornado, { y: "k", x1: "lo", x2: "hi", fill: WIND(), rx: 3 }), Plot.ruleX([sens.base.equity_irr], { stroke: ACCENT(), strokeWidth: 2 }), Plot.text(tornado, { y: "k", x: "lo", text: (t) => pct(t.lo, 1), dx: -4, textAnchor: "end" }), Plot.text(tornado, { y: "k", x: "hi", text: (t) => pct(t.hi, 1), dx: 4, textAnchor: "start" })] })} />
             </Exhibit>
           )}
 
           {mv.length > 0 && (
-            <Exhibit n={N("market")} kicker="Market value" title={`Wind earned ${int(mkt!.last_12m.wind_onshore)} €/MWh on the market over the last 12 months, about ${pct(mkt!.last_12m.wind_onshore / awardEur - 1)} above the average award`} source="Bundesnetzagentur | SMARD.de (CC BY 4.0), day-ahead DE-LU; analysis Wattlas"
+            <Exhibit n={N("market")} chapter={chapterFor("market")} kicker="Market value" title={`Wind earned ${int(mkt!.last_12m.wind_onshore)} €/MWh on the market over the last 12 months, about ${pct(mkt!.last_12m.wind_onshore / awardEur - 1)} above the average award`} source="Bundesnetzagentur | SMARD.de (CC BY 4.0), day-ahead DE-LU; analysis Wattlas"
               sowhat={[
                 `Capture rate of wind: ${pct(mkt!.last_12m.wind_onshore / mkt!.last_12m.baseload)} of baseload (${int(mkt!.last_12m.baseload)} €/MWh).`,
                 "While market value exceeds the award, the floating premium pays nothing; the award acts as a floor.",
                 "PPA pricing and hedging are now central to the bid case.",
               ]}>
-              <PlotFigure deps={[mv]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "€/MWh", grid: true, zero: true }, marks: [Plot.line(mv, { x: "d", y: "base", stroke: GREY, strokeWidth: 2 }), Plot.line(mv, { x: "d", y: "wind", stroke: WIND(), strokeWidth: 2.5 }), Plot.ruleY([awardEur], { stroke: ACCENT(), strokeDasharray: "4 3" }), Plot.text([mv.at(-1)!], { x: "d", y: "base", text: () => "baseload", dx: 4, textAnchor: "start", fill: GREY }), Plot.text([mv.at(-1)!], { x: "d", y: "wind", text: () => "wind", dx: 4, textAnchor: "start", fill: WIND() }), Plot.text([mv[0]], { x: "d", y: () => awardEur, text: () => `award ${int(awardEur)} €/MWh`, dy: -8, textAnchor: "start", fill: ACCENT() })] })} />
+              <PlotFigure height={0} deps={[mv]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "€/MWh", grid: true, zero: true }, marks: [Plot.line(mv, { x: "d", y: "base", stroke: GREY, strokeWidth: 2 }), Plot.line(mv, { x: "d", y: "wind", stroke: WIND(), strokeWidth: 2.5 }), Plot.ruleY([awardEur], { stroke: ACCENT(), strokeDasharray: "4 3" }), Plot.text([mv.at(-1)!], { x: "d", y: "base", text: () => "baseload", dx: 4, textAnchor: "start", fill: GREY }), Plot.text([mv.at(-1)!], { x: "d", y: "wind", text: () => "wind", dx: 4, textAnchor: "start", fill: WIND() }), Plot.text([mv[0]], { x: "d", y: () => awardEur, text: () => `award ${int(awardEur)} €/MWh`, dy: -8, textAnchor: "start", fill: ACCENT() })] })} />
             </Exhibit>
           )}
         </>
@@ -637,94 +737,94 @@ export function WindAuctionReport({ version }: { version: string }) {
       )}
 
       {irrState.length > 3 && (
-        <Exhibit n={N("irrstate")} kicker="Where returns are best" title={`Across all rounds, ${irrState[0].s} and ${irrState[1].s} offered the highest modelled returns; ${irrState.at(-1)!.s} the lowest`} source="Wattlas profitability model, all awarded projects since 2019"
+        <Exhibit n={N("irrstate")} chapter={chapterFor("irrstate")} kicker="Where returns are best" title={`Across all rounds, ${irrState[0].s} and ${irrState[1].s} offered the highest modelled returns; ${irrState.at(-1)!.s} the lowest`} source="Wattlas profitability model, all awarded projects since 2019"
           note="Median project IRR by state over all rounds (base case); states with at least 20 projects."
           sowhat={[
             `Spread between best and worst state: ${pp(irrState[0].v - irrState.at(-1)!.v)}.`,
             "The correction factor equalises much of the wind difference; capex and grid costs drive the rest.",
             "Southern states combine high correction factors with thin competition: worth a look.",
           ]}>
-          <PlotFigure deps={[irrState]} render={(width) => Plot.plot({ width, height: 24 * irrState.length + 30, marginLeft: 150, ...axis(), x: { label: "Median project IRR", tickFormat: "%", grid: true }, y: { label: null, domain: irrState.map((x) => x.s) }, marks: [Plot.barX(irrState, { y: "s", x: "v", fill: WIND(), rx: 3 }), Plot.ruleX([wacc], { stroke: ACCENT(), strokeDasharray: "3 3" }), Plot.text(irrState, { y: "s", x: "v", text: (x) => pct(x.v, 1), dx: 4, textAnchor: "start" })] })} />
+          <PlotFigure height={0} deps={[irrState]} render={(width) => Plot.plot({ width, height: 24 * irrState.length + 30, marginLeft: 150, ...axis(), x: { label: "Median project IRR", tickFormat: "%", grid: true }, y: { label: null, domain: irrState.map((x) => x.s) }, marks: [Plot.barX(irrState, { y: "s", x: "v", fill: WIND(), rx: 3 }), Plot.ruleX([wacc], { stroke: ACCENT(), strokeDasharray: "3 3" }), Plot.text(irrState, { y: "s", x: "v", text: (x) => pct(x.v, 1), dx: 4, textAnchor: "start" })] })} />
         </Exhibit>
       )}
 
       {/* ===== Chapter 4 ===== */}
-      <Chapter n={4} title="Winners and competitive landscape" lead="Who won this round, how the owner mix is shifting, and which players gain or lose ground." />
+      {!firstOf(4) && <Chapter n={4} title="Winners and competitive landscape" lead="Who won this round, how the owner mix is shifting, and which players gain or lose ground." />}
 
-      <Exhibit n={N("winners")} kicker="Winners" title={named[0] ? `${named[0][0]} is the largest named winner with ${mw(named[0][1])}; ${pct((r.kw_by_category?.unattributed ?? 0) / tot)} of capacity sits with project companies of unknown owners` : "Winners of this round"} source={`${SRC}; company groups by name, office address (likely), local rule (likely) and hand-checked sources`}
+      <Exhibit n={N("winners")} chapter={chapterFor("winners")} kicker="Winners" title={named[0] ? `${named[0][0]} is the largest named winner with ${mw(named[0][1])}; ${pct((r.kw_by_category?.unattributed ?? 0) / tot)} of capacity sits with project companies of unknown owners` : "Winners of this round"} source={`${SRC}; company groups by name, office address (likely), local rule (likely) and hand-checked sources`}
         sowhat={[
           `Top 5 named winners hold ${pct(named.slice(0, 5).reduce((s, [, v]) => s + v, 0) / tot)} of capacity: the market stays fragmented.`,
           newcomers.length > 0 && `First-time winners: ${newcomers.slice(0, 4).map(([g]) => g).join(", ")}${newcomers.length > 4 ? " …" : ""}.`,
           `Citizen & local projects: ${mw(byGroup.find(([g]) => g === "Citizen & local (all)")?.[1] ?? 0)}.`,
         ]}>
-        <PlotFigure deps={[winBars]} render={(width) => Plot.plot({ width, height: 24 * winBars.length + 40, marginLeft: 150, ...axis(), x: { label: "MW", grid: true }, y: { label: null, domain: winBars.map((w) => w.g) }, marks: [Plot.barX(winBars, { y: "g", x: "mw", fill: (w) => CATEGORY_COLOR[w.cat as AuctionCategory], rx: 3 }), Plot.text(winBars, { y: "g", x: "mw", text: (w) => `${int(w.mw)}`, dx: 4, textAnchor: "start" })] })} />
+        <PlotFigure height={0} deps={[winBars]} render={(width) => Plot.plot({ width, height: 24 * winBars.length + 40, marginLeft: 150, ...axis(), x: { label: "MW", grid: true }, y: { label: null, domain: winBars.map((w) => w.g) }, marks: [Plot.barX(winBars, { y: "g", x: "mw", fill: (w) => CATEGORY_COLOR[w.cat as AuctionCategory], rx: 3 }), Plot.text(winBars, { y: "g", x: "mw", text: (w) => `${int(w.mw)}`, dx: 4, textAnchor: "start" })] })} />
       </Exhibit>
 
-      <Exhibit n={N("mix")} kicker="Owner mix" title={`Citizen & local owners took ${pct(catNow("citizen"))} (avg. ${pct(catAvg("citizen"))} in the previous ${shareRounds.length - 1} rounds); developers & IPPs ${pct(catNow("developer"))}`} source={SRC}
+      <Exhibit n={N("mix")} chapter={chapterFor("mix")} kicker="Owner mix" title={`Citizen & local owners took ${pct(catNow("citizen"))} (avg. ${pct(catAvg("citizen"))} in the previous ${shareRounds.length - 1} rounds); developers & IPPs ${pct(catNow("developer"))}`} source={SRC}
         sowhat={[
           `Utilities ${pct(catNow("utility"))} vs ${pct(catAvg("utility"))} on average: ${catNow("utility") < catAvg("utility") ? "retreating at today's prices" : "holding up"}.`,
           `Stadtwerke ${pct(catNow("municipal"))} vs ${pct(catAvg("municipal"))}.`,
           "Low-cost-of-capital owners (citizens, municipal) can accept thinner margins.",
         ]}>
-        <PlotFigure deps={[catShare]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: null, tickFormat: "%", domain: [0, 1] }, color: { domain: CATEGORY_ORDER.map((c) => CAT_LABEL[c]), range: CATEGORY_ORDER.map((c) => CATEGORY_COLOR[c]), legend: true }, marks: [Plot.barY(catShare, { x: "d", y: "v", fill: "c", order: CATEGORY_ORDER.map((c) => CAT_LABEL[c]) })] })} />
+        <PlotFigure height={0} deps={[catShare]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: null, tickFormat: "%", domain: [0, 1] }, color: { domain: CATEGORY_ORDER.map((c) => CAT_LABEL[c]), range: CATEGORY_ORDER.map((c) => CATEGORY_COLOR[c]), legend: true }, marks: [Plot.barY(catShare, { x: "d", y: "v", fill: "c", order: CATEGORY_ORDER.map((c) => CAT_LABEL[c]) })] })} />
       </Exhibit>
 
       {conc.length > 2 && (
-        <Exhibit n={N("concentration")} kicker="Concentration" title={`A fragmented market: the top 5 named groups won ${pct(conc.at(-1)!.top5)} of this round, with ${conc.at(-1)!.winners} named groups among the winners`} source={SRC}
+        <Exhibit n={N("concentration")} chapter={chapterFor("concentration")} kicker="Concentration" title={`A fragmented market: the top 5 named groups won ${pct(conc.at(-1)!.top5)} of this round, with ${conc.at(-1)!.winners} named groups among the winners`} source={SRC}
           sowhat={[
             `Average top-5 share over the last ${conc.length} rounds: ${pct(conc.reduce((s2, x) => s2 + x.top5, 0) / conc.length)}.`,
             "No player can set prices: the auction stays a volume game for many mid-sized developers.",
             "Consolidation opportunities exist among small developers with permitted pipelines.",
           ]}>
-          <PlotFigure deps={[conc]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, marginRight: 44, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: "Top-5 share", tickFormat: "%", domain: [0, 0.6], grid: true }, marks: [Plot.barY(conc, { x: "d", y: "top5", fill: (x) => (x.d === r.bid_date ? ACCENT() : `color-mix(in srgb, ${WIND()} 45%, white)`), rx: 2 }), Plot.text(conc, { x: "d", y: "top5", text: (x) => `${x.winners}`, dy: -7, fontSize: 9, fill: "#64748b" })] })} />
+          <PlotFigure height={0} deps={[conc]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, marginRight: 44, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: "Top-5 share", tickFormat: "%", domain: [0, 0.6], grid: true }, marks: [Plot.barY(conc, { x: "d", y: "top5", fill: (x) => (x.d === r.bid_date ? ACCENT() : `color-mix(in srgb, ${WIND()} 45%, white)`), rx: 2 }), Plot.text(conc, { x: "d", y: "top5", text: (x) => `${x.winners}`, dy: -7, fontSize: 9, fill: "#64748b" })] })} />
           <p className="text-[11px] text-ink-muted">Bars: share of the round won by the five largest named groups; numbers: named groups that won.</p>
         </Exhibit>
       )}
 
       {dumb.length > 0 && (
-        <Exhibit n={N("momentum")} kicker="Momentum" title={`Gaining ground: ${risers.map((x) => x.group).join(", ")}; losing: ${fallers.map((x) => x.group).join(", ")}`} source={SRC}
+        <Exhibit n={N("momentum")} chapter={chapterFor("momentum")} kicker="Momentum" title={`Gaining ground: ${risers.map((x) => x.group).join(", ")}; losing: ${fallers.map((x) => x.group).join(", ")}`} source={SRC}
           note={`Share of all awarded capacity in ${a.dynamics!.early.join("–")} vs ${a.dynamics!.late.join("–")}.`}
           sowhat={[
             `${risers[0]?.group} gained ${pp((risers[0]?.momentum_pp ?? 0) / 100)} of market share.`,
             `${fallers[0]?.group} lost ${pp(Math.abs(fallers[0]?.momentum_pp ?? 0) / 100).replace("+", "")}.`,
             "Restructured developers and new financial owners reshape the field.",
           ]}>
-          <PlotFigure deps={[dumb]} render={(width) => Plot.plot({ width, height: 22 * dyn.length + 50, marginLeft: 130, ...axis(), x: { label: "Share of awarded MW", tickFormat: "%", grid: true }, y: { label: null, domain: dyn.map((g) => g.group) }, color: { domain: [a.dynamics!.early.join("–"), a.dynamics!.late.join("–")], range: [GREY, ACCENT()], legend: true }, marks: [Plot.link(dyn, { y1: "group", y2: "group", x1: "share_early", x2: "share_late", stroke: "#cbd5e1", strokeWidth: 3 }), Plot.dot(dumb, { y: "g", x: "v", fill: "k", r: 5 })] })} />
+          <PlotFigure height={0} deps={[dumb]} render={(width) => Plot.plot({ width, height: 22 * dyn.length + 50, marginLeft: 130, ...axis(), x: { label: "Share of awarded MW", tickFormat: "%", grid: true }, y: { label: null, domain: dyn.map((g) => g.group) }, color: { domain: [a.dynamics!.early.join("–"), a.dynamics!.late.join("–")], range: [GREY, ACCENT()], legend: true }, marks: [Plot.link(dyn, { y1: "group", y2: "group", x1: "share_early", x2: "share_late", stroke: "#cbd5e1", strokeWidth: 3 }), Plot.dot(dumb, { y: "g", x: "v", fill: "k", r: 5 })] })} />
         </Exhibit>
       )}
 
       {bench.length > 3 && (
-        <Exhibit n={N("benchmark")} kicker="Player benchmark" title={`Scale is not everything: among the 15 largest winners, site quality ranges ${int(Math.min(...bench.map((x) => x.q)))}–${int(Math.max(...bench.map((x) => x.q)))}% and delivery ${pct(Math.min(...bench.map((x) => x.real)))}–${pct(Math.max(...bench.map((x) => x.real)))}`} source={SRC}
+        <Exhibit n={N("benchmark")} chapter={chapterFor("benchmark")} kicker="Player benchmark" title={`Scale is not everything: among the 15 largest winners, site quality ranges ${int(Math.min(...bench.map((x) => x.q)))}–${int(Math.max(...bench.map((x) => x.q)))}% and delivery ${pct(Math.min(...bench.map((x) => x.real)))}–${pct(Math.max(...bench.map((x) => x.real)))}`} source={SRC}
           note="x: average site quality of awarded projects; y: share of turbines awarded more than three years ago that are running; bubble: MW awarded since 2019."
           sowhat={[
             `Best delivery: ${[...bench].sort((x, y) => y.real - x.real).slice(0, 3).map((x) => x.g).join(", ")}.`,
             `Windiest portfolios: ${[...bench].sort((x, y) => y.q - x.q).slice(0, 3).map((x) => x.g).join(", ")}.`,
             "Benchmark your own pipeline on both axes before choosing partners or targets.",
           ]}>
-          <PlotFigure deps={[bench]} render={(width) => Plot.plot({ width, height: 300, marginLeft: 48, ...axis(), x: { label: "Average site quality (%) →", grid: true }, y: { label: "Delivered (realised share)", tickFormat: "%", grid: true }, r: { range: [4, 22] }, marks: [Plot.dot(bench, { x: "q", y: "real", r: "mwv", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], fillOpacity: 0.55, stroke: "white" }), Plot.text(bench, { x: "q", y: "real", text: "g", dy: -12, fontSize: 10 })] })} />
+          <PlotFigure height={0} deps={[bench]} render={(width) => Plot.plot({ width, height: 300, marginLeft: 48, ...axis(), x: { label: "Average site quality (%) →", grid: true }, y: { label: "Delivered (realised share)", tickFormat: "%", grid: true }, r: { range: [4, 22] }, marks: [Plot.dot(bench, { x: "q", y: "real", r: "mwv", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], fillOpacity: 0.55, stroke: "white" }), Plot.text(bench, { x: "q", y: "real", text: "g", dy: -12, fontSize: 10 })] })} />
         </Exhibit>
       )}
 
       {speed.length > 0 && (
-        <Exhibit n={N("speed")} kicker="Speed to COD" title={`From award to operation takes ${int(Math.min(...speed.map((x) => x.months)))}–${int(Math.max(...speed.map((x) => x.months)))} months (median) depending on owner type`} source={SRC}
+        <Exhibit n={N("speed")} chapter={chapterFor("speed")} kicker="Speed to COD" title={`From award to operation takes ${int(Math.min(...speed.map((x) => x.months)))}–${int(Math.max(...speed.map((x) => x.months)))} months (median) depending on owner type`} source={SRC}
           note={`Median months from bid date to commissioning; realised share: turbines awarded before ${a.drivers_realised_cutoff ?? "three years ago"} that are running.`}
           sowhat={[
             `Fastest: ${[...speed].sort((x, y) => x.months - y.months)[0].c} (${int([...speed].sort((x, y) => x.months - y.months)[0].months)} months).`,
             "Most awards are built well within the 36-month deadline.",
             "Faster COD means earlier revenue and less exposure to cost inflation.",
           ]}>
-          <PlotFigure deps={[speed]} render={(width) => Plot.plot({ width, height: 30 * speed.length + 40, marginLeft: 130, ...axis(), x: { label: "Median months to operation", grid: true }, y: { label: null, domain: speed.map((x) => x.c) }, marks: [Plot.barX(speed, { y: "c", x: "months", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], rx: 3 }), Plot.text(speed, { y: "c", x: "months", text: (x) => `${x.months.toFixed(1)} mo · ${Number.isFinite(x.real) ? pct(Math.min(1, x.real)) : "–"} built`, dx: 4, textAnchor: "start" })] })} />
+          <PlotFigure height={0} deps={[speed]} render={(width) => Plot.plot({ width, height: 30 * speed.length + 40, marginLeft: 130, ...axis(), x: { label: "Median months to operation", grid: true }, y: { label: null, domain: speed.map((x) => x.c) }, marks: [Plot.barX(speed, { y: "c", x: "months", fill: (x) => CATEGORY_COLOR[x.cat as AuctionCategory], rx: 3 }), Plot.text(speed, { y: "c", x: "months", text: (x) => `${x.months.toFixed(1)} mo · ${Number.isFinite(x.real) ? pct(Math.min(1, x.real)) : "–"} built`, dx: 4, textAnchor: "start" })] })} />
         </Exhibit>
       )}
 
       {unbuilt != null && (
-        <Exhibit n={N("risk")} kicker="Build-out risk" title={`${mw(unbuilt)} of awarded wind is not built yet; ${mw(expiring ?? 0)} of it lapses within 12 months`} source={`${SRC}; award lapses 36 months after publication (EEG §36e)`}
+        <Exhibit n={N("risk")} chapter={chapterFor("risk")} kicker="Build-out risk" title={`${mw(unbuilt)} of awarded wind is not built yet; ${mw(expiring ?? 0)} of it lapses within 12 months`} source={`${SRC}; award lapses 36 months after publication (EEG §36e)`}
           sowhat={[
             `${mw(risk!.wind.past_deadline_unbuilt_kw)} is already past its deadline without commissioning.`,
             risk!.wind.exposure.length > 0 && `Exposed bidders: ${risk!.wind.exposure.map((x) => `${x.company} (${x.kind}, ${mw(x.unbuilt_kw)} unbuilt)`).join("; ")}.`,
             "Lapsed awards are not re-tendered automatically, which can tighten later rounds.",
           ]}>
-          <PlotFigure deps={[risk]} render={(width) => {
+          <PlotFigure height={0} deps={[risk]} render={(width) => {
             const rows = risk!.wind.rounds.slice(-12).flatMap((x) => [{ d: x.bid_date, k: "Operating", v: x.operating_kw / 1000 }, { d: x.bid_date, k: "Not yet built", v: x.unbuilt_kw / 1000 }]);
             return Plot.plot({ width, height: 230, marginLeft: 48, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: "MW", grid: true }, color: { domain: ["Operating", "Not yet built"], range: [WIND(), "#fda4af"], legend: true }, marks: [Plot.barY(rows, { x: "d", y: "v", fill: "k" }), Plot.ruleY([0])] });
           }} />
@@ -732,94 +832,94 @@ export function WindAuctionReport({ version }: { version: string }) {
       )}
 
       {/* ===== Chapter 5 ===== */}
-      <Chapter n={5} title="Execution and project development" lead="Permit timing, conversion of permits into awards, grid connection and hybrid sites." />
+      {!firstOf(5) && <Chapter n={5} title="Execution and project development" lead="Permit timing, conversion of permits into awards, grid connection and hybrid sites." />}
 
       {run.length > 0 && runNow?.permit && (
-        <Exhibit n={N("runup")} kicker="Permit timing" title={`${pct(runNow.permit.share_last_8_weeks)} of awarded turbines got their permit in the last 8 weeks before the bid; ${pct(runNow.eligible_earlier?.share_2plus ?? 0)} had been eligible in two or more earlier rounds`} source="Marktstammdatenregister (permit dates), BNetzA award lists; analysis Wattlas"
+        <Exhibit n={N("runup")} chapter={chapterFor("runup")} kicker="Permit timing" title={`${pct(runNow.permit.share_last_8_weeks)} of awarded turbines got their permit in the last 8 weeks before the bid; ${pct(runNow.eligible_earlier?.share_2plus ?? 0)} had been eligible in two or more earlier rounds`} source="Marktstammdatenregister (permit dates), BNetzA award lists; analysis Wattlas"
           sowhat={[
             `Median permit ${Math.abs(runNow.permit.median_days)} days before the bid date: many projects bid at the first chance.`,
             "Re-bids are common: losing projects come back, often with lower prices.",
             "Plan permits to land before a bid deadline; a missed deadline costs three months.",
           ]}>
-          <PlotFigure deps={[run]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: null, tickFormat: "%", domain: [0, 1], grid: true }, color: { domain: ["Permitted in the last 8 weeks before the bid", "Eligible in 2+ earlier rounds (re-bids)"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.line(run, { x: "d", y: "v", stroke: "k", strokeWidth: 2 }), Plot.dot(run, { x: "d", y: "v", fill: "k", r: 2.5 })] })} />
+          <PlotFigure height={0} deps={[run]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: null, tickFormat: "%", domain: [0, 1], grid: true }, color: { domain: ["Permitted in the last 8 weeks before the bid", "Eligible in 2+ earlier rounds (re-bids)"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.line(run, { x: "d", y: "v", stroke: "k", strokeWidth: 2 }), Plot.dot(run, { x: "d", y: "v", fill: "k", r: 2.5 })] })} />
         </Exhibit>
       )}
 
       {permitsConv.length > 0 && (
-        <Exhibit n={N("permits")} kicker="Permit conversion" title={`Permits are surging (${mw((permitsConv.at(-1)?.mw ?? 0) * 1000)} in ${permitsConv.at(-1)?.year}), and only ${pct(permitsConv.at(-1)?.awarded_share ?? 0)} of them have an award so far`} source="Marktstammdatenregister (permits), BNetzA award lists; analysis Wattlas"
+        <Exhibit n={N("permits")} chapter={chapterFor("permits")} kicker="Permit conversion" title={`Permits are surging (${mw((permitsConv.at(-1)?.mw ?? 0) * 1000)} in ${permitsConv.at(-1)?.year}), and only ${pct(permitsConv.at(-1)?.awarded_share ?? 0)} of them have an award so far`} source="Marktstammdatenregister (permits), BNetzA award lists; analysis Wattlas"
           sowhat={[
             `Permitted MW grew ${permitsConv[0] ? `${((permitsConv.at(-1)!.mw) / (permitsConv[0].mw || 1)).toFixed(1)}×` : ""} since ${permitsConv[0]?.year}.`,
             "More permits than tender volume: competition per round will stay high.",
             "Older permits converted at >90%: patience pays, but capital is tied up while waiting.",
           ]}>
-          <PlotFigure deps={[permitsConv]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 48, marginRight: 48, ...axis(), x: { type: "band", label: "Permit year" }, y: { label: "MW permitted", grid: true }, marks: [Plot.barY(permitsConv, { x: (x) => String(x.year), y: "mw", fill: `color-mix(in srgb, ${WIND()} 35%, white)`, rx: 2 }), Plot.barY(permitsConv, { x: (x) => String(x.year), y: (x) => x.mw * x.awarded_share, fill: WIND(), rx: 2 }), Plot.text(permitsConv, { x: (x) => String(x.year), y: "mw", text: (x) => `${pct(x.awarded_share)} awarded`, dy: -8 }), Plot.ruleY([0])] })} />
+          <PlotFigure height={0} deps={[permitsConv]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 48, marginRight: 48, ...axis(), x: { type: "band", label: "Permit year" }, y: { label: "MW permitted", grid: true }, marks: [Plot.barY(permitsConv, { x: (x) => String(x.year), y: "mw", fill: `color-mix(in srgb, ${WIND()} 35%, white)`, rx: 2 }), Plot.barY(permitsConv, { x: (x) => String(x.year), y: (x) => x.mw * x.awarded_share, fill: WIND(), rx: 2 }), Plot.text(permitsConv, { x: (x) => String(x.year), y: "mw", text: (x) => `${pct(x.awarded_share)} awarded`, dy: -8 }), Plot.ruleY([0])] })} />
         </Exhibit>
       )}
 
       {voltRows.length > 0 && (
-        <Exhibit n={N("grid")} kicker="Grid connection" title={`${pct(hvShare)} of awarded capacity connects at high voltage or a HV/MV substation: grid access shapes project size`} source="Marktstammdatenregister (connection voltage), BNetzA award lists; analysis Wattlas"
+        <Exhibit n={N("grid")} chapter={chapterFor("grid")} kicker="Grid connection" title={`${pct(hvShare)} of awarded capacity connects at high voltage or a HV/MV substation: grid access shapes project size`} source="Marktstammdatenregister (connection voltage), BNetzA award lists; analysis Wattlas"
           sowhat={[
             "Larger developer parks go to high voltage; citizen projects use medium voltage more often.",
             "HV connections need longer lead times and own substations: factor them into capex and COD.",
             "Grid capacity, not wind, is increasingly the binding constraint for new sites.",
           ]}>
-          <PlotFigure deps={[voltRows]} render={(width) => Plot.plot({ width, height: 30 * new Set(voltRows.map((x) => x.c)).size + 60, marginLeft: 130, ...axis(), x: { label: "Share of awarded MW", tickFormat: "%", domain: [0, 1] }, y: { label: null }, color: { domain: VOLTS, range: ["#0b2f7a", WIND(), "#60a5fa", "#0f9fa8", GREY], legend: true }, marks: [Plot.barX(voltRows, { y: "c", x: "v", fill: "k", order: VOLTS })] })} />
+          <PlotFigure height={0} deps={[voltRows]} render={(width) => Plot.plot({ width, height: 30 * new Set(voltRows.map((x) => x.c)).size + 60, marginLeft: 130, ...axis(), x: { label: "Share of awarded MW", tickFormat: "%", domain: [0, 1] }, y: { label: null }, color: { domain: VOLTS, range: ["#0b2f7a", WIND(), "#60a5fa", "#0f9fa8", GREY], legend: true }, marks: [Plot.barX(voltRows, { y: "c", x: "v", fill: "k", order: VOLTS })] })} />
         </Exhibit>
       )}
 
       {combos.length > 0 && (
-        <Exhibit n={N("hybrid")} kicker="Hybrid sites" title={`${mw(hybWind * 1000)} of wind already shares a site with ${mw(hybSolar * 1000)} of solar and ${mw(hybBatt * 1000)} of batteries`} source="Marktstammdatenregister (same grid connection point or within 500 m); analysis Wattlas"
+        <Exhibit n={N("hybrid")} chapter={chapterFor("hybrid")} kicker="Hybrid sites" title={`${mw(hybWind * 1000)} of wind already shares a site with ${mw(hybSolar * 1000)} of solar and ${mw(hybBatt * 1000)} of batteries`} source="Marktstammdatenregister (same grid connection point or within 500 m); analysis Wattlas"
           sowhat={[
             `${hybPlanned} further hybrid sites are planned.`,
             "Shared grid connections lower cost per MW and raise capture value.",
             hybGroups[0] ? `Most active: ${hybGroups.slice(0, 3).map((x) => x.g).join(", ")}.` : null,
           ]}>
-          <PlotFigure deps={[hybRows]} render={(width) => Plot.plot({ width, height: 24 * hybGroups.length + 50, marginLeft: 130, ...axis(), x: { label: "MW of partner assets next to wind", grid: true }, y: { label: null, domain: hybGroups.map((x) => x.g) }, color: { domain: ["Solar", "Battery"], range: [cssVar("--tech-solar"), cssVar("--tech-storage")], legend: true }, marks: [Plot.barX(hybRows, { y: "g", x: "v", fill: "k" })] })} />
+          <PlotFigure height={0} deps={[hybRows]} render={(width) => Plot.plot({ width, height: 24 * hybGroups.length + 50, marginLeft: 130, ...axis(), x: { label: "MW of partner assets next to wind", grid: true }, y: { label: null, domain: hybGroups.map((x) => x.g) }, color: { domain: ["Solar", "Battery"], range: [cssVar("--tech-solar"), cssVar("--tech-storage")], legend: true }, marks: [Plot.barX(hybRows, { y: "g", x: "v", fill: "k" })] })} />
         </Exhibit>
       )}
 
-      <Chapter n={6} title="Technology and OEM strategy" lead="Which turbines win, how big they get, and how the main bidders buy." />
+      {!firstOf(6) && <Chapter n={6} title="Technology and OEM strategy" lead="Which turbines win, how big they get, and how the main bidders buy." />}
 
-      <Exhibit n={N("oem")} kicker="OEM share" title={`${oemNow[0]?.[0]} won ${pct((oemNow[0]?.[1] ?? 0) / tot)} of this round${oemPrev.length ? ` (previous round ${pct((oemPrev.find(([k]) => k === oemNow[0]?.[0])?.[1] ?? 0) / pTot)})` : ""}; the top three makers supply ${pct(oemNow.slice(0, 3).reduce((s, [, v]) => s + v, 0) / tot)}`} source={SRC}
+      <Exhibit n={N("oem")} chapter={chapterFor("oem")} kicker="OEM share" title={`${oemNow[0]?.[0]} won ${pct((oemNow[0]?.[1] ?? 0) / tot)} of this round${oemPrev.length ? ` (previous round ${pct((oemPrev.find(([k]) => k === oemNow[0]?.[0])?.[1] ?? 0) / pTot)})` : ""}; the top three makers supply ${pct(oemNow.slice(0, 3).reduce((s, [, v]) => s + v, 0) / tot)}`} source={SRC}
         sowhat={[
           `This round: ${oemNow.slice(0, 4).map(([k, v]) => `${k} ${pct(v / tot)}`).join(", ")}.`,
           topModel && `Most-awarded model: ${topModel[0]} (${mw(topModel[1])}).`,
           "A concentrated supplier base gives OEMs pricing power when volumes stay high.",
         ]}>
-        <PlotFigure deps={[oem]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: null, tickFormat: "%", domain: [0, 1] }, color: { domain: MAIN_MAKERS, range: MAIN_MAKERS.map((k) => MAKER_COLOR[k]), legend: true }, marks: [Plot.barY(oem, { x: "d", y: "v", fill: "maker", order: MAIN_MAKERS })] })} />
+        <PlotFigure height={0} deps={[oem]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "band", label: null, tickFormat: (x: string) => mon(x) }, y: { label: null, tickFormat: "%", domain: [0, 1] }, color: { domain: MAIN_MAKERS, range: MAIN_MAKERS.map((k) => MAKER_COLOR[k]), legend: true }, marks: [Plot.barY(oem, { x: "d", y: "v", fill: "maker", order: MAIN_MAKERS })] })} />
       </Exhibit>
 
       {sizeTrend.length > 2 && (
-        <Exhibit n={N("size")} kicker="Turbine size" title={`Median rotor ${int(sizeTrend.at(-1)!.rotor)} m and hub ${int(sizeTrend.at(-1)!.hub)} m: turbines keep growing`} source={SRC}
+        <Exhibit n={N("size")} chapter={chapterFor("size")} kicker="Turbine size" title={`Median rotor ${int(sizeTrend.at(-1)!.rotor)} m and hub ${int(sizeTrend.at(-1)!.hub)} m: turbines keep growing`} source={SRC}
           sowhat={[
             `Rotor diameter ${int(sizeTrend[0].rotor)} → ${int(sizeTrend.at(-1)!.rotor)} m over ${sizeTrend.length} rounds.`,
             "Larger rotors raise yield per MW on weak-wind sites and support lower bids.",
             "Height limits and distance rules decide where these turbines can go.",
           ]}>
-          <PlotFigure deps={[sizeTrend]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "metres", grid: true, zero: false }, marks: [Plot.line(sizeTrend, { x: "d", y: "rotor", stroke: WIND(), strokeWidth: 2.5 }), Plot.line(sizeTrend, { x: "d", y: "hub", stroke: "#0f9fa8", strokeWidth: 2.5 }), Plot.text([sizeTrend.at(-1)!], { x: "d", y: "rotor", text: () => "rotor", dx: 6, textAnchor: "start", fill: WIND() }), Plot.text([sizeTrend.at(-1)!], { x: "d", y: "hub", text: () => "hub height", dx: 6, textAnchor: "start", fill: "#0f9fa8" })] })} />
+          <PlotFigure height={0} deps={[sizeTrend]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 44, ...axis(), x: { type: "utc", label: null }, y: { label: "metres", grid: true, zero: false }, marks: [Plot.line(sizeTrend, { x: "d", y: "rotor", stroke: WIND(), strokeWidth: 2.5 }), Plot.line(sizeTrend, { x: "d", y: "hub", stroke: "#0f9fa8", strokeWidth: 2.5 }), Plot.text([sizeTrend.at(-1)!], { x: "d", y: "rotor", text: () => "rotor", dx: 6, textAnchor: "start", fill: WIND() }), Plot.text([sizeTrend.at(-1)!], { x: "d", y: "hub", text: () => "hub height", dx: 6, textAnchor: "start", fill: "#0f9fa8" })] })} />
         </Exhibit>
       )}
 
-      <Exhibit n={N("oemstrategy")} kicker="OEM strategy" title={`${single.length} of the 12 largest bidders buy at least three quarters of their turbines from one maker`} source={`${SRC}; makers as registered in MaStR, awards since 2019`}
+      <Exhibit n={N("oemstrategy")} chapter={chapterFor("oemstrategy")} kicker="OEM strategy" title={`${single.length} of the 12 largest bidders buy at least three quarters of their turbines from one maker`} source={`${SRC}; makers as registered in MaStR, awards since 2019`}
         sowhat={[
           single.length > 0 && `Single-sourcing: ${single.slice(0, 4).map((x) => `${x.g} (${pct(x.s)} ${x.m})`).join(", ")}.`,
           `Most diversified: ${[...loyal].sort((x, y) => x.s - y.s).slice(0, 3).map((x) => `${x.g} (top maker ${pct(x.s)})`).join(", ")}.`,
           "Frame agreements secure slots and prices; multi-sourcing buys flexibility.",
         ]}>
-        <PlotFigure deps={[mix]} render={(width) => Plot.plot({ width, height: 26 * profiles.length + 60, marginLeft: 120, ...axis(), x: { label: "Share of awarded MW", tickFormat: "%", domain: [0, 1] }, y: { label: null, domain: profiles.map((p) => p.group) }, color: { domain: MAIN_MAKERS, range: MAIN_MAKERS.map((k) => MAKER_COLOR[k]), legend: true }, marks: [Plot.barX(mix, { y: "g", x: "v", fill: "maker", order: MAIN_MAKERS })] })} />
+        <PlotFigure height={0} deps={[mix]} render={(width) => Plot.plot({ width, height: 26 * profiles.length + 60, marginLeft: 120, ...axis(), x: { label: "Share of awarded MW", tickFormat: "%", domain: [0, 1] }, y: { label: null, domain: profiles.map((p) => p.group) }, color: { domain: MAIN_MAKERS, range: MAIN_MAKERS.map((k) => MAKER_COLOR[k]), legend: true }, marks: [Plot.barX(mix, { y: "g", x: "v", fill: "maker", order: MAIN_MAKERS })] })} />
       </Exhibit>
 
       {/* ===== Chapter 6 ===== */}
-      <Chapter n={7} title="Outlook and implications" lead="How much is waiting to bid, and what it means for developers and IPPs." />
+      {!firstOf(7) && <Chapter n={7} title="Outlook and implications" lead="How much is waiting to bid, and what it means for developers and IPPs." />}
 
       {out && (
-        <Exhibit n={N("pipeline")} kicker="Pipeline" title={`${mw(out.permitted_pool_mw * 1000)} of permitted wind has no award yet: enough for about ${out.rounds_covered ?? "–"} rounds at today's volumes`} source="Marktstammdatenregister (permits), Bundesnetzagentur; analysis Wattlas"
+        <Exhibit n={N("pipeline")} chapter={chapterFor("pipeline")} kicker="Pipeline" title={`${mw(out.permitted_pool_mw * 1000)} of permitted wind has no award yet: enough for about ${out.rounds_covered ?? "–"} rounds at today's volumes`} source="Marktstammdatenregister (permits), Bundesnetzagentur; analysis Wattlas"
           sowhat={[
             `Next bid dates: ${out.next_bid_dates.slice(0, 2).map(day).join(" and ")}.`,
             `${mw(out.awarded_not_built_mw * 1000)} is awarded but not yet built: a construction wave is coming.`,
             "With a pool this deep, expect continued oversubscription and further price pressure.",
           ]}>
-          <PlotFigure deps={[pool]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 48, ...axis(), x: { type: "band", label: "Year of permit" }, y: { label: "MW permitted, not awarded", grid: true }, marks: [Plot.barY(pool, { x: "y", y: "v", fill: WIND(), rx: 3 }), Plot.ruleY([out.avg_volume_mw ?? 0], { stroke: ACCENT(), strokeDasharray: "4 3" }), Plot.text([0], { x: () => pool[0]?.y, y: () => out.avg_volume_mw ?? 0, text: () => "one round", dy: -8, textAnchor: "start", fill: ACCENT() }), Plot.ruleY([0])] })} />
+          <PlotFigure height={0} deps={[pool]} render={(width) => Plot.plot({ width, height: 220, marginLeft: 48, ...axis(), x: { type: "band", label: "Year of permit" }, y: { label: "MW permitted, not awarded", grid: true }, marks: [Plot.barY(pool, { x: "y", y: "v", fill: WIND(), rx: 3 }), Plot.ruleY([out.avg_volume_mw ?? 0], { stroke: ACCENT(), strokeDasharray: "4 3" }), Plot.text([0], { x: () => pool[0]?.y, y: () => out.avg_volume_mw ?? 0, text: () => "one round", dy: -8, textAnchor: "start", fill: ACCENT() }), Plot.ruleY([0])] })} />
         </Exhibit>
       )}
 
@@ -836,21 +936,44 @@ export function WindAuctionReport({ version }: { version: string }) {
         </ul>
       </section>
 
+      <section className="report-block mt-6 grid gap-4 break-inside-avoid md:grid-cols-2 print:grid-cols-2">
+        <div className="rounded-[20px] bg-surface p-5">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Watch list</p>
+          <h3 className="mt-1 text-xl font-extrabold tracking-[-0.02em]">What to watch before the next round</h3>
+          <ul className="mt-3 space-y-2 text-sm leading-snug">
+            {out && <li><b>Next bid date:</b> {day(out.next_bid_dates[0])}, then {day(out.next_bid_dates[1])}.</li>}
+            <li><b>Price floor:</b> six falling rounds in a row; a pause would signal the pool is thinning.</li>
+            {out && <li><b>Pool vs volume:</b> {mw(out.permitted_pool_mw * 1000)} permitted without award vs ~{int(out.avg_volume_mw)} MW per round.</li>}
+            {expiring != null && <li><b>Lapses:</b> {mw(expiring)} of awards expire within 12 months; watch for capacity returning to the market.</li>}
+            <li><b>Market values:</b> wind capture price vs award ({int(mkt?.last_12m.wind_onshore)} vs {int(awardEur)} €/MWh) drives PPA appetite.</li>
+            <li><b>Policy:</b> the move from the sliding premium to contracts for difference would change bid economics.</li>
+          </ul>
+        </div>
+        <div className="brand-hero rounded-[20px] p-5 text-brand-ink">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-lime">Round in one line</p>
+          <p className="mt-2 text-xl font-extrabold leading-snug">{mw(kwOf(r))} at {ct(r.avg_ct)} ct, {over ? `${over.toFixed(1)}× oversubscribed` : "fully subscribed"}, {pct(catNow("citizen"))} citizen-owned, {oemNow[0]?.[0]} {oemNow[0] ? pct(oemNow[0][1] / tot) : ""}.</p>
+          <p className="mt-4 text-sm text-brand-muted">Track every round, winner and turbine live on Wattlas, free and updated daily. Datasheets (CSV) for this report: mastr-radar.vercel.app/downloads.</p>
+          <div className="mt-4 flex items-center gap-2"><LogoMark size={22} /><span className="font-extrabold">Wattlas</span><span className="text-xs text-brand-muted">The atlas of Germany&apos;s energy transition</span></div>
+        </div>
+      </section>
+
       {/* ===== Appendix ===== */}
-      <section className="report-part mt-16 break-before-page">
+      <section className="mt-12 print:mt-6">
+        <div className="break-inside-avoid">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Appendix</p>
         <h2 className="mt-1 text-3xl">Largest awards and method</h2>
         <div className="mt-5 overflow-x-auto rounded-[16px] border border-rule">
-          <table className="figures w-full text-sm">
+          <table className="figures w-full text-[12px]">
             <thead className="border-b border-rule bg-surface text-xs text-ink-muted"><tr><th className="px-3 py-2 text-left">Bidder</th><th className="px-3 py-2 text-left">Group</th><th className="px-3 py-2 text-left">State</th><th className="px-3 py-2 text-left">Turbine</th><th className="px-3 py-2 text-right">MW</th><th className="px-3 py-2 text-right">Quality</th></tr></thead>
             <tbody>
-              {[...ra].sort((x, y) => y.kw - x.kw).slice(0, 15).map((x) => (
+              {[...ra].sort((x, y) => y.kw - x.kw).slice(0, 12).map((x) => (
                 <tr key={x.award_no} className="border-b border-rule/60 last:border-0"><td className="px-3 py-1.5">{x.bidder ?? "(private)"}</td><td className="px-3 py-1.5">{x.rank_group || x.group || "–"}</td><td className="px-3 py-1.5">{x.state ?? "–"}</td><td className="px-3 py-1.5">{[x.maker, x.model].filter(Boolean).join(" ") || "–"}</td><td className="px-3 py-1.5 text-right">{(x.kw / 1000).toLocaleString("en-GB", { maximumFractionDigits: 1 })}</td><td className="px-3 py-1.5 text-right">{x.quality_pct != null ? `${int(x.quality_pct)}%` : "–"}</td></tr>
               ))}
             </tbody>
           </table>
         </div>
-        <ul className="mt-6 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-muted">
+        </div>
+        <ul className="mt-5 list-disc space-y-1 pl-5 text-[12px] leading-snug text-ink-muted print:columns-2 print:gap-6">
           <li>Sources: Bundesnetzagentur round results, award lists and press releases (Datenlizenz Deutschland – Namensnennung); Marktstammdatenregister, © Bundesnetzagentur, DL-DE-BY-2.0; DWD wind atlas (CC BY 4.0); SMARD (CC BY 4.0); Deutsche WindGuard 2024 cost study; BKG boundaries (© GeoBasis-DE / BKG). Data processed by Wattlas.</li>
           <li>Yield, site quality and correction factor are model estimates from DWD wind data and a generic power curve, calibrated against declared site quality.</li>
           <li>Economics: pre-tax, nominal; base case counts only the EEG award (× correction factor) for 20 years; full-life case adds years 21–25 at today&apos;s market value. Capex from the WindGuard formula with turbine price trend; not company figures.</li>
