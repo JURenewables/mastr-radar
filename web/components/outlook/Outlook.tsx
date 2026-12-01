@@ -4,7 +4,7 @@
 // Repowering potential of the ageing wind fleet, and what the next auction
 // rounds are likely to look like.
 import * as Plot from "@observablehq/plot";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import { projectGermany, setupCanvas } from "@/components/monitor/canvasMap";
@@ -105,7 +105,7 @@ function Bars({ rows, color, unit = "" }: { rows: { label: string; value: number
   );
 }
 
-export function Outlook({ version }: { version: string }) {
+export function Outlook({ version, children }: { version: string; children?: ReactNode }) {
   const [d, setD] = useState<OutlookFile | null>(null);
   const [geo, setGeo] = useState<GeoJSON.FeatureCollection | null>(null);
   const [failed, setFailed] = useState(false);
@@ -197,6 +197,7 @@ export function Outlook({ version }: { version: string }) {
           />
         </div>
       </Section>
+      {children}
 
       <Section
         id="auction-outlook"

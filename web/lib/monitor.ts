@@ -261,7 +261,7 @@ export interface Auctions {
     source: string;
   }[];
   reviewed_awards: number;
-  attribution_kw: Record<"reviewed" | "name" | "office" | "none", number>;
+  attribution_kw: Record<"reviewed" | "name" | "office" | "none", number> & { local?: number };
   /** Award locations: per round flat arrays, 6 per award (lon×100, lat×100, kW/100, category, group index, full-load hours). */
   points: { groups: string[]; rounds: Record<string, number[]> };
   kw_by_state_year: Record<string, number[]>;

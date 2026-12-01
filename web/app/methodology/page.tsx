@@ -203,9 +203,14 @@ export default async function Methodology() {
             operator company registered in the Marktstammdatenregister is used: if the other companies
             registered at that address belong to one group, the award counts for that group (for
             example, many project companies sit at their developer&apos;s head office). Addresses are only
-            used for this grouping and are never published. Awards stay “not attributed” unless a
-            company announcement names the project, in which case the award is assigned by hand
-            (each assignment cites its source). Company-announced round totals are shown next to
+            used for this grouping and are never published. A company announcement that names the
+            project assigns the award by hand (each assignment cites its source). One register rule
+            follows, marked as likely: if the award&apos;s only operator company has its office and all
+            its turbines within 30 km and shares its address with at most three companies, it counts as
+            a local company (tested on awards with a known owner: 79% of those it marks are citizen or
+            municipal). A rule that assigned awards to the group running turbines next door was tested
+            too and dropped: it was right only about half the time. Everything else stays “not
+            attributed”. Company-announced round totals are shown next to
             ours as a cross-check. Names of
             bidders that are not companies are never shown. Types: developers and IPPs (including
             Alterric), utilities (RWE, EnBW, Vattenfall, Uniper, …), Stadtwerke and municipal companies

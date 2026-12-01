@@ -245,7 +245,7 @@ function AuctionChapters({ data, date, source, machines, machinesMore, fleetText
         source={source}
         takeaways={[
           `${topNow[0]?.group} won ${mw((topNow[0]?.kw ?? 0) / 1000)} in ${lastYear} so far, ${pct(topNow[0]?.share ?? 0)} of the year's capacity.`,
-          `Owners are found by company name (${pct(att.name / attT)}), office address (${pct(att.office / attT)}) and by hand (${pct(att.reviewed / attT)}); ${pct(att.none / attT)} stays unknown.`,
+          `Owners are found by company name (${pct(att.name / attT)}), office address (${pct(att.office / attT)}), by hand (${pct(att.reviewed / attT)})${att.local ? `, small local companies (${pct(att.local / attT)}, likely)` : ""}; ${pct(att.none / attT)} stays unknown.`,
           `Where a company bids under its own name, our totals match its announcements to the MW.`,
         ]}
         caveats={["Groups that bid through neutral project companies are still undercounted; see the comparison table."]}

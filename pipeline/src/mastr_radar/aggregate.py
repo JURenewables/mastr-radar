@@ -230,6 +230,9 @@ def build(
             files += outlook.build(
                 units_path.parent, out_dir, as_of, list(auction_rounds), auctions_dir
             )
+            from mastr_radar import targets
+
+            files += targets.build(units_path.parent, out_dir, as_of, auctions_dir / "dwd")
     if (units_path.parent / "unit_details.parquet").exists():
         from mastr_radar import colocation
 
@@ -384,9 +387,13 @@ def check_explorer_files(
             market_risk.check(out_dir)
         except market_risk.RiskCheckError as exc:
             problems.append(str(exc))
-        from mastr_radar import outlook, runup
+        from mastr_radar import outlook, runup, targets
 
-        for mod, err in ((runup, runup.RunupCheckError), (outlook, outlook.OutlookCheckError)):
+        for mod, err in (
+            (runup, runup.RunupCheckError),
+            (outlook, outlook.OutlookCheckError),
+            (targets, targets.TargetsCheckError),
+        ):
             if (out_dir / mod.FILE).exists():
                 expected_files.add(mod.FILE)
                 try:

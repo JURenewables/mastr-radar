@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 
 import { Header } from "@/components/layout/Header";
 import { Outlook } from "@/components/outlook/Outlook";
+import { RepoweringTargets } from "@/components/outlook/RepoweringTargets";
 import { loadExplorerData } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Germany: repowering · Wattlas",
-  description: "Looking ahead: repowering potential of Germany's ageing wind fleet on a map, and what the next wind and solar auction rounds are likely to bring.",
+  description: "Looking ahead: repowering potential and a screening list of old wind parks for repowering and acquisitions, of Germany's ageing wind fleet on a map, and what the next wind and solar auction rounds are likely to bring.",
 };
 
 export default async function RepoweringPage() {
@@ -21,7 +22,7 @@ export default async function RepoweringPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Germany · Repowering</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">Repowering and the next rounds</h1>
         </section>
-        {data.ok ? <Outlook version={data.manifest.as_of} /> : <p className="pb-10 text-ink-muted">{data.reason}</p>}
+        {data.ok ? <Outlook version={data.manifest.as_of}><RepoweringTargets version={data.manifest.as_of} /></Outlook> : <p className="pb-10 text-ink-muted">{data.reason}</p>}
       </main>
     </>
   );
