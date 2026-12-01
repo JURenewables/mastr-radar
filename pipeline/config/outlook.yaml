@@ -5,6 +5,12 @@ repowering:
   next_wave_years: 15      # turbines aged 15–19 years: the next wave
   replacement_ratio: 0.5   # one new turbine for every two old ones (spacing of larger rotors)
   owner_min_kw: 1000       # owner names only for units of 1 MW or more (privacy rule)
+  service_fleet:           # O&M view (WP123, contract v1.22): fleet by maker and age band
+    age_bands: [0, 5, 10, 15, 20]
+    older_than_years: 15   # older turbines: often past their first full-service contract (Wattlas assumption)
+    # Brands (config/wind_brands.yaml) that still sell turbines; all others are
+    # makers no longer in business or absorbed into another group.
+    current_makers: [Enercon, Vestas, Nordex, Siemens Gamesa, GE, Vensys, eno energy]
   targets:                 # repowering targets table (contract v1.18)
     planned_km: 2.0        # planned onshore turbines within this distance count as "repowering under way"
     small_office_max: 3    # at most this many companies at the owner's address = independent office

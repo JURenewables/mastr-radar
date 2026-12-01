@@ -99,3 +99,36 @@ def test_repowering_targets():
     assert b["planned_mw_nearby"] == 2.0  # planned turbine ~100 m away
     assert d["screen"]["holdings"] == 1 and d["totals"]["not_listed"]["units"] == 2
     targets.check_data(d, min_rows=2)
+
+
+def test_service_fleet_bands_and_legacy():
+    import pandas as pd
+    import yaml
+
+    from mastr_radar import monitor, outlook
+
+    live = pd.DataFrame(
+        {
+            "capacity_kw": [2000.0, 3000.0, 1000.0, 600.0],
+            "age": [2, 12, 18, 25],
+            "manufacturer": [
+                "ENERCON GmbH",
+                "Vestas Deutschland GmbH",
+                "Senvion Deutschland GmbH",
+                "Tacke GmbH",
+            ],
+        }
+    )
+    cfg = {
+        "age_bands": [0, 5, 10, 15, 20],
+        "older_than_years": 15,
+        "current_makers": ["Enercon", "Vestas"],
+    }
+    bcfg = yaml.safe_load(monitor.BRANDS_CONFIG.read_text())
+    s = outlook.service_fleet(live, cfg, bcfg)
+    assert s["bands"] == ["0–4", "5–9", "10–14", "15–19", "20+"]
+    assert s["older_mw"] == 1.6
+    assert s["legacy_mw"] == 1.6
+    assert s["legacy_share"] == round(1.6 / 6.6, 3)
+    sen = next(m for m in s["makers"] if m["maker"] == "Senvion (REpower)")
+    assert sen["kind"] == "legacy" and sen["mw_by_band"][3] == 1.0

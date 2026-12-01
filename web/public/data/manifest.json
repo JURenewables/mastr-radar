@@ -103,11 +103,6 @@
       "bytes": 23162
     },
     {
-      "name": "costs/profitability.json",
-      "rows": 7896,
-      "bytes": 1693698
-    },
-    {
       "name": "auctions/runup.json",
       "rows": 35,
       "bytes": 97918
@@ -183,9 +178,14 @@
       "bytes": 1721
     },
     {
+      "name": "costs/profitability.json",
+      "rows": 7896,
+      "bytes": 1693698
+    },
+    {
       "name": "dictionary.json",
-      "rows": 35,
-      "bytes": 49307
+      "rows": 36,
+      "bytes": 51806
     }
   ]
 }

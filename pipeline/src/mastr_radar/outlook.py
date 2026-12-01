@@ -142,6 +142,55 @@ def repowering(extract_dir: Path, as_of: date, cfg: dict, groups_cfg: dict) -> d
         ],
         "retired_mw_by_year": {str(y): _mw(retired.get(y, 0)) for y in years},
         "added_mw_by_year": {str(y): _mw(added.get(y, 0)) for y in years},
+        "service_fleet": service_fleet(live, cfg["service_fleet"], bcfg)
+        if "service_fleet" in cfg
+        else None,
+    }
+
+
+def service_fleet(live: pd.DataFrame, cfg: dict, bcfg: dict) -> dict:
+    """Operating onshore fleet by maker and age band (WP123, contract v1.22).
+
+    The O&M view: which makers' turbines are in which age band, and how much
+    of the fleet comes from makers that are no longer in business or were
+    absorbed (their fleets are serviced by successors or independents).
+    ``live`` needs capacity_kw, age and manufacturer.
+    """
+    bands = cfg["age_bands"]  # e.g. [0, 5, 10, 15, 20] → 0–4, 5–9, 10–14, 15–19, 20+
+    labels = [f"{a}–{b - 1}" for a, b in zip(bands, bands[1:], strict=False)] + [f"{bands[-1]}+"]
+    current = set(cfg["current_makers"])
+    f = live[["capacity_kw", "age", "manufacturer"]].copy()
+    f["brand"] = f["manufacturer"].map(lambda m: monitor.brand_of(m, bcfg))
+    f["band"] = pd.cut(f["age"], bins=[*bands, 999], right=False, labels=labels)
+
+    def kind(b: str) -> str:
+        return "current" if b in current else "other" if b == bcfg["other"] else "legacy"
+
+    f["kind"] = f["brand"].map(kind)
+    makers = []
+    for b, g in f.groupby("brand"):
+        mw_by = g.groupby("band", observed=False)["capacity_kw"].sum()
+        makers.append(
+            {
+                "maker": b,
+                "kind": kind(b),
+                "units": int(len(g)),
+                "mw": _mw(g["capacity_kw"].sum()),
+                "mw_by_band": [_mw(mw_by.get(lab, 0)) for lab in labels],
+            }
+        )
+    makers.sort(key=lambda x: -x["mw"])
+    tot = float(f["capacity_kw"].sum()) or 1.0
+    over = f[f["age"] >= cfg["older_than_years"]]
+    return {
+        "bands": labels,
+        "older_than_years": cfg["older_than_years"],
+        "total_mw": _mw(tot),
+        "older_mw": _mw(over["capacity_kw"].sum()),
+        "older_share": round(float(over["capacity_kw"].sum()) / tot, 3),
+        "legacy_mw": _mw(f.loc[f["kind"] == "legacy", "capacity_kw"].sum()),
+        "legacy_share": round(float(f.loc[f["kind"] == "legacy", "capacity_kw"].sum()) / tot, 3),
+        "makers": makers,
     }
 
 
