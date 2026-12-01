@@ -107,7 +107,9 @@ function ChapterBand({ n, title, lead }: { n: number; title: string; lead: strin
   );
 }
 
-function MethodBlock({ a, merchant }: { a: Prof["assumptions"]["wind"]; merchant: Merchant | null }) {
+function MethodBlock({ a, merchant, example }: { a: Prof["assumptions"]["wind"]; merchant: Merchant | null; example?: { label: string; hurdle: number; irr: number } | null }) {
+  const hr = (a.hurdles as { regulated: number; contracted: number; merchant: number } | undefined) ?? { regulated: a.wacc_nominal, contracted: a.wacc_nominal + 0.01, merchant: a.wacc_nominal + 0.025 };
+  const share = example ? (example.hurdle - hr.regulated) / (hr.merchant - hr.regulated) : null;
   const f = a.hik_formula as { a: number; b: number; c: number; d: number };
   const steps = [
     { t: "Capex", d: `WindGuard 2024 cost formula from rated power, specific power (W/m²) and hub height, set to the bid year with the WindGuard turbine-price trend, plus ${a.ancillary_eur_kw} €/kW ancillary costs (grid, roads, planning).` },
@@ -147,6 +149,12 @@ function MethodBlock({ a, merchant }: { a: Prof["assumptions"]["wind"]; merchant
           ))}
         </tbody>
       </table>
+      <div className="mt-4 rounded-[14px] border border-rule bg-paper p-3 text-[12px] leading-snug text-ink-muted">
+        <p className="text-sm font-extrabold text-ink">How the hurdles are set</p>
+        <p className="mt-1.5"><b className="text-ink">Base rates.</b> Regulated {pct(hr.regulated, 1)}: the nominal WACC for onshore wind in Fraunhofer ISE (2024); EEG income is fixed by law. Contracted {pct(hr.contracted, 1)}: +1 point, because a PPA fixes the price but is agreed years later and carries buyer credit and profile risk. Merchant {pct(hr.merchant, 1)}: +2.5 points for full price risk. Both premiums are Wattlas assumptions from market practice, not taken from a study.</p>
+        <p className="mt-1.5"><b className="text-ink">Per project.</b> Revenue is split into the award floor, market value above the award, and revenue after the EEG years; each is discounted at its hurdle, opex at the regulated one. The project hurdle IRR weights each hurdle by its stream&apos;s share of revenue (present value at the regulated hurdle).</p>
+        {example && share != null && <p className="mt-1.5"><b className="text-ink">Example, {example.label} round (median).</b> About {Math.round((1 - share) * 100)}% of revenue is the award floor and {Math.round(share * 100)}% market revenue: {pct(hr.regulated, 1)} × {(1 - share).toFixed(2)} + {pct(hr.merchant, 1)} × {share.toFixed(2)} ≈ {pct(example.hurdle, 1)}, against a project IRR of {pct(example.irr, 1)} (EEG, then merchant).</p>}
+      </div>
     </div>
   );
 }
@@ -746,7 +754,7 @@ export function WindAuctionReport({ version }: { version: string }) {
               "Base case is deliberately conservative: only the EEG award for 20 years, no merchant upside, no residual value.",
               "Pre-tax, nominal, per kW. No trade tax, direct-marketing fees or curtailment pay; real sites can differ substantially from the modelled yield.",
             ]}>
-            <MethodBlock a={prof!.assumptions.wind} merchant={merch} />
+            <MethodBlock a={prof!.assumptions.wind} merchant={merch} example={econR.hurdle_merchant && econR.project_irr_merchant ? { label: day(econRound.bid_date), hurdle: econR.hurdle_merchant.median, irr: econR.project_irr_merchant.median } : null} />
           </Exhibit>
 
           <Exhibit n={N("irr")} chapter={chapterFor("irr")} kicker="Returns" title={`On the award alone, the median project earns ${pct(econR.project_irr.median, 1)} project IRR, ${econR.project_irr.median >= wacc ? "above" : "below"} the ${pct(wacc, 1)} WACC`} source={`Wattlas profitability model (${econRound.id === r.id ? "this round" : `round of ${day(econRound.bid_date)}`}); capex/opex Deutsche WindGuard 2024; yields DWD`}

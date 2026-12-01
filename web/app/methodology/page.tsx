@@ -289,7 +289,14 @@ export default async function Methodology() {
             hurdle for PPA revenue (WACC + 1 point) and the merchant hurdle for market revenue, i.e. the
             upside above the award in the EEG years and merchant sales after them (WACC + 2.5 points;
             contracted and merchant are our assumptions). The hurdle IRR of a project weights each hurdle
-            by its share of revenue. Rates used: wind regulated 5.8 %, contracted 6.8 %, merchant 8.3 %,
+            by its share of revenue (present value at the regulated hurdle): hurdle = regulated × floor
+            share + merchant × market share (+ contracted × PPA share). Example: if 38 % of a wind
+            project&apos;s revenue is the award floor and 62 % market revenue, its hurdle is 5.8 % × 0.38 +
+            8.3 % × 0.62 ≈ 7.35 %. Why these levels: the regulated hurdle is the nominal WACC in
+            Fraunhofer ISE&apos;s 2024 cost of electricity study, because EEG income is fixed by law; a PPA
+            fixes the price but is agreed years later and carries the buyer&apos;s credit and profile risk
+            (+1 point); merchant revenue carries full price risk (+2.5 points). The two premiums are our
+            assumptions from market practice, not taken from a study. Rates used: wind regulated 5.8 %, contracted 6.8 %, merchant 8.3 %,
             equity target 8 %, debt 79 % at 4.94 %; solar regulated 5.3 %, contracted 6.3 %, merchant
             7.8 %, equity target 6.5 %, debt 80 % at 5.0 % (WACC, equity and debt from Deutsche WindGuard
             2024 and Fraunhofer ISE 2024).

@@ -97,7 +97,7 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
   );
 }
 
-function Rates({ a, solar }: { a: Record<string, unknown>; solar: boolean }) {
+function Rates({ a, solar, example }: { a: Record<string, unknown>; solar: boolean; example?: { label: string; hurdle: number | null; irr: number | null } }) {
   const h = (a.hurdles as { regulated: number; contracted: number; merchant: number }) ?? { regulated: a.wacc_nominal as number, contracted: (a.wacc_nominal as number) + 0.01, merchant: (a.wacc_nominal as number) + 0.025 };
   const n = (k: string) => a[k] as number;
   const rows: [string, string, string][] = [
@@ -120,7 +120,40 @@ function Rates({ a, solar }: { a: Record<string, unknown>; solar: boolean }) {
           </div>
         ))}
       </dl>
+      <HurdleHow h={h} solar={solar} example={example} />
     </div>
+  );
+}
+
+function HurdleHow({ h, solar, example }: { h: { regulated: number; contracted: number; merchant: number }; solar: boolean; example?: { label: string; hurdle: number | null; irr: number | null } }) {
+  const share = example?.hurdle != null ? (example.hurdle - h.regulated) / (h.merchant - h.regulated) : null;
+  return (
+    <details className="mt-3 text-sm">
+      <summary className="cursor-pointer font-semibold">How the hurdles are set</summary>
+      <div className="mt-2 space-y-2 text-ink-muted">
+        <p>
+          <b className="text-ink">Base rates.</b> The regulated hurdle is the nominal WACC for {solar ? "solar" : "onshore wind"} in
+          Fraunhofer ISE&apos;s 2024 cost of electricity study: EEG income is fixed by law, so it carries the lowest risk.
+          The contracted hurdle adds 1 point: a PPA fixes the price, but it is agreed years later and carries the
+          buyer&apos;s credit and profile risk. The merchant hurdle adds 2.5 points for full price risk. Both premiums
+          are our assumptions, set from market practice, not taken from a study.
+        </p>
+        <p>
+          <b className="text-ink">Per project.</b> Revenue is split into streams: the award floor in the EEG years, market value above the
+          award, and revenue after the EEG years. Each is discounted at its hurdle (opex at the regulated hurdle) to give the
+          risk-adjusted value. The project&apos;s hurdle IRR is the average of the hurdles, weighted by each stream&apos;s share of
+          revenue (present value at the regulated hurdle): hurdle = {pct(h.regulated)} × floor share + {pct(h.merchant)} × market
+          share{" "}(+ {pct(h.contracted)} × PPA share in the case EEG, then PPA).
+        </p>
+        {example && share != null && example.hurdle != null && (
+          <p>
+            <b className="text-ink">Example, {example.label} round (median).</b> About {Math.round((1 - share) * 100)} % of revenue is the award
+            floor and {Math.round(share * 100)} % market revenue: {pct(h.regulated)} × {(1 - share).toFixed(2)} + {pct(h.merchant)} ×{" "}
+            {share.toFixed(2)} ≈ {pct(example.hurdle)}. The project IRR in the case EEG, then merchant ({pct(example.irr)}) is compared with that.
+          </p>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -252,7 +285,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           <Stat label="Estimated investment" value={`${n0(med(last.capex)!)} ${unit}`} sub="latest round, median" />
           <Stat label="Affordable investment" value={`${n0(med(last.max_capex)!)} ${unit}`} sub={`to earn ${pct(wacc)}`} />
         </div>
-        <Rates a={d.assumptions[tech]} solar={solar} />
+        <Rates a={d.assumptions[tech]} solar={solar} example={{ label: mon(last.bid_date!), hurdle: med(last.hurdle_merchant), irr: med(last.project_irr_merchant) }} />
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <div className="min-w-0">
             <p className="mb-2 text-sm font-semibold">Median project IRR per round (band: middle half of projects)</p>
