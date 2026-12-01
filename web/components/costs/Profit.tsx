@@ -16,7 +16,9 @@ import { cssVar } from "@/lib/theme";
 
 type Q = { p25: number; median: number; p75: number; n: number } | null;
 interface Summary { [k: string]: unknown; projects: number; bid_date?: string; round?: string; state?: string }
+interface Implied { round: string; bid_date: string; projects: number; scale: number | null; status: string; eur_mwh_2030?: number; eur_mwh_2030_45?: number }
 interface Block {
+  implied_price?: Implied[];
   projects: { fields: string[]; rows: (string | number | null)[][] };
   skipped: number;
   overall: Record<string, Q>;
@@ -106,6 +108,8 @@ function Rates({ a, solar, example, bench }: { a: Record<string, unknown>; solar
     ["Contracted hurdle (PPA)", pct(h.contracted), `For PPA revenue after the EEG years (case EEG, then PPA; PPA ${pct(n("ppa_discount") ?? 0.1, 0)} below the market price). Wattlas assumption`],
     ["Merchant hurdle", pct(h.merchant), "For market revenue: the upside above the award in the EEG years and merchant sales after them. Wattlas assumption"],
     ["Hurdle IRR per project", `${pct(h.regulated)} – ${pct(h.merchant)}`, "Each hurdle weighted by its share of the project's revenue"],
+    ["Revenue-linked costs", `${(n("marketing_ct") ?? 0).toFixed(1)} ct/kWh · lease ${pct(n("lease_share") ?? 0, 0)}`, "Direct marketing and balancing on every kWh; lease as a share of revenue above the award level (fixed opex already holds a lease at award level). Market practice, Wattlas assumption"],
+    ["Tax (after-tax IRR)", `${pct(n("tax_rate") ?? 0.3, 0)}, ${n("depreciation_years") ?? 16} years`, "Trade + corporate tax on profit after straight-line depreciation; losses carried forward; hurdles are compared with the pre-tax IRR"],
     ["Equity target", pct(n("equity_target")), `Return owners expect. ${solar ? "Fraunhofer ISE 2024" : "Deutsche WindGuard 2024"}`],
     ["Debt", `${pct(n("debt_share"), 0)} at ${pct(n("debt_rate"), 2)}`, `Annuity over ${n("debt_years")} years; same in every case. ${solar ? "Fraunhofer ISE 2024" : "Deutsche WindGuard 2024"}`],
   ];
@@ -283,7 +287,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
       >
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label="Median project IRR" value={pct(med(b.overall.project_irr))} sub="all rounds, EEG 20 years" />
-          <Stat label={`Latest round (${mon(last.bid_date!)})`} value={pct(med(last.project_irr))} sub={`EEG, then merchant: ${pct(med(last.project_irr_merchant))}`} />
+          <Stat label={`Latest round (${mon(last.bid_date!)})`} value={pct(med(last.project_irr))} sub={`EEG, then merchant: ${pct(med(last.project_irr_merchant))} (after tax ${pct(med(last.project_irr_post_tax))})`} />
           <Stat label="Estimated investment" value={`${n0(med(last.capex)!)} ${unit}`} sub="latest round, median" />
           <Stat label="Affordable investment" value={`${n0(med(last.max_capex)!)} ${unit}`} sub={`to earn ${pct(wacc)}`} />
         </div>
@@ -344,6 +348,55 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           <MerchantPath m={d.merchant} kind={tech} height={280} />
         </Section>
       )}
+
+      {(b.implied_price?.length ?? 0) > 2 && d.merchant && (() => {
+        const ip = b.implied_price!.filter((x) => x.eur_mwh_2030 != null);
+        const tk = solar ? "solar" : "wind_onshore";
+        const i2030 = d.merchant.years.indexOf(2030);
+        const ours = i2030 >= 0 ? (d.merchant[tk] as number[])[i2030] : null;
+        const lastI = ip.at(-1);
+        const recent = ip.filter((x) => x.bid_date >= "2025");
+        const avgRecent = recent.length ? recent.reduce((t, x) => t + x.eur_mwh_2030!, 0) / recent.length : null;
+        const pts = ip.map((x) => ({ d: new Date(`${x.bid_date}T00:00:00`), v: x.eur_mwh_2030! }));
+        return (
+          <Section
+            id="implied"
+            eyebrow="What bidders price in"
+            title={lastI && ours ? `To earn their hurdle, the median winners of the ${mon(lastI.bid_date)} round need ${solar ? "solar" : "wind"} to earn about ${n0(lastI.eur_mwh_2030!)} €/MWh on the market in 2030; our price path assumes ${n0(ours)}` : "Market price needed to earn the hurdle"}
+            subtitle={`For each round: the market price at which the round's median project (EEG, then merchant) earns exactly its hurdle. If winners bid at their hurdle, this is roughly the market they expect. Shown as the ${solar ? "solar" : "onshore wind"} market value in 2030, nominal.`}
+            asOf={d.as_of}
+            source={src}
+            takeaways={[
+              avgRecent != null && ours != null ? `Rounds since 2025 need on average ${n0(avgRecent)} €/MWh in 2030, ${avgRecent < ours ? `${pct(1 - avgRecent / ours, 0)} below` : `${pct(avgRecent / ours - 1, 0)} above`} our path (${n0(ours)} €/MWh).` : "",
+              solar ? "Solar bidders need more than our path gives: either they expect higher solar market values, or they build well below the 800 €/kWp we assume (Danish Energy Agency: 458 €/kWp)." : "In older rounds the award alone almost covered the hurdle, so little market value was needed; in recent rounds, with awards near 5 ct/kWh, the market carries the case.",
+              "A gap to our path means either the market is expected lower than our scenario, or costs, yields or hurdles differ from ours. It is a calibration check, not a forecast.",
+            ].filter(Boolean) as string[]}
+            caveats={["Median project per round; one project's inputs (capex, yield, award) stand for the round.", "Past years keep the actual SMARD values; only future years are scaled.", "Rounds where the award alone clears the hurdle need no market value and are left out."]}
+          >
+            <PlotFigure
+              deps={[ip, ours]}
+              render={(width) =>
+                Plot.plot({
+                  width,
+                  height: 260,
+                  marginLeft: 44,
+                  marginRight: 70,
+                  ...axis(),
+                  x: { type: "utc", label: null },
+                  y: { label: "€/MWh in 2030 (nominal)", grid: true, zero: true },
+                  marks: [
+                    ...(ours != null ? [Plot.ruleY([ours], { stroke: "#64748b", strokeDasharray: "4 3" }), Plot.text([ours], { x: pts.at(-1)!.d, y: (v: number) => v, text: () => "our path", dx: 6, textAnchor: "start", fill: "#64748b", fontSize: 11 })] : []),
+                    Plot.line(pts, { x: "d", y: "v", stroke: solar ? cssVar("--tech-solar") : cssVar("--tech-wind-onshore"), strokeWidth: 2.2 }),
+                    Plot.dot(pts, { x: "d", y: "v", fill: solar ? cssVar("--tech-solar") : cssVar("--tech-wind-onshore"), r: 2.5, tip: true, title: (x: { d: Date; v: number }) => `${x.d.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}: ${Math.round(x.v)} €/MWh needed` }),
+                    Plot.text([pts.at(-1)!], { x: "d", y: "v", text: () => "needed", dx: 6, textAnchor: "start", fill: "currentColor", fontSize: 11 }),
+                    Plot.ruleY([0]),
+                  ],
+                })
+              }
+            />
+          </Section>
+        );
+      })()}
 
       {d.assumptions.hurdle_benchmarks && (() => {
         const bm = d.assumptions.hurdle_benchmarks!;

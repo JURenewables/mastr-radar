@@ -314,7 +314,18 @@ export default async function Methodology() {
             award values are the past auction results, and no future EEG or auction prices are forecast.
             The 2022–23 revenue cap (90 % of revenue above award + 3 ct skimmed, December 2022 to June
             2023) is applied as a yearly approximation. Not counted: negative-price hours without
-            premium, direct-marketing fees, taxes and lenders sizing debt on the award floor.
+            premium and lenders sizing debt on the award floor.
+          </p>
+          <p>
+            Calibration: winners in competitive auctions should bid roughly at their hurdle, so our model
+            is checked against that. The price path starts from the average of the last three complete
+            years, not one unusual year; capture rates fall from today&apos;s level to 75 % (wind) and 40 %
+            (solar) of baseload by 2035, as wind and solar keep growing; direct marketing and balancing
+            cost 0.3 ct/kWh, and leases take 8 % of revenue above the award level (our assumptions from
+            market practice). An after-tax IRR (30 % trade and corporate tax, straight-line depreciation)
+            is shown next to the pre-tax one. For each round we also solve for the market price at which
+            the median winner earns exactly its hurdle: the market the winners need, shown on the cost
+            pages and in the auction report.
           </p>
         </Section>
 

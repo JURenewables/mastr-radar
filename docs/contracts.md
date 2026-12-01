@@ -990,6 +990,19 @@ the EEG years. No forecast of EEG costs, award prices or future rounds.
   assumptions. `npv_*` discounts each stream at its hurdle; `hurdle_*` weights
   each hurdle by the stream's share of revenue (present value at the
   regulated hurdle): the IRR the case must clear.
+- **Calibration (1 Dec 2026):** the path starts from the average of the last
+  `anchor_years` (3) complete SMARD years, not the last 12 months; capture
+  rates fall linearly from the anchor years' rate to `capture_target` (wind
+  75 %, solar 40 % in 2035), flat after; revenue-linked costs per technology:
+  `marketing_ct` (0.3 ct/kWh, every kWh) and `lease_share` (8 % of revenue
+  above the award level); `project_irr_post_tax` (main case, `tax_rate` 30 %
+  on profit after straight-line depreciation over `depreciation_years`,
+  losses carried forward). New per technology: `implied_price`, per round
+  the factor on future market prices (`scale`) at which the round's median
+  project (EEG, then merchant) earns exactly its hurdle, with the implied
+  2030 and 2030–45 average market value (€/MWh) and a `status`
+  (solved / award_clears / above_range). `merchant` adds `capture_target`,
+  `anchor_years`, `anchor_baseload`.
 - **Hurdle benchmarks** (`assumptions.hurdle_benchmarks`, hand-checked):
   `levels` (published cost of capital per source: wind and solar range in %,
   what it measures, regulated / range / merchant / historic) and `premiums`

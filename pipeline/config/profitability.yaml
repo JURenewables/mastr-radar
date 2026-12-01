@@ -26,6 +26,11 @@ wind:
   # EEG years, merchant sales after them). Contracted and merchant: Wattlas
   # assumptions (WACC + 1 pt, WACC + 2.5 pt).
   hurdles: {regulated: 0.058, contracted: 0.068, merchant: 0.083}
+  # Calibration (user, 1 Dec 2026): costs and tax that bidders face.
+  marketing_ct: 0.3                # direct marketing, forecasting and balancing, ct/kWh (market practice 0.2–0.5)
+  lease_share: 0.08                # leases as share of revenue above the award level (contracts typically 6–12 % of revenue)
+  tax_rate: 0.30                   # trade tax (~14 %) + corporate tax incl. solidarity surcharge (15.8 %)
+  depreciation_years: 16           # AfA table for wind turbines
   ppa_discount: 0.10               # EEG, then PPA: PPA price below the capture price (Wattlas assumption)
   opex_inflation: 0.02
   # Plausible input bounds; awards outside are left out and counted.
@@ -46,6 +51,10 @@ solar:
   equity_target: 0.065             # Fraunhofer ISE 2024 (p. 16)
   wacc_nominal: 0.053              # Fraunhofer ISE 2024 (p. 16)
   hurdles: {regulated: 0.053, contracted: 0.063, merchant: 0.078}   # as wind: WACC, +1 pt, +2.5 pt
+  marketing_ct: 0.3
+  lease_share: 0.08
+  tax_rate: 0.30
+  depreciation_years: 20           # AfA table for PV
   ppa_discount: 0.10
   opex_inflation: 0.02
   bounds: {yield: [700, 1400], ct: [3, 12]}
@@ -83,6 +92,9 @@ merchant:
   source: "Kopernikus-Projekt Ariadne (2025): Szenarien zur Klimaneutralität 2045, PyPSA-DE v0.1.1, scenario KN2045_Mix (technology mix), Price|Secondary Energy|Electricity, Germany. CC BY 4.0"
   url: https://ariadne2.apps.ece.iiasa.ac.at/en
   doi: https://doi.org/10.48485/pik.2025.003
+  anchor_years: 3                  # start level: average of the last 3 complete years, not one unusual year
+  # Capture rate falls linearly from the anchor years' rate to this level, flat after (cannibalisation).
+  capture_target: {year: 2035, wind_onshore: 0.75, solar: 0.40}
   real_eur2020_mwh: {2025: 104.5, 2030: 81.3, 2035: 88.6, 2040: 79.2, 2045: 73.8}
   # Lowest and highest of the six PyPSA-DE scenarios (ExPol, KN2045_*), for the chart band.
   low_eur2020_mwh: {2025: 100.7, 2030: 78.3, 2035: 70.1, 2040: 69.4, 2045: 66.9}

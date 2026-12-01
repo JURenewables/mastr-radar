@@ -77,19 +77,43 @@ def test_merchant_path(cfg):
     nominal_2030 = m["real_eur2020_mwh"][2030] * m["cpi_2025_vs_2020"] * 1.02**5
     assert p["baseload"][2030] == pytest.approx(nominal_2030)
     assert p["baseload"][2028] == pytest.approx(120 + (nominal_2030 - 120) / 2)
-    assert p["wind_onshore"][2040] == pytest.approx(p["baseload"][2040] * 100 / 120)
+    # capture rate falls from today's to the target, then stays
+    target = m["capture_target"]
+    assert p["wind_onshore"][2026] == pytest.approx(100.0)
+    assert p["wind_onshore"][2040] == pytest.approx(p["baseload"][2040] * target["wind_onshore"])
     # real price flat after the last scenario year
     assert p["baseload"][2051] == pytest.approx(p["baseload"][2050] * 1.02)
     assert profitability.merchant_path(m, None) is None
-    # past complete years use what the technologies actually earned
+    # with yearly values: past years as SMARD shows them, anchor = average of
+    # the last complete years
     market = {
         "period": ["2025-11", "2026-10"],
         "last_12m": {"baseload": 120.0, "wind_onshore": 100.0, "solar": 60.0},
-        "annual": {"2024": {"baseload": 79.0, "wind_onshore": 66.0, "solar": 46.0}},
+        "annual": {
+            "2023": {"baseload": 95.0, "wind_onshore": 79.0, "solar": 72.0},
+            "2024": {"baseload": 79.0, "wind_onshore": 66.0, "solar": 46.0},
+            "2025": {"baseload": 89.0, "wind_onshore": 77.0, "solar": 46.0},
+        },
     }
     q = profitability.merchant_path(m, market)
-    assert q["actual_until"] == 2024 and q["wind_onshore"][2024] == 66.0
-    assert q["wind_onshore"][2027] == pytest.approx(q["baseload"][2027] * 100 / 120)
+    assert q["actual_until"] == 2025 and q["wind_onshore"][2024] == 66.0
+    assert q["start_year"] == 2026 and q["baseload"][2026] == pytest.approx((95 + 79 + 89) / 3)
+    assert q["capture_rate"]["wind_onshore"] == pytest.approx(
+        (79 + 66 + 77) / (95 + 79 + 89), abs=1e-3
+    )
+
+
+def test_after_tax_and_scale(cfg):
+    a = cfg["wind"]
+    net = [200.0] * 20
+    post = profitability._after_tax(net, 1600.0, a)
+    assert post[0] == pytest.approx(200 - a["tax_rate"] * (200 - 100))  # 16-year depreciation
+    assert post[-1] == pytest.approx(200 * (1 - a["tax_rate"]))
+    trend = {2024: 1235.0}
+    lo = profitability.wind_project(_wind_award(), a, trend, _path(cfg), 0.5)
+    hi = profitability.wind_project(_wind_award(), a, trend, _path(cfg), 1.5)
+    assert lo["project_irr_merchant"] < hi["project_irr_merchant"]
+    assert lo["project_irr_post_tax"] < lo["project_irr_merchant"]
 
 
 def test_revenue_cap():

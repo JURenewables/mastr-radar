@@ -40,6 +40,8 @@ export interface ModelInputs {
   debtYears: number;
   wacc: number;
   hurdles: { regulated: number; contracted: number; merchant: number };
+  marketingCt: number; // direct marketing and balancing, ct/kWh
+  leaseShare: number; // lease as share of revenue above the award level
 }
 
 const npv = (r: number, cfs: number[]) => cfs.reduce((s, cf, t) => s + cf / (1 + r) ** t, 0);
@@ -85,7 +87,7 @@ export function run(m: ModelInputs): { project: number | null; equity: number | 
     upRev.push(e * (p - m.ct) / 100);
     tailRev.push(0);
     rev.push(e * p / 100);
-    return e * p / 100 - o;
+    return e * p / 100 - o - e * m.marketingCt / 100 - m.leaseShare * e * (p - m.ct) / 100;
   });
   if (m.merchant) {
     const last = m.opex.at(-1)!;
@@ -97,7 +99,8 @@ export function run(m: ModelInputs): { project: number | null; equity: number | 
       upRev.push(0);
       tailRev.push(r);
       rev.push(r);
-      net.push(r - last * (1 + m.opexInflation) ** (i + 1));
+      const eT = m.energy * (1 - m.degradation) ** (m.years + i);
+      net.push(r - last * (1 + m.opexInflation) ** (i + 1) - eT * m.marketingCt / 100 - m.leaseShare * Math.max(0, r - eT * m.ct / 100));
     }
   }
   const debt = m.debtShare * m.capex;
@@ -157,6 +160,8 @@ export function baseInputs(
     debtRate: n("debt_rate"),
     debtYears: n("debt_years"),
     wacc: n("wacc_nominal"),
+    marketingCt: n("marketing_ct") ?? 0,
+    leaseShare: n("lease_share") ?? 0,
     hurdles: (a.hurdles as ModelInputs["hurdles"]) ?? { regulated: n("wacc_nominal"), contracted: n("wacc_nominal") + 0.01, merchant: n("wacc_nominal") + 0.025 },
   };
 }
@@ -196,6 +201,8 @@ export function tornado(
   ];
   if (b.merchant) {
     rows.push({ driver: "Market price ±20 %", low: "−20 %", high: "+20 %", ...both({ marketScale: 0.8 }, { marketScale: 1.2 }) });
+    rows.push({ driver: "Lease share 4–12 %", low: "4 %", high: "12 %", ...both({ leaseShare: 0.04 }, { leaseShare: 0.12 }) });
+    rows.push({ driver: "Marketing 0.1–0.5 ct", low: "0.1 ct", high: "0.5 ct", ...both({ marketingCt: 0.1 }, { marketingCt: 0.5 }) });
     if (b.tail === "ppa") rows.push({ driver: "PPA discount 0–20 %", low: "0 %", high: "20 %", ...both({ ppaDiscount: 0 }, { ppaDiscount: 0.2 }) });
     rows.push({ driver: `Life ${b.lifeYears} ±5 y (lease)`, low: `${b.lifeYears - 5} y`, high: `${b.lifeYears + 5} y`, ...both({ lifeYears: b.lifeYears - 5 }, { lifeYears: b.lifeYears + 5 }) });
   }
