@@ -63,7 +63,7 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
   const series = [
     ...data.map((x) => ({ d: x.d, v: x.base, s: "EEG award, 20 years" })),
     ...data.filter((x) => x.full != null).map((x) => ({ d: x.d, v: x.full!, s: `Full life (${life} years)` })),
-    ...data.filter((x) => x.merch != null).map((x) => ({ d: x.d, v: x.merch!, s: "Merchant case" })),
+    ...data.filter((x) => x.merch != null).map((x) => ({ d: x.d, v: x.merch!, s: "EEG, then merchant" })),
     ...(solar ? data.filter((x) => x.low != null).map((x) => ({ d: x.d, v: x.low!, s: "Low investment (DEA)" })) : []),
   ];
   const names = [...new Set(series.map((s) => s.s))];
@@ -100,7 +100,7 @@ function Rates({ a, solar }: { a: Record<string, number>; solar: boolean }) {
   const rows: [string, string, string][] = [
     ["WACC (cost of capital)", pct(a.wacc_nominal), "Discount rate for the award floor, NPV and affordable investment. Fraunhofer ISE 2024"],
     ["Merchant hurdle", pct(a.wacc_nominal + prem), `Discount rate for market revenue: WACC + ${pct(prem)} risk premium. Wattlas assumption`],
-    ["Hurdle IRR, merchant case", `${pct(a.wacc_nominal)} – ${pct(a.wacc_nominal + prem)}`, "WACC + premium × market share of revenue, per project"],
+    ["Hurdle IRR, EEG then merchant", `${pct(a.wacc_nominal)} – ${pct(a.wacc_nominal + prem)}`, "WACC + premium × market share of revenue, per project"],
     ["Equity target", pct(a.equity_target), `Return owners expect. ${solar ? "Fraunhofer ISE 2024" : "Deutsche WindGuard 2024"}`],
     ["Debt", `${pct(a.debt_share, 0)} at ${pct(a.debt_rate, 2)}`, `Annuity over ${a.debt_years} years; same in every case. ${solar ? "Fraunhofer ISE 2024" : "Deutsche WindGuard 2024"}`],
   ];
@@ -231,12 +231,12 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           solar
             ? [
                 `Median project IRR over the 20 EEG years: ${pct(med(b.overall.project_irr))} at Fraunhofer's mid investment (800 €/kWp), ${pct(med(b.overall.project_irr_low_capex))} at the Danish Energy Agency's 458 €/kWp.`,
-                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} on the merchant price path, the median rises to ${pct(med(b.overall.project_irr_full))}; counting market value above the award in the EEG years too (merchant case), ${pct(med(b.overall.project_irr_merchant))}.`,
+                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} on the merchant price path, the median rises to ${pct(med(b.overall.project_irr_full))}; counting market value above the award in the EEG years too (EEG-then-merchant case), ${pct(med(b.overall.project_irr_merchant))}.`,
                 `The affordable investment fell from ${n0(med(b.by_round[0].max_capex)!)} €/kWp (${mon(b.by_round[0].bid_date!)}) to ${n0(med(last.max_capex)!)} (${mon(last.bid_date!)}): winners must build far below the German average, or count on market prices and a long life.`,
               ]
             : [
                 `The best round was ${mon(best.bid_date!)} (median ${pct(med(best.project_irr))}). Since then award prices fell faster than costs: a project in the ${mon(last.bid_date!)} round may cost at most about ${n0(med(last.max_capex)!)} €/kW to earn ${pct(wacc)}, against an estimated ${n0(med(last.capex)!)} €/kW.`,
-                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} on the merchant price path, the latest round reaches ${pct(med(last.project_irr_full))}; in the merchant case (market value above the award also counts in the EEG years) ${pct(med(last.project_irr_merchant))}. Bids this low bet on the market, not the award.`,
+                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} on the merchant price path, the latest round reaches ${pct(med(last.project_irr_full))}; in the EEG-then-merchant case (market value above the award also counts in the EEG years) ${pct(med(last.project_irr_merchant))}. Bids this low bet on the market, not the award.`,
                 `With 79 % debt, the owners' return (equity IRR) reacts strongly: median ${pct(med(b.overall.equity_irr))} across all rounds, much lower or negative in the latest rounds.`,
               ]
         }
@@ -244,7 +244,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
       >
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label="Median project IRR" value={pct(med(b.overall.project_irr))} sub="all rounds, EEG 20 years" />
-          <Stat label={`Latest round (${mon(last.bid_date!)})`} value={pct(med(last.project_irr))} sub={`merchant case: ${pct(med(last.project_irr_merchant))}`} />
+          <Stat label={`Latest round (${mon(last.bid_date!)})`} value={pct(med(last.project_irr))} sub={`EEG, then merchant: ${pct(med(last.project_irr_merchant))}`} />
           <Stat label="Estimated investment" value={`${n0(med(last.capex)!)} ${unit}`} sub="latest round, median" />
           <Stat label="Affordable investment" value={`${n0(med(last.max_capex)!)} ${unit}`} sub={`to earn ${pct(wacc)}`} />
         </div>
@@ -296,7 +296,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           asOf={d.as_of}
           source={<>Source: Kopernikus-Projekt Ariadne (2025), Szenarien zur Klimaneutralität 2045, PyPSA-DE, CC BY 4.0 (<a className="underline" href="https://ariadne2.apps.ece.iiasa.ac.at/en">scenario explorer</a>); capture rates Bundesnetzagentur | SMARD.de. Processed by Wattlas.</>}
           takeaways={[
-            `Merchant case, median of all rounds: project IRR ${pct(med(b.overall.project_irr_merchant))} against a risk-adjusted hurdle of ${pct(med(b.overall.hurdle_merchant))} (WACC ${pct(wacc)}, plus ${pct((a.merchant_premium ?? 0.025), 1)} on market revenue); award alone: ${pct(med(b.overall.project_irr))}. Risk-adjusted value: ${n0(med(b.overall.npv_merchant) ?? 0)} ${unit}.`,
+            `EEG, then merchant, median of all rounds: project IRR ${pct(med(b.overall.project_irr_merchant))} against a risk-adjusted hurdle of ${pct(med(b.overall.hurdle_merchant))} (WACC ${pct(wacc)}, plus ${pct((a.merchant_premium ?? 0.025), 1)} on market revenue); award alone: ${pct(med(b.overall.project_irr))}. Risk-adjusted value: ${n0(med(b.overall.npv_merchant) ?? 0)} ${unit}.`,
             solar ? "Solar's low capture rate (cannibalisation at midday) keeps its market value close to the award; the life after the EEG years does most of the work." : "Wind's market value sits well above recent awards, so the award works as a floor, not as income: the market drives the case.",
             "Capture rates are held at today's level; more wind and solar will push them down. The tornado shows what ±20 % on the merchant price does.",
           ]}

@@ -280,14 +280,16 @@ export default async function Methodology() {
             Agency for solar), yield (DWD-based model), opex and financing, and computes project IRR,
             equity IRR and value per kW, pre-tax and nominal. Three cases: the EEG award only for 20
             years; the full life (30 years wind, 40 years solar, in line with land-lease terms) with the
-            years after the EEG period on the merchant price path; and the merchant case, where in the EEG
-            years the project earns the higher of award and market value, because the floating market
-            premium pays the award only as a floor. Market revenue carries price risk, so the merchant
-            case is valued at a higher hurdle: the award floor at the WACC, market revenue at the WACC
-            plus 2.5 points (our assumption); the hurdle IRR is the WACC plus that premium on the
-            market share of revenue. Rates used: wind WACC 5.8 %, merchant hurdle 8.3 %, equity target
-            8 %, debt 79 % at 4.94 %; solar WACC 5.3 %, merchant hurdle 7.8 %, equity target 6.5 %, debt
-            80 % at 5.0 % (WACC, equity and debt from Deutsche WindGuard 2024 and Fraunhofer ISE 2024).
+            award only in the EEG years and merchant sales afterwards; and the main case, EEG, then
+            merchant. Projects stay in the EEG for all 20 years: the floating market premium pays the award
+            as a floor, and when the market pays more, the project keeps it. After the EEG years the
+            project sells merchant at the market price path. Market revenue carries price risk, so it is
+            valued at a higher hurdle: the award floor and opex at the WACC, market revenue (the upside in
+            the EEG years and everything after them) at the WACC plus 2.5 points (our assumption); the
+            hurdle IRR is the WACC plus that premium on the market share of revenue. Rates used: wind WACC
+            5.8 %, merchant hurdle 8.3 %, equity target 8 %, debt 79 % at 4.94 %; solar WACC 5.3 %,
+            merchant hurdle 7.8 %, equity target 6.5 %, debt 80 % at 5.0 % (WACC, equity and debt from
+            Deutsche WindGuard 2024 and Fraunhofer ISE 2024).
           </p>
           <p>
             The merchant price path uses what wind and solar actually earned on the day-ahead market in

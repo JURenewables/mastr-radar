@@ -74,8 +74,8 @@ merchant:
 
 notes:
   - "Full-life case: operation until year 30 (wind) or 40 (solar), in line with typical land-lease terms (the real limit; Fraunhofer ISE 2024 assumes 25 and 30); the years after the EEG period earn the merchant price path (Ariadne scenario, see merchant)."
-  - "Hurdle: market revenue carries price risk, so the merchant case is valued with the WACC for the award floor and WACC + 2.5 pt for market revenue (risk-adjusted NPV); the hurdle IRR is the WACC plus the premium on the merchant share of revenue."
-  - "Merchant case: the full life, and in the EEG years the higher of award and market value (the award is a floor under the floating market premium). Market value = Ariadne wholesale price path × today's capture rate of the technology."
+  - "Hurdle: market revenue carries price risk, so the EEG-then-merchant case is valued with the WACC for the award floor and WACC + 2.5 pt for market revenue (risk-adjusted NPV); the hurdle IRR is the WACC plus the premium on the merchant share of revenue."
+  - "EEG, then merchant (main case): projects stay in the EEG for all 20 years; the floating market premium pays the award as a floor and the project keeps market value above it. After the EEG years the project sells merchant on the market price path until the end of the land lease. Market value = past SMARD values, then the Ariadne wholesale path × today's capture rate."
   - "Base case: revenue counts only the EEG award value for 20 years (wind: award × correction factor as estimated in awards.json; solar: average award of the round). Market prices above the award, operation after year 20 and residual value are not counted."
   - "Pre-tax, nominal. No trade tax, no balancing or direct marketing income, no curtailment compensation."
   - "Yields come from our DWD-based model (wind: calibrated full-load hours; solar: radiation × performance ratio); individual sites can differ substantially."

@@ -974,7 +974,8 @@ the EEG years. No forecast of EEG costs, award prices or future rounds.
   solar earn baseload × their capture rate of the last 12 months, held flat.
 - **Full-life case** (`project_irr_full`): EEG years at the award, then the
   path until year 30 (wind) / 40 (solar).
-- **Merchant case** (new per project: `project_irr_merchant`,
+- **EEG, then merchant, the main case** (projects stay in the EEG for all
+  20 years, then sell merchant; per project: `project_irr_merchant`,
   `equity_irr_merchant`, `npv_merchant`, `hurdle_merchant`): full life; in the EEG years the
   higher of award and market value (annual approximation), with the
   2022–23 revenue cap (90 % of revenue above award + 3 ct, Dec 2022 to Jun
@@ -984,7 +985,7 @@ the EEG years. No forecast of EEG costs, award prices or future rounds.
   `merchant_premium` (2.5 pt, Wattlas assumption); the award floor and opex at
   the WACC. `npv_merchant` is this risk-adjusted value per kW;
   `hurdle_merchant` = WACC + premium × merchant share of revenue (present
-  value at the WACC), the IRR the merchant case must clear.
+  value at the WACC), the IRR the EEG-then-merchant case must clear.
 - **New block `merchant`:** source, url, doi, method, capture_rate, years
   (to 2060) and €/MWh per year for baseload, wind_onshore, solar, and low /
   high (lowest and highest of the six PyPSA-DE scenarios, baseload).
@@ -1303,5 +1304,5 @@ status and ≥ 1 MW.
 | 1.17 | 2026-11-30 | Register-based auction attribution: `local` (small company with office and turbines close together, new bucket "Local companies (likely)"). Approved by the user; the also-approved `nearby` rule was dropped after a back-test (49 % right). |
 | 1.18 | 2026-12-01 | Repowering targets (`outlook/targets.json`): old onshore parks per owner company with seller signals, shown on `/repowering` with CSV download. Requested by the user ("do it"). |
 | 1.19 | 2026-12-01 | Competitor pipeline tracker (`auctions/pipeline.json`): wind and large solar by register stage per company group, new permits of the last 90 days; shown on `/players`. Requested by the user ("develop next product"). |
-| 1.20 | 2026-12-01 | Merchant price path in `costs/profitability.json`: Ariadne wholesale price scenario (open, CC BY 4.0) × today's capture rates; full-life case to year 30 (wind) / 40 (solar) per land-lease terms (was 25/30) on that path; new merchant case (award as floor in the EEG years) per project and in the summaries; new `merchant` block. No EEG or auction forecast. Requested by the user ("do it"). |
+| 1.20 | 2026-12-01 | Merchant price path in `costs/profitability.json`: Ariadne wholesale price scenario (open, CC BY 4.0) × today's capture rates; full-life case to year 30 (wind) / 40 (solar) per land-lease terms (was 25/30) on that path; new EEG-then-merchant case (award as floor in the EEG years) per project and in the summaries; new `merchant` block. No EEG or auction forecast. Requested by the user ("do it"). |
 | 1.15 | 2026-11-26 | Renewables segment staff and capacity for utilities (RWE, Vattenfall, EnBW); group vs segment in the lean-vs-heavy matrix; revenue per employee. Approved by the user. |

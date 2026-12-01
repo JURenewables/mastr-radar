@@ -62,7 +62,7 @@ function Panel({ title, list, order, base, hurdle }: { title: string; list: Bar[
 }
 
 const CASES: { id: Case; label: string }[] = [
-  { id: "merchant", label: "Merchant case" },
+  { id: "merchant", label: "EEG, then merchant" },
   { id: "award", label: "Award only, 20 years" },
 ];
 
@@ -88,7 +88,7 @@ export function IrrTornado({ kind, rep, assumptions, merchant, mode: fixed }: { 
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-muted">
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm" style={{ background: LOW }} /> input at its low value</span>
         <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm bg-accent" /> input at its high value</span>
-        <span>{mode === "merchant" ? `Merchant case: ${assumptions.life_years as number} years, the higher of award and market value in the EEG years, then the market path.` : "Award only: EEG award for 20 years, nothing after."} One input changes at a time.</span>
+        <span>{mode === "merchant" ? `EEG, then merchant: 20 EEG years at the higher of award and market value, then merchant to year ${assumptions.life_years as number}.` : "Award only: EEG award for 20 years, nothing after."} One input changes at a time.</span>
       </p>
     </div>
   );
