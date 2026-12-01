@@ -98,6 +98,7 @@ auctions:
     - {id: GT01022026, path: 2026/GT01022026/start.html}  # 01.02.2026
     - {id: GT01052026, path: 2026/GT01052026/start.html}  # 01.05.2026
     - {id: GT03082026, path: 2026/GT03082026/start.html}  # 01.08.2026
+    - {id: GT01112026, path: 2026/GT01112026/start.html, live_path: GT01112026/start.html}  # 01.11.2026, published 1 Dec 2026
 
   # Ground-mounted solar (first segment) since 2019 and innovation rounds
   # (mostly solar + storage). Award-level analysis where the list gives kW.
