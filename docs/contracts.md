@@ -891,9 +891,11 @@ page shows wind farms that share a site with a battery or a solar park.
   (`costs.json`), plus 506 €/kW ancillary investment. Opex 49 €/kW/yr
   (years 1–10), 57 (11–20), 2024 level, indexed 2 %/yr from operation start
   (bid year + 2).
-- **Solar investment:** Fraunhofer ISE midpoint per edition (700, 665,
-  800 €/kWp for 2018, 2021, 2024), interpolated by bid year; low case Danish
-  Energy Agency 458 €/kWp. Opex 13.3 €/kWp/yr; degradation 0.25 %/yr.
+- **Solar investment:** by bid year, interpolated: Fraunhofer ISE midpoints
+  700 (2018) and 665 €/kWp (2021); IRENA's German utility-scale average 527
+  (2024); 492 (2026, mean of IRENA 2024 and the Danish Energy Agency's 458);
+  updated 1 Dec 2026 (was ISE 800 for 2024). Low case Danish Energy Agency
+  458 €/kWp. Opex 13.3 €/kWp/yr; degradation 0.25 %/yr.
 - **Revenue, base case:** EEG award value for 20 years: wind award ×
   correction factor (`received_ct_est` in `awards.json`), solar the round's
   average award (no price per award is published), × our modelled yield.

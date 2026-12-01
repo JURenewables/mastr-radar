@@ -37,9 +37,13 @@ wind:
   bounds: {flh: [1000, 5000], ct: [3, 12], mw: [0.5, 10]}
 
 solar:
-  # Investment €/kWp: Fraunhofer ISE midpoint per edition, interpolated by bid
-  # year (2018: 700, 2021: 665, 2024: 800); low case Danish Energy Agency 458 (€2025).
-  capex_mid_by_year: {2018: 700, 2021: 665, 2024: 800}
+  # Investment €/kWp by bid year, interpolated (updated 1 Dec 2026, user): 2018
+  # and 2021 Fraunhofer ISE midpoints (700, 665); 2024 IRENA weighted average for
+  # German utility-scale PV (527 €/kW, from 570 USD/kW, costs.json); 2026 the
+  # mean of IRENA 2024 and the Danish Energy Agency 2025 (458 €/kWp), as module
+  # prices kept falling. Fraunhofer ISE's 2024 range (700–900) sits well above
+  # observed German costs. Low case: Danish Energy Agency 458.
+  capex_mid_by_year: {2018: 700, 2021: 665, 2024: 527, 2026: 492}
   capex_low: 458
   opex_eur_kwp: 13.3               # Fraunhofer ISE 2024 (p. 16)
   degradation: 0.0025              # Fraunhofer ISE 2024 / DEA

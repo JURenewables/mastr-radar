@@ -82,7 +82,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         pages: [
           { href: "/wind", label: "Wind & auctions" },
           { href: "/players", label: "Players" },
-          { href: "/costs/wind", label: "Returns" },
+          { href: "/profitability", label: "Profitability" },
         ],
       },
       {
@@ -96,7 +96,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         licence: "Bundesnetzagentur, Datenlizenz Deutschland – Namensnennung, data processed",
         pages: [
           { href: "/solar", label: "Solar & auctions" },
-          { href: "/costs/solar", label: "Solar returns" },
+          { href: "/profitability#solar", label: "Solar returns" },
         ],
       },
     ],
@@ -120,7 +120,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         pages: [
           { href: "/wind", label: "Site quality" },
           { href: "/repowering", label: "Repowering targets" },
-          { href: "/costs/wind", label: "Returns" },
+          { href: "/profitability", label: "Profitability" },
         ],
       },
       {
@@ -134,7 +134,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         licence: "Deutscher Wetterdienst, CC BY 4.0",
         pages: [
           { href: "/solar", label: "Solar yields" },
-          { href: "/costs/solar", label: "Solar returns" },
+          { href: "/profitability#solar", label: "Solar returns" },
         ],
       },
       {
@@ -168,7 +168,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         licence: "Bundesnetzagentur | SMARD.de, CC BY 4.0",
         pages: [
           { href: "/monitor", label: "A day of generation" },
-          { href: "/costs/wind", label: "Market values" },
+          { href: "/profitability", label: "Market values" },
           { href: "/reports/wind-auction", label: "Auction report" },
         ],
       },
@@ -255,7 +255,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         cadence: "When a new study appears; Bund yield updated by hand",
         licence: "Figures cited with source; IRENA material free to use with attribution; arXiv paper CC BY 4.0",
         pages: [
-          { href: "/costs/wind", label: "Hurdle benchmark" },
+          { href: "/profitability", label: "Hurdle benchmark" },
           { href: "/reports/wind-auction", label: "Auction report" },
         ],
       },
@@ -269,7 +269,7 @@ export const SOURCE_GROUPS: SourceGroup[] = [
         cadence: "When a new scenario report appears (current: 2025)",
         licence: "CC BY 4.0, © Ariadne Konsortium; cite the scenario report (doi 10.48485/pik.2025.003)",
         pages: [
-          { href: "/costs/wind#merchant", label: "Merchant price path" },
+          { href: "/profitability", label: "Market price path" },
           { href: "/reports/wind-auction", label: "Auction report" },
         ],
       },

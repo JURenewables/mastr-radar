@@ -142,7 +142,7 @@ def test_solar_project(cfg):
         "specific_yield_kwh_kwp": 1100,
     }
     p = profitability.solar_project(aw, 5.0, cfg["solar"], _path(cfg))
-    assert p["capex"] == 800 and p["revenue"] == 55
+    assert p["capex"] == 510 and p["revenue"] == 55  # 2025: between IRENA 2024 (527) and 2026 (492)
     assert p["project_irr_low_capex"] > p["project_irr"]
     assert profitability.solar_project({**aw, "programme": "innovation"}, 5.0, cfg["solar"]) is None
 

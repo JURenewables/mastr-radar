@@ -251,10 +251,10 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
   const mkt = d.market?.last_12m;
   const span = solar ? 300 : 600;
   const dots = projects.filter((p) => p.lat != null && p.npv != null).map((p) => ({ lon: p.lon as number, lat: p.lat as number, color: diverging(p.npv as number, 0, span), r: solar ? 2.4 : 2 }));
-  const src = <>Source: own model on Bundesnetzagentur auction results and Marktstammdatenregister (yields: Deutscher Wetterdienst), with costs from {solar ? "Fraunhofer ISE and the Danish Energy Agency" : "Deutsche WindGuard (2024)"} and financing from {solar ? "Fraunhofer ISE (2024)" : "Deutsche WindGuard and Fraunhofer ISE (2024)"}{mkt ? "; market values Bundesnetzagentur | SMARD.de" : ""}. Data processed by Wattlas.</>;
+  const src = <>Source: own model on Bundesnetzagentur auction results and Marktstammdatenregister (yields: Deutscher Wetterdienst), with costs from {solar ? "Fraunhofer ISE, IRENA and the Danish Energy Agency" : "Deutsche WindGuard (2024)"} and financing from {solar ? "Fraunhofer ISE (2024)" : "Deutsche WindGuard and Fraunhofer ISE (2024)"}{mkt ? "; market values Bundesnetzagentur | SMARD.de" : ""}. Data processed by Wattlas.</>;
   const notes = [
     ...d.assumptions.notes,
-    solar ? `Investment: Fraunhofer ISE midpoint per edition (800 €/kWp in 2024); low case Danish Energy Agency (458 €/kWp). Opex ${a.opex_eur_kwp} €/kWp/yr. Debt ${a.debt_share * 100} % at ${(a.debt_rate * 100).toFixed(2)} %; cost of capital ${pct(wacc)}.` : `Investment: WindGuard 2024 formula from rated power, specific power and hub height, plus 506 €/kW ancillary costs, scaled to the bid year with the WindGuard price trend. Opex 49/57 €/kW/yr. Debt ${a.debt_share * 100} % at ${(a.debt_rate * 100).toFixed(2)} % over ${a.debt_years} years; cost of capital ${pct(wacc)}.`,
+    solar ? `Investment by bid year: Fraunhofer ISE midpoints for 2018 and 2021, IRENA's German utility-scale average for 2024 (527 €/kWp), 492 €/kWp from 2026 (mean of IRENA and the Danish Energy Agency's 458); low case Danish Energy Agency (458 €/kWp). Opex ${a.opex_eur_kwp} €/kWp/yr. Debt ${a.debt_share * 100} % at ${(a.debt_rate * 100).toFixed(2)} %; cost of capital ${pct(wacc)}.` : `Investment: WindGuard 2024 formula from rated power, specific power and hub height, plus 506 €/kW ancillary costs, scaled to the bid year with the WindGuard price trend. Opex 49/57 €/kW/yr. Debt ${a.debt_share * 100} % at ${(a.debt_rate * 100).toFixed(2)} % over ${a.debt_years} years; cost of capital ${pct(wacc)}.`,
     `${b.skipped.toLocaleString("en-GB")} awards left out for missing or implausible inputs (no turbine data, yield or price).`,
   ];
   return (
@@ -273,7 +273,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
         takeaways={
           solar
             ? [
-                `Median project IRR over the 20 EEG years: ${pct(med(b.overall.project_irr))} at Fraunhofer's mid investment (800 €/kWp), ${pct(med(b.overall.project_irr_low_capex))} at the Danish Energy Agency's 458 €/kWp.`,
+                `Median project IRR over the 20 EEG years: ${pct(med(b.overall.project_irr))} at our central investment (527 €/kWp in 2024, 492 from 2026), ${pct(med(b.overall.project_irr_low_capex))} at the Danish Energy Agency's 458 €/kWp.`,
                 `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} on the merchant price path, the median rises to ${pct(med(b.overall.project_irr_full))}; counting market value above the award in the EEG years too (EEG-then-merchant case), ${pct(med(b.overall.project_irr_merchant))}.`,
                 `The affordable investment fell from ${n0(med(b.by_round[0].max_capex)!)} €/kWp (${mon(b.by_round[0].bid_date!)}) to ${n0(med(last.max_capex)!)} (${mon(last.bid_date!)}): winners must build far below the German average, or count on market prices and a long life.`,
               ]
@@ -368,7 +368,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
             source={src}
             takeaways={[
               avgRecent != null && ours != null ? `Rounds since 2025 need on average ${n0(avgRecent)} €/MWh in 2030, ${avgRecent < ours ? `${pct(1 - avgRecent / ours, 0)} below` : `${pct(avgRecent / ours - 1, 0)} above`} our path (${n0(ours)} €/MWh).` : "",
-              solar ? "Solar bidders need more than our path gives: either they expect higher solar market values, or they build well below the 800 €/kWp we assume (Danish Energy Agency: 458 €/kWp)." : "In older rounds the award alone almost covered the hurdle, so little market value was needed; in recent rounds, with awards near 5 ct/kWh, the market carries the case.",
+              solar ? "Solar bidders need more than our path gives: either they expect higher solar market values, or they build below the about 490–530 €/kWp we assume." : "In older rounds the award alone almost covered the hurdle, so little market value was needed; in recent rounds, with awards near 5 ct/kWh, the market carries the case.",
               "A gap to our path means either the market is expected lower than our scenario, or costs, yields or hurdles differ from ours. It is a calibration check, not a forecast.",
             ].filter(Boolean) as string[]}
             caveats={["Median project per round; one project's inputs (capex, yield, award) stand for the round.", "Past years keep the actual SMARD values; only future years are scaled.", "Rounds where the award alone clears the hurdle need no market value and are left out."]}

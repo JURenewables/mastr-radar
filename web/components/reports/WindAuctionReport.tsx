@@ -14,6 +14,7 @@ import { IrrTornado } from "@/components/costs/IrrTornado";
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import { tornado, type Merchant } from "@/lib/irrModel";
 import { MerchantPath } from "@/components/costs/MerchantPath";
+import { ProfitCompare } from "@/components/costs/ProfitCompare";
 import { HurdleBenchmark, suggestHurdles, type Benchmarks } from "@/components/costs/HurdleBenchmark";
 import { CATEGORY_COLOR, CATEGORY_ORDER } from "@/components/monitor/Auctions";
 import { HeroScene } from "@/components/home/Illustrations";
@@ -235,13 +236,13 @@ export function WindAuctionReport({ version }: { version: string }) {
   if (!d || !m) return <Loading height={700} />;
   const { a, rounds, r, prev, ra, pa, tot, market, econRound, econR, proj, col, profRounds, avg4 } = m;
   const { prof, risk, out, states, stats, coloc, runup, rep } = d;
-  const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "runup", "permits", "grid", "hybrid", "oem", "size", "oemstrategy", "pipeline"];
+  const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk", "runup", "permits", "grid", "hybrid", "oem", "size", "oemstrategy", "pipeline"];
   const N = (k: string) => ORDER.indexOf(k) + 1;
-  const KICK: Record<string, string> = { target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", method: "How the IRR is built", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs affordable capex", sens: "Sensitivities", market: "Market value", merchant: "EEG, then merchant", hurdles: "Hurdle benchmark", implied: "What bidders price in", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
+  const KICK: Record<string, string> = { target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", method: "How the IRR is built", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs affordable capex", sens: "Sensitivities", market: "Market value", merchant: "EEG, then merchant", hurdles: "Hurdle benchmark", implied: "What bidders price in", techcompare: "Wind vs solar", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
   const CHAPTERS = [
     { n: 1, title: "Market context, prices and competition", lead: "How far the 2030 target is, how much was on offer, how many wanted it, and what it cost.", keys: ["target", "backlog", "glance", "trend", "competition"] },
     { n: 2, title: "Sites, yield and merit order", lead: "Where the projects are, how windy their sites are, and what the EEG correction adds.", keys: ["merit", "yield", "correction", "breakeven", "winrate", "geo"] },
-    { n: 3, title: "Project economics", lead: "What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures.", keys: ["method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "irrstate"] },
+    { n: 3, title: "Project economics", lead: "What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures.", keys: ["method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate"] },
     { n: 4, title: "Winners and competitive landscape", lead: "Who won this round, how the owner mix is shifting, and which players gain or lose ground.", keys: ["winners", "mix", "concentration", "momentum", "benchmark", "speed", "risk"] },
     { n: 5, title: "Execution and project development", lead: "Permit timing, conversion of permits into awards, grid connection and hybrid sites.", keys: ["runup", "permits", "grid", "hybrid"] },
     { n: 6, title: "Technology and OEM strategy", lead: "Which turbines win, how big they get, and how the main bidders buy.", keys: ["oem", "size", "oemstrategy"] },
@@ -315,6 +316,8 @@ export function WindAuctionReport({ version }: { version: string }) {
   const sens = prof?.wind.sensitivity;
   const mkt = prof?.market;
   const merch = prof?.merchant ?? null;
+  const solarRounds = (prof as unknown as { solar?: { by_round: ProfRound[] } } | null)?.solar?.by_round ?? [];
+  const solarLast = solarRounds.at(-1) ?? null;
   const benchR = (prof?.assumptions as unknown as { hurdle_benchmarks?: Benchmarks } | undefined)?.hurdle_benchmarks ?? null;
   const hR = ((prof?.assumptions.wind as unknown as { hurdles?: { regulated: number; contracted: number; merchant: number } } | undefined)?.hurdles) ?? { regulated: wacc, contracted: wacc + 0.01, merchant: wacc + 0.025 };
   const sugR = benchR ? suggestHurdles(benchR) : null;
@@ -459,7 +462,7 @@ export function WindAuctionReport({ version }: { version: string }) {
   // ----- executive summary -----
   const has: Record<string, boolean> = {
     target: installed != null && target != null && needPerYear != null, backlog: backlog.length > 0, breakeven: be.length > 10, winrate: winQ.length > 0,
-    method: !!(econR && econRound), irr: !!(econR && econRound), irrtrend: !!(econR && econRound), capex: !!(econR && econRound), sens: !!(econR && econRound && sens), market: !!(econR && econRound && mv.length > 0), merchant: !!(econR && econRound && merch && econR.project_irr_merchant), hurdles: !!(econR && econRound && benchR), implied: (prof?.wind.implied_price?.filter((x) => x.eur_mwh_2030 != null).length ?? 0) > 2 && !!merch,
+    method: !!(econR && econRound), irr: !!(econR && econRound), irrtrend: !!(econR && econRound), capex: !!(econR && econRound), sens: !!(econR && econRound && sens), market: !!(econR && econRound && mv.length > 0), merchant: !!(econR && econRound && merch && econR.project_irr_merchant), hurdles: !!(econR && econRound && benchR), techcompare: !!(econR && econRound && solarLast), implied: (prof?.wind.implied_price?.filter((x) => x.eur_mwh_2030 != null).length ?? 0) > 2 && !!merch,
     irrstate: irrState.length > 3, concentration: conc.length > 2, momentum: dumb.length > 0, benchmark: bench.length > 3, speed: speed.length > 0, risk: unbuilt != null,
     runup: run.length > 0 && !!runNow?.permit, permits: permitsConv.length > 0, grid: voltRows.length > 0, hybrid: combos.length > 0, size: sizeTrend.length > 2, pipeline: !!out,
   };
@@ -882,6 +885,17 @@ export function WindAuctionReport({ version }: { version: string }) {
               </Exhibit>
             );
           })()}
+          {solarLast && econR.project_irr_merchant && econR.hurdle_merchant && (
+            <Exhibit n={N("techcompare")} chapter={chapterFor("techcompare")} kicker="Wind vs solar" title={`Wind earns ${pct(econR.project_irr_merchant.median, 1)} against a ${pct(econR.hurdle_merchant.median, 1)} hurdle; the latest solar round ${pct(solarLast.project_irr_merchant?.median ?? 0, 1)} against ${pct(solarLast.hurdle_merchant?.median ?? 0, 1)}`} source="Wattlas profitability model (see the Profitability page); Bundesnetzagentur auction results, Marktstammdatenregister, SMARD, Ariadne"
+              note="Median project of the latest round per technology, case EEG, then merchant; solar investment from IRENA's German utility-scale average and the Danish Energy Agency. Full detail on the Profitability page."
+              sowhat={[
+                `Wind clears its hurdle by ${((econR.project_irr_merchant.median - econR.hurdle_merchant.median) * 100).toFixed(1)} pp, solar by ${(((solarLast.project_irr_merchant?.median ?? 0) - (solarLast.hurdle_merchant?.median ?? 0)) * 100).toFixed(1)} pp: solar bids sit almost exactly at the hurdle, as competitive auctions predict.`,
+                "Solar's low capture rate (midday cannibalisation) keeps its market upside small; its case rests on low capex and the award floor.",
+                "For a portfolio, wind carries more market upside and more price risk; solar earns less but closer to a contracted profile.",
+              ]}>
+              <ProfitCompare version={prof!.as_of} />
+            </Exhibit>
+          )}
         </>
       ) : (
         <p className="mt-6 text-sm text-ink-muted">Project economics are not available yet.</p>
