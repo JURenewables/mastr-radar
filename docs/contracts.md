@@ -1240,6 +1240,33 @@ in `totals.not_listed`.
 
 | Key | Content |
 |---|
+## v1.21: parks, player strategies and transactions (1 Dec 2026)
+
+Requested by the user: parks built from several bids, developer and IPP
+strategies (scaling, build-to-sell vs hold, late-stage buyers) and German
+transactions of the last years.
+
+- **Output `auctions/strategy.json`** (station 3, `strategy.py`), from
+  `auctions/awards.json`, the extract (units, unit_details, operators),
+  `config/auction_groups.yaml` and `config/transactions.yaml`.
+- **Parks:** awarded onshore wind turbines grouped by their grid connection
+  point (`location_id`, Lokation). Summary, awards per park, the 15 largest
+  parks with several awards (park name, district, group, awards, rounds,
+  bidders, turbines, MW, first and last bid, received-value range).
+- **Strategies:** per group with at least 5 awards attributed by name:
+  volume, rounds, median award, main turbine maker and model with shares,
+  share of awards in multi-award parks, and of the operating awards the share
+  still operated by the group (`held_share`), by another group (`sold_share`,
+  operator group by name, then office address) and unclear; public sales and
+  buys from the deal list; a label (sells projects / keeps as far as visible /
+  mixed or unclear / too few operating). Buyers and register-visible
+  transfers. Addresses never published.
+- **Public deals:** hand-checked list (date, technology, stage, MW, seller,
+  buyer, their type, price if published, note, source, source_url). Legal
+  entities only; a selection, not complete.
+- **Check:** at least 200 parks; summary consistent; hold/sell shares add up
+  to 1; every deal has a date and a source.
+
 ## v1.19: competitor pipeline tracker (approved 1 Dec 2026)
 
 New file **`auctions/pipeline.json`** (station 3, `pipeline_tracker.py`),
@@ -1330,4 +1357,5 @@ status and ≥ 1 MW.
 | 1.18 | 2026-12-01 | Repowering targets (`outlook/targets.json`): old onshore parks per owner company with seller signals, shown on `/repowering` with CSV download. Requested by the user ("do it"). |
 | 1.19 | 2026-12-01 | Competitor pipeline tracker (`auctions/pipeline.json`): wind and large solar by register stage per company group, new permits of the last 90 days; shown on `/players`. Requested by the user ("develop next product"). |
 | 1.20 | 2026-12-01 | Merchant price path in `costs/profitability.json`: Ariadne wholesale price scenario (open, CC BY 4.0) × today's capture rates; full-life case to year 30 (wind) / 40 (solar) per land-lease terms (was 25/30) on that path; new EEG-then-merchant case (award as floor in the EEG years) per project and in the summaries; new `merchant` block. No EEG or auction forecast. Requested by the user ("do it"). |
+| 1.21 | 2026-12-01 | Parks built from several awards, player strategies (volume, standardisation, keep vs sell, buyers) and a hand-checked list of public German wind and solar deals (`auctions/strategy.json`). Requested by the user. |
 | 1.15 | 2026-11-26 | Renewables segment staff and capacity for utilities (RWE, Vattenfall, EnBW); group vs segment in the lean-vs-heavy matrix; revenue per employee. Approved by the user. |
