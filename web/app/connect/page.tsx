@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Connect your AI · Wattlas",
-  description: "Point Claude or any MCP client at Wattlas: a free, read-only MCP server for Germany's renewables register, auctions, costs and grid data.",
+  description: "Point Claude or any MCP client at Wattlas: a read-only MCP server for Germany's renewables register, auctions, costs and grid data.",
 };
 
 const MCP = `${SITE_URL}/mcp`;
@@ -38,7 +38,7 @@ const TOOLS: [string, string][] = [
   ["whats_new", "Units registered since a date"],
   ["energy_outlook", "Targets, on-track check, scenarios and demand by sector"],
   ["data_centres", "Data centres: capacity by state, projects, siting, costs, permits"],
-  ["project_economics", "Returns of past wind and solar awards: IRR, NPV, capex; award-only, full-life and EEG-then-merchant case; price path"],
+  ["project_economics", "Returns of past wind and solar awards: IRR, NPV, capex in the EEG-then-merchant case (and EEG, then PPA); price path"],
   ["competitor_pipeline", "Pipeline per company group by stage, planned years, new permits"],
   ["transactions", "German wind, solar and storage deals, price points, keep vs sell, parks from several bids"],
   ["repowering_targets", "Old wind parks per owner with seller signals and repowering potential"],
@@ -57,7 +57,7 @@ export default async function ConnectPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Open data · AI</p>
           <h1 className="mt-4 text-[2.4rem] leading-[1.04] sm:text-6xl">Connect your AI</h1>
           <p className="mt-5 text-lg text-ink-muted">
-            Wattlas runs a free, read-only MCP server. Connect Claude or any other MCP client and ask in plain language:
+            Wattlas runs a read-only MCP server. Connect Claude or any other MCP client and ask in plain language:
             &ldquo;Which wind and solar projects went online in March 2026, and where?&rdquo; Every answer carries the data date, the source and the licence line.
           </p>
           <div className="mt-6 rounded-2xl border border-rule bg-surface p-4">

@@ -51,25 +51,21 @@ function rows(b: Block): Row[] {
   return b.projects.rows.map((r) => Object.fromEntries(b.projects.fields.map((f, i) => [f, r[i]])));
 }
 
-function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: boolean; life: number }) {
-  const data = b.by_round.filter((r) => med(r.project_irr) != null).map((r) => ({
+function RoundChart({ b, wacc, life }: { b: Block; wacc: number; life: number }) {
+  const data = b.by_round.filter((r) => med(r.project_irr_merchant) != null).map((r) => ({
     d: new Date(`${r.bid_date}T00:00:00`),
-    lo: (r.project_irr as Q)!.p25,
-    hi: (r.project_irr as Q)!.p75,
-    base: med(r.project_irr)!,
+    lo: (r.project_irr_merchant as Q)!.p25,
+    hi: (r.project_irr_merchant as Q)!.p75,
     full: med(r.project_irr_full),
     merch: med(r.project_irr_merchant),
     ppa: med(r.project_irr_ppa),
     hurdle: med(r.hurdle_merchant),
-    low: solar ? med(r.project_irr_low_capex) : null,
     n: r.projects,
   }));
   const series = [
-    ...data.map((x) => ({ d: x.d, v: x.base, s: "EEG award, 20 years" })),
     ...data.filter((x) => x.full != null).map((x) => ({ d: x.d, v: x.full!, s: `Full life (${life} years)` })),
     ...data.filter((x) => x.merch != null).map((x) => ({ d: x.d, v: x.merch!, s: "EEG, then merchant" })),
     ...data.filter((x) => x.ppa != null).map((x) => ({ d: x.d, v: x.ppa!, s: "EEG, then PPA" })),
-    ...(solar ? data.filter((x) => x.low != null).map((x) => ({ d: x.d, v: x.low!, s: "Low investment (DEA)" })) : []),
   ];
   const names = [...new Set(series.map((s) => s.s))];
   return (
@@ -85,7 +81,7 @@ function RoundChart({ b, wacc, solar, life }: { b: Block; wacc: number; solar?: 
           y: { label: "project IRR", grid: true, tickFormat: (v: number) => `${Math.round(v * 100)} %` },
           color: { domain: names, range: names.map((n) => (n === "EEG, then merchant" ? "#7c3aed" : n === "EEG, then PPA" ? "#db2777" : n.startsWith("EEG") ? "#1d4ed8" : n.startsWith("Full") ? "#0d9488" : "#c2410c")), legend: true },
           marks: [
-            Plot.areaY(data, { x: "d", y1: "lo", y2: "hi", fill: "#1d4ed8", fillOpacity: 0.1, curve: "step" }),
+            Plot.areaY(data, { x: "d", y1: "lo", y2: "hi", fill: "#7c3aed", fillOpacity: 0.1, curve: "step" }),
             Plot.ruleY([wacc], { stroke: cssVar("--ink-muted"), strokeDasharray: "4,3" }),
             Plot.text([wacc], { x: data[0]?.d, y: (v: number) => v, text: () => `cost of capital ${pct(wacc)}`, dy: -7, textAnchor: "start", fill: cssVar("--ink-muted"), fontSize: 11 }),
             Plot.ruleY([0]),
@@ -104,7 +100,7 @@ function Rates({ a, solar, example, bench }: { a: Record<string, unknown>; solar
   const h = (a.hurdles as { regulated: number; contracted: number; merchant: number }) ?? { regulated: a.wacc_nominal as number, contracted: (a.wacc_nominal as number) + 0.01, merchant: (a.wacc_nominal as number) + 0.025 };
   const n = (k: string) => a[k] as number;
   const rows: [string, string, string][] = [
-    ["Regulated hurdle (EEG)", pct(h.regulated), "For the EEG award floor and opex; = WACC, also used for NPV and affordable investment. Fraunhofer ISE 2024"],
+    ["Regulated hurdle (EEG)", pct(h.regulated), "For the EEG award floor and opex; = WACC. Fraunhofer ISE 2024"],
     ["Contracted hurdle (PPA)", pct(h.contracted), `For PPA revenue after the EEG years (case EEG, then PPA; PPA ${pct(n("ppa_discount") ?? 0.1, 0)} below the market price). Wattlas assumption`],
     ["Merchant hurdle", pct(h.merchant), "For market revenue: the upside above the award in the EEG years and merchant sales after them. Wattlas assumption"],
     ["Hurdle IRR per project", `${pct(h.regulated)} – ${pct(h.merchant)}`, "Each hurdle weighted by its share of the project's revenue"],
@@ -163,14 +159,11 @@ function HurdleHow({ h, solar, example }: { h: { regulated: number; contracted: 
   );
 }
 
-function CapexChart({ b, unit }: { b: Block; unit: string }) {
-  const data = b.by_round.flatMap((r) => [
-    { d: new Date(`${r.bid_date}T00:00:00`), v: med(r.capex), s: "Estimated investment" },
-    { d: new Date(`${r.bid_date}T00:00:00`), v: med(r.max_capex), s: "Affordable at the cost of capital" },
-  ]).filter((x) => x.v != null) as { d: Date; v: number; s: string }[];
+function EquityChart({ b, target }: { b: Block; target: number }) {
+  const data = b.by_round.map((r) => ({ d: new Date(`${r.bid_date}T00:00:00`), v: med(r.equity_irr_merchant), s: "Equity IRR (EEG, then merchant)" })).filter((x) => x.v != null) as { d: Date; v: number; s: string }[];
   return (
     <PlotFigure
-      deps={[b]}
+      deps={[b, target]}
       render={(width) =>
         Plot.plot({
           width,
@@ -178,11 +171,13 @@ function CapexChart({ b, unit }: { b: Block; unit: string }) {
           marginLeft: 48,
           ...axis(),
           x: { type: "utc", label: null },
-          y: { label: unit, grid: true, domain: [0, Math.max(...data.map((x) => x.v)) * 1.1] },
-          color: { domain: ["Estimated investment", "Affordable at the cost of capital"], range: ["#64748b", "#1d4ed8"], legend: true },
+          y: { label: "equity IRR", grid: true, tickFormat: (v: number) => `${Math.round(v * 100)} %` },
           marks: [
-            Plot.line(data, { x: "d", y: "v", stroke: "s", strokeWidth: 2.2 }),
-            Plot.dot(data, { x: "d", y: "v", fill: "s", r: 2.5, tip: true, title: (x: { d: Date; v: number; s: string }) => `${x.s}: ${n0(x.v)} ${unit}` }),
+            Plot.ruleY([target], { stroke: cssVar("--ink-muted"), strokeDasharray: "4,3" }),
+            Plot.text([target], { x: data[0]?.d, y: (v: number) => v, text: () => `equity target ${pct(target)}`, dy: -7, textAnchor: "start", fill: cssVar("--ink-muted"), fontSize: 11 }),
+            Plot.ruleY([0]),
+            Plot.line(data, { x: "d", y: "v", stroke: "#7c3aed", strokeWidth: 2.2 }),
+            Plot.dot(data, { x: "d", y: "v", fill: "#7c3aed", r: 2.5, tip: true, title: (x: { d: Date; v: number; s: string }) => `${x.s}\n${x.d.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}: median ${pct(x.v)}` }),
           ],
         })
       }
@@ -199,7 +194,7 @@ function StateTable({ b, yieldKey, yieldLabel }: { b: Block; yieldKey: string; y
             <th className="py-2 pr-3 font-medium">State</th>
             <th className="py-2 pr-3 font-medium">Projects</th>
             <th className="py-2 pr-3 font-medium">{yieldLabel}</th>
-            <th className="py-2 pr-3 font-medium">Project IRR</th>
+            <th className="py-2 pr-3 font-medium">Project IRR (EEG, then merchant)</th>
             <th className="py-2 font-medium">Value €/kW</th>
           </tr>
         </thead>
@@ -209,8 +204,8 @@ function StateTable({ b, yieldKey, yieldLabel }: { b: Block; yieldKey: string; y
               <td className="py-1.5 pr-3">{String(s.state)}</td>
               <td className="py-1.5 pr-3">{s.projects}</td>
               <td className="py-1.5 pr-3">{n0(med(s[yieldKey]) ?? 0)}</td>
-              <td className="py-1.5 pr-3">{pct(med(s.project_irr))}</td>
-              <td className="py-1.5">{n0(med(s.npv) ?? 0)}</td>
+              <td className="py-1.5 pr-3">{pct(med(s.project_irr_merchant))}</td>
+              <td className="py-1.5">{n0(med(s.npv_merchant) ?? 0)}</td>
             </tr>
           ))}
         </tbody>
@@ -245,12 +240,12 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
   const a = d.assumptions[tech] as Record<string, number>;
   const wacc = a.wacc_nominal;
   const last = b.by_round.at(-1)!;
-  const best = b.by_round.reduce((x, y) => ((med(y.project_irr) ?? -1) > (med(x.project_irr) ?? -1) ? y : x));
+  const best = b.by_round.reduce((x, y) => ((med(y.project_irr_merchant) ?? -1) > (med(x.project_irr_merchant) ?? -1) ? y : x));
   const solar = tech === "solar";
   const unit = solar ? "€/kWp" : "€/kW";
   const mkt = d.market?.last_12m;
   const span = solar ? 300 : 600;
-  const dots = projects.filter((p) => p.lat != null && p.npv != null).map((p) => ({ lon: p.lon as number, lat: p.lat as number, color: diverging(p.npv as number, 0, span), r: solar ? 2.4 : 2 }));
+  const dots = projects.filter((p) => p.lat != null && p.npv_merchant != null).map((p) => ({ lon: p.lon as number, lat: p.lat as number, color: diverging(p.npv_merchant as number, 0, span), r: solar ? 2.4 : 2 }));
   const src = <>Source: own model on Bundesnetzagentur auction results and Marktstammdatenregister (yields: Deutscher Wetterdienst), with costs from {solar ? "Fraunhofer ISE, IRENA and the Danish Energy Agency" : "Deutsche WindGuard (2024)"} and financing from {solar ? "Fraunhofer ISE (2024)" : "Deutsche WindGuard and Fraunhofer ISE (2024)"}{mkt ? "; market values Bundesnetzagentur | SMARD.de" : ""}. Data processed by Wattlas.</>;
   const notes = [
     ...d.assumptions.notes,
@@ -262,44 +257,32 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
       <Section
         id="profit"
         eyebrow="What awarded projects earn"
-        title={
-          solar
-            ? `At today's award prices a solar park may cost at most about ${n0(med(last.max_capex)!)} €/kWp to earn its cost of capital from the EEG alone`
-            : `Awarded wind projects earn a median ${pct(med(b.overall.project_irr))} project return; in the ${mon(last.bid_date!)} round it fell to ${pct(med(last.project_irr))}`
-        }
-        subtitle={`Every award with the needed data (${projects.length.toLocaleString("en-GB")} projects): estimated investment, revenue from the award price and our yield model, and the return on the whole project (IRR). Pre-tax, nominal; an illustration with stated assumptions.`}
+        title={`Awarded ${solar ? "solar parks" : "wind projects"} earn a median ${pct(med(b.overall.project_irr_merchant))} project return (EEG, then merchant); in the ${mon(last.bid_date!)} round ${pct(med(last.project_irr_merchant))} against a hurdle of ${pct(med(last.hurdle_merchant))}`}
+        subtitle={`Every award with the needed data (${projects.length.toLocaleString("en-GB")} projects): estimated investment, the EEG award as a floor for 20 years with market upside kept, then merchant sales on our price path to year ${a.life_years}, and the return on the whole project (IRR). Pre-tax, nominal; an illustration with stated assumptions.`}
         asOf={d.as_of}
         source={src}
-        takeaways={
-          solar
-            ? [
-                `Median project IRR over the 20 EEG years: ${pct(med(b.overall.project_irr))} at our central investment (527 €/kWp in 2024, 492 from 2026), ${pct(med(b.overall.project_irr_low_capex))} at the Danish Energy Agency's 458 €/kWp.`,
-                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} on the merchant price path, the median rises to ${pct(med(b.overall.project_irr_full))}; counting market value above the award in the EEG years too (EEG-then-merchant case), ${pct(med(b.overall.project_irr_merchant))}.`,
-                `The affordable investment fell from ${n0(med(b.by_round[0].max_capex)!)} €/kWp (${mon(b.by_round[0].bid_date!)}) to ${n0(med(last.max_capex)!)} (${mon(last.bid_date!)}): winners must build far below the German average, or count on market prices and a long life.`,
-              ]
-            : [
-                `The best round was ${mon(best.bid_date!)} (median ${pct(med(best.project_irr))}). Since then award prices fell faster than costs: a project in the ${mon(last.bid_date!)} round may cost at most about ${n0(med(last.max_capex)!)} €/kW to earn ${pct(wacc)}, against an estimated ${n0(med(last.capex)!)} €/kW.`,
-                `Over a ${a.life_years}-year life (the land-lease term), with years 21–${a.life_years} on the merchant price path, the latest round reaches ${pct(med(last.project_irr_full))}; in the EEG-then-merchant case (market value above the award also counts in the EEG years) ${pct(med(last.project_irr_merchant))}. Bids this low bet on the market, not the award.`,
-                `With 79 % debt, the owners' return (equity IRR) reacts strongly: median ${pct(med(b.overall.equity_irr))} across all rounds, much lower or negative in the latest rounds.`,
-              ]
-        }
+        takeaways={[
+          `The best round was ${mon(best.bid_date!)} (median ${pct(med(best.project_irr_merchant))}); in the ${mon(last.bid_date!)} round the median is ${pct(med(last.project_irr_merchant))} against a revenue-weighted hurdle of ${pct(med(last.hurdle_merchant))}, at an estimated ${n0(med(last.capex)!)} ${unit}.`,
+          `Returns lean on the market: the EEG award is a floor, and value above it plus the merchant years ${a.life_years > 20 ? `21–${a.life_years}` : "after the EEG"} carry the upside. Bids this low bet on market prices staying high.`,
+          `With ${Math.round(a.debt_share * 100)} % debt, the owners' return (equity IRR) reacts strongly: median ${pct(med(b.overall.equity_irr_merchant))} across all rounds, ${pct(med(last.equity_irr_merchant))} in the latest round.`,
+        ]}
         caveats={notes}
       >
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat label="Median project IRR" value={pct(med(b.overall.project_irr))} sub="all rounds, EEG 20 years" />
-          <Stat label={`Latest round (${mon(last.bid_date!)})`} value={pct(med(last.project_irr))} sub={`EEG, then merchant: ${pct(med(last.project_irr_merchant))} (after tax ${pct(med(last.project_irr_post_tax))})`} />
+          <Stat label="Median project IRR" value={pct(med(b.overall.project_irr_merchant))} sub="all rounds, EEG then merchant" />
+          <Stat label={`Latest round (${mon(last.bid_date!)})`} value={pct(med(last.project_irr_merchant))} sub={`after tax ${pct(med(last.project_irr_post_tax))}`} />
+          <Stat label="Hurdle, latest round" value={pct(med(last.hurdle_merchant))} sub="revenue-weighted, median" />
           <Stat label="Estimated investment" value={`${n0(med(last.capex)!)} ${unit}`} sub="latest round, median" />
-          <Stat label="Affordable investment" value={`${n0(med(last.max_capex)!)} ${unit}`} sub={`to earn ${pct(wacc)}`} />
         </div>
         <Rates a={d.assumptions[tech]} solar={solar} bench={d.assumptions.hurdle_benchmarks} example={{ label: mon(last.bid_date!), hurdle: med(last.hurdle_merchant), irr: med(last.project_irr_merchant) }} />
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <div className="min-w-0">
             <p className="mb-2 text-sm font-semibold">Median project IRR per round (band: middle half of projects)</p>
-            <RoundChart b={b} wacc={wacc} solar={solar} life={a.life_years} />
+            <RoundChart b={b} wacc={wacc} life={a.life_years} />
           </div>
           <div className="min-w-0">
-            <p className="mb-2 text-sm font-semibold">Investment: estimated vs affordable ({unit}, median per round)</p>
-            <CapexChart b={b} unit={unit} />
+            <p className="mb-2 text-sm font-semibold">Owners&apos; return: median equity IRR per round (EEG, then merchant)</p>
+            <EquityChart b={b} target={a.equity_target} />
           </div>
         </div>
       </Section>
@@ -307,8 +290,8 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
       <Section
         id="value"
         eyebrow="Where projects are worth most"
-        title={`Awarded ${solar ? "solar parks" : "wind projects"} in ${String(b.by_state[0].state)} come out best: median value ${n0(med(b.by_state[0].npv)!)} ${unit} at the cost of capital`}
-        subtitle={`Value = net present value per ${solar ? "kWp" : "kW"} at a ${pct(wacc)} cost of capital, EEG years only. Each dot is one award.`}
+        title={`Awarded ${solar ? "solar parks" : "wind projects"} in ${String(b.by_state[0].state)}: median value ${n0(med(b.by_state[0].npv_merchant)!)} ${unit} (EEG, then merchant)`}
+        subtitle={`Value = net present value per ${solar ? "kWp" : "kW"} in the case EEG, then merchant, each revenue stream discounted at its hurdle. Each dot is one award.`}
         asOf={d.as_of}
         source={src}
         takeaways={
@@ -339,7 +322,7 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
           asOf={d.as_of}
           source={<>Source: Kopernikus-Projekt Ariadne (2025), Szenarien zur Klimaneutralität 2045, PyPSA-DE, CC BY 4.0 (<a className="underline" href="https://ariadne2.apps.ece.iiasa.ac.at/en">scenario explorer</a>); capture rates Bundesnetzagentur | SMARD.de. Processed by Wattlas.</>}
           takeaways={[
-            `EEG, then merchant, median of all rounds: project IRR ${pct(med(b.overall.project_irr_merchant))} against its hurdle of ${pct(med(b.overall.hurdle_merchant))}; risk-adjusted value ${n0(med(b.overall.npv_merchant) ?? 0)} ${unit}. EEG, then PPA: ${pct(med(b.overall.project_irr_ppa))} against ${pct(med(b.overall.hurdle_ppa))} (value ${n0(med(b.overall.npv_ppa) ?? 0)} ${unit}). Award alone: ${pct(med(b.overall.project_irr))}.`,
+            `EEG, then merchant, median of all rounds: project IRR ${pct(med(b.overall.project_irr_merchant))} against its hurdle of ${pct(med(b.overall.hurdle_merchant))}; risk-adjusted value ${n0(med(b.overall.npv_merchant) ?? 0)} ${unit}. EEG, then PPA: ${pct(med(b.overall.project_irr_ppa))} against ${pct(med(b.overall.hurdle_ppa))} (value ${n0(med(b.overall.npv_ppa) ?? 0)} ${unit}).`,
             solar ? "Solar's low capture rate (cannibalisation at midday) keeps its market value close to the award; the life after the EEG years does most of the work." : "Wind's market value sits well above recent awards, so the award works as a floor, not as income: the market drives the case.",
             "Capture rates are held at today's level; more wind and solar will push them down. The tornado shows what ±20 % on the merchant price does.",
           ]}
@@ -368,10 +351,10 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
             source={src}
             takeaways={[
               avgRecent != null && ours != null ? `Rounds since 2025 need on average ${n0(avgRecent)} €/MWh in 2030, ${avgRecent < ours ? `${pct(1 - avgRecent / ours, 0)} below` : `${pct(avgRecent / ours - 1, 0)} above`} our path (${n0(ours)} €/MWh).` : "",
-              solar ? "Solar bidders need more than our path gives: either they expect higher solar market values, or they build below the about 490–530 €/kWp we assume." : "In older rounds the award alone almost covered the hurdle, so little market value was needed; in recent rounds, with awards near 5 ct/kWh, the market carries the case.",
+              solar ? "Solar bidders need more than our path gives: either they expect higher solar market values, or they build below the about 490–530 €/kWp we assume." : "In older rounds little market value was needed to reach the hurdle; in recent rounds, with awards near 5 ct/kWh, the market carries the case.",
               "A gap to our path means either the market is expected lower than our scenario, or costs, yields or hurdles differ from ours. It is a calibration check, not a forecast.",
             ].filter(Boolean) as string[]}
-            caveats={["Median project per round; one project's inputs (capex, yield, award) stand for the round.", "Past years keep the actual SMARD values; only future years are scaled.", "Rounds where the award alone clears the hurdle need no market value and are left out."]}
+            caveats={["Median project per round; one project's inputs (capex, yield, award) stand for the round.", "Past years keep the actual SMARD values; only future years are scaled.", "Rounds that need no market value to reach the hurdle are left out."]}
           >
             <PlotFigure
               deps={[ip, ours]}
@@ -430,8 +413,8 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
       <Section
         id="sensitivity"
         eyebrow="What moves the return"
-        title={`For a typical recent ${solar ? "park" : "project"}, ${s0(b)} a ${b.sensitivity.steps.capex_pct} % change in investment`}
-        subtitle={`Representative project: median of the awards since 2025 (${n0(b.sensitivity.representative.capex)} ${unit}, ${b.sensitivity.representative.ct.toFixed(2)} ct/kWh, ${n0(solar ? b.sensitivity.representative.yield : b.sensitivity.representative.flh)} ${solar ? "kWh/kWp" : "full-load hours"}). Base project IRR ${pct(b.sensitivity.base.project_irr)}.`}
+        title={`What moves the return of a typical recent ${solar ? "park" : "project"} (EEG, then merchant)`}
+        subtitle={`Representative project: median of the awards since 2025 (${n0(b.sensitivity.representative.capex)} ${unit}, ${b.sensitivity.representative.ct.toFixed(2)} ct/kWh, ${n0(solar ? b.sensitivity.representative.yield : b.sensitivity.representative.flh)} ${solar ? "kWh/kWp" : "full-load hours"}).`}
         asOf={d.as_of}
         source={src}
         takeaways={[
@@ -446,11 +429,3 @@ export function Profit({ tech, version }: { tech: "wind" | "solar"; version: str
   );
 }
 
-function s0(b: Block) {
-  const s = b.sensitivity;
-  const base = s.base.project_irr ?? 0;
-  const dp = Math.abs((s.cases.price_plus.project_irr ?? base) - base);
-  const dc = Math.abs((s.cases.capex_minus.project_irr ?? base) - base);
-  const how = dp > dc * 1.2 ? "more than" : dp < dc * 0.8 ? "less than" : "about as much as";
-  return `a ${s.steps.price_ct} ct change in the price moves the return ${how}`;
-}

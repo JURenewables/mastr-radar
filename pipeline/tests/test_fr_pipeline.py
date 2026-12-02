@@ -45,7 +45,7 @@ def test_extract_maps_technology_and_keys(built):
 
 def test_build_outputs(built):
     _, out, m = built
-    assert m["as_of"] == "2026-09-29" and m["contract_version"] == "fr-0.3"
+    assert m["as_of"] == "2026-09-29" and m["contract_version"] == "fr-0.4"
     o = json.loads((out / "overview.json").read_text())
     solar = next(t for t in o["totals"] if t["technology"] == "solar")
     assert solar == {
@@ -76,6 +76,21 @@ def test_check_rejects_small_site_in_list(built):
     (out / "sites.json").write_text(json.dumps(s))
     with pytest.raises(fr_pipeline.FranceError):
         fr_pipeline.check(out)
+
+
+def test_check_rejects_nan_in_web_file(built):
+    _, out, _ = built
+    p = out / "overview.json"
+    p.write_text(p.read_text().replace('"as_of"', '"x": NaN, "as_of"', 1))
+    with pytest.raises(fr_pipeline.FranceError, match="NaN"):
+        fr_pipeline.check(out)
+
+
+def test_dumps_writes_strict_json():
+    import numpy as np
+
+    s = fr_pipeline._dumps({"a": float("nan"), "b": [np.float64("inf"), np.int64(3)]})
+    assert json.loads(s) == {"a": None, "b": [None, 3]}
 
 
 def test_tenders_config_is_valid_and_built(tmp_path, built):

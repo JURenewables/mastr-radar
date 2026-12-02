@@ -124,6 +124,18 @@ page). Reference mock-up: https://claude.ai/artifact/Eoju75aXD7jXJAvgMh7Evq (tab
   licence, plus "Data processed by Wattlas" and a link to the methodology
   page.
 
+## One change, everywhere (user rule, 2 Dec 2026)
+
+Website pages, reports (every series and topic report, every country), the
+AI/MCP tools, the Ask box, downloads, methodology and llms.txt show the same
+analyses. When a chart, metric, case or wording changes in one place:
+
+1. Search the whole web app (`app/`, `components/`, `lib/`) for every other
+   place that shows it, and change those in the same commit.
+2. Removals go into `docs/removed.md` and `web/lib/removed.test.ts`, so they
+   can never come back silently.
+3. Say in the summary which places were changed.
+
 ## Repository layout
 
 ```

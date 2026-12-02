@@ -152,7 +152,6 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
   const capexRows = pr.flatMap((x) => [
     { d: new Date(`${x.bid_date}T00:00:00`), k: "Estimated capex", v: x.capex.median },
     { d: new Date(`${x.bid_date}T00:00:00`), k: "Break-even: EEG, then merchant", v: x.npv_merchant ? x.capex.median + x.npv_merchant.median : NaN },
-    { d: new Date(`${x.bid_date}T00:00:00`), k: "Break-even: EEG award only", v: x.max_capex.median },
   ]);
   const beMerchant = econR?.npv_merchant ? econR.capex.median + econR.npv_merchant.median : null;
   const annual = prof?.market.annual ?? {};
@@ -370,14 +369,14 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
       {econR && (
         <Exhibit n={N("capex")} chapter={chapterFor("capex")} kicker={KICK.capex} source="IRENA, Danish Energy Agency; Wattlas profitability model"
           title={beMerchant != null
-            ? `Capex of ~${int(econR.capex.median)} €/kW vs a break-even of ~${int(beMerchant)} €/kW over the full life: the award alone carries only ~${int(econR.max_capex.median)} €/kW`
-            : `Capex of ~${int(econR.capex.median)} €/kW vs ${int(econR.max_capex.median)} €/kW break-even on the award alone`}
-          note={`Median per round, €/kW. Estimated capex: Fraunhofer ISE (2018, 2021), IRENA German utility-scale average (2024), IRENA/Danish Energy Agency mean (2026), interpolated. Break-even = the highest capex at which the park still earns its hurdle: EEG award for 20 years only (regulated hurdle ${pct(prof?.assumptions.solar.hurdles?.regulated, 1)}), or EEG then merchant to year ${prof?.assumptions.solar.life_years ?? 40} (blended hurdle; capex plus median value). Estimates.`}
+            ? `Capex of ~${int(econR.capex.median)} €/kW vs a break-even of ~${int(beMerchant)} €/kW (EEG, then merchant)`
+            : `Estimated capex ~${int(econR.capex.median)} €/kW`}
+          note={`Median per round, €/kW. Estimated capex: Fraunhofer ISE (2018, 2021), IRENA German utility-scale average (2024), IRENA/Danish Energy Agency mean (2026), interpolated. Break-even = the highest capex at which the park still earns its hurdle in the case EEG, then merchant to year ${prof?.assumptions.solar.life_years ?? 40} (blended hurdle; capex plus median value). Estimates.`}
           sowhat={[
             "Module prices fell sharply since 2023; balance of system, grid connection and land now set the cost.",
             "Developers with framework deals for modules, inverters and EPC can bid lower at the same return.",
           ]}>
-          <PlotFigure height={0} deps={[capexRows]} render={(width) => Plot.plot({ width, height: 210, marginLeft: 44, ...axis(), x: { label: null, type: "utc" }, y: { label: "€/kW", grid: true }, color: { domain: ["Estimated capex", "Break-even: EEG, then merchant", "Break-even: EEG award only"], range: [SUN_DARK, ACCENT(), GREY], legend: true }, marks: [Plot.line(capexRows, { x: "d", y: "v", stroke: "k", strokeWidth: 2.5, marker: "dot" }), Plot.ruleY([0])] })} />
+          <PlotFigure height={0} deps={[capexRows]} render={(width) => Plot.plot({ width, height: 210, marginLeft: 44, ...axis(), x: { label: null, type: "utc" }, y: { label: "€/kW", grid: true }, color: { domain: ["Estimated capex", "Break-even: EEG, then merchant"], range: [SUN_DARK, ACCENT()], legend: true }, marks: [Plot.line(capexRows, { x: "d", y: "v", stroke: "k", strokeWidth: 2.5, marker: "dot" }), Plot.ruleY([0])] })} />
         </Exhibit>
       )}
 

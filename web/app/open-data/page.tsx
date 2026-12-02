@@ -9,7 +9,7 @@ import { formatDate } from "@/lib/format";
 export const metadata: Metadata = {
   title: "Open data · Wattlas",
   description:
-    "Download or query Wattlas's cleaned data: every renewable unit in Germany, build-out series, quarter-hourly generation and demand, weather. Free, with stable links for people and AI agents.",
+    "Download or query Wattlas's cleaned data: every renewable unit in Germany, build-out series, quarter-hourly generation and demand, weather, with stable links for people and AI agents.",
 };
 
 function size(bytes?: number) {

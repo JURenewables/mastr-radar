@@ -1,0 +1,46 @@
+# Extra name patterns for parent companies found through the company directory
+# (French wind operators). Applied after fr_tender_groups.yaml; first match wins.
+groups:
+  - {group: EDF Renouvelables, pattern: 'EDF (POWER SOLUTIONS|RENOUVELABLES)|EDF EN FRANCE'}
+  - {group: Engie, pattern: 'ENGIE|COMPAGNIE DU VENT|FUTURES ENERGIES'}
+  - {group: TotalEnergies, pattern: 'TOTALENERGIES|QUADRAN'}
+  - {group: Boralex, pattern: 'BORALEX'}
+  - {group: RWE, pattern: '\bRWE\b'}
+  - {group: Iberdrola, pattern: 'IBERDROLA'}
+  - {group: Technique Solaire, pattern: 'TECHNIQUE SOLAIRE'}
+  - {group: Valorem, pattern: 'VALOREM'}
+  - {group: Valeco, pattern: 'VALECO'}
+  - {group: Q Energy, pattern: 'Q ?ENERGY'}
+  - {group: Volkswind, pattern: 'VOLKSWIND'}
+  - {group: Enercon, pattern: 'ENERCON'}
+  - {group: Nordex, pattern: 'NORDEX'}
+  - {group: Vestas, pattern: 'VESTAS'}
+  - {group: Ostwind, pattern: 'OSTWIND'}
+  - {group: Abo Energy, pattern: '\bABO\b'}
+  - {group: JPee, pattern: 'JP ENERGIE ENVIRONNEMENT|\bJPEE\b'}
+  - {group: Kallista, pattern: 'KALLISTA'}
+  - {group: CNR, pattern: 'COMPAGNIE NATIONALE DU RH|\bCNR\b'}
+  - {group: Statkraft, pattern: 'STATKRAFT'}
+  - {group: Greencoat, pattern: 'GREENCOAT'}
+  - {group: Encavis, pattern: 'ENCAVIS'}
+  - {group: Energiequelle, pattern: 'ENERGIEQUELLE'}
+  - {group: Volta, pattern: '\bVOLTA\b'}
+  - {group: H2air, pattern: 'H2AIR'}
+  - {group: Eurowatt, pattern: 'EUROWATT'}
+  - {group: Nass & Wind, pattern: 'NASS'}
+  - {group: Elicio, pattern: 'ELICIO'}
+  - {group: BayWa r.e., pattern: 'BAYWA'}
+  - {group: Envision, pattern: 'ENVISION'}
+  - {group: Banque des Territoires, pattern: 'CAISSE DES D[EÉ]P[OÔ]TS|BANQUE DES TERRITOIRES'}
+  - {group: Mirova, pattern: 'MIROVA'}
+  - {group: Ardian, pattern: 'ARDIAN'}
+  - {group: Econergy, pattern: 'ECONERGY|ESCOFI'}
+  - {group: ERG, pattern: '\bERG\b'}
+  - {group: VSB, pattern: '\bVSB\b'}
+  - {group: CGN Europe Energy, pattern: '\bCGN\b'}
+  - {group: Virya Energy, pattern: 'VIRYA'}
+  - {group: Alterric, pattern: 'ALTERRIC'}
+  - {group: Quaero Capital, pattern: 'QUAERO'}
+  - {group: Eurowatt, pattern: 'EUROWATT'}
+  - {group: SIEDS, pattern: 'SIEDS|DEUX-S[EÈ]VRES'}
+  - {group: Azalée Wind, pattern: 'AZALEE'}

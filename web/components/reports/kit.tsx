@@ -123,7 +123,7 @@ export function ReportCover({ kicker, title, headline, text, stats, scene, editi
         </div>
         <div className="mt-8 flex flex-wrap items-end justify-between gap-3 border-t border-white/15 pt-4 text-xs text-brand-muted">
           <span>{footer}</span>
-          <span>mastr-radar.vercel.app · Free, updated daily</span>
+          <span>mastr-radar.vercel.app · Updated daily</span>
         </div>
         <div className="no-print mt-5 flex flex-wrap gap-2">
           <button type="button" onClick={() => window.print()} className="rounded-full bg-lime px-4 py-2 text-sm font-bold text-brand-deep">Download PDF</button>
@@ -249,8 +249,8 @@ export function BackPage() {
           <p className="mt-2 text-[2.2rem] font-extrabold leading-[1.05] tracking-[-0.02em] sm:text-5xl">Good decisions need <span className="text-lime">good data.</span></p>
           <p className="mt-6 max-w-lg text-brand-muted">
             Wattlas is the atlas of Germany&apos;s energy transition: official registers and open data, cleaned and joined every night, and
-            turned into maps, charts, tables and reports for energy companies, developers, investors and consultancies. Free to use, with a
-            source line and an as-of date under every figure.
+            turned into maps, charts, tables and reports for energy companies, developers, investors and consultancies. Every figure has a
+            source line and an as-of date.
           </p>
           <ul className="mt-6 grid max-w-lg gap-2 text-sm sm:grid-cols-2">
             {[

@@ -20,6 +20,20 @@ export const FR_SOURCES: { name: string; what: string; licence: string; rhythm: 
     href: "https://www.cre.fr/",
   },
   {
+    name: "Géorisques: installations classées (ICPE), wind farms",
+    what: "Used now: every operating wind farm with its project company, status and location; owners traced through the Annuaire des entreprises (legal-entity directors).",
+    licence: "Licence Ouverte 2.0",
+    rhythm: "Weekly",
+    href: "https://www.georisques.gouv.fr/",
+  },
+  {
+    name: "RTE via ODRÉ: grid constraints and projects in development",
+    what: "Used now: residual transmission constraints in 3–5 years, energy not evacuated by region, renewable projects in development by region.",
+    licence: "Licence Ouverte 2.0",
+    rhythm: "Yearly",
+    href: "https://odre.opendatasoft.com/",
+  },
+  {
     name: "Energy-Charts (Fraunhofer ISE), France bidding zone",
     what: "Used now: day-ahead prices, generation by technology (for capture prices) and installed capacity per year.",
     licence: "CC BY 4.0",
@@ -45,7 +59,7 @@ export const FR_SOURCES: { name: string; what: string; licence: string; rhythm: 
 export const FR_GAPS = [
   "One row per site (a wind park, not a turbine): no turbine maker, model, hub height or rotor.",
   "No coordinates: location by commune, IRIS and grid substation (poste source), so maps work at commune and department level.",
-  "Site names are often withheld (\"Confidentiel\") and no operator is given: owner analyses will lean on tender winner lists and company sources.",
+  "Site names are often withheld (\"Confidentiel\") and no operator is given: wind operators come from the permit register (ICPE) and the company directory, solar winners from CRE lists.",
   "Snapshots twice a year instead of a daily export; sites under 36 kW only as totals per area.",
   "A plus over Germany: rolling annual energy fed into the grid for most sites, so real capacity factors per region become possible.",
 ];
@@ -55,6 +69,10 @@ const NAV = [
   { href: "/fr/solar", label: "Solar" },
   { href: "/fr/wind", label: "Wind" },
   { href: "/fr/tenders", label: "Tenders" },
+  { href: "/fr/players", label: "Players & deals" },
+  { href: "/fr/economics", label: "Economics" },
+  { href: "/fr/pipeline", label: "Pipeline" },
+  { href: "/fr/grid", label: "Grid" },
   { href: "/reports/live/france/full", label: "France report" },
 ];
 
@@ -101,7 +119,7 @@ export function FrSourcesGaps() {
         <h2 className="text-2xl">Gaps compared with Germany</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-muted">
           {FR_GAPS.map((g) => <li key={g}>{g}</li>)}
-          <li>CRE tenders: round totals (volume, bids, awards, prices) are in; winners by company and profitability models exist for Germany only so far.</li>
+          <li>CRE publishes no names of losing bids since 2023 and no individual prices: win rates use CRE’s parent-company shares of bids and awards. Permits in procedure and substation hosting capacity are not open data.</li>
         </ul>
         <p className="mt-3 text-xs text-ink-muted">Register data: RTE, Enedis, EDF SEI and local grid operators via ODRÉ, Licence Ouverte 2.0; processed by Wattlas. Boundaries © IGN Admin Express, Licence Ouverte 2.0.</p>
         <Link href="/" className="mt-5 inline-flex rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper">← Germany</Link>

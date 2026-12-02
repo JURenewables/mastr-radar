@@ -51,7 +51,7 @@ export default async function Home() {
                 <CountrySwitch current="de" />
                 <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-muted">
                   <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden />
-                  Free · updated daily · AI-ready
+                  Updated daily · AI-ready
                 </p>
               </div>
               <h1 className="mt-5 text-[2.6rem] leading-[1.02] sm:text-6xl">
@@ -71,15 +71,15 @@ export default async function Home() {
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Reports</p>
                 <h2 className="mt-2 text-3xl sm:text-4xl">Market intelligence, every quarter</h2>
-                <p className="mt-2 max-w-2xl text-ink-muted">Wind and solar auction reports with topic reports, a grid and data centres report and a transactions report. Each finding with a &quot;So what&quot;; print or save as PDF.</p>
+                <p className="mt-2 max-w-2xl text-ink-muted">Germany: wind and solar auction reports with topic reports, grid and data centres, and transactions. France: market report and wind and solar tender reports. Each finding with a &quot;So what&quot;; print or save as PDF.</p>
               </div>
               <Link href="/reports" className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-paper">All reports →</Link>
             </div>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {SERIES.map((x, i) => (
                 <li key={x.id}>
-                  <Link href={`/reports/${latest}/${x.id}/full`} className={`flex h-full flex-col rounded-[18px] p-4 hover:outline hover:outline-2 hover:outline-accent ${i === 0 ? "brand-hero text-brand-ink" : "bg-paper"}`}>
-                    <span className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${i === 0 ? "text-lime" : "text-accent"}`}>{latestLabel}{x.themes.length > 1 ? ` · ${x.themes.length - 1} topic reports` : ""}</span>
+                  <Link href={`/reports/${x.country === "fr" ? "live" : latest}/${x.id}/full`} className={`flex h-full flex-col rounded-[18px] p-4 hover:outline hover:outline-2 hover:outline-accent ${i === 0 ? "brand-hero text-brand-ink" : "bg-paper"}`}>
+                    <span className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${i === 0 ? "text-lime" : "text-accent"}`}>{x.country === "fr" ? "🇫🇷 " : "🇩🇪 "}{x.country === "fr" ? "Live" : latestLabel}{x.themes.length > 1 ? ` · ${x.themes.length - 1} topic reports` : ""}</span>
                     <span className="mt-1 font-extrabold leading-tight">{x.themes[0].title}</span>
                     <span className={`mt-1 text-[13px] ${i === 0 ? "text-brand-muted" : "text-ink-muted"}`}>{x.text}</span>
                   </Link>
@@ -129,7 +129,7 @@ export default async function Home() {
           <div className="grid gap-3 sm:grid-cols-3">
             <Link href="/connect" className="rounded-[20px] bg-brand-deep p-5 text-brand-ink">
               <p className="font-bold">Connect your AI →</p>
-              <p className="mt-1 text-sm text-brand-muted">Free MCP server, no login.</p>
+              <p className="mt-1 text-sm text-brand-muted">Read-only MCP server, no login.</p>
             </Link>
             <Link href="/methodology" className="rounded-[20px] border border-rule p-5">
               <p className="font-bold">Method and checks →</p>

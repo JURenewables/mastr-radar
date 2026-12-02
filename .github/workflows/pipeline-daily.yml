@@ -51,6 +51,26 @@ jobs:
         continue-on-error: true
         run: uv run mastr-radar market-fetch
 
+      - name: "France: week number for the permit-register cache"
+        id: frweek
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: "France: cached wind permits and owners (refreshed weekly)"
+        id: frcache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/fr/icpe_wind.json
+            data/fr/owners.json
+          key: fr-players-${{ steps.frweek.outputs.week }}
+
+      - name: "France: fetch wind permits and owners (weekly, on cache miss)"
+        if: steps.frcache.outputs.cache-hit != 'true'
+        working-directory: pipeline
+        continue-on-error: true
+        timeout-minutes: 90
+        run: uv run mastr-radar fr-players-fetch
+
       - name: "France: register, prices, explorer files (last files kept if this fails)"
         working-directory: pipeline
         continue-on-error: true
@@ -58,6 +78,7 @@ jobs:
           uv run mastr-radar fr-download
           uv run mastr-radar fr-extract
           uv run mastr-radar fr-market || true
+          uv run mastr-radar fr-grid-fetch || true
           uv run mastr-radar fr-build
 
       - name: "Station 3: build explorer files, check, cross-check"

@@ -9,7 +9,7 @@ import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Downloads · Wattlas",
-  description: "Reports and datasheets to download: the onshore wind auction report (PDF), award lists, round results, competitor pipeline, new permits and repowering targets as CSV. Free, updated daily.",
+  description: "Reports and datasheets to download: the onshore wind auction report (PDF), award lists, round results, competitor pipeline, new permits and repowering targets as CSV. Updated daily.",
 };
 
 const REPORTS = [

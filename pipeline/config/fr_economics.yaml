@@ -1,0 +1,47 @@
+# French tender economics (contract fr-0.4): one representative project per
+# CRE round, using the round's capacity-weighted award price. Wattlas
+# assumptions, stated on the page and editable here; not company figures.
+# Money in nominal euro; costs inflate at `inflation`; the CfD award price is
+# kept flat (French indexation is partial and ignored here: conservative).
+inflation: 0.02
+hurdle_source: "Wattlas assumption for French onshore projects with a 20-year CfD (pre-tax, nominal, unlevered)"
+families:
+  wind:
+    label: Onshore wind
+    capex_eur_kw: 1450         # turbines, BOP, grid connection, development
+    capex_range: [1300, 1650]
+    opex_eur_kw_yr: 45         # O&M, land lease, insurance, grid fees
+    tax_eur_kw_yr: 8.4         # IFER tax on wind turbines (about 8.4 k€/MW/yr)
+    build_years: 3             # award to commissioning
+    life_years: 30
+    cfd_years: 20
+    tail_price_eur_mwh: 55     # merchant price after the CfD, 2026 money
+    degradation: 0.0
+    hurdle: 0.065
+    cf_source: register_recent # capacity factor of sites commissioned in the last 6 years
+  solar_ground:
+    label: Ground-mounted solar
+    capex_eur_kw: 760          # modules, BOP, S3REnR grid-connection share, development
+    capex_range: [650, 900]
+    opex_eur_kw_yr: 17         # O&M, land lease, insurance
+    tax_eur_kw_yr: 3.4         # IFER on solar plants above 100 kW
+    build_years: 2
+    life_years: 40
+    cfd_years: 20
+    tail_price_eur_mwh: 35
+    degradation: 0.004
+    hurdle: 0.06
+    cf_source: register_recent_large   # sites of 5 MW and more
+  solar_roof:
+    label: Rooftop and canopy solar
+    capex_eur_kw: 1000
+    capex_range: [850, 1150]
+    opex_eur_kw_yr: 18
+    tax_eur_kw_yr: 3.4
+    build_years: 2
+    life_years: 40
+    cfd_years: 20
+    tail_price_eur_mwh: 35
+    degradation: 0.004
+    hurdle: 0.065
+    cf_source: register_recent_mid     # sites of 0.5–5 MW

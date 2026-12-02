@@ -5,7 +5,7 @@ export const VIDEOS = {
     poster: "/video/wattlas-intro.jpg",
     title: "Wattlas in under two minutes",
     text: "What it is, where the data comes from, and how AI agents plug in.",
-    duration: "1:49",
+    duration: "1:47",
   },
   wind: {
     src: "/video/wattlas-wind-deep-dive.mp4",
