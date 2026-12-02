@@ -176,7 +176,9 @@ export function useFrJson<T>(name: string, version: string, base = "/data"): T |
   useEffect(() => {
     let on = true;
     fetch(`${base}/fr/${name}?v=${version}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+      // Files built before the strict-JSON check (Dec 2026) could hold a bare NaN.
+      .then((t) => JSON.parse(t.replace(/:\s*NaN\b/g, ": null")))
       .then((x) => on && setD(name === "grid.json" ? (normGrid(x) as T) : x))
       .catch(() => on && setD(false));
     return () => {
