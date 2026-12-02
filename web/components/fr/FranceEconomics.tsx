@@ -14,6 +14,12 @@ const SRC = "Source: CRE award prices per round; capacity factors from the natio
 const pct1 = (v: number | null) => (v == null ? "–" : `${(v * 100).toLocaleString("en-GB", { maximumFractionDigits: 1 })}%`);
 type Fam = "wind" | "solar_ground" | "solar_roof";
 
+function fmtAssumption(k: string, v: unknown) {
+  if (typeof v !== "number") return v == null ? "–" : String(v);
+  if (k === "hurdle" || k === "degradation") return `${(v * 100).toLocaleString("en-GB", { maximumFractionDigits: 2 })}%`;
+  return v.toLocaleString("en-GB");
+}
+
 export function FranceEconomics({ version }: { version: string }) {
   const e = useFrJson<FrEconomics>("economics.json", version);
   const [f, setF] = useState<Fam>("wind");
@@ -35,7 +41,7 @@ export function FranceEconomics({ version }: { version: string }) {
         <PlotFigure deps={[f]} render={(width) => Plot.plot({ width, height: 280, style: axis(), x: { label: null, domain: fam.rounds.map((r) => `R${r.period}`) }, y: { label: "project IRR", tickFormat: "%", grid: true }, marks: [Plot.ruleY([hurdle], { stroke: "currentColor", strokeDasharray: "4,3" }), Plot.text([hurdle], { x: () => `R${fam.rounds[0].period}`, y: (v: number) => v, text: () => `hurdle ${pct1(hurdle)}`, dy: -7, textAnchor: "start", fontSize: 10 }), Plot.line(fam.rounds, { x: (r) => `R${r.period}`, y: "irr", stroke: color, strokeWidth: 2.5 }), Plot.dot(fam.rounds, { x: (r) => `R${r.period}`, y: "irr", fill: color, r: 4, tip: true, title: (r) => `Round ${r.period} (${r.result_date}): ${r.award_price} €/MWh → IRR ${pct1(r.irr)}` })] })} />
       </FrSection>
 
-      <FrSection id="breakeven" eyebrow="Break-even capex" title={`To clear the hurdle at round ${last.period}'s price, a ${fam.label.toLowerCase()} project must cost under ${last.breakeven_capex.toLocaleString("en-GB")} €/kW (assumed ${a.capex_eur_kw})`} lead="Highest capex per kW at which the project still earns the hurdle rate, per round; the band is the assumed cost range." source={SRC}>
+      <FrSection id="breakeven" eyebrow="Break-even capex" title={`To clear the hurdle at round ${last.period}'s price, ${/^[aeiou]/i.test(fam.label) ? "an" : "a"} ${fam.label.toLowerCase()} project must cost under ${last.breakeven_capex.toLocaleString("en-GB")} €/kW (assumed ${a.capex_eur_kw})`} lead="Highest capex per kW at which the project still earns the hurdle rate, per round; the band is the assumed cost range." source={SRC}>
         <PlotFigure deps={[f, "b"]} render={(width) => Plot.plot({ width, height: 260, style: axis(), x: { label: null, domain: fam.rounds.map((r) => `R${r.period}`) }, y: { label: "€/kW", grid: true }, marks: [Plot.rectY([0], { x1: () => `R${fam.rounds[0].period}`, x2: () => `R${last.period}`, y1: (a.capex_range as unknown as number[])[0], y2: (a.capex_range as unknown as number[])[1], fill: "#94a3b8", fillOpacity: 0.15 }), Plot.ruleY([a.capex_eur_kw], { stroke: "#94a3b8", strokeDasharray: "4,3" }), Plot.barY(fam.rounds, { x: (r) => `R${r.period}`, y: "breakeven_capex", fill: color, fillOpacity: 0.85, tip: true })] })} />
       </FrSection>
 
@@ -49,7 +55,7 @@ export function FranceEconomics({ version }: { version: string }) {
             <thead className="bg-surface text-left text-ink-muted"><tr><th className="px-3 py-2">Item</th>{e.families.map((x) => <th key={x.family} className="px-3 py-2 text-right">{TENDER_LABEL[x.family]}</th>)}</tr></thead>
             <tbody>
               {[["capex_eur_kw", "Capex (€/kW)"], ["opex_eur_kw_yr", "Opex (€/kW/yr)"], ["tax_eur_kw_yr", "IFER tax (€/kW/yr)"], ["build_years", "Award to commissioning (years)"], ["cfd_years", "CfD years"], ["life_years", "Lifetime (years)"], ["tail_price_eur_mwh", "Price after the CfD (€/MWh, 2026)"], ["degradation", "Yield loss per year"], ["hurdle", "Hurdle (IRR)"]].map(([k, l]) => (
-                <tr key={k} className="border-t border-rule"><td className="px-3 py-1.5">{l}</td>{e.families.map((x) => <td key={x.family} className="px-3 py-1.5 text-right">{String((x.assumptions as Record<string, unknown>)[k])}</td>)}</tr>
+                <tr key={k} className="border-t border-rule"><td className="px-3 py-1.5">{l}</td>{e.families.map((x) => <td key={x.family} className="px-3 py-1.5 text-right">{fmtAssumption(k, (x.assumptions as Record<string, unknown>)[k])}</td>)}</tr>
               ))}
               <tr className="border-t border-rule"><td className="px-3 py-1.5">Capacity factor</td>{e.families.map((x) => <td key={x.family} className="px-3 py-1.5 text-right">{pct1(x.capacity_factor)}</td>)}</tr>
             </tbody>

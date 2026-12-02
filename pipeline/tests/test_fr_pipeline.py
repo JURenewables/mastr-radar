@@ -78,6 +78,21 @@ def test_check_rejects_small_site_in_list(built):
         fr_pipeline.check(out)
 
 
+def test_check_rejects_nan_in_web_file(built):
+    _, out, _ = built
+    p = out / "overview.json"
+    p.write_text(p.read_text().replace('"as_of"', '"x": NaN, "as_of"', 1))
+    with pytest.raises(fr_pipeline.FranceError, match="NaN"):
+        fr_pipeline.check(out)
+
+
+def test_dumps_writes_strict_json():
+    import numpy as np
+
+    s = fr_pipeline._dumps({"a": float("nan"), "b": [np.float64("inf"), np.int64(3)]})
+    assert json.loads(s) == {"a": None, "b": [None, 3]}
+
+
 def test_tenders_config_is_valid_and_built(tmp_path, built):
     _, out, _ = built
     cfg = fr_pipeline.load_tenders()

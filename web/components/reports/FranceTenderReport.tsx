@@ -79,7 +79,7 @@ export function FranceTenderReport({ kind, version, base = "/data", edition }: {
     { h: c.title, t: `${rs.length} rounds since 2021, ${n1(awardedGw)} GW awarded. Short rounds: ${shortBy}${shortYears.length ? ` (${shortYears[0]}–${shortYears.at(-1)})` : ""}.`, ex: N("competition") },
     { h: p.title, t: `Bid average ${last.bids_price ? `${n1(last.bids_price)} €/MWh` : "not published"}; prices fell as competition returned.`, ex: N("prices") },
     cf && sup && { h: cf.title, t: `Award ${n1(sup.award_price)} €/MWh vs ${n1(sup.capture_12m ?? 0)} €/MWh captured over 12 months. The CfD works both ways.`, ex: N("cfd") },
-    e0 && eLast && { h: `${e0.label} round ${eLast.period} returns about ${pc1(eLast.irr)} on our assumptions`, t: `Break-even capex ${eLast.breakeven_capex} €/kW at a ${pc1(e0.assumptions.hurdle as number)} hurdle; assumed ${e0.assumptions.capex_eur_kw} €/kW.`, ex: N("irr") },
+    e0 && eLast && { h: `${e0.label} round ${eLast.period} returns about ${pc1(eLast.irr)} on our assumptions`, t: `Break-even capex ${eLast.breakeven_capex.toLocaleString("en-GB")} €/kW at a ${pc1(e0.assumptions.hurdle as number)} hurdle; assumed ${Number(e0.assumptions.capex_eur_kw).toLocaleString("en-GB")} €/kW.`, ex: N("irr") },
     land && { h: land.title, t: `Degraded land (cas 3) took ${pc(land.degradedShare)} of ground-solar awards in the rounds CRE breaks down; agricultural land is capped per round.`, ex: N("landprice") || N("landcount") },
     { h: s.title, t: kind === "wind" ? "Bigger turbines, fewer per park: the unit size of winners keeps rising." : "Small projects keep a fixed share thanks to the reserved volume.", ex: N("sizes") },
     mk && { h: mk.title, t: "Declared, not binding; two makers dominate French onshore.", ex: N("makers") },

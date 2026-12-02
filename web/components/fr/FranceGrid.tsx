@@ -1,11 +1,12 @@
 "use client";
 
 import * as Plot from "@observablehq/plot";
+import { useMemo, useState } from "react";
 
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import { FrSection } from "@/components/fr/FranceDashboard";
 import { Loading } from "@/components/monitor/ui";
-import { FR_GEO_SOURCE, type FrData, type FrGrid, frColor, gw, useFrJson, useFrance } from "@/lib/fr";
+import { FR_GEO_SOURCE, type FrData, type FrGrid, frColor, frGridTechColor, gw, useFrJson, useFrance } from "@/lib/fr";
 import { cssVar } from "@/lib/theme";
 
 const axis = () => ({ fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") });
@@ -35,11 +36,29 @@ function Constraints({ g, d }: { g: FrGrid; d: FrData }) {
   const top = c.by_region[0];
   return (
     <FrSection id="constraints" eyebrow="Transmission constraints" title={`RTE expects ${c.count} transmission constraints within 3–5 years${top ? `; ${top.region} has the most (${top.n})` : ""}`} lead="Grid elements (lines and transformers) where RTE's outlook shows residual constraints once planned reinforcements are done, with the substations that drive them. Where new generation will face curtailment or slower connection." source={`${SRC_RTE} ${FR_GEO_SOURCE}`} note="RTE's 3–5-year outlook as of December 2024 (S3REnR context).">
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <PlotFigure height={0} deps={[pts.length]} render={(width) => Plot.plot({ width, height: Math.min(520, width * 0.95), style: axis(), projection: { type: "conic-conformal", parallels: [44, 49], rotate: [-3, 0], domain: d.geo }, marks: [Plot.geo(d.geo.features, { fill: "#eef3f1", stroke: "white", strokeWidth: 0.5 }), Plot.dot(pts, { x: "lon", y: "lat", r: 4, fill: "#ef4444", fillOpacity: 0.75, stroke: "white", strokeWidth: 0.5, tip: true, title: (r) => `${r.element} (${r.region})\nmax ${r.max_mw ?? "–"} MW · ${r.occurrence ?? ""} · ${r.duration ?? ""}\n${r.substations.map((s: { name: string; share: number | null }) => `${s.name}${s.share != null ? ` ${s.share}%` : ""}`).join(", ")}` })] })} />
+      <div className={pts.length ? "grid gap-6 lg:grid-cols-[1.2fr_1fr]" : ""}>
+        {pts.length > 0 && <PlotFigure height={0} deps={[pts.length]} render={(width) => Plot.plot({ width, height: Math.min(520, width * 0.95), style: axis(), projection: { type: "conic-conformal", parallels: [44, 49], rotate: [-3, 0], domain: d.geo }, marks: [Plot.geo(d.geo.features, { fill: "#eef3f1", stroke: "white", strokeWidth: 0.5 }), Plot.dot(pts, { x: "lon", y: "lat", r: 4, fill: "#ef4444", fillOpacity: 0.75, stroke: "white", strokeWidth: 0.5, tip: true, title: (r) => `${r.element} (${r.region})\nmax ${r.max_mw ?? "–"} MW · ${r.occurrence ?? ""} · ${r.duration ?? ""}\n${r.substations.map((s: { name: string; share: number | null }) => `${s.name}${s.share != null ? ` ${s.share}%` : ""}`).join(", ")}` })] })} />}
         <PlotFigure deps={[c.by_region.length]} render={(width) => Plot.plot({ width, height: 26 * c.by_region.length + 40, style: axis(), marginLeft: width < 520 ? 140 : 180, x: { label: "constraints", grid: true }, y: { label: null, domain: c.by_region.map((r) => r.region) }, marks: [Plot.barX(c.by_region, { y: "region", x: "n", fill: "#ef4444", tip: true }), Plot.ruleX([0])] })} />
       </div>
+      <ConstraintTable rows={c.rows} />
     </FrSection>
+  );
+}
+
+function ConstraintTable({ rows }: { rows: NonNullable<FrGrid["constraints"]>["rows"] }) {
+  const [q, setQ] = useState("");
+  const shown = useMemo(() => rows.filter((r) => !q || `${r.element} ${r.region} ${r.substations.map((s) => s.name).join(" ")}`.toLowerCase().includes(q.toLowerCase())).sort((a, b) => (b.max_mw ?? 0) - (a.max_mw ?? 0)), [rows, q]);
+  return (
+    <>
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search line, transformer, region or substation" className="mb-3 mt-5 w-full rounded-full border border-rule bg-paper px-4 py-2 text-sm" />
+      <div className="max-h-[420px] overflow-auto rounded-[16px] border border-rule bg-paper">
+        <table className="figures w-full text-[13px]">
+          <thead className="sticky top-0 bg-surface text-left text-ink-muted"><tr><th className="px-3 py-2">Grid element</th><th className="px-3 py-2">Region</th><th className="px-3 py-2 text-right">Max MW</th><th className="px-3 py-2">How often</th><th className="px-3 py-2">Driving substations</th></tr></thead>
+          <tbody>{shown.map((r, i) => <tr key={`${r.element}${i}`} className="border-t border-rule"><td className="px-3 py-1.5">{r.element}</td><td className="px-3 py-1.5">{r.region}</td><td className="px-3 py-1.5 text-right">{r.max_mw != null ? Math.round(r.max_mw).toLocaleString("en-GB") : "–"}</td><td className="px-3 py-1.5 text-ink-muted">{[r.occurrence?.replace(/\s*:.*/, ""), r.duration].filter(Boolean).join(" · ") || "–"}</td><td className="px-3 py-1.5 text-ink-muted">{r.substations.map((s) => s.name).join(", ")}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-ink-muted">Occurrence and duration as RTE labels them (in French: “Moyenne” about 25–75 times a year; duration per event in hours).</p>
+    </>
   );
 }
 
@@ -65,10 +84,9 @@ function Projects({ g }: { g: FrGrid }) {
   const order = [...new Set(rows.map((x) => x.region))].sort((a, b) => tot(b) - tot(a));
   const techs = [...new Set(rows.map((r) => r.technology))];
   const all = rows.reduce((a, b) => a + (b.mw ?? 0), 0);
-  const colour = (t: string) => (/sol|photo/i.test(t) ? frColor("solar") : /mer|offshore/i.test(t) ? frColor("wind_offshore") : /eol|éol|wind/i.test(t) ? frColor("wind_onshore") : /stock|batt/i.test(t) ? frColor("storage") : /hydr/i.test(t) ? frColor("hydro") : frColor("biomass"));
   return (
-    <FrSection id="projects" eyebrow="Projects in development" title={`${gw(all)} of renewable projects are in development${order[0] ? `; ${order[0]} leads with ${gw(tot(order[0]))}` : ""}`} lead={`Projects in the connection process at the end of ${p.as_of_label?.replaceAll("_", " ") ?? "the last year"}, by region and technology (transmission and distribution grids together). The French counterpart of a planning pipeline.`} source={SRC_RTE}>
-      <PlotFigure deps={[rows.length]} render={(width) => Plot.plot({ width, height: 26 * order.length + 50, style: axis(), marginLeft: width < 520 ? 140 : 180, x: { label: "GW", grid: true, tickFormat: (v: number) => (v / 1000).toLocaleString("en-GB") }, y: { label: null, domain: order }, color: { domain: techs, range: techs.map(colour), legend: true }, marks: [Plot.barX(rows, Plot.groupY({ x: "sum" }, { y: "region", x: "mw", fill: "technology", tip: true })), Plot.ruleX([0])] })} />
+    <FrSection id="projects" eyebrow="Projects in development" title={`${gw(all)} of renewable projects are in development${order[0] ? `; ${order[0]} leads with ${gw(tot(order[0]))}` : ""}`} lead={`Projects in the connection process on ${p.as_of_label ?? "the last reporting date"}, by region and technology (transmission and distribution grids together). The French counterpart of a planning pipeline.`} source={SRC_RTE}>
+      <PlotFigure deps={[rows.length]} render={(width) => Plot.plot({ width, height: 26 * order.length + 50, style: axis(), marginLeft: width < 520 ? 140 : 180, x: { label: "GW", grid: true, tickFormat: (v: number) => (v / 1000).toLocaleString("en-GB") }, y: { label: null, domain: order }, color: { domain: techs, range: techs.map(frGridTechColor), legend: true }, marks: [Plot.barX(rows, Plot.groupY({ x: "sum" }, { y: "region", x: "mw", fill: "technology", tip: true })), Plot.ruleX([0])] })} />
     </FrSection>
   );
 }
@@ -83,8 +101,8 @@ function Substations({ g }: { g: FrGrid }) {
     { name: x.name, t: "Batteries", v: x.storage },
   ]);
   return (
-    <FrSection id="substations" eyebrow="Where capacity connects" title={`${top[0].name} carries the most renewable capacity of ${s.count.toLocaleString("en-GB")} substations: ${gw(top[0].total)}; the top 20 hold ${Math.round(s.share_top20 * 100)}%`} lead="Single sites (not small-site totals) by the grid substation (poste source) they connect to. Substations with much connected capacity are where hosting capacity runs out first." source={SRC_REG} note="Hosting capacity per substation (Caparéseau) is not published as open data, so this shows what is connected, not what is free.">
-      <PlotFigure deps={[top.length]} render={(width) => Plot.plot({ width, height: 24 * top.length + 50, style: axis(), marginLeft: width < 520 ? 120 : 160, x: { label: "MW connected", grid: true }, y: { label: null, domain: top.map((x) => x.name) }, color: { domain: ["Solar", "Onshore wind", "Batteries"], range: [frColor("solar"), frColor("wind_onshore"), frColor("storage")], legend: true }, marks: [Plot.barX(rows, { y: "name", x: "v", fill: "t", tip: true, title: (r) => `${r.name} · ${r.t}: ${Math.round(r.v)} MW` }), Plot.ruleX([0])] })} />
+    <FrSection id="substations" eyebrow="Where capacity connects" title={`Substation ${top[0].name}${top[0].department_code ? ` (département ${top[0].department_code})` : ""} carries the most renewable capacity of ${s.count.toLocaleString("en-GB")}: ${gw(top[0].total)}; the top 20 hold ${Math.round(s.share_top20 * 100)}%`} lead="Single sites (not small-site totals) by the grid substation (poste source) they connect to. Substations with much connected capacity are where hosting capacity runs out first." source={SRC_REG} note="Substations are shown by their five-letter grid code as the register gives it. Hosting capacity per substation (Caparéseau) is not published as open data, so this shows what is connected, not what is free.">
+      <PlotFigure deps={[top.length]} render={(width) => Plot.plot({ width, height: 24 * top.length + 50, style: axis(), marginLeft: width < 520 ? 120 : 160, x: { label: "MW connected", grid: true }, y: { label: null, domain: top.map((x) => x.name), tickFormat: (n: string) => { const x = top.find((t) => t.name === n); return x?.department_code ? `${n} (${x.department_code})` : n; } }, color: { domain: ["Solar", "Onshore wind", "Batteries"], range: [frColor("solar"), frColor("wind_onshore"), frColor("storage")], legend: true }, marks: [Plot.barX(rows, { y: "name", x: "v", fill: "t", tip: true, title: (r) => `${r.name} · ${r.t}: ${Math.round(r.v)} MW` }), Plot.ruleX([0])] })} />
     </FrSection>
   );
 }

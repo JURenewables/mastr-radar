@@ -62,6 +62,16 @@ def _point(row: dict) -> tuple[float | None, float | None]:
         return _num(c.get("lat")), _num(c.get("lon"))
     if isinstance(c, list | tuple) and len(c) == 2:
         return _num(c[0]), _num(c[1])
+    # Lines come as GeoJSON (geo_shape / geom): use the middle vertex.
+    for k in ("geo_shape", "geom", "geometry", "shape"):
+        g = row.get(k)
+        if isinstance(g, dict):
+            g = g.get("geometry", g)
+            xy = g.get("coordinates") if isinstance(g, dict) else None
+            while isinstance(xy, list) and xy and isinstance(xy[0], list):
+                xy = xy[len(xy) // 2] if not isinstance(xy[0][0], list) else xy[0]
+            if isinstance(xy, list) and len(xy) >= 2:
+                return _num(xy[1]), _num(xy[0])
     return None, None
 
 

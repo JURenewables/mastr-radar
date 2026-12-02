@@ -177,7 +177,7 @@ export function useFrJson<T>(name: string, version: string, base = "/data"): T |
     let on = true;
     fetch(`${base}/fr/${name}?v=${version}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((x) => on && setD(x))
+      .then((x) => on && setD(name === "grid.json" ? (normGrid(x) as T) : x))
       .catch(() => on && setD(false));
     return () => {
       on = false;
@@ -230,3 +230,35 @@ export interface FrGrid {
   projects?: { as_of_label: string | null; rows: { region: string; technology: string; grid: string; mw: number | null }[] };
   substations?: { count: number; share_top20: number; top: { name: string; department_code: string | null; region: string | null; solar: number; wind_onshore: number; storage: number; total: number }[] };
 }
+
+// RTE / ODRÉ grid files write regions in capitals and technologies in French.
+const REGIONS = ["Auvergne-Rhône-Alpes", "Bourgogne-Franche-Comté", "Bretagne", "Centre-Val de Loire", "Corse", "Grand Est", "Hauts-de-France", "Île-de-France", "Normandie", "Nouvelle-Aquitaine", "Occitanie", "Pays de la Loire", "Provence-Alpes-Côte d'Azur", "Guadeloupe", "Martinique", "Guyane", "La Réunion", "Mayotte"];
+const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, "'").toUpperCase().trim();
+const REGION_BY_PLAIN = new Map(REGIONS.map((r) => [plain(r), r]));
+/** "NOUVELLE-AQUITAINE" → "Nouvelle-Aquitaine"; unknown names pass through. */
+export const frRegion = (r: string | null | undefined) => (r ? (REGION_BY_PLAIN.get(plain(r)) ?? r) : "–");
+const GRID_TECH: Record<string, string> = { SOLAIRE: "Solar", "EOLIEN TERRESTRE": "Onshore wind", "EOLIEN EN MER": "Offshore wind", BIOENERGIES: "Bioenergy", HYDRAULIQUE: "Hydro", STOCKAGE: "Batteries" };
+export const frGridTech = (t: string | null | undefined) => (t ? (GRID_TECH[plain(t)] ?? t) : "Other");
+/** "31_12_2024" → "31 Dec 2024" */
+export const frLabelDate = (s: string | null | undefined) => {
+  const m = s?.match(/^(\d{2})[_ /.-](\d{2})[_ /.-](\d{4})$/);
+  return m ? frDate(`${m[3]}-${m[2]}-${m[1]}`) : (s ?? "");
+};
+
+/** Clean RTE labels once, for every page and report that reads grid.json. */
+export function normGrid(g: FrGrid): FrGrid {
+  const c = g.constraints;
+  const regMap = (rows: { region: string; n: number }[]) => {
+    const m = new Map<string, number>();
+    for (const r of rows) m.set(frRegion(r.region), (m.get(frRegion(r.region)) ?? 0) + r.n);
+    return [...m].map(([region, n]) => ({ region, n })).sort((a, b) => b.n - a.n);
+  };
+  return {
+    ...g,
+    constraints: c && { ...c, by_region: regMap(c.by_region), rows: c.rows.map((r) => ({ ...r, region: frRegion(r.region) })) },
+    regional: g.regional?.map((r) => ({ ...r, region: frRegion(r.region) })),
+    projects: g.projects && { ...g.projects, as_of_label: g.projects.as_of_label ? frLabelDate(g.projects.as_of_label) : null, rows: g.projects.rows.map((r) => ({ ...r, region: frRegion(r.region), technology: frGridTech(r.technology) })) },
+    substations: g.substations && { ...g.substations, top: g.substations.top.map((x) => ({ ...x, region: x.region ? frRegion(x.region) : x.region })) },
+  };
+}
+export const frGridTechColor = (t: string) => (/sol|photo/i.test(t) ? frColor("solar") : /mer|offshore/i.test(t) ? frColor("wind_offshore") : /eol|éol|wind/i.test(t) ? frColor("wind_onshore") : /stock|batt/i.test(t) ? frColor("storage") : /hydr/i.test(t) ? frColor("hydro") : frColor("biomass"));

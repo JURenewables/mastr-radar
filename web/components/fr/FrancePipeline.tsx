@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import { FrSection } from "@/components/fr/FranceDashboard";
 import { Loading } from "@/components/monitor/ui";
-import { FR_TENDER_SOURCE, type FrPlayers, type FrTendersFile, TENDER_COLOR, TENDER_LABEL, useFrJson, useFranceTenders } from "@/lib/fr";
+import { FR_TENDER_SOURCE, type FrPlayers, type FrTendersFile, TENDER_COLOR, TENDER_LABEL, frDate, gw, useFrJson, useFranceTenders } from "@/lib/fr";
 import { cssVar } from "@/lib/theme";
 
 const axis = () => ({ fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") });
@@ -27,6 +27,13 @@ export function FrancePipeline({ version }: { version: string }) {
   );
 }
 
+/** ISO date → "17 Oct 2012"; older register exports used DD/MM/YYYY and 01/01/1960 for unknown. */
+function fmtDate(d: string | null) {
+  if (!d) return "–";
+  const iso = /^\d{2}\/\d{2}\/\d{4}$/.test(d) ? `${d.slice(6)}-${d.slice(3, 5)}-${d.slice(0, 2)}` : d.slice(0, 10);
+  return iso < "1980" ? "–" : frDate(iso);
+}
+
 function WindPipeline({ p }: { p: FrPlayers }) {
   const [q, setQ] = useState("");
   const w = p.wind_farms;
@@ -34,7 +41,10 @@ function WindPipeline({ p }: { p: FrPlayers }) {
   if (!w) return null;
   const n = w.stages.ending ?? 0;
   if (!n) return null;
-  const reg = w.regions.filter((r) => r.ending > 0).sort((a, b) => b.ending - a.ending);
+  const endRows = (w.pipeline ?? []).filter((f) => f.stage === "ending");
+  const regCount = new Map<string, number>();
+  for (const f of endRows) if (f.region) regCount.set(f.region, (regCount.get(f.region) ?? 0) + 1);
+  const reg = [...regCount].map(([region, ending]) => ({ region, ending })).sort((a, b) => b.ending - a.ending);
   const groups = w.groups.filter((g) => g.ending > 0).sort((a, b) => b.ending - a.ending).slice(0, 12);
   return (
     <FrSection id="ending" eyebrow="Ending operation" title={`${n} wind farms are recorded as ending operation${reg[0] ? `; ${reg[0].region} has the most (${reg[0].ending})` : ""}`} lead={`Wind farms the regional environment authorities (DREAL) list as "en fin d'exploitation": decommissioning or repowering is next. ${w.count.toLocaleString("en-GB")} wind farms are in the permit register; permits still in procedure are not published there, so the forward pipeline below comes from CRE awards.`} source={SRC_ICPE}>
@@ -44,7 +54,7 @@ function WindPipeline({ p }: { p: FrPlayers }) {
       <div className="max-h-[420px] overflow-auto rounded-[16px] border border-rule bg-paper">
         <table className="figures w-full text-[13px]">
           <thead className="sticky top-0 bg-surface text-left text-ink-muted"><tr><th className="px-3 py-2">Farm (project company)</th><th className="px-3 py-2">Group</th><th className="px-3 py-2">Commune</th><th className="px-3 py-2">Region</th><th className="px-3 py-2">Authorised</th></tr></thead>
-          <tbody>{rows.map((f, i) => <tr key={`${f.name}${i}`} className="border-t border-rule"><td className="px-3 py-1.5">{f.name}</td><td className="px-3 py-1.5">{f.group ?? "–"}</td><td className="px-3 py-1.5">{f.commune} ({f.department})</td><td className="px-3 py-1.5">{f.region ?? "–"}</td><td className="whitespace-nowrap px-3 py-1.5">{f.authorised ?? "–"}</td></tr>)}</tbody>
+          <tbody>{rows.map((f, i) => <tr key={`${f.name}${i}`} className="border-t border-rule"><td className="px-3 py-1.5">{f.name}</td><td className="px-3 py-1.5">{f.group ?? "–"}</td><td className="px-3 py-1.5">{f.commune} ({f.department})</td><td className="px-3 py-1.5">{f.region ?? "–"}</td><td className="whitespace-nowrap px-3 py-1.5">{fmtDate(f.authorised)}</td></tr>)}</tbody>
         </table>
       </div>
     </FrSection>
@@ -77,7 +87,7 @@ function Repowering({ p }: { p: FrPlayers }) {
     URL.revokeObjectURL(url);
   };
   return (
-    <FrSection id="repowering" eyebrow="Repowering" title={`${r.mw.toLocaleString("en-GB")} MW of onshore wind is ${p.repower_years} years or older: ${Math.round(r.fleet_share * 100)}% of the fleet, ${r.sites} sites`} lead={`Wind sites commissioned ${p.repower_years}+ years ago, by commissioning year and region. French feed-in contracts ran 15 years, so these parks are on market prices or near the end of their permits: prime repowering candidates.`} source={SRC_REG}>
+    <FrSection id="repowering" eyebrow="Repowering" title={`${gw(r.mw)} of onshore wind is ${p.repower_years} years or older: ${Math.round(r.fleet_share * 100)}% of the fleet, ${r.sites} sites`} lead={`Wind sites commissioned ${p.repower_years}+ years ago, by commissioning year and region. French feed-in contracts ran 15 years, so these parks are on market prices or near the end of their permits: prime repowering candidates.`} source={SRC_REG}>
       <PlotFigure deps={["y"]} render={(width) => Plot.plot({ width, height: 220, style: axis(), x: { label: "commissioning year", tickFormat: (y: number) => String(y) }, y: { label: "MW", grid: true }, marks: [Plot.barY(r.by_year, { x: "year", y: "mw", fill: TENDER_COLOR("wind"), tip: true }), Plot.ruleY([0])] })} />
       <p className="mt-6 text-sm font-bold">By region</p>
       <PlotFigure deps={["r"]} render={(width) => Plot.plot({ width, height: 26 * r.by_region.length + 40, style: axis(), marginLeft: width < 520 ? 140 : 190, x: { label: "MW", grid: true }, y: { label: null, domain: r.by_region.map((x) => x.region) }, marks: [Plot.barX(r.by_region, { y: "region", x: "mw", fill: TENDER_COLOR("wind"), tip: true }), Plot.ruleX([0])] })} />

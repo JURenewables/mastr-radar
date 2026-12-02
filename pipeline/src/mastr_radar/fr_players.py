@@ -23,6 +23,17 @@ import requests
 
 log = logging.getLogger(__name__)
 
+
+def _iso_date(v) -> str | None:
+    """Permit dates come as DD/MM/YYYY; 01/01/1960 is a placeholder for 'unknown'."""
+    if not isinstance(v, str) or not v.strip():
+        return None
+    v = v.strip()
+    if len(v) >= 10 and v[2] == "/" and v[5] == "/":
+        v = f"{v[6:10]}-{v[3:5]}-{v[0:2]}"
+    return None if v[:4] < "1980" else v[:10]
+
+
 GEORISQUES = "https://georisques.gouv.fr/api/v1/installations_classees"
 ENTREPRISES = "https://recherche-entreprises.api.gouv.fr/search"
 ODRE = "https://odre.opendatasoft.com/api/explore/v2.1"
@@ -314,7 +325,7 @@ def build(
                     "region": r,
                     **{
                         s: int((x["stage"] == s).sum())
-                        for s in ("operating", "construction", "permitting")
+                        for s in ("operating", "construction", "permitting", "ending")
                     },
                 }
             )
@@ -333,10 +344,11 @@ def build(
                     "region": f["region"],
                     "stage": f["stage"],
                     "state": f["state"],
-                    "authorised": f["authorised"],
+                    "authorised": _iso_date(f["authorised"]),
                 }
                 for f in farms[farms["stage"].isin(["construction", "permitting", "ending"])]
-                .sort_values("authorised", na_position="last")
+                .assign(_d=lambda d: d["authorised"].map(_iso_date))
+                .sort_values("_d", na_position="last")
                 .to_dict("records")
             ][:800],
         }

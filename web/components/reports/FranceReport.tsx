@@ -11,7 +11,7 @@ import * as C from "@/components/fr/charts";
 import { SitesTable } from "@/components/fr/FranceDashboard";
 import { Loading } from "@/components/monitor/ui";
 import { Appendix, BackPage, Exhibit, ExecSummary, Implications, ReportContents, ReportCover, day, int, numbering, type ChapterDef, type EditionInfo } from "@/components/reports/kit";
-import { FR_GEO_SOURCE, FR_MARKET_SOURCE, type FrGrid, type FrPlayers, type FrTech, frColor, frDate, gw, useFrJson, useFrance } from "@/lib/fr";
+import { FR_GEO_SOURCE, FR_MARKET_SOURCE, type FrGrid, type FrPlayers, type FrTech, frColor, frDate, frGridTechColor, gw, useFrJson, useFrance } from "@/lib/fr";
 import { cssVar } from "@/lib/theme";
 
 const CHAPTERS: ChapterDef[] = [
@@ -65,7 +65,8 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
   const tsg = tt?.last("solar_ground");
   const tsr = tt?.last("solar_roof");
   const ax = () => ({ fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") });
-  const ops = pl ? (pl.wind_farms?.groups ?? []).filter((g) => g.mw_est > 0).slice(0, 12) : [];
+  const opsAll = pl ? (pl.wind_farms?.groups ?? []).filter((g) => g.mw_est > 0) : [];
+  const ops = opsAll.slice(0, 12);
   const deals = pl ? (pl.deals?.deals ?? []) : [];
   const rep = pl ? pl.repowering : undefined;
   const gProj = grid ? (grid.projects?.rows ?? []).filter((r) => (r.mw ?? 0) > 0) : [];
@@ -206,8 +207,8 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
 
 
       {ops.length > 0 && (
-        <Exhibit n={N("operators")} chapter={chapterFor("operators")} kicker={KICK.operators} source="Géorisques ICPE (wind farms); owners from the Annuaire des entreprises; capacity from the national register; analysis Wattlas" title={`${ops[0].group} operates the most onshore wind we can attribute: about ${Math.round(ops[0].mw_est).toLocaleString("en-GB")} MW`} note="Operating wind farms in the permit register linked to their top legal-entity parent; capacity estimated from the register by commune (shared evenly where several farms operate in one commune)."
-          sowhat={["The French fleet is split between utilities (Engie, EDF, TotalEnergies), independents and funds; no one holds a dominant share.", "Operators with many farms past 15 years are natural repowering and acquisition targets."]}>
+        <Exhibit n={N("operators")} chapter={chapterFor("operators")} kicker={KICK.operators} source="Géorisques ICPE (wind farms); owners from the Annuaire des entreprises; capacity from the national register; analysis Wattlas" title={`${ops[0].group} operates the most onshore wind we can attribute: about ${Math.round(ops[0].mw_est).toLocaleString("en-GB")} MW; the top five hold ${Math.round((opsAll.slice(0, 5).reduce((a, g) => a + g.mw_est, 0) / Math.max(1, opsAll.reduce((a, g) => a + g.mw_est, 0))) * 100)}% of attributed capacity`} note="Operating wind farms in the permit register linked to their top legal-entity parent; capacity estimated from the register by commune (shared evenly where several farms operate in one commune)."
+          sowhat={[`Leaders: ${ops.slice(0, 3).map((g) => `${g.group} (${Math.round(g.mw_est).toLocaleString("en-GB")} MW)`).join(", ")}; ${Math.round(((pl && pl.wind_farms?.with_group) || 0) * 100)}% of farms can be linked to a parent group, so smaller owners and funds are under-counted.`, "Operators with many farms past 15 years are natural repowering and acquisition targets."]}>
           <PlotFigure deps={[ops.length]} render={(width) => Plot.plot({ width, height: 24 * ops.length + 40, style: ax(), marginLeft: width < 520 ? 120 : 170, x: { label: "operating MW (estimate)", grid: true }, y: { label: null, domain: ops.map((g) => g.group) }, marks: [Plot.barX(ops, { y: "group", x: "mw_est", fill: frColor("wind_onshore"), tip: true }), Plot.ruleX([0])] })} />
         </Exhibit>
       )}
@@ -222,7 +223,7 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
       {gProj.length > 0 && (
         <Exhibit n={N("devpipe")} chapter={chapterFor("devpipe")} kicker={KICK.devpipe} source="RTE via ODRÉ (projects in development, Licence Ouverte 2.0)" title={`${gw(gProj.reduce((a, b) => a + (b.mw ?? 0), 0))} of renewable projects are in development; ${gOrder[0]} leads`} note="Projects in the connection process by region and technology (transmission and distribution)."
           sowhat={["The development pipeline is several times the yearly build-out: grid connection, not project supply, sets the pace.", "Regions with the largest pipelines are where connection queues and S3REnR capacity get contested first."]}>
-          <PlotFigure deps={[gProj.length]} render={(width) => Plot.plot({ width, height: 24 * gOrder.length + 50, style: ax(), marginLeft: width < 520 ? 140 : 180, x: { label: "GW", grid: true, tickFormat: (v: number) => (v / 1000).toLocaleString("en-GB") }, y: { label: null, domain: gOrder }, color: { legend: true }, marks: [Plot.barX(gProj, Plot.groupY({ x: "sum" }, { y: "region", x: "mw", fill: "technology", tip: true })), Plot.ruleX([0])] })} />
+          <PlotFigure deps={[gProj.length]} render={(width) => Plot.plot({ width, height: 24 * gOrder.length + 50, style: ax(), marginLeft: width < 520 ? 140 : 180, x: { label: "GW", grid: true, tickFormat: (v: number) => (v / 1000).toLocaleString("en-GB") }, y: { label: null, domain: gOrder }, color: { domain: [...new Set(gProj.map((r) => r.technology))], range: [...new Set(gProj.map((r) => r.technology))].map(frGridTechColor), legend: true }, marks: [Plot.barX(gProj, Plot.groupY({ x: "sum" }, { y: "region", x: "mw", fill: "technology", tip: true })), Plot.ruleX([0])] })} />
         </Exhibit>
       )}
 
@@ -235,7 +236,7 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
 
       {cons && cons.count > 0 && (
         <Exhibit n={N("constraints")} chapter={chapterFor("constraints")} kicker={KICK.constraints} source="RTE via ODRÉ (residual constraints 3–5 years, Licence Ouverte 2.0)" title={`RTE expects ${cons.count} transmission constraints within 3–5 years; ${cons.by_region[0]?.region} has the most`} note="Grid elements where RTE's outlook shows residual constraints after planned reinforcements."
-          sowhat={["New generation behind these elements faces curtailment or slower connection.", "Check the constraint map on the France grid page before committing to a site."]}>
+          sowhat={["New generation behind these elements faces curtailment or slower connection.", "Check the searchable constraint list on the France grid page before committing to a site."]}>
           <PlotFigure deps={["cons"]} render={(width) => Plot.plot({ width, height: 24 * cons.by_region.length + 40, style: ax(), marginLeft: width < 520 ? 140 : 180, x: { label: "constraints", grid: true }, y: { label: null, domain: cons.by_region.map((x) => x.region) }, marks: [Plot.barX(cons.by_region, { y: "region", x: "n", fill: "#ef4444", tip: true }), Plot.ruleX([0])] })} />
         </Exhibit>
       )}

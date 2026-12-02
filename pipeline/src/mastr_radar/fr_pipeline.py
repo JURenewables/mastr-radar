@@ -29,6 +29,25 @@ import requests
 
 log = logging.getLogger(__name__)
 
+
+def _clean(o):
+    """NaN/inf → None, numpy scalars → Python, so the web files are strict JSON."""
+    if isinstance(o, dict):
+        return {k: _clean(v) for k, v in o.items()}
+    if isinstance(o, list | tuple):
+        return [_clean(v) for v in o]
+    if isinstance(o, np.generic):
+        o = o.item()
+    if isinstance(o, float) and not math.isfinite(o):
+        return None
+    return o
+
+
+def _dumps(o, **kw) -> str:
+    """Strict JSON for the website: refuses NaN instead of writing invalid files."""
+    return json.dumps(_clean(o), ensure_ascii=False, allow_nan=False, **kw)
+
+
 CONTRACT = "fr-0.4"
 PIPELINE_ROOT = Path(__file__).resolve().parents[2]
 DEPARTMENTS = PIPELINE_ROOT / "assets" / "boundaries" / "fr_departments.geojson"
@@ -425,7 +444,7 @@ def build(
         "tenders": tenders_block(tenders),
         "market": market,
     }
-    (out_dir / "overview.json").write_text(json.dumps(overview, ensure_ascii=False))
+    (out_dir / "overview.json").write_text(_dumps(overview))
 
     big = single[
         (single["capacity_kw"] >= LIST_MIN_KW)
@@ -448,9 +467,7 @@ def build(
         for r in big.itertuples()
     ]
     (out_dir / "sites.json").write_text(
-        json.dumps(
-            {"as_of": str(as_of), "min_mw": LIST_MIN_KW / 1000, "sites": sites}, ensure_ascii=False
-        )
+        _dumps({"as_of": str(as_of), "min_mw": LIST_MIN_KW / 1000, "sites": sites})
     )
     (out_dir / "departments.geojson").write_text(departments.read_text())
 
@@ -460,7 +477,7 @@ def build(
 
         t = fr_tenders.build(tender_inputs, u, market, as_of)
         fr_tenders.check(t)
-        (out_dir / "tenders.json").write_text(json.dumps(t, ensure_ascii=False))
+        (out_dir / "tenders.json").write_text(_dumps(t))
         tender_rows = len(t["projects"])
     extra: list[tuple[str, int]] = []
     if players_inputs is not None:
@@ -474,20 +491,20 @@ def build(
             players_inputs.get("deals"),
             as_of,
         )
-        (out_dir / "players.json").write_text(json.dumps(pl, ensure_ascii=False, default=str))
+        (out_dir / "players.json").write_text(_dumps(pl, default=str))
         extra.append(("players.json", len((pl.get("wind_farms") or {}).get("groups", []))))
     if economics_cfg and tender_inputs:
         from mastr_radar import fr_economics
 
         ec = fr_economics.build(economics_cfg, tender_inputs["rounds"]["periods"], u, as_of)
-        (out_dir / "economics.json").write_text(json.dumps(ec, ensure_ascii=False))
+        (out_dir / "economics.json").write_text(_dumps(ec))
         extra.append(("economics.json", sum(len(f["rounds"]) for f in ec["families"])))
     if grid_dir is not None:
         from mastr_radar import fr_grid
 
         gr = fr_grid.build(grid_dir, u)
         if gr:
-            (out_dir / "grid.json").write_text(json.dumps(gr, ensure_ascii=False))
+            (out_dir / "grid.json").write_text(_dumps(gr))
             extra.append(("grid.json", len((gr.get("constraints") or {}).get("rows", []))))
     files = []
     for name, rows in (
@@ -530,7 +547,7 @@ def build(
             },
         ],
     }
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+    (out_dir / "manifest.json").write_text(_dumps(manifest, indent=1))
     check(out_dir)
     return manifest
 
@@ -600,6 +617,14 @@ def check(out_dir: Path) -> None:
     if m.get("contract_version") != CONTRACT or m.get("country") != "fr":
         raise FranceError("manifest: wrong contract or country")
     date.fromisoformat(m["as_of"])
+
+    def _no_nan(c: str):
+        raise FranceError(f"{c} in a French web file: browsers cannot read it")
+
+    for f in m["files"]:
+        p = out_dir / f["name"]
+        if p.suffix in (".json", ".geojson") and p.exists():
+            json.loads(p.read_text(), parse_constant=_no_nan)
     o = json.loads((out_dir / "overview.json").read_text())
     for key in ("totals", "by_year", "by_month", "departments", "regions", "size_bands"):
         if not isinstance(o.get(key), list):

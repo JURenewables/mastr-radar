@@ -1,6 +1,6 @@
 # Wattlas: roadmap
 
-**You are here: France v0.1 live-ready (contract v1.23, 2 Dec 2026): Europe map on the landing page, /fr pages and France report. Before that: contract v1.16 (29 Nov 2026): Energy outlook, Data centres, Repowering, landing page with findings and Ask, plain-words intros, /built page, evals (tools 24/24, routing 23/24), transparent Ask box. Open: ANTHROPIC_API_KEY in Vercel for Claude answers (then the weekly Claude eval runs); WP93; MCP registry listings; confidence labels and accessibility (review items 4–5)**
+**You are here: France fr-0.4 (contract v1.26, 2 Dec 2026): Europe map, /fr overview, solar, wind, tenders, players & deals, economics, pipeline, grid; France market, wind tender and solar tender reports. Before that: contract v1.16 (29 Nov 2026): Energy outlook, Data centres, Repowering, landing page with findings and Ask, plain-words intros, /built page, evals (tools 24/24, routing 23/24), transparent Ask box. Open: ANTHROPIC_API_KEY in Vercel for Claude answers (then the weekly Claude eval runs); WP93; MCP registry listings; confidence labels and accessibility (review items 4–5)**
 
 Progress: Part 1 done (25 / 25) · Part 2: 16 / 23 · Report depth: 5 / 6
 
