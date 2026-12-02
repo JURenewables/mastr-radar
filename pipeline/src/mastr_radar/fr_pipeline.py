@@ -283,6 +283,7 @@ def build(
     tender_inputs: dict | None = None,
     players_inputs: dict | None = None,
     economics_cfg: dict | None = None,
+    grid_dir: Path | None = None,
     today: date | None = None,
 ) -> dict:
     today = today or date.today()
@@ -481,6 +482,13 @@ def build(
         ec = fr_economics.build(economics_cfg, tender_inputs["rounds"]["periods"], u, as_of)
         (out_dir / "economics.json").write_text(json.dumps(ec, ensure_ascii=False))
         extra.append(("economics.json", sum(len(f["rounds"]) for f in ec["families"])))
+    if grid_dir is not None:
+        from mastr_radar import fr_grid
+
+        gr = fr_grid.build(grid_dir, u)
+        if gr:
+            (out_dir / "grid.json").write_text(json.dumps(gr, ensure_ascii=False))
+            extra.append(("grid.json", len((gr.get("constraints") or {}).get("rows", []))))
     files = []
     for name, rows in (
         (

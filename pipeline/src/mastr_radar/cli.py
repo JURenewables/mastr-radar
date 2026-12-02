@@ -743,6 +743,7 @@ def fr_build() -> None:
             tender_inputs=fr_tenders.load_inputs(),
             players_inputs=_fr_players_inputs(s.data_dir / "fr"),
             economics_cfg=fr_economics.load_config(),
+            grid_dir=s.data_dir / "fr",
         )
     except fr_pipeline.FranceError as exc:
         typer.echo(f"CHECK FAILED: {exc}", err=True)
@@ -786,3 +787,13 @@ def _fr_players_inputs(d: Path) -> dict:
         "owners": load(d / "owners.json"),
         "deals": yaml.safe_load(deals.read_text()) if deals.exists() else None,
     }
+
+
+@app.command("fr-grid-fetch")
+def fr_grid_fetch() -> None:
+    """France: RTE/ODRÉ grid constraints, curtailment and projects in development → data/fr/."""
+    from mastr_radar import fr_grid
+
+    s = load_settings()
+    got = fr_grid.fetch(s.data_dir / "fr")
+    typer.echo(f"Saved {', '.join(str(p) for p in got.values()) or 'nothing'}")

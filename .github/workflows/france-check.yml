@@ -53,6 +53,10 @@ jobs:
           path: |
             data/fr/icpe_wind.json
             data/fr/owners.json
+            data/fr/grid_*.json
+      - name: "Grid: RTE/ODRÉ constraints and projects"
+        continue-on-error: true
+        run: uv run mastr-radar fr-grid-fetch
       - name: "Station 2: extract"
         run: uv run mastr-radar fr-extract
       - name: "Market: Energy-Charts prices (optional)"
