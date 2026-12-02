@@ -40,6 +40,19 @@ jobs:
         with:
           name: fr-register-report
           path: "**/fr_register_report.*"
+      - name: "Probe: grid datasets and company API"
+        continue-on-error: true
+        run: uv run mastr-radar fr-probe | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: "Players: ICPE wind farms and owners"
+        continue-on-error: true
+        run: uv run mastr-radar fr-players-fetch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fr-players-cache
+          path: |
+            data/fr/icpe_wind.json
+            data/fr/owners.json
       - name: "Station 2: extract"
         run: uv run mastr-radar fr-extract
       - name: "Market: Energy-Charts prices (optional)"

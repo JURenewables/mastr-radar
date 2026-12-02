@@ -748,3 +748,22 @@ def fr_build() -> None:
     typer.echo(
         f"France files as of {m['as_of']}: {m['units']:,} rows, {m['total_mw'] / 1000:.1f} GW"
     )
+
+
+@app.command("fr-players-fetch")
+def fr_players_fetch() -> None:
+    """France: ICPE wind farm permits and project-company owners → data/fr/ (cached)."""
+    from mastr_radar import fr_players
+
+    s = load_settings()
+    icpe = fr_players.fetch_icpe(s.data_dir / "fr" / "icpe_wind.json")
+    fr_players.fetch_owners(icpe, s.data_dir / "fr" / "owners.json")
+    typer.echo(f"Saved {icpe}")
+
+
+@app.command("fr-probe")
+def fr_probe() -> None:
+    """France: list candidate grid datasets and check the company API (development)."""
+    from mastr_radar import fr_players
+
+    typer.echo(fr_players.probe())
