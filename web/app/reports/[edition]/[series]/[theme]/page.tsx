@@ -47,9 +47,10 @@ export default async function EditionReportPage({ params }: P) {
       <div className="no-print"><Header asOf={asOf} wide /></div>
       <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:py-12 print:p-0">
         <nav className="no-print mb-3 flex flex-wrap items-center gap-2 text-sm">
-          <Link href="/reports" className="text-ink-muted hover:underline">← All reports</Link>
+          <Link href={`/reports#${s.country}`} className="text-ink-muted hover:underline">← All reports</Link>
           <span className="text-ink-muted">·</span>
-          {SERIES.map((x) => (
+          <span aria-hidden>{s.country === "fr" ? "🇫🇷" : "🇩🇪"}</span>
+          {SERIES.filter((x) => x.country === s.country).map((x) => (
             <Link key={x.id} href={`/reports/${e.id}/${x.id}/full`} className={`rounded-full px-3 py-1 ${x.id === s.id ? "bg-ink font-semibold text-paper" : "border border-rule"}`}>{x.title}</Link>
           ))}
         </nav>
