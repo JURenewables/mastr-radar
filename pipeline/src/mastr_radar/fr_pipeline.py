@@ -29,7 +29,7 @@ import requests
 
 log = logging.getLogger(__name__)
 
-CONTRACT = "fr-0.2"
+CONTRACT = "fr-0.3"
 PIPELINE_ROOT = Path(__file__).resolve().parents[2]
 DEPARTMENTS = PIPELINE_ROOT / "assets" / "boundaries" / "fr_departments.geojson"
 SMALL_KW = 36.0
@@ -271,6 +271,7 @@ def build(
     departments: Path = DEPARTMENTS,
     targets: dict | None = None,
     tenders: dict | None = None,
+    tender_inputs: dict | None = None,
     today: date | None = None,
 ) -> dict:
     today = today or date.today()
@@ -441,12 +442,20 @@ def build(
     )
     (out_dir / "departments.geojson").write_text(departments.read_text())
 
+    tender_rows = None
+    if tender_inputs:
+        from mastr_radar import fr_tenders
+
+        t = fr_tenders.build(tender_inputs, u, market, as_of)
+        fr_tenders.check(t)
+        (out_dir / "tenders.json").write_text(json.dumps(t, ensure_ascii=False))
+        tender_rows = len(t["projects"])
     files = []
     for name, rows in (
         ("overview.json", len(dep_rows)),
         ("sites.json", len(sites)),
         ("departments.geojson", len(geo["features"])),
-    ):
+    ) + ((("tenders.json", tender_rows),) if tender_rows is not None else ()):
         files.append({"name": name, "rows": rows, "bytes": (out_dir / name).stat().st_size})
     manifest = {
         "country": "fr",

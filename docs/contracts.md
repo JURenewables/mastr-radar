@@ -1446,6 +1446,23 @@ synthesis report). Hand-checked in `pipeline/config/fr_tenders.yaml`; checked
 by `check_tenders` (price 20–250 €/MWh, awarded ≤ bid, CRE source). Requested
 by the user ("yes" to adding French tender results).
 
+**fr-0.3 (2 Dec 2026): French tender analyses, `fr/tenders.json`.** Built by
+`fr_tenders.build` from `config/fr_tenders.yaml` (rounds), `fr_tender_details.yaml`
+(per-round details CRE reports: price spread, land type counts and prices,
+community financing, shared governance, park/turbine size, makers, parent
+shares), `fr_tender_winners.csv` (winner lists parsed from the CRE reports;
+MW per round checked against the awarded total), `fr_tender_groups.yaml`
+(group patterns), the register units and the market block. Fields:
+`as_of`, `register_as_of`, `families`, `periods[]` (round fields + `list_rows`,
+`list_mw`, `median_mw`, `small_share`, `attributed_share`, `wind_share`,
+`matched_mw`, `matched_awards`, `details`), `groups[]` (family, group, mw,
+share, awards, periods), `projects[]` (≥ 1 MW only: family, period,
+result_date, rank, mw, technology, project, company, group, `match` = register
+site by commune+size or unique size, nullable), `small_projects` (count, mw),
+`support[]` (latest award price, 12-month capture price, top-up = award −
+capture), `name_min_mw`. Checked by `fr_tenders.check`. Requested by the user
+("make the analyses fit the French auction structure … do steps 2 & 3").
+
 Daily workflow: France step after the German extract, `continue-on-error`
 (the last French files stay if it fails). Website: `/fr`, `/fr/solar`,
 `/fr/wind`, report `/reports/live/france/full`; Europe map on the landing page.
@@ -1475,6 +1492,7 @@ Daily workflow: France step after the German extract, `continue-on-error`
 | 1.19 | 2026-12-01 | Competitor pipeline tracker (`auctions/pipeline.json`): wind and large solar by register stage per company group, new permits of the last 90 days; shown on `/players`. Requested by the user ("develop next product"). |
 | 1.20 | 2026-12-01 | Merchant price path in `costs/profitability.json`: Ariadne wholesale price scenario (open, CC BY 4.0) × today's capture rates; full-life case to year 30 (wind) / 40 (solar) per land-lease terms (was 25/30) on that path; new EEG-then-merchant case (award as floor in the EEG years) per project and in the summaries; new `merchant` block. No EEG or auction forecast. Requested by the user ("do it"). |
 | 1.22 | 2026-12-01 | Service fleet for the O&M view (`outlook/outlook.json` → `repowering.service_fleet`): operating onshore fleet by maker and age band, legacy makers. Requested by the user ("build everything now"). |
+| 1.25 | 2026-12-02 | France fr-0.3: `fr/tenders.json` (winner lists, CRE parent shares, land type, size, commitments, award-to-grid matching, CfD position); `/fr/tenders`; France wind and solar tender reports. Requested by the user. |
 | 1.24 | 2026-12-02 | France fr-0.2: CRE PPE2 tender rounds (37 periods: onshore wind, ground and rooftop solar, technology-neutral) in `fr/overview.json` → `tenders`; shown on `/fr` pages and in the France report. Requested by the user. |
 | 1.23 | 2026-12-02 | France v0.1 (`fr/` files, own version `fr-0.1`): register extract, overview, sites, department map, Energy-Charts prices; `/fr` pages, France report, Europe map on the landing page. Requested by the user. |
 | 1.21 | 2026-12-01 | Parks built from several awards, player strategies (volume, standardisation, keep vs sell, buyers) and a hand-checked list of public German wind and solar deals (`auctions/strategy.json`). Requested by the user. |

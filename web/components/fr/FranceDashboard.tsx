@@ -8,7 +8,7 @@ import * as C from "@/components/fr/charts";
 import { Loading, Segmented, Stat } from "@/components/monitor/ui";
 import { FOCUS_TECHS, FOCUS_TENDERS, FR_GEO_SOURCE, FR_LABEL, FR_MARKET_SOURCE, FR_SOURCE, FR_TENDER_SOURCE, type FrData, type FrFocus, type FrSite, type FrTech, TENDER_COLOR, TENDER_LABEL, frColor, frDate, gw, useFrance } from "@/lib/fr";
 
-function FrSection({ id, eyebrow, title, lead, source, note, children }: { id: string; eyebrow: string; title: string; lead?: ReactNode; source: string; note?: string; children: ReactNode }) {
+export function FrSection({ id, eyebrow, title, lead, source, note, children }: { id: string; eyebrow: string; title: string; lead?: ReactNode; source: string; note?: string; children: ReactNode }) {
   return (
     <section id={id} className="my-6 scroll-mt-28 rounded-[28px] bg-surface px-4 py-8 sm:my-8 sm:px-10 sm:py-10">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>
@@ -159,6 +159,7 @@ function TenderSection({ d, focus }: { d: FrData; focus: FrFocus }) {
       <div className="mt-3"><PlotFigure deps={[focus]} render={t.coverRender} /></div>
       <button type="button" onClick={() => setTable(!table)} className="mt-4 rounded-full border border-rule px-4 py-1.5 text-sm font-semibold">{table ? "Hide" : "Show"} all {t.rows.length} rounds</button>
       {table && <div className="mt-3"><TenderTable rows={t.rows} /></div>}
+      <a href="/fr/tenders" className="ml-2 mt-4 inline-flex rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-paper">Full tender analysis: winners, land, commitments, CfD →</a>
     </FrSection>
   );
 }

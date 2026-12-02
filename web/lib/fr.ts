@@ -104,3 +104,68 @@ export function useFrance(version: string, base = "/data"): FrData | null | fals
 export function sum(xs: number[]) {
   return xs.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
 }
+
+// ---------- tenders.json (contract fr-0.3) ----------
+export interface FrTenderDetails {
+  avg_mw?: number;
+  avg_turbines?: number;
+  turbine_mw?: number;
+  repowering_mw?: number;
+  top_maker?: [string, number];
+  makers?: [string, number][];
+  community_financing?: { bids: number; awards: number; bids_share: number; awards_share: number };
+  shared_governance?: { bids: number; awards: number; bids_share: number; awards_share: number };
+  land_type_counts?: Record<"urban" | "natural" | "agricultural" | "degraded", [number, number]>;
+  land_type_price?: { bids: Record<string, number>; awards: Record<string, number> };
+  price_spread?: { bids: { q1: number; median: number; q3: number; wavg: number }; awards: { q1: number; median: number; q3: number; wavg: number } };
+  parents?: { bids?: [string, number][]; awards?: [string, number][] };
+}
+export interface FrTenderRound extends FrTenderPeriod {
+  list_rows: number;
+  list_mw: number;
+  median_mw: number | null;
+  small_share: number | null;
+  attributed_share: number | null;
+  wind_share: number | null;
+  matched_mw: number;
+  matched_awards: number;
+  details: FrTenderDetails;
+}
+export interface FrTenderProject {
+  family: FrTenderFamily;
+  period: number;
+  result_date: string;
+  rank: number;
+  mw: number;
+  technology: "wind" | "solar";
+  project: string;
+  company: string;
+  group: string | null;
+  match: null | { method: "commune_and_size" | "unique_size"; unit_id: string; commissioned: string; municipality: string | null; department_code: string | null; region: string | null };
+}
+export interface FrTendersFile {
+  as_of: string;
+  register_as_of: string;
+  periods: FrTenderRound[];
+  groups: { family: FrTenderFamily; group: string; mw: number; share: number; awards: number; periods: number[] }[];
+  projects: FrTenderProject[];
+  small_projects: { count: number; mw: number };
+  support: { family: FrTenderFamily; award_price: number; period: number; capture_12m: number | null; top_up: number | null; awarded_mw: number }[];
+  name_min_mw: number;
+}
+
+export function useFranceTenders(version: string, base = "/data"): FrTendersFile | null | false {
+  const [d, setD] = useState<FrTendersFile | null | false>(null);
+  useEffect(() => {
+    let on = true;
+    fetch(`${base}/fr/tenders.json?v=${version}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((x) => on && setD(x))
+      .catch(() => on && setD(false));
+    return () => {
+      on = false;
+    };
+  }, [version, base]);
+  return d;
+}
+export const LAND_LABEL: Record<string, string> = { urban: "Urban zone (cas 1)", natural: "Natural zone (cas 2)", agricultural: "Agricultural zone (cas 2 bis)", degraded: "Degraded land (cas 3)", cas4: "Cas 4", mixed: "Mixed" };

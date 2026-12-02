@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
 import { Loading } from "@/components/monitor/ui";
 import { FranceReport } from "@/components/reports/FranceReport";
+import { FranceTenderReport } from "@/components/reports/FranceTenderReport";
 import { GridReport } from "@/components/reports/GridReport";
 import { SolarAuctionReport } from "@/components/reports/SolarAuctionReport";
 import { TransactionsReport } from "@/components/reports/TransactionsReport";
@@ -40,7 +41,7 @@ export default async function EditionReportPage({ params }: P) {
   const asOf = data.ok ? formatDate(data.manifest.as_of) : undefined;
   const version = e.frozen ? (e.asOf ?? e.id) : data.ok ? data.manifest.as_of : "0";
   const edition = { label: e.label, frozen: e.frozen, asOf: e.asOf };
-  const frAsOf = s.id === "france" ? (await loadFranceManifest())?.as_of : undefined;
+  const frAsOf = s.id.startsWith("france") ? (await loadFranceManifest())?.as_of : undefined;
   return (
     <>
       <div className="no-print"><Header asOf={asOf} wide /></div>
@@ -64,6 +65,8 @@ export default async function EditionReportPage({ params }: P) {
           {s.id === "solar" && <SolarAuctionReport version={version} base={e.base} themeId={t.id} edition={edition} />}
           {s.id === "grid" && <GridReport version={version} base={e.base} edition={edition} />}
           {s.id === "transactions" && <TransactionsReport version={version} base={e.base} edition={edition} />}
+          {s.id === "france-wind" && <FranceTenderReport kind="wind" version={e.frozen ? version : (frAsOf ?? version)} base={e.base} edition={edition} />}
+          {s.id === "france-solar" && <FranceTenderReport kind="solar" version={e.frozen ? version : (frAsOf ?? version)} base={e.base} edition={edition} />}
           {s.id === "france" && <FranceReport version={e.frozen ? version : (frAsOf ?? version)} base={e.base} edition={edition} />}
         </Suspense>
       </main>

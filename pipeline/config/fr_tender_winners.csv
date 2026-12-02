@@ -1,0 +1,2520 @@
+# Winners per CRE PPE2 tender period, parsed from the list "dossiers que la CRE propose de retenir" in each
+# synthesis report (see fr_tenders.yaml for links). Capacities checked: they sum to the awarded MW of each period.
+# project/candidate as printed by CRE (candidate = project company, usually an SPV). Parsed 2 Dec 2026.
+family,period,rank,mw,technology,project,candidate
+neutral,1,1,8.89,solar,Centrale photovoltaïque du Theil,Centrale Photovoltaïque de Saint Léonard de Noblat
+neutral,1,2,12.0,wind,Parc Eolien de SauveParc Eolien de Sauveterre 2,terre 2
+neutral,1,3,17.04,solar,PPE2N-3310,URBA 268
+neutral,1,4,6.23,solar,PPE2N-3108 Centrale Photovol,URBA 323
+neutral,1,5,19.3,solar,taïque de Villey-SaintEtienne,Centrale Photovoltaïque de Villey-Saint-Etienne
+neutral,1,6,8.34,solar,PPE2N-3768,URBA 330
+neutral,1,7,10.8,wind,CUXAC,CUXAC ENERGIES
+neutral,1,8,18.99,solar,Ferme Solaire Le Champ de Paris,IEL EXPLOITATION 30
+neutral,1,9,43.2,wind,et Coulonges,Parc Eolien de Thollet Parc Eolien de Thollet et Coulonges
+neutral,1,10,13.0,solar,CHENY,GDSOL 47
+neutral,1,11,13.2,wind,ORAIN,CEPE ORAIN
+neutral,1,12,22.81,solar,Morhange 2,Centrale Solaire Morhange 2
+neutral,1,13,13.0,solar,SOLEIL ROUGE,C.P.E.S. SOLEIL ROUGE
+neutral,1,14,11.0,wind,PLAINE DE PERICAUD,CEPE PLAINE DE PERICAUD
+neutral,1,15,17.25,wind,Parc éolien du Bois Ricart,Parc éolien du Bois Ricart SAS
+neutral,1,16,5.23,solar,Centrale solaire Esquay sur Seulles,CS 21.09-9
+neutral,1,17,18.0,wind,Les Ailes de Foulzy Parc éolien de Préve,Centrale Eolienne des Ailes de Foulzy
+neutral,1,18,12.0,wind,ranges - Saint Saturnin,Boralex Préveranges SAS
+neutral,1,19,13.75,wind,Mont de Transet,Centrale Eolienne Mont de Transet
+neutral,1,20,13.2,wind,FLEUR DU NIVERNAIS,CEPE FLEUR DU NIVERNAIS
+neutral,1,21,37.4,wind,VAL DE VINGEANNE EST,CEPE VAL DE VINGEANNE EST ENERTRAG
+neutral,1,22,15.0,solar,Parc solaire de bagatelle sol,BOURGOGNE
+neutral,1,23,4.15,solar,Centrale Photovoltaïque d'Auterive,BAGATELLE Centrale Photovoltaïque d'Auterive
+neutral,1,24,19.33,solar,Isle-sur-Marne 1,Centrale Solaire Isle-surMarne
+neutral,1,25,14.4,wind,La Briqueterie,Centrale Eolienne La Briqueterie
+neutral,1,25,15.3,wind,Le Moulin à Vent,Centrale Eolienne du Moulin à Vent
+neutral,1,25,12.0,wind,Vesly,Eoliennes Vesly
+neutral,1,28,13.2,wind,Marcillé-Raoul,Boralex
+neutral,1,29,4.2,solar,Ferme Solaire Le Château Margot,IEL EXPLOITATION 88
+neutral,1,30,15.0,wind,Dissangis,Centrale Eolienne Dissangis
+neutral,1,30,17.5,wind,Les Fontennelles,Centrale Eolienne Fontennelles
+neutral,1,30,19.8,wind,La Voie Verte,Centrale Eolienne de la Voie Verte
+neutral,1,30,12.0,wind,Le Vexin,Centrale Eolienne Vexin
+neutral,1,34,4.59,solar,TONNELLES,TONNELLES ENERGIES
+neutral,2,1,5.9,solar,"Centrale photovoltaïque de Pithiviers, tranche 2",CS 33
+neutral,2,1,4.9,solar,"Centrale photovoltaïque de Pithiviers, tranche 3",CS 33
+neutral,2,3,5.2,solar,CREI-3664,URBA 324
+neutral,2,4,39.2,solar,PPE2-4372,URBA 466
+neutral,2,5,4.5,solar,Centrale photovoltaïque de Cirey sur Vezouze tranche 2,CS 41
+neutral,2,6,6.0,solar,LE DEFFEND SOLAIRE ENERGIE,LE DEFFEND SOLAIRE ENERGIE SAS
+neutral,2,7,3.7,solar,CUXAC D'AUDE - LA CASTELLO,CS LA CASTELLO
+neutral,2,8,2.6,solar,LUSIGNY 2,PHOTOSOL SPV 56
+neutral,2,9,23.0,solar,MOLAY,GDSOL 75
+neutral,2,10,3.3,solar,Saint Estève,El Bosc
+neutral,2,11,14.0,solar,,CASTETS ENERGIES SAS
+neutral,2,12,4.0,solar,LES PIERRIERES,PARC SOLAIRE DES PIERRIERES
+neutral,2,13,5.0,solar,BADENS,PARC SOLAIRE DU MOUNA
+neutral,2,14,5.0,solar,CS TRIPLEVILLE,CS RENFR 628
+neutral,2,15,6.0,solar,Centrale solaire de Laniscat,SOLEFRA 24
+neutral,2,15,6.2,solar,Centrale solaire de Lévigny,SOLEFRA 34
+neutral,2,17,3.9,solar,SOLEIL DE CASTRESGIRONDE,SOLEIL ELEMENTS 7
+neutral,2,18,13.5,wind,Les Deux Plateaux Centrale photovol,Les Platayres Energies
+neutral,2,19,5.0,solar,taïque de GevreyChambertin,VIREAUSOL
+neutral,2,20,13.2,wind,PARC EOLIEN D'ASSIGNY,NOUVERGIES
+neutral,2,21,12.2,solar,TRANSITION EUROISE DE SAINT-ANDRE-DEL'EURE,SAS TRANSITION EUROISE DE SAINTANDRE-DE-L'EURE
+neutral,2,21,10.0,solar,TRANSITION EUROISE DU SETOM,SAS TRANSITION EUROISE DU SETOM
+neutral,2,23,2.5,solar,01S0278 – Touzery – (Ex-Trou du Mouton),CS TOUZERY
+neutral,2,24,2.4,solar,DONGES 3,CS LA ROQUETTE
+neutral,2,25,30.0,solar,Centrale Solaire de Centrale Solaire de VilleVillegongis,gongis
+neutral,2,25,14.5,solar,Condom,TENAREZE ENERGIES SAS
+neutral,2,25,30.0,solar,Centrale Photovoltaïque de Réchicourt,Centrale Solaire Réchicourt
+neutral,2,28,11.0,wind,PAZ ' ÉOLE Centrale photovol,PAZ ' ÉOLE
+neutral,2,29,30.0,solar,taïque de la Ferme de Brisanne,Centrale Solaire Orion 7
+neutral,2,30,30.0,solar,LA HAUTE-VOIE,SAS SOLAIRE DE HAUTE VOIE
+neutral,2,30,14.4,solar,Centrale photovoltaïque de Geloux 2,Geloux Solarphoton 2
+neutral,2,30,108.0,solar,Centrale Photovoltaïque de l'EAR de Centrale Photovoltaïque Chateaudun,de l'EAR de Chateaudun
+neutral,2,30,3.8,solar,Guillon,CPV SUN 60
+neutral,2,34,39.9,wind,Parc Eolien Vallée Joie,Enertrag Aisne XII
+neutral,3,1,11.99,solar,LASBORDES PV 1 FERTE SAINT,LASBORDES PV 1
+neutral,3,1,11.3,solar,AUBIN PV,FERTE SAINT AUBIN PV
+neutral,3,3,29.99,solar,Lubans 1,Centrale Solaire Lubans CENTRALE SOLAIRE LA
+neutral,3,4,14.391,solar,La Ferme des Cros,FERME DES CROS
+neutral,3,5,19.35,solar,Roquefort,Nabias
+neutral,3,6,6.5,solar,Antugnac 2,Centrale Solaire Antugnac 2
+neutral,3,7,14.84,solar,CPENR de NARGIS,CPENR de NARGIS SASU
+neutral,3,8,29.98,solar,LA CHATRE,LA CHATRE PV SAS
+neutral,3,9,8.7,solar,CS Les Brandes TRANSITION,CS Les Brandes
+neutral,3,10,4.99,solar,EUROISE DU CETRAVAL,SAS TRANSITION EUROISE DU CETRAVAL
+neutral,3,11,30.0,solar,EMOROTS,C.P.E.S. EMOROTS
+neutral,3,12,10.12,solar,PPE2-3631,URBA 297
+neutral,3,12,7.3,solar,PPE2-4523,URBA 436
+neutral,3,14,12.25,solar,POISEUL PV 1 SILVERSUN,POISEUL PV 1 SILVERSUN
+neutral,3,15,11.5,solar,ROQUEROUSSE,ROQUEROUSSE SALSIGNE
+neutral,3,16,22.0,solar,Salsigne Villardonnel CS Menneville,VILLARDONNEL ENERGIES
+neutral,3,17,4.7,solar,SUEZ IWS,CS ZABO 2
+neutral,3,18,23.39,solar,LA HILLETTE PROJET PHOTOVOLTAÏQUE,AGRIVOLTAIQUE 23
+neutral,3,19,29.0,solar,FLOTTANT DE CHEVENON PARC,SOLEIL ELEMENTS 10 PARC PHOTOVOLTAIQUE
+neutral,3,20,3.4,solar,PHOTOVOLTAIQUE DES DEUX VOIES PARC AGRIVOLTAIQUE,DE CHASSENEUIL DU POITOU
+neutral,3,20,6.32,solar,LE CLOUP DE CANTAUNE Parc Eolien Les 4,PARC AGRIVOTAIQUE LE CLOUP DE CANTAUNE
+neutral,3,22,6.9,solar,Routes,IEL EXPLOITATION 31
+neutral,3,23,7.0,solar,Roullet St Estephe Renouvellement du,RUBIS PHOTOSOL SPV 68
+neutral,3,24,15.0,solar,parc éolien Le Grand Camp Boralex Extension,Boralex Le Grand Camp SAS Boralex Extension Grand
+neutral,3,24,15.0,solar,Grand Camp,Camp SAS
+neutral,3,26,33.95,solar,PPE2-4036 NOTRE-DAME-DE,URBA 413
+neutral,3,26,3.3,solar,BLIQUETUIT Saint Jean,GDSOL 134
+neutral,3,28,7.82,solar,Lespinasse Centrale,CPV SUN 61
+neutral,3,29,10.4,solar,photovoltaique d'Aureilhan Centrale,FRANSOL 18
+neutral,3,30,7.2,solar,photovoltaïque de Mansat La Courrière Centrale,Centrale Solaire Mansat
+neutral,3,31,8.9,solar,Photovoltaïque de Vouneuil-sous-Biard SOL LES,Centrale Photovoltaïque Grand Poitiers Ouest ENERGIE SOLAIRE BLAYE
+neutral,3,32,4.91,solar,BRUYERES Projet,LES MINES CENTRALE
+neutral,3,33,7.5,solar,photovoltaïque du Cherbois Centrale,PHOTOVOLTAÏQUE HAUTE-VIENNE 1
+neutral,3,34,19.1,solar,Photovoltaïque de La Faye Centrale photovoltaïque de,Centrale photovoltaïque de La Faye
+neutral,3,35,9.22,solar,Briare - Terres du Camp,Centrales PV France
+neutral,3,36,6.26,solar,Vouillers Centrale Solaire,CPV SUN 64
+neutral,3,37,8.43,solar,Tonnerre,Centrale Solaire Tonnerre
+neutral,3,38,17.7,solar,Thenay,PHOTOSOL SPV 58
+neutral,4,1,11.6,solar,TROUHAUT PV 1 OUEST TROUHAUT,TROUHAUT PV 1 OUEST TROUHAUT PV 2
+neutral,4,1,5.8,solar,PV 2 EST Centrale agrivoltaïque,EST
+neutral,4,3,18.0,solar,de la Chapelle Hugon Ferme de Bord,QAIR CA CHAPELLE HUGON Centrale Solaire
+neutral,4,4,13.1,solar,2 Centrale photovoltaïque,Orion 51
+neutral,4,4,13.3,solar,de FèreChampenoise 2 Centrale,Centrale Solaire de Fere-Champenoise
+neutral,4,6,12.39,solar,agrivoltaïque de Gueugnon PIERREMONT,QAIR CA GUEUGNON
+neutral,4,7,3.35,solar,PV CAS de,PIERREMONT PV CAS
+neutral,4,8,29.9,solar,Limovinergie 5,LIM'OVINERGIE Centrale Solaire de
+neutral,4,8,15.0,solar,ChampagneSaint-Hilaire Armentières,Champagne-SaintHilaire Centrale Solaire
+neutral,4,10,29.99,solar,Nord Amentières,Armentieres Centrale Solaire
+neutral,4,11,29.0,solar,Sud Bois de,Armentieres Centrale Solaire du
+neutral,4,12,23.5,solar,l'Affichot 1 LES,Bois de l'Affichot ALLIER
+neutral,4,13,9.8,solar,MATHIAUX CAS de,AGRISOLAIRE CAS
+neutral,4,14,21.7,solar,Limovinergie 2 CHARENTONN,LIM'OVINERGIE CHARENTONNAY
+neutral,4,15,22.5,solar,AY PV 2,PV 2 RUBIS PHOTOSOL
+neutral,4,16,6.0,solar,Salbris (GIAT) 3 Centrale,SPV 138
+neutral,4,17,8.3,solar,photovoltaïque BLV4,CN'AIR
+neutral,4,18,29.53,solar,Taller Sud-Est CS des,CPES Taller
+neutral,4,19,6.75,solar,Chaumes,CS DES CHAUMES
+neutral,4,20,0.999,solar,Les Rochettes,solOsol 44
+neutral,4,21,11.5,solar,SBLC MIOS SBLC LE,GDSOL 135
+neutral,4,21,13.0,solar,BARP SAINT,GDSOL 135
+neutral,4,23,4.69,solar,SULPICE PVs37-0038,MELVAN
+neutral,4,24,3.7,solar,"SUBLAINES dit ""BLERE SUD""",EneR CENTRE-VAL DE LOIRE RUBIS PHOTOSOL
+neutral,4,25,23.72,solar,Limalonges,SPV 122 RUBIS PHOTOSOL
+neutral,4,26,17.0,solar,Culhat 1,SPV 120 RUBIS PHOTOSOL
+neutral,4,26,14.488,solar,Culhat 2 Celle-Saint,SPV 121 RUBIS PHOTOSOL
+neutral,4,26,24.0,solar,Avant LOUBRESSAC,SPV 133
+neutral,4,29,5.0,solar,2bis CENTRALE,EVEO WATTS 15
+neutral,4,30,7.25,solar,SOLAIRE DES PINS Centrale,CENTRALE SOLAIRE DES PINS
+neutral,4,31,9.87,solar,photovoltaïque Donges 2,CS RENFR 740 RUBIS PHOTOSOL
+neutral,4,32,44.0,solar,Salbris (GIAT) 2,SPV 134
+neutral,4,33,0.99,solar,Bognet Neuvy-en,MELVAN
+neutral,4,34,0.99,solar,Dunois,MELVAN
+neutral,4,34,0.99,solar,Concremiers 2 Centrale Photovoltaïque,MELVAN
+neutral,4,36,16.0,solar,de Charentondu-Cher 2,SOLEFRA 2
+solar_ground,1,1,7.39,solar,PPE2-3008,URBA 239
+solar_ground,1,2,16.48,solar,PPE2-2979,URBA 153
+solar_ground,1,2,8.23,solar,PPE2-3501,URBA 298
+solar_ground,1,4,17.8,solar,Sablé Rouge,C.P.E.S. SABLE ROUGE
+solar_ground,1,5,29.99,solar,Maron,SOLEIA 44
+solar_ground,1,6,27.27,solar,Arpheuilles,SOLEIA 46
+solar_ground,1,7,3.92,solar,PPE2-3448,URBA 291
+solar_ground,1,8,6.77,solar,Mehun,SOLEIA50
+solar_ground,1,9,4.729,solar,PPE2-3666,URBA 55
+solar_ground,1,10,5.87,solar,Argentré 1,SOLEIA ARG
+solar_ground,1,10,8.76,solar,Argentré 2,SOLEIA ARG
+solar_ground,1,12,29.24,solar,Buchecartal zones 1 – 2–3–4 Centrale Photovol,CS 21.09-3
+solar_ground,1,13,22.8,solar,taïque d'Illange,Centrale Photovoltaïque d'Illange Bertrange
+solar_ground,1,14,4.44,solar,Bertrange 2 PPE2-3437,URBA 320
+solar_ground,1,15,7.643,solar,Milhat,C.P.E.S. MILHAT
+solar_ground,1,16,11.55,solar,Ligelios,LIGELIOS
+solar_ground,1,18,36.36,solar,Greenberry,GREENBERRY SAS
+solar_ground,1,19,8.8,solar,Paginières des Vignes SUD,Centrale Solaire Orion 38
+solar_ground,1,20,11.3,solar,Parc solaire de l'Espace du Génie,SAS PARC SOLAIRE DE L'ESPACE DU GENIE
+solar_ground,1,21,8.25,solar,Coings Centrale photovol,ENGIE PV COINGS
+solar_ground,1,22,9.0,solar,taïque flottante de Saint Savin,Villieu Solaire
+solar_ground,1,23,4.97,solar,PPE2-3506,URBA 293
+solar_ground,1,24,7.28,solar,La Gineste,C.P.E.S LA GINESTE
+solar_ground,1,25,10.2,solar,271_Moimay,CPV SUN 32
+solar_ground,1,26,14.33,solar,Champblanc 1,Centrale Solaire Champblanc 1
+solar_ground,1,26,29.99,solar,Lesperon,Centrale Solaire Orion 30
+solar_ground,1,28,40.66,solar,Centrale Photovoltaïque de l'aéroparc Centrale Photovol,Centrale Photovoltaïque de l'aéroparc
+solar_ground,1,29,13.2,solar,taïque de Cosne-sur,Centrale Photovoltaïque de Cosne-sur-Loire
+solar_ground,1,30,20.647,solar,Loire 2 LA MOISSON DU SOLEIL Centrale Photovol,LA MOISSON DU SOLEIL
+solar_ground,1,31,16.66,solar,taïque de Cosne-sur,Centrale Photovoltaïque de Cosne-sur-Loire
+solar_ground,1,32,4.009,solar,Loire 1 CS SVR,CS 21.09-4
+solar_ground,1,33,7.4,solar,COURTRY,GSOLAIRE 35
+solar_ground,1,34,8.55,solar,Centrale Solaire de Saint-Rome-de-Cernon,SASU PV LE PLO
+solar_ground,1,35,2.61,solar,Centrale Photovoltaïque de Buchecartal (zone 5),CS 21.09-3
+solar_ground,1,36,20.83,solar,Beauce La Romaine,CS DE BEAUCE
+solar_ground,1,37,3.41,solar,CUXAC D'AUDE - LA CASTELLO,CS 21.09-4
+solar_ground,1,38,4.061,solar,Parc photovoltaïque de Saint-Léger-de-Linières,CS 21.09-4
+solar_ground,1,39,16.085,solar,RS90,RS PROJET 43
+solar_ground,1,40,7.981,solar,Saint-Paulet,CS du Caussanel
+solar_ground,1,41,16.41,solar,Centrale Solaire d'Albas,Hexagone Energie 1
+solar_ground,1,42,4.274,solar,Saint Beauzély,CS 21.09-3
+solar_ground,1,42,4.378,solar,CS SOL MOUSSOULENS,CS 21.09-3
+solar_ground,1,44,17.34,solar,Centrale Photovoltaïque de Gouzon,SOLEFRA 5
+solar_ground,1,45,4.977,solar,Parc photovoltaïque de Plomelin,CS 21.09-4
+solar_ground,1,46,8.194,solar,La Chatre Langlin,CS DU BOIS COMTE
+solar_ground,1,47,4.2,solar,SEDEMD 2,VSB énergies nouvelles
+solar_ground,1,48,9.71,solar,Poullignac Sud,Centrale Solaire Poullignac
+solar_ground,1,48,9.31,solar,Tout le soleil d’Auriacsur-Dropt,TOUT LE SOLEIL D'AURIAC SUR DROPT
+solar_ground,1,50,11.0,solar,Centrale photovoltaïque de Salaise,Centrale PV de Saint-Restitut
+solar_ground,1,51,9.675,solar,La Sauvetat,CS de la Tastère
+solar_ground,1,52,1.344,solar,Savigné 2,SERGIES SAS
+solar_ground,1,53,2.662,solar,VMHA,SERGIES SAS
+solar_ground,1,54,4.99,solar,Les Prés du Maine,CS 21.09-3
+solar_ground,1,55,3.8,solar,SAINT-CYR-EN-VAL,GDSOL 60
+solar_ground,1,55,4.99,solar,Griffoul,C.P.E.S. GRIFFOUL
+solar_ground,1,57,1.77,solar,Carrière de Melleran,SEOLIS PROD
+solar_ground,1,58,4.99,solar,Drambon 2,ENGIE PV DRAMBON 2
+solar_ground,1,59,3.368,solar,LACAUSSADE,GDSOL 103
+solar_ground,1,59,4.999,solar,SGN-83,GDSOL 127
+solar_ground,1,61,4.26,solar,Omya,CAP SOLAR 05
+solar_ground,1,62,4.99,solar,Montmorillon,ENGIE PV MONTMORILLON
+solar_ground,1,63,4.99,solar,Agnos,ENGIE PV AGNOS
+solar_ground,1,64,4.3,solar,BESSAY 3,PHOTOSOL SPV 46
+solar_ground,1,64,1.78,solar,BELVES,PHOTOSOL SPV 52
+solar_ground,1,66,2.73,solar,251 Quinssaines3 Nord,CPV SUN 32
+solar_ground,1,67,1.1,solar,251 Quinssaines3 Sud Centrale Photovol,CPV SUN 32
+solar_ground,1,68,4.99,solar,taïque de Varennes,Centrale Photovoltaïque de Varennes-Changy
+solar_ground,1,69,4.99,solar,Changy Centrale Photovoltaïque de Plichancourt,KRONOS IB VOGT 14
+solar_ground,1,70,2.634,solar,BESSON,PHOTOSOL SPV 63
+solar_ground,1,71,4.69,solar,Valmont,Centrale Solaire Valmont
+solar_ground,1,167,11.55,solar,Montbeugny,ENGIE PV MONTBEUGNY
+solar_ground,2,1,11.5,solar,Champs de Fontaury - Châteauneuf-sur-Charente (16120),SOL'R PARC CHARENTE SAS
+solar_ground,2,2,13.515,solar,Coulombiers - La Pazioterie,GRAND POITIERS PHOTOVOLTAÏQUE
+solar_ground,2,3,9.344,solar,SOUPPES,GSOLAIRE 59
+solar_ground,2,4,20.2,solar,Centrale Photovoltaïque de La Faye,Centrale Photovoltaïque de la Faye
+solar_ground,2,5,66.0,solar,LAC DE LONGCHAMPS,C.P.E.S. LAC DE LONGCHAMPS
+solar_ground,2,6,2.419,solar,Parc photovoltaïque de Plomelin 2,CS 21.09-4
+solar_ground,2,7,2.6,solar,Extension du parc photovoltaïque de Chassenard,Energie du Partage 12
+solar_ground,2,7,11.28,solar,PPE2-3740 Centrale Photovol,URBA 348
+solar_ground,2,9,9.0,solar,taïque de Villeneuve,Centrale Photovoltaïque de Villeneuve-la-Dondagre
+solar_ground,2,10,20.0,solar,la-Dondagre LEUTENHEIM,GDSOL 34
+solar_ground,2,11,3.2,solar,NEUILLE PONT PIERRE Nord,EneR CENTRE-VAL DE LOIRE
+solar_ground,2,12,4.846,solar,CS Tripleville,CS 21.09-9
+solar_ground,2,13,14.2,solar,Arpheuilles 4,SOLEIA 62
+solar_ground,2,14,2.304,solar,P002PLR,Passavant-la-Solaire
+solar_ground,2,15,8.3,solar,Marillac-le-Franc 2,PHOTOSOL SPV 40
+solar_ground,2,16,4.99,solar,Projet photovoltaïque du Beucher,AIREFSOL ENERGIES 9
+solar_ground,2,17,9.423,solar,CS Le Trabet,CS 21.09-9
+solar_ground,2,18,23.53,solar,AMANCE,AMANCE ENERGIES SAS
+solar_ground,2,19,11.183,solar,Centrale Solaire de Cessieu,Centrale Solaire Cessieu Nord Isère
+solar_ground,2,20,4.746,solar,PPE2-3608,URBA 283
+solar_ground,2,21,3.0,solar,SIGNES,GDSOL 127
+solar_ground,2,21,3.241,solar,FREBECOURT,GDSOL 104
+solar_ground,2,23,4.606,solar,Valmont 2,Centrale Solaire Valmont
+solar_ground,2,24,7.51,solar,Centrale au sol Laissac,CS 21.09-9
+solar_ground,2,25,4.1,solar,Centrale Solaire de Villeparisis et Courtry,CS 21.09-9
+solar_ground,2,26,15.814,solar,PPE2.2_S2,SPV LA LANDE DU MAINE
+solar_ground,2,27,2.531,solar,AFD11 - 836,AFD11
+solar_ground,2,28,3.34,solar,Centrale photovoltaïque de Valserhône,ENR3
+solar_ground,2,29,2.914,solar,PPE2.2_S3,TECHNIQUE SOLAIRE INVEST 51
+solar_ground,2,30,3.4,solar,Brignais,ENGIE PV BRIGNAIS
+solar_ground,2,31,4.6,solar,Parc solaire d'Amagne,ENERTRAG ARDENNES AMAGNE
+solar_ground,2,32,4.6,solar,La Rochefoucauld,Territoires Energies Nouvelles
+solar_ground,2,32,4.6,solar,Pranzac,PHOTOSOL SPV 55
+solar_ground,2,32,3.1,solar,BELVES 2,PHOTOSOL SPV 52
+solar_ground,2,35,4.1,solar,Marillac-le-Franc 1,PHOTOSOL SPV 40
+solar_ground,2,36,4.99,solar,OURSBELILLE,EQuEau Energie
+solar_ground,2,37,4.99,solar,Maron 3 Centrale Photovol,SOLEIA 44
+solar_ground,2,38,4.99,solar,taïque de Brie-ComteRobert,ECT ENERGIE BRIE
+solar_ground,3,1,4.187,solar,PVt41-0031 LIGNIERES,EneR CENTRE-VAL DE LOIRE
+solar_ground,3,2,11.67,solar,Cahuzac sur Adour,C.P.E.S. Cahuzac sur Adour
+solar_ground,3,3,23.0,solar,Centrale Photovoltaïque de Monts,FRANSOL 14 SAS
+solar_ground,3,4,38.82,solar,Lac de Cloyes,C.P.E.S. LAC DE CLOYES
+solar_ground,3,5,3.9,solar,COET MEGAN,XSEA
+solar_ground,3,6,3.463,solar,ENERGIES DES BOUZIGUES,SOLEIL ELEMENTS 8
+solar_ground,3,7,29.99,solar,Centrale solaire de Tournissan 1,Hexagone Energie TRN
+solar_ground,4,1,4.701,solar,URBA 235,PPE2-5301
+solar_ground,4,2,11.344,solar,URBA 402,PPE2-4253
+solar_ground,4,3,3.131,solar,URBA 386,PPE2-4172
+solar_ground,4,4,4.9,solar,URBA 296,PPE2-3500
+solar_ground,4,5,13.307,solar,CS Ste Agathe la Bouteresse,CS Ste Agathe la Bouteresse
+solar_ground,4,6,4.67,solar,Centrale Photovoltaïque de Cavignac,KRONOSOL SARL 15
+solar_ground,4,7,14.643,solar,Centrale photovoltaïque de Ménestreau,EDPR France Holding
+solar_ground,4,8,4.994,solar,URBA 308,PPE2-3540
+solar_ground,4,9,30.0,solar,LES BREGERES,CS LES BREGERES
+solar_ground,4,10,4.292,solar,POITIERS Chardonchamp,GRAND POITIERS PHOTOVOLTAÏQUE
+solar_ground,4,11,14.5,solar,Pouch Energies,Pouch Energies
+solar_ground,4,12,4.96,solar,Centrale Photovoltaïque de Pont à Mousson,FRANSOL 27
+solar_ground,4,13,6.24,solar,Argentré 1,SOLEIA ARG
+solar_ground,4,13,8.58,solar,Argentré 2,SOLEIA ARG
+solar_ground,4,15,9.295,solar,TECHNIQUE SOLAIRE INVEST 55,PPE2.4_S4
+solar_ground,4,16,10.642,solar,MILLERY,CS MILLERY
+solar_ground,4,17,9.296,solar,URBA 403,PPE2-4027
+solar_ground,4,18,6.38,solar,Centrale Photovoltaïque CVEHaget,CVE EI40 P1
+solar_ground,4,19,3.566,solar,URBA 127,PPE2-4340
+solar_ground,4,20,10.417,solar,Centrale Solaire de Bouzonville,ENERGY ONE SOLAR 16
+solar_ground,4,21,9.104,solar,Ferme Solaire Le Pressoir,IEL EXPLOITATION 91
+solar_ground,4,22,19.0,solar,LTHM-67,GDSOL 34
+solar_ground,4,23,8.955,solar,TECHNIQUE SOLAIRE INVEST 46,PPE2.4_S2
+solar_ground,4,24,9.331,solar,URBA 17,PPE2-4051
+solar_ground,4,25,17.69,solar,Centrale Photovoltaïque de Gouzon,SOLEFRA 5 CENTRALE PHOTOVOL
+solar_ground,4,26,6.498,solar,Projet photovoltaïque du Massif de l'Etoile,TAIQUE BOUCHES-DU
+solar_ground,4,27,5.8,solar,DOULAIN-52,RHONE 1 GDSOL 98
+solar_ground,4,27,13.1,solar,EVRY PAMB,GDSOL 99
+solar_ground,4,27,9.75,solar,SAULGE,SNC PARC SOLAIRE DE Loup Pendut
+solar_ground,4,30,19.0,solar,Durance Lac (CS DE CLAVE),CS DE CLAVE
+solar_ground,4,31,6.971,solar,Mehun,SOLEIA 50
+solar_ground,4,32,4.562,solar,URBA 358,PPE2.3-3856
+solar_ground,4,33,3.573,solar,Carrière l'Estrade La Cavalerie,CS L'ESTRADE
+solar_ground,4,33,16.0,solar,SR82,C.P.E.S. SOLEIL ROUGE
+solar_ground,4,35,4.832,solar,CS DE COURTENAY,CS DE COURTENAY
+solar_ground,4,36,17.312,solar,Bourganeuf Solaire,Bourganeuf Solaire SARL
+solar_ground,4,37,4.903,solar,Le Parc des Grandes Terres,Le Parc des Grandes Terres
+solar_ground,4,38,2.457,solar,URBA 339,PPE2.3-3699
+solar_ground,4,39,2.2,solar,Centrale PV de Montmeyran,CENTRALE PV DE MONTMEYRAN
+solar_ground,4,40,16.25,solar,Le Chapitre,ESGL HOLDING
+solar_ground,4,41,12.0,solar,,HELIOCERES IV SARL DIGUE DE PORT SAINT LOUIS
+solar_ground,4,42,7.93,solar,de la Boissière,CENTRALE PHOTOVOLMarigny-Marmande - Captage TAIQUE PVEOLE 16
+solar_ground,4,43,4.0,solar,Centrale photovoltaïque de Courchaton,LE PARC DES ROCHES BLEUES
+solar_ground,4,44,29.99,solar,Centrale photovoltaïque de Ferme de Bord,Centrale Solaire Orion 51
+solar_ground,4,45,20.5,solar,Centrale photovoltaïque de Isle,KRONOSOL 52
+solar_ground,4,45,22.0,solar,Centrale Photovoltaïque de Saint-Germain-du-Puy,Kronosol 58
+solar_ground,4,47,27.5,solar,SAUVIGNY SUD CRE,RUBIS PHOTOSOL SPV 80
+solar_ground,4,48,29.99,solar,Centrale photovoltaïque de Fère-Champenoise,Centrale Solaire de Fere-Champenoise
+solar_ground,4,49,15.937,solar,Centrale Solaire LéziCentrale Solaire de Lézignanla-Cèbe,gnan-La-Cèbe
+solar_ground,4,50,13.6,solar,Ilots Blandin,C.P.E.S. LAC DE LONGCHAMPS
+solar_ground,4,51,14.74,solar,Centrale Photovoltaïque de Balesta,SOLEFRA 12
+solar_ground,4,51,9.18,solar,Centrale photovoltaïque de Saint-Denis-de-l'Hôtel,SOLEFRA 4
+solar_ground,4,53,4.934,solar,Centrale photovoltaïque de Mantry,CS Autoroutes PV BFC Centrale photovol
+solar_ground,4,54,24.64,solar,Centrale photovoltaïque de Poitiers-Biard,taïque de Poitiers
+solar_ground,4,55,37.8,solar,CREIL 2,Biard RUBIS PHOTOSOL SPV 70
+solar_ground,4,56,12.6,solar,CREIL 1,RUBIS PHOTOSOL SPV 69
+solar_ground,4,57,42.22,solar,Centrale Photovoltaïque de BA 217,Centrale Solaire BA 217
+solar_ground,4,58,12.06,solar,Centrale Solaire de Pernay,Centrale Solaire Pernay
+solar_ground,4,59,6.4,solar,EVRY CARRIERE,GDSOL 99
+solar_ground,4,60,4.98,solar,VMH-N,CVSE Ei50
+solar_ground,4,61,12.6,solar,NARBONNE,GDSOL 105 Centrale photovol
+solar_ground,4,62,36.35,solar,Centrale photovoltaïque des Martres d'Artiere,taïque des Martres d'Artiere
+solar_ground,4,63,4.99,solar,Centrale photovoltaïque de Mondragon,ATO SOLAIRE 1
+solar_ground,4,64,4.56,solar,Centrale Photovoltaïque CVE La Romieu,CVSE Ei50
+solar_ground,4,65,4.21,solar,PROJET PHOTOVOLTAÏQUE DE CASTELNAU-D'AUDE,SOLEIL ELEMENTS 14
+solar_ground,4,66,18.45,solar,DAIGNY PV 1,DAIGNY PV1 Syndicat Départemen
+solar_ground,4,67,4.5,solar,Centrale au sol de Pen Ar C'hoat,tal d'Energie et d'Equipement du Finis
+solar_ground,4,68,8.911,solar,LES PRÉS DU MAINE,tère CS 21.09-3
+solar_ground,4,69,12.3,solar,SAUVIGNY NORD CRE,RUBIS PHOTOSOL SPV 79
+solar_ground,4,70,2.6,solar,Centrale Photovoltaïque - CVE Mallemort,CAP VERT ENERGIE EXPLOITATION i30
+solar_ground,4,71,4.99,solar,Centrale Photovoltaïque de Plichancourt,SOLEFRA 74
+solar_ground,4,72,4.74,solar,Marigny-Marmande - Le Toucheau,CENTRALE PHOTOVOLTAIQUE PVEOLE 15
+solar_ground,4,73,15.05,solar,SAINT-AUBIN,RUBIS PHOTOSOL SPV 75
+solar_ground,4,74,17.5,solar,Thorée-les-pins,CPV SUN 60
+solar_ground,4,75,4.99,solar,LIFFOL-LE-GRAND,GDSOL 122
+solar_ground,4,76,4.4,solar,ESMANS,GDSOL 100
+solar_ground,4,77,4.989,solar,SOLAIRE EXPRESS 1,PPE2.4_S1
+solar_ground,4,78,4.99,solar,Centrale photovoltaïque de Salaise,Centrale PV de SaintRestitut
+solar_ground,4,79,29.58,solar,ANNEVILLE PV,ANNEVILLE PV
+solar_ground,4,80,9.13,solar,Centrale Solaire de Tournissan 2,HEXAGONE ENERGIE TRN
+solar_ground,4,81,23.9,solar,CREIL 5,RUBIS PHOTOSOL SPV 73 Centrale photovol
+solar_ground,4,82,9.67,solar,Centrale photovoltaïque de Paimboeuf-Saint Viaud,taïque des Bords de
+solar_ground,4,83,25.3,solar,CREIL 3,Loire RUBIS PHOTOSOL SPV 71
+solar_ground,4,84,98.0,solar,CREIL 6,RUBIS PHOTOSOL SPV 74
+solar_ground,4,85,12.0,solar,St Pierre le Moûtier PV,St Pierre le Moûtier PV SAS
+solar_ground,4,86,13.02,solar,Centrale photovoltaïque de Lambrun,Centrale Solaire Lambrun
+solar_ground,4,87,14.96,solar,DOUZY PV,DOUZY PV
+solar_ground,4,88,4.99,solar,Centrale solaire de SoumontSaint-Quentin,Centrale Solaire Orion 44
+solar_ground,4,88,3.33,solar,St priest la Prugne,Centrale Solaire Orion 25
+solar_ground,4,88,4.95,solar,La Machine,Centrale Solaire Orion 1
+solar_ground,4,88,3.54,solar,Soumont,Centrale Solaire Orion 13
+solar_ground,4,92,29.99,solar,Centrale Photovoltaïque de Charenton-du-Cher,SOLEFRA 2
+solar_ground,4,93,19.0,solar,Centrale photovoltaïque de Montaut,ENR6
+solar_ground,4,94,16.25,solar,Le chautay,CPV SUN 61
+solar_ground,4,95,4.731,solar,Centrale photovoltaïque sur l'ISDND de KERMAT,LORIENT AGGLOMERATION
+solar_ground,4,96,25.66,solar,CPENR de Presnoy SAS,CPENR de Presnoy SAS
+solar_ground,4,97,9.9,solar,Centrale photovoltaïque de Saint-Martin-de-la-Mer,Ferme d'Akuo 08
+solar_ground,4,97,8.5,solar,Centrale Photovoltaïque de Saulieu,Ferme d'Akuo 08
+solar_ground,4,99,3.131,solar,URBA 391,PPE2-3985
+solar_ground,4,100,16.84,solar,CHARENTONNAY PV,CHARENTONNAY PV
+solar_ground,4,101,4.55,solar,Centrale Photovoltaïque de Plancy l'Abbaye,FRANSOL 21
+solar_ground,4,102,14.382,solar,FFP-1015 Saint-Elix,SOLVEOCC 02
+solar_ground,4,103,18.49,solar,DOUZY PV 3,DOUZY PV 3
+solar_ground,4,104,3.23,solar,rennes du Moulin à Vent Nord,CENTRALE PHOTOVOLDangé-Saint-Romain - Les VaTAIQUE PVEOLE 08
+solar_ground,4,105,18.75,solar,Isle-sur-Marne 6,Centrale Solaire Islesur-Marne
+solar_ground,4,106,2.1,solar,PV SOL Saint-Rogatien,MAIA SOL PV 1
+solar_ground,4,107,1.895,solar,URBA 209,PPE2.3-3440
+solar_ground,4,108,2.275,solar,GAP,CS SURCOUF
+solar_ground,4,109,4.993,solar,LA JOUANNETTERIE,CS LA JOUANNETTERIE
+solar_ground,4,110,2.61,solar,FFP-1111 LAS COURTINES SOL,SAS SOLVEONA 01
+solar_ground,4,111,24.73,solar,Valenciennes Aérodrome,Centrale Solaire Valenciennes Aerodrome
+solar_ground,4,112,4.99,solar,Carrière de Nogent,Centrale Solaire de Nogent
+solar_ground,4,112,3.92,solar,Isle-sur-Marne 2,Centrale Solaire Islesur-Marne
+solar_ground,4,114,10.5,solar,Centrale photovoltaïque Le Puy-Loudes,Centrale photovoltaïque Le Puy-Loudes
+solar_ground,4,115,4.999,solar,La Balme,SLR1 Centrale photovol
+solar_ground,4,116,17.87,solar,Centrale photovoltaïque de la Montagne de Verre,taïque de la Montagne de Verre
+solar_ground,4,117,3.64,solar,Centrale Photovoltaïque de Maillé,CVSE Ei50
+solar_ground,4,118,3.9,solar,Centrale Photovoltaïque Les Brugues de Joncquières,SIGMA SOL
+solar_ground,4,119,26.282,solar,PROJET PHOTOVOLTAÏQUE CS TRUYES,TRUYESOL
+solar_ground,4,120,3.5,solar,CHAMBO-70,GDSOL 107
+solar_ground,4,121,3.8,solar,LARAMIERE,GDSOL 101
+solar_ground,4,122,2.83,solar,Le Petit Gaudron,Energie Saint Mard
+solar_ground,4,123,4.56,solar,LIMA,LIMA
+solar_ground,4,124,0.987,solar,PV SOL Le Thou,MAIA PV 3
+solar_ground,4,124,8.6,solar,Trosly Breuil,CPV SUN 61
+solar_ground,4,126,4.13,solar,BALAN TRIZE,CS SURCOUF
+solar_ground,4,127,2.36,solar,Argent sur Sauldre,CPV SUN 60
+solar_ground,4,128,4.6,solar,LUSIGNY 1,PHOTOSOL SPV 56
+solar_ground,4,129,21.86,solar,ETALANTE PV,ETALANTE PV
+solar_ground,5,1,5.7,solar,CREI-4386,URBA 427
+solar_ground,5,2,12.8,solar,PPE2-3487,URBA 388
+solar_ground,5,3,3.63,solar,PPE2-4244,URBA 392
+solar_ground,5,3,3.38,solar,CREI-4001,URBA 378
+solar_ground,5,3,3.85,solar,PPE2-3336,URBA 282
+solar_ground,5,3,3.3,solar,CREI-3019,URBA 245
+solar_ground,5,3,3.01,solar,CREI-2111,424 ENERGY
+solar_ground,5,8,8.41,solar,PPE2-3722,URBA 343
+solar_ground,5,8,4.59,solar,CRE4-3387,URBA 286
+solar_ground,5,10,4.54,solar,PPE2-4090,URBA 446
+solar_ground,5,11,2.54,solar,CREI-3400 Centrale,URBA 425
+solar_ground,5,12,13.86,solar,photovoltaïque des Ettards,TS039LESC
+solar_ground,5,13,4.57,solar,CRE4-1910,URBA 47
+solar_ground,5,14,8.72,solar,La Gineste,C.P.E.S. LA GINESTE
+solar_ground,5,15,4.82,solar,CREI-3231,URBA 261
+solar_ground,5,16,5.94,solar,Vion1 & 2,SOLEIA VIO
+solar_ground,5,17,30.0,solar,AMANCE,AMANCE ENERGIES SAS
+solar_ground,5,18,7.0,solar,CAUDECOSTE,OXY 1901
+solar_ground,5,19,12.35,solar,CENTRALE PV DE BOISSISE,SAS PV BOISSISE
+solar_ground,5,20,27.12,solar,Ferme Solaire Le Camp d'Aucaleuc,IEL EXPLOITATION 64
+solar_ground,5,21,16.01,solar,Centrale photovoltaïque au sol de Laluque,ARKOLIA INVEST 47
+solar_ground,5,22,29.99,solar,Lesperon,Centrale Solaire Orion 30
+solar_ground,5,22,24.9,solar,"Parc Agrivoltaïque ""Les Grues""",CVSE Ei71
+solar_ground,5,24,3.07,solar,PPE2-4135,URBA 380
+solar_ground,5,25,4.99,solar,Champblanc 3,Centrale Solaire Champblanc 1
+solar_ground,5,26,9.06,solar,X,C.P.E.S. MILHAT
+solar_ground,5,27,12.07,solar,Volx Le Plan,VOLX LE PLAN
+solar_ground,5,28,29.3,solar,Champblanc 2,Centrale Solaire Champblanc 1
+solar_ground,5,29,18.9,solar,FFP-911 MIRAVALCABARDES,SOLVEOCC 01
+solar_ground,5,30,15.43,solar,Thiaville,SOLEIA TSM
+solar_ground,5,31,19.53,solar,GIEVRES Centrale,GIEVRES ENERGIES
+solar_ground,5,32,4.33,solar,photovoltaïque au sol de Hanches,ARKOLIA INVEST 81
+solar_ground,5,33,16.32,solar,Touffréville Ferme Solaire de,SOLEIA TFF
+solar_ground,5,34,5.22,solar,l'Aérodrome de DinanTrélivan,IEL EXPLOITATION 89
+solar_ground,5,35,2.94,solar,Centrale solaire Gravière de Réguisheim tranche 2,EPV 1
+solar_ground,5,35,18.34,solar,Centrale solaire Gravière de Réguisheim tranche 1,EPV1
+solar_ground,5,37,4.99,solar,CENTRALE PV DE CHANENC,SAS LE SOLEIL DE CHANENC
+solar_ground,5,38,13.92,solar,Centrale photovoltaïque au sol de Meilhan,ARKOLIA INVEST 48
+solar_ground,5,39,4.99,solar,Projet photovoltaïque du Beucher,AIREFSOL ENERGIES 9
+solar_ground,5,40,4.99,solar,Pernes les Fontaines,NC Vaucluse
+solar_ground,5,41,4.99,solar,Vireaux I,Vireausol
+solar_ground,5,42,3.39,solar,Parc photovoltaïque Energie du Partage 15,Energie du Partage 15
+solar_ground,5,43,18.98,solar,Centrale Solaire d'Albas,Hexagone Energie 1
+solar_ground,5,43,20.67,solar,Centrale Solaire Lapenne,Centrale Solaire Lapenne
+solar_ground,5,43,18.9,solar,Champlitte Centrale,CVSE Ei71
+solar_ground,5,46,25.18,solar,Photovoltaïque de Val de Cher Controis n°2,Centrale Photovoltaïque de Val de Cher Controis
+solar_ground,5,46,8.92,solar,Centrale Photovoltaïque de Val de Cher Controis n°1,Centrale Photovoltaïque de Val de Cher Controis
+solar_ground,5,48,3.85,solar,PPE2.5_S1,TECHNIQUE SOLAIRE INVEST 57
+solar_ground,5,49,5.31,solar,Centrale photovoltaïque de Saint-Germain-Laxis,Altergie territoires 5
+solar_ground,5,50,3.19,solar,CREI-3491 Centrale solaire,URBA 255
+solar_ground,5,51,21.0,solar,flottante de Gueugnon et Rigny-sur-Arroux,GREEN PV 2 SAS
+solar_ground,5,52,4.95,solar,Mâcon - La Grisière,Mâcon - La Grisière Solaire SAS
+solar_ground,5,53,4.64,solar,Dangé-Saint-Romain - Les Varennes du Moulin à Vent Sud,CENTRALE PHOTOVOLTAIQUE PVEOLE 08
+solar_ground,5,54,6.39,solar,Calmettes,CPV SUN 61
+solar_ground,5,55,9.97,solar,Valmont,Centrale Solaire Valmont
+solar_ground,5,56,4.99,solar,Tensol Revest,Tensol Revest
+solar_ground,5,57,4.48,solar,Saint Beauzély,CS Roquecamude
+solar_ground,5,58,3.41,solar,Brignais,ENGIE PV BRIGNAIS
+solar_ground,5,59,2.18,solar,RION-DES-LANDES,SEML ENERLANDES
+solar_ground,5,60,6.0,solar,MANTRY,GSOLAIRE 57
+solar_ground,5,61,3.4,solar,CVE_Mazères de Neste,CVSE Ei58
+solar_ground,5,62,7.2,solar,Centrale photovoltaïque de Domitia,CENTRALE PHOTOVOLTAIQUE DE COQUILLON
+solar_ground,5,63,8.24,solar,Vault-de-Lugny,CPV SUN 64
+solar_ground,5,64,2.64,solar,BESSON,PHOTOSOL SPV 63
+solar_ground,5,65,3.99,solar,CREI-3533,URBA 129
+solar_ground,5,66,7.31,solar,DONGES 1,CS LA ROQUETTE CENTRALE
+solar_ground,5,67,4.12,solar,CIVRAY - Les Vallées,PHOTOVOLTAIQUE PVEOLE 13 CENTRALE
+solar_ground,5,68,4.4,solar,DECIZE - Les Carrières de Corcelles,PHOTOVOLTAIQUE PVEOLE 18
+solar_ground,5,69,69.0,solar,Centrale Photovoltaïque de,Centrale Photovoltaïque de Variscourt
+solar_ground,5,70,13.86,solar,Variscourt MAILLEY-ETCHAZELOT Centrale,MAILLEY CHAZELOT ENERGIES
+solar_ground,5,71,18.53,solar,Photovoltaïque de,Centrale Photovoltaïque de Pierre-la-Treiche
+solar_ground,5,72,4.99,solar,Pierre-la-Treiche 01S0357 Thezan Solar 2,CS RENFR 629
+solar_ground,5,73,1.9,solar,MIOS,GDSOL 137
+solar_ground,5,74,5.53,solar,Centrale solaire de Bourbon-Lancy 1,Centrale photovoltaïque de Bourbon-Lancy
+solar_ground,5,75,4.59,solar,Centrale solaire de Bourbon-Lancy 2,Centrale photovoltaïque de Bourbon-Lancy
+solar_ground,5,76,2.86,solar,SAS PARC SOLAIRE SAS PARC SOLAIRE MAISON DE MAISON ROUGE,ROUGE
+solar_ground,5,77,2.97,solar,BARBARADE,BARBARADE ENERGIES
+solar_ground,5,78,4.85,solar,Centrale Solaire de la Z.L.2.3,CVSE Ei71
+solar_ground,5,79,2.91,solar,PPE2-4207 Centrale,URBA 376
+solar_ground,5,80,4.17,solar,photovoltaïque du Mont-Hénon,SAMFI 24
+solar_ground,5,81,9.0,solar,LAROCHE PRES FEYT,EVEO WATTS 12
+solar_ground,5,82,3.25,solar,FREBECOURT,GDSOL 104
+solar_ground,5,83,10.95,solar,Montois-la-montagne,ENGIE PV MONTOIS
+solar_ground,5,84,4.55,solar,MENESPLET,Les Fontanelles Energies
+solar_ground,5,85,14.75,solar,GUEUGNON,GDSOL 128
+solar_ground,5,86,4.94,solar,Centrale Solaire de Vougon,Centrale Solaire de Vougon
+solar_ground,5,87,6.86,solar,Centrale photovoltaïque de Vendeuvre-sur-Barse Centrale,KRONOS IB VOGT 15
+solar_ground,5,88,45.0,solar,photovoltaïque,Centrale Photovoltaïque du Cheylas
+solar_ground,5,89,9.0,solar,flottante du Cheylas VEILLEINS Terrilvoltaïque de,RUBIS PHOTOSOL SPV 78 TERRILVOLTAIQUE DE
+solar_ground,5,90,4.99,solar,Ronchamp et Magny Danigon,RONCHAMP ET MAGNYDANIGON
+solar_ground,5,91,4.99,solar,Saint-Aulaye,Centrale Solaire Orion 35
+solar_ground,5,92,4.99,solar,MASSERET,GDSOL 51
+solar_ground,6,1,11.24,solar,Châteauneuf-surCharente - Champs de Fontaury,SOL'R PARC CHARENTE SAS
+solar_ground,6,2,17.0,solar,EKF Parc solaire Dongay,EKF Parc Solaire Dongay
+solar_ground,6,2,23.54,solar,EKF Parc solaire Le Batut,EKF Parc solaire Le Batut
+solar_ground,6,4,11.08,solar,GM INVEST_5115,GM INVEST
+solar_ground,6,5,26.8,solar,Centrale agrivoltaïque d'Abilly VOUNEUIL SOUS,ARKOLIA INVEST 90
+solar_ground,6,6,6.57,solar,BIARD - La,GRAND POITIERS PHOTOVOLTAÏQUE
+solar_ground,6,7,25.55,solar,Menuiserie Centrale Tourneuve 2,photovoltaïque de Centrale Solaire Tourneuve
+solar_ground,6,7,24.03,solar,Centrale Tourneuve 3,photovoltaïque de Centrale Solaire Tourneuve
+solar_ground,6,7,23.52,solar,Centrale Tourneuve 4,photovoltaïque de Centrale Solaire Tourneuve
+solar_ground,6,10,29.1,solar,CS SOL CERE Dangé-Saint,CS POUY NEGUE
+solar_ground,6,11,16.52,solar,Romain - Le Marchais,SOREGIES
+solar_ground,6,12,4.44,solar,Parc Solaire du Gué Ory,Parc Solaire du Gué Ory
+solar_ground,6,13,10.85,solar,Lavalette Centrale,Centrale Solaire Lavalette
+solar_ground,6,14,29.99,solar,photovoltaïque au sol de Onesse,ARKOLIA INVEST 94
+solar_ground,6,15,29.99,solar,Laharie Saint-Just,Centrale Solaire Saint-Just
+solar_ground,6,16,29.99,solar,CPENR des HAUTS DU SEREIN,CPENR des HAUTS DU SEREIN SASU
+solar_ground,6,17,8.55,solar,VIVONNE Les Plantis,SOREGIES
+solar_ground,6,18,3.17,solar,Serrières Sud,SLR2
+solar_ground,6,18,3.98,solar,Vertrieu,SLR1
+solar_ground,6,18,2.6,solar,Serrières Nord,SLR2
+solar_ground,6,21,6.7,solar,PPE2N-3108,URBA 323
+solar_ground,6,22,10.33,solar,CS_SOL_CANTEPI E CPENR de,CS RENFR 729
+solar_ground,6,23,20.86,solar,CHASSENEUIL,CPENR de CHASSENEUILSUR-BONNIEURE SASU
+solar_ground,6,24,16.4,solar,SUR-BONNIEURE QUERCUS OUEST,SAS QUERCUS
+solar_ground,6,24,29.99,solar,QUERCUS EST,SAS QUERCUS
+solar_ground,6,26,14.0,solar,CHATENOY,SC CENTRALE 2
+solar_ground,6,27,3.62,solar,PPE2-4555 centrale,URBA 445
+solar_ground,6,28,5.25,solar,photovoltaïque de Mars-La-Tour,CS 21.09-5
+solar_ground,6,29,7.3,solar,PPE2-4433,URBA 443
+solar_ground,6,30,4.99,solar,VIVONNE Vaubourdeau,SOREGIES
+solar_ground,6,31,4.5,solar,ENOVA PV2 - LESPER40152-1,ENOVA PV2
+solar_ground,6,32,3.17,solar,parc photovoltaïque de Janzé,CS L'ESTRADE
+solar_ground,6,33,4.25,solar,CREI-3576,URBA 346
+solar_ground,6,33,5.98,solar,PPE2-4552,URBA 484
+solar_ground,6,35,8.2,solar,Scey-sur-Saône,PHAOS
+solar_ground,6,36,13.0,solar,SOLEIL DE CHANTENAY,SOLEIL ELEMENTS 29
+solar_ground,6,37,4.93,solar,Bollène,La Sarrigotte
+solar_ground,6,38,2.81,solar,CS_SOL_PTS 4-6,CS L'ESTRADE
+solar_ground,6,39,2.0,solar,Belley Sonod,SLR2
+solar_ground,6,39,2.46,solar,Porcieu,SLR1
+solar_ground,6,41,16.27,solar,PPE2-4574,URBA 414
+solar_ground,6,42,2.69,solar,PVs37-0041 NEUILLE SUD T2,EneR CENTRE-VAL DE LOIRE
+solar_ground,6,42,2.38,solar,PVs28-0042 NLR T2,EneR CENTRE-VAL DE LOIRE
+solar_ground,6,44,9.65,solar,Poullignac SUD,CENTRALE SOLAIRE POULLIGNAC
+solar_ground,6,45,4.43,solar,AP6001-GLOS2,APEX 60
+solar_ground,6,46,3.0,solar,P001144,SPES DE DUN
+solar_ground,6,47,5.94,solar,LMA-001ChampsAllonnes,LE MANS AUTOCONSOMMATION
+solar_ground,6,48,10.45,solar,Chênet,C.P.E.S. Chênet
+solar_ground,6,49,8.69,solar,VILLEMOYENNE PV,VILLEMOYENNE PV
+solar_ground,6,50,4.37,solar,PPE2-4595,TIPER SOLAIRE 5
+solar_ground,6,51,9.7,solar,COURCHELETTES PV,COURCHELETTES PV
+solar_ground,6,52,2.63,solar,Saint-Priest,CS de l'Ester
+solar_ground,6,53,3.03,solar,Centrale solaire MTT,CS 21.09-5
+solar_ground,6,53,2.77,solar,P1181_Chavroches,SUN'R POWER
+solar_ground,6,55,5.71,solar,Parc solaire de Poux del Lac,PARC SOLAIRE DE POUX DEL LAC
+solar_ground,6,55,5.39,solar,Ferme Solaire de Champfleuri,IEL EXPLOITATION 17
+solar_ground,6,55,3.1,solar,Lédar Sol,CS RENFR 618
+solar_ground,6,58,4.99,solar,Griffoul Centrale,C.P.E.S. Griffoul
+solar_ground,6,59,4.87,solar,photovoltaïque de Cizos,APEX 56
+solar_ground,6,60,3.97,solar,CS LA CLÉRY,CS 21.09-5
+solar_ground,6,61,9.13,solar,PPE2-4810,URBA 411
+solar_ground,6,62,8.63,solar,PVs18-0035 FUSSY,EneR CENTRE-VAL DE LOIRE
+solar_ground,6,63,7.93,solar,Projet PV de Folschviller,CS RENFR 731
+solar_ground,6,64,4.82,solar,SAINTE MENEHOULD PV,SAINTE MENEHOULD PV
+solar_ground,6,65,10.69,solar,Pont d'Ain,Pont d'Ain Energies
+solar_ground,6,66,2.3,solar,AFD15_2779 Centrale,AFD15
+solar_ground,6,67,18.51,solar,photovoltaïque de Merry-sur-Yonne,Energie Merry sur Yonne
+solar_ground,6,68,3.0,solar,Le Bouriou,TS002GRAU
+solar_ground,6,69,28.15,solar,PPE2-4262,URBA 423
+solar_ground,6,70,18.0,solar,OMEGA 2,O'MEGA 2
+solar_ground,6,71,1.0,solar,SL15 - Germignyl'Exempt - MiniSol,SOLARION 15
+solar_ground,6,72,4.0,solar,PPE2-4025,SEUR PRINDE
+solar_ground,6,73,1.0,solar,Les Tourrettes,SLR1
+solar_ground,6,73,0.99,solar,Sablons RD,SLR1
+solar_ground,6,75,3.83,solar,PPE2-4680,URBA 452
+solar_ground,6,76,7.35,solar,PPE2-4273,URBA 409
+solar_ground,6,77,9.08,solar,BAILLEAU,ENGIE PV BAILLEAU
+solar_ground,6,77,6.99,solar,HANCHES Centrale,ENGIE PV HANCHES
+solar_ground,6,79,4.25,solar,photovoltaïque de Sorigny,Energie Sorigny
+solar_ground,6,80,2.8,solar,PPE2-4024,SEUR VALLON
+solar_ground,6,81,4.44,solar,La Balastière,TS011VARZ
+solar_ground,6,82,5.33,solar,CHANTECOQ,EPV47
+solar_ground,6,83,6.85,solar,SAINT-AUBIN,ENGIE PV SAINT AUBIN
+solar_ground,6,84,4.2,solar,COULOUNIEIXCHAMIERS,GDSOL 19
+solar_ground,6,84,13.0,solar,VINNEUF,GDSOL 132
+solar_ground,6,84,0.99,solar,PIERREPONT,KER SHADE 8
+solar_ground,6,84,0.99,solar,SAINTE GEMME MORONVAL,KER SHADE 8
+solar_ground,6,84,0.99,solar,SAVAS-MEPIN RS182 centrale,KER SHADE 8
+solar_ground,6,89,3.81,solar,photovoltaïque au sol Centrale,REDEN 2024 S1
+solar_ground,6,89,35.0,solar,photovoltaïque de,Centrale Solaire de Matignicourt
+solar_ground,6,91,1.91,solar,Matignicourt Centrale au sol - CHANV,ENERGIE EN PAYS DE MORTAGNE
+solar_ground,6,91,2.99,solar,Centrale au sol - SVSG,VENDEE GRAND LITTORAL ENERGIE
+solar_ground,6,91,2.11,solar,Centrale au sol - SCDL,VENDEE TRI ENERGIE
+solar_ground,6,94,4.2,solar,CPENR d'AUXONNE,CPENR d'AUXONNE SASU
+solar_ground,6,95,0.99,solar,Parc solaire au sol de Coulanges-lesNevers T1,AGRI DEVELOPPEMENT
+solar_ground,6,96,3.61,solar,CREI-3732,URBA 53
+solar_ground,6,97,6.2,solar,Nérondes,CPV SUN 60
+solar_ground,6,98,0.98,solar,PPE2-4724,URBASOLAR
+solar_ground,6,99,4.4,solar,PARC SOLAIRE DE CHAMPLAS,PARC SOLAIRE DE CHAMPLAS
+solar_ground,6,100,4.3,solar,Soudan,CPV SUN 66
+solar_ground,6,101,18.75,solar,Garein,GAREIN ENERGIES EOLIOS CENTRALE
+solar_ground,6,102,4.03,solar,PPE2.6_S1,PHOTOVOLTAIQUE DE LA COMBE JULIANE
+solar_ground,6,103,2.78,solar,PPE2-4179,URBA 387
+solar_ground,6,104,3.1,solar,Masseube,CPV SUN 61
+solar_ground,6,105,2.62,solar,Saumeray 1,Centrale Solaire Saumeray
+solar_ground,6,106,4.04,solar,PPE2-4251,URBA 312
+solar_ground,6,107,4.25,solar,RIVES DU LOIR EN ANJOU 2,CS DES GRANDS CHAMPS
+solar_ground,6,108,3.09,solar,CREi-3609,URBA 303
+solar_ground,6,109,2.4,solar,Centrale Solaire La Clotte,CENTRALE SOLAIRE LA CLOTTE
+solar_ground,6,110,1.11,solar,PV 134 VILLERS,SIEL-TELoire
+solar_ground,6,111,2.35,solar,PPE2-4102,URBA 170
+solar_ground,6,112,3.76,solar,PARC SOLAIRE DE TRIMONT,PARC SOLAIRE DE TRIMONT
+solar_ground,6,113,0.92,solar,HOUSSET,KER SHADE 8
+solar_ground,6,113,0.99,solar,MARLE,KER SHADE 8
+solar_ground,6,113,0.99,solar,XOUAXANGE,KER SHADE 8
+solar_ground,6,113,0.99,solar,VALAMBRAY,KER SHADE 8
+solar_ground,6,117,1.0,solar,Centrale Solaire de CENTRALE SOLAIRE UNO Geruge,DU JURA
+solar_ground,6,118,3.52,solar,PPE2-4562 Centrale,URBA 441
+solar_ground,6,119,1.81,solar,photovoltaïque de WEITBRUCH Sud,EPV43
+solar_ground,6,119,2.8,solar,Centrale solaire Terril Théodore,EPV32
+solar_ground,7,1,17.3,solar,LA BALOTTE SUD,SUNTI LA BALOTTE
+solar_ground,7,2,6.0,solar,Agromanduel 2 Energie Quincy-le,Agromanduel 2
+solar_ground,7,3,11.6,solar,Vicomte CPENR BONNY-SUR,Energie Quincy le Vicomte CPENR BONNY-SUR-LOIRE
+solar_ground,7,4,29.3,solar,LOIRE,SASU
+solar_ground,7,5,9.99,solar,FFP-1122 LE PARC RS193 centrale,SOLVEONA 03
+solar_ground,7,6,28.4,solar,agrivoltaïque au sol,REDEN 2025
+solar_ground,7,7,2.8,solar,Andiers PV,ANDIERS PV
+solar_ground,7,8,6.1,solar,PPE2-3642 RS69 centrale,URBA 44
+solar_ground,7,9,11.2,solar,agrivoltaïque au sol,REDEN 2026
+solar_ground,7,10,6.0,solar,Canopée LA CHAPELLE,Canopée
+solar_ground,7,11,27.2,solar,MONTMARTIN Centrale Solaire de,SK Renouvelables 11 Centrale Photovoltaïque de
+solar_ground,7,11,25.0,solar,Baudres 1,Baudres TECHNIQUE SOLAIRE
+solar_ground,7,13,6.5,solar,PPE2.7_S1,INVEST 47
+solar_ground,7,14,29.99,solar,ARDON Projet agrivoltaïque,GDSOL 131
+solar_ground,7,15,26.7,solar,PARC SOLAIRE WEINBOURG Grenier des Essences,SAS PARC SOLAIRE DE WEINBOURG
+solar_ground,7,16,8.2,solar,Zones 6 et 7 Grenier des Essences,Grenier des essences
+solar_ground,7,16,24.0,solar,Zone 3 Lesquirette,Grenier des essences
+solar_ground,7,18,16.09,solar,Beylongue,Energie Beylongue
+solar_ground,7,19,12.8,solar,BRETEUIL,CS DU CAKEMPIN
+solar_ground,7,20,4.99,solar,Salles la Source Centrale Solaire,NMP PV AERORDZ
+solar_ground,7,21,10.0,solar,Jeumont Centrale,VE Solaire Jeumont
+solar_ground,7,22,6.0,solar,Photovoltaïque des Châtelets BOIS BOUHIER,GEDIA PRODUCTION
+solar_ground,7,23,7.2,solar,ENERGIES Centrale PV de,BOIS BOUHIER ENERGIES
+solar_ground,7,24,3.3,solar,Mélincourt Centrale Solaire de,PHAOS
+solar_ground,7,25,9.4,solar,BISTEN,ENERGY ONE SOLAR 20
+solar_ground,7,26,10.6,solar,Valdivienne,SK Renouvelables 14
+solar_ground,7,27,2.7,solar,Mésandans PV,PHAOS
+solar_ground,7,27,2.5,solar,Roche Solaire,ROCHE SOLAIRE
+solar_ground,7,29,12.9,solar,Conches CENTRALE PHOTOVOLTAÏQUE DE,Energie Conches 1
+solar_ground,7,30,23.0,solar,CHATILLON SUR SEINE CS Brandes de la,SOLEIL ELEMENTS 12
+solar_ground,7,31,10.0,solar,carrière Centrale au sol,Qair France
+solar_ground,7,32,5.99,solar,ASTREE SOLAR,ASTREE SOLAR
+solar_ground,7,33,8.9,solar,DUHORT Centrale photovoltaique de,SAS NYMPHAEA
+solar_ground,7,34,11.3,solar,Notre-Dame-deBliquetuit,FRANSOL 24
+solar_ground,7,35,3.7,solar,JAVENÉ SOLAIRE,JAVENÉ SOLAIRE SAS
+solar_ground,7,36,3.3,solar,Treteau Centrale,UNITe
+solar_ground,7,37,10.4,solar,photovoltaïque de Courtine 2,ENR10
+solar_ground,7,38,3.7,solar,AFD44_5919 NANCRAY ENERGIE,AFD44 NANCRAY ENERGIE
+solar_ground,7,39,7.89,solar,SOLAIRE,SOLAIRE
+solar_ground,7,40,4.5,solar,CHAPUS,C.P.E.S. CHAPUS
+solar_ground,7,41,3.5,solar,SICTOM,HOLDING SEDH SNC PARC SOLAIRE DE LAS
+solar_ground,7,42,5.3,solar,LACHAPELLE-AUZAC Centrale,SOLOS DE MARGUY
+solar_ground,7,43,13.0,solar,photovoltaique de Carisey,FRANSOL 28
+solar_ground,7,44,1.0,solar,PPE2-5551 PARC SOLAIRE DE,URBASOLAR
+solar_ground,7,45,7.8,solar,GANNAT BSI - Centrale de,PARC SOLAIRE DE GANNAT
+solar_ground,7,46,0.99,solar,Baguer Pican BSI - Centrale des,BRETI SUN ISDND
+solar_ground,7,46,4.99,solar,Hautes Gayeulles BSI - Centrale du,BRETI SUN ISDND
+solar_ground,7,46,1.5,solar,Verger BSI - Centrale de,BRETI SUN ISDND
+solar_ground,7,46,0.9,solar,Tinteniac,BRETI SUN ISDND
+solar_ground,7,50,4.5,solar,CANDATE ENERGIE Projet photovoltaïque,CANDATE ENERGIE
+solar_ground,7,51,4.5,solar,de Montredon-desCorbières,SOLEIL ELEMENTS 52
+solar_ground,7,52,4.59,solar,PPE2-3710,URBA 355
+solar_ground,7,53,15.81,solar,PPE2-4970 SAS PERCHE,URBA 507
+solar_ground,7,54,2.5,solar,SOLAIRE,SAS PERCHE SOLAIRE
+solar_ground,7,55,4.5,solar,L'Aérodrome Parc Solaire du,TS002GRAU
+solar_ground,7,56,30.0,solar,Roujanel Ferme Solaire Les,Parc Solaire du Roujanel
+solar_ground,7,57,1.7,solar,Terres Noires Centrale,IEL EXPLOITATION 90
+solar_ground,7,58,35.0,solar,photovoltaïque de Mondragon 2,ATO SOLAIRE 1
+solar_ground,7,59,12.6,solar,JOEUF Centrale Photovoltaïque de,H2watt
+solar_ground,7,60,9.5,solar,Villeneuve-laDondagre Projet photovoltaique,Centrale Photovoltaïque de Villeneuve-la-Dondagre
+solar_ground,7,61,4.5,solar,de Vallées en Champagne PARC SOLAIRE DE,CS LA ROQUETTE
+solar_ground,7,62,15.3,solar,PIMORIN Ferme Solaire La,PARC SOLAIRE DE PIMORIN
+solar_ground,7,63,5.6,solar,Hardière,IEL EXPLOITATION 86
+solar_ground,7,64,13.59,solar,Warluis 1 Carrière de Gondailly,CPV SUN 64
+solar_ground,7,65,8.9,solar,1,RUBIS PHOTOSOL SPV 98
+solar_ground,7,66,4.1,solar,ROI,SOLROI
+solar_ground,7,67,4.2,solar,ALB SL16 - La Guerche,SOLROI
+solar_ground,7,68,4.6,solar,sur-l'Aubois,SOLARION 16
+solar_ground,7,69,14.5,solar,PEGMATITE PV_049_St-Parize-le,OXY 1902
+solar_ground,7,70,4.8,solar,Chatel_58 II SL15 - Champnétery,AEDES PVSOL 22 - 049
+solar_ground,7,71,1.0,solar,Minisol SL15 - Violay,SOLARION 15
+solar_ground,7,71,0.9,solar,MiniSol,SOLARION 15
+solar_ground,7,73,10.6,solar,OISSEL RS151 centrale,Oissel Energies
+solar_ground,7,74,2.7,solar,photovoltaïque au sol,REDEN 2024 S2
+solar_ground,7,74,4.9,solar,Condé-en-Normandie,TS117COND
+solar_ground,7,76,5.0,solar,Warluis 2,CPV SUN 64
+solar_ground,7,77,3.7,solar,PPE2-4204 Projet Solaire de La,URBA 389
+solar_ground,7,78,4.99,solar,Croix BAZOCHES ENERGIE,La Croix Solaire Energie
+solar_ground,7,78,4.1,solar,SOLAIRE,BAZOCHES Energie Solaire
+solar_ground,7,80,0.99,solar,MONTBOZON Centrale,GSOLAIRE 20
+solar_ground,7,81,5.8,solar,photovoltaïque de Couteuges Descente de,Centrales PV France
+solar_ground,7,82,2.1,solar,Chabeau,SPV DEV'ENR 5
+solar_ground,7,83,8.8,solar,Lagesse Centrale,CPV SUN 66
+solar_ground,7,84,4.0,solar,photovoltaïque de Beaufort-Orbagna AFR PS,Bièle Energie Citoyenne
+solar_ground,7,85,4.99,solar,GROLEAU_4178 Champs des,AFR PS GROLEAU SAS
+solar_ground,7,86,2.39,solar,Sardiniers,SPV DEV'ENR 13
+solar_ground,7,87,2.2,solar,Ussel,CPV SUN 64
+solar_ground,7,88,1.0,solar,TOPAZE-Barcelonne,SPV TOPAZE ENERGY
+solar_ground,7,89,9.5,solar,CLOTRONS,C.P.E.S. CLOTRONS
+solar_ground,7,90,0.99,solar,TOPAZE-Boulleret,SPV TOPAZE ENERGY
+solar_ground,7,91,1.0,solar,TOPAZE-Prigonrieux,SPV TOPAZE ENERGY
+solar_ground,7,92,4.99,solar,SEGRIE PV,SEGRIE PV
+solar_ground,7,93,1.0,solar,TOPAZE-Boulogne,SPV TOPAZE ENERGY
+solar_ground,7,94,4.6,solar,CS SVR Centrale,CS RENFR 430
+solar_ground,7,95,13.5,solar,photovoltaïque de Chouy,Energie Chouy
+solar_ground,7,96,22.2,solar,Morthomiers Centrale,SOLEIA 51
+solar_ground,7,97,3.1,solar,photovoltaïque de Gibel Rosnay Flottant,EDPR FRANCE HOLDING
+solar_ground,7,98,12.0,solar,Solaire,Rosnay Flottant Solaire SAS
+solar_ground,7,99,3.5,solar,Aix-d'Angillon,SOLEIA LAA
+solar_ground,7,100,1.0,solar,TOPAZE-Sancoins Parc photovoltaïque,SPV TOPAZE ENERGY
+solar_ground,7,101,4.99,solar,de Bar-sur-Aube,Enertrag Aube PV
+solar_ground,7,102,19.3,solar,Bitry,CPV SUN 59
+solar_ground,7,103,3.8,solar,Gabaston,CAPBAT ENERGIE
+solar_ground,8,1,29.99,solar,NEUVY-PAILLOUX,GDSOL 110 ENI PLENITUDE
+solar_ground,8,2,23.23,solar,Darcey Agrisolar,RENEWABLES FRANCE SAS
+solar_ground,8,3,16.9,solar,LOUBRESSAC 2,EVEO WATTS 15
+solar_ground,8,4,14.188,solar,RS200 centrale agrivoltaïque au sol,REDEN 2025
+solar_ground,8,5,6.353,solar,SOLGES INVEST 6,SOLGES ENERGY
+solar_ground,8,6,23.43,solar,Grenier des Essences - Zone 1,Grenier des Essences
+solar_ground,8,6,10.69,solar,Grenier des Essences - Zone 4,Grenier des Essences
+solar_ground,8,6,6.42,solar,Grenier des Essences - Zone 5,Grenier des Essences
+solar_ground,8,6,12.47,solar,"Grenier des Essences - Zones 8, 9 et 10",Grenier des Essences
+solar_ground,8,6,9.357,solar,RS138 centrale agrivoltaïque au sol,REDEN PROJET 2026 3
+solar_ground,8,11,18.08,solar,Saint Romain Solaire Energie,Saint Romain Solaire Energie
+solar_ground,8,12,6.34,solar,RS150 centrale agrivoltaïque au sol,REDEN PROJET 2026 3
+solar_ground,8,12,12.86,solar,Courcelles-deTouraine - La Houdinière,CENTRALE PHOTOVOLTAIQUE PVEOLE 27
+solar_ground,8,14,3.35,solar,SAINT-PIERRE DES BOIS PV,SAINT-PIERRE DES BOIS PV
+solar_ground,8,15,4.995,solar,Centrale photovoltaïque au sol de Souprosse,ARKOLIA INVEST 141
+solar_ground,8,16,5.5,solar,ISSOIRE,GDSOL 76
+solar_ground,8,16,2.5,solar,NARBONNE GARCIA,GSOLAIRE 14
+solar_ground,8,18,15.67,solar,LUCY,GazelEnergie Renouvelables SAS
+solar_ground,8,19,4.42,solar,Centrale Solaire de Cérans Foulletourte,SOLEFRA 78
+solar_ground,8,20,25.29,solar,PPE2-3256,URBA 328
+solar_ground,8,21,11.258,solar,NAINTRE – Nerpuy Sud,SOREGIES
+solar_ground,8,21,8.9,solar,PARC SOLAIRE DE SAS PARC SOLAIRE DE NERVIEUX,NERVIEUX
+solar_ground,8,23,6.97,solar,SolarPhoton secondaire,TENSOL 25
+solar_ground,8,24,3.1,solar,LABASTIDE Projet du parc,GDSOL 102 SOCIETE DU PARC
+solar_ground,8,25,14.385,solar,photovoltaïque du Pré Sainte-Croix,SOLAIRE DE MAROLLES
+solar_ground,8,26,14.29,solar,PPE2N-3379 CENTRALE,URBA 301
+solar_ground,8,27,0.95,solar,SOLAIRE DES,CENTRALE SOLAIRE DES IBERIS
+solar_ground,8,28,6.683,solar,IBERIS Biard - Les Champs de la Fenêtre,GRAND POITIERS PHOTOVOLTAÏQUE
+solar_ground,8,29,6.0,solar,PVs37-0038 BLERE,EneR CENTRE-VAL DE LOIRE
+solar_ground,8,30,5.73,solar,Créans,VE Solaire Lhomme
+solar_ground,8,31,3.955,solar,PPE2.8_S1,PREMERY SOLAR
+solar_ground,8,32,11.71,solar,Avèze Centrale,UNITe
+solar_ground,8,33,2.1,solar,photovoltaïque au sol de Cazals,ARKOLIA INVEST 76
+solar_ground,8,34,2.0,solar,Saint Vital Energie,SEM Savoie EnR
+solar_ground,8,35,11.58,solar,SOL-011 - HAUTERIVE CENTRALE PV DE,CPVH
+solar_ground,8,36,7.06,solar,MOUSSEAUX-LESBRAY,SAS SOLAIRE EN SEINE ET MARNE
+solar_ground,8,37,4.3,solar,Panzoult CRE 5,RUBIS PHOTOSOL SPV 129
+solar_ground,8,38,2.8,solar,SOUSTY,GY PV 114
+solar_ground,8,39,13.5,solar,Toulon-Sur-Allier 1,RUBIS PHOTOSOL SPV 124
+solar_ground,8,40,0.99,solar,MARTINAUX,Flexol CCT-23-01
+solar_ground,8,41,0.99,solar,Grange de Frichet,FLEXOL CCT23-01
+solar_ground,8,41,0.99,solar,Thiville,Flexol CCT 23-01
+solar_ground,8,43,0.994,solar,SOL-097-BOIXTAUSSAC,LANDES 10 ENERGY
+solar_ground,8,44,15.9,solar,DES CRAIES PARC SOLAIRE,SUNTI LES CRAIES
+solar_ground,8,45,4.992,solar,LES LEZIMES - IRISOLAR SOL 4,IRISOLAR SOL 4 CENTRALE
+solar_ground,8,46,6.8,solar,Saunay - La Foucaudière,PHOTOVOLTAIQUE
+solar_ground,8,47,8.5,solar,SLS ACTIPARC PV1,PVEOLE 28 SLS ACTIPARC ENERGIES
+solar_ground,8,48,0.99,solar,Saint Pierre,FLEXOL CCT 23-01
+solar_ground,8,48,0.99,solar,Canteperdrix,FLEXOL CCT 25-01
+solar_ground,8,48,0.99,solar,Anjouin,Flexol CCT 25-01
+solar_ground,8,48,0.99,solar,Sablière,Flexol CCT 25-01
+solar_ground,8,48,0.99,solar,Concremiers 1,Flexol CCT 25-01
+solar_ground,8,48,0.99,solar,Saint Ambroix,Flexol CCT 25-01
+solar_ground,8,54,0.99,solar,ARDILLERE,Flexol CCT 23-01
+solar_ground,8,54,0.99,solar,PIECE DES COTEAUX,Flexol CCT 23-01
+solar_ground,8,56,14.0,solar,Gétigné +,PV ECARPIERE
+solar_ground,8,57,4.98,solar,158 Charmilles,Les Charmilles
+solar_ground,8,58,12.0,solar,Panzoult CRE 4,RUBIS PHOTOSOL SPV 128
+solar_ground,8,59,4.5,solar,Chabots,FLEXOL CHABOTS
+solar_ground,8,60,5.46,solar,POUZIOUX SOLAIRE,POUZIOUX SOLAIRE
+solar_ground,8,61,3.65,solar,SANCOINS BAUVAIS,GDSOL 133
+solar_ground,8,61,3.5,solar,NEUILLY-EN-DUN,GDSOL 5
+solar_ground,8,61,8.2,solar,SANCOINS CHARRON,GDSOL 121
+solar_ground,8,64,5.27,solar,Saumeray 2 CENTRALE,VE Solaire Saumeray
+solar_ground,8,65,4.05,solar,SOLAIRE DES,CENTRALE SOLAIRE DES JAROSSES
+solar_ground,8,66,0.9,solar,JAROSSES MISON,LPI ENERGIES
+solar_ground,8,67,17.5,solar,Soleil de Linxe,SOLEIL ELEMENTS 42
+solar_ground,8,68,8.506,solar,PPE2-3362,URBA 275
+solar_ground,8,68,6.42,solar,CREI-3397,URBA 280 CENTRALE
+solar_ground,8,68,3.49,solar,Hommes - Les Vallées,PHOTOVOLTAIQUE PVEOLE 22
+solar_ground,8,71,4.513,solar,LASBASQUES - NERAC47195-2,LASBASQUES
+solar_ground,8,72,2.095,solar,PPE2-4682,URBA 440
+solar_ground,8,73,4.428,solar,PPE2.8_S4,TECHNIQUE SOLAIRE INVEST 44
+solar_ground,8,74,3.24,solar,VALENCE-ENPOITOU - Les Bruyères,SOREGIES
+solar_ground,8,75,0.503,solar,Mini Centrale PV de Lou Camp,POSIDONIOS II
+solar_ground,8,76,6.0,solar,SELAINCOURT,GDSOL 106
+solar_ground,8,77,0.99,solar,THENEZAY,GSOLAIRE 20
+solar_ground,8,77,0.9,solar,MEYMAC,GSOLAIRE 20
+solar_ground,8,77,0.99,solar,GRAND,GSOLAIRE 20
+solar_ground,8,77,0.99,solar,SAINT-BRANDAN,GSOLAIRE 20
+solar_ground,8,77,0.99,solar,ISSOUDUN,GSOLAIRE 20
+solar_ground,8,77,0.99,solar,VALFRAMBERT,GSOLAIRE 20
+solar_ground,8,77,0.99,solar,SURY ES BOIS,GSOLAIRE 20
+solar_ground,8,84,5.754,solar,ENOE PVS-NE1 - NEUFCH88321-1,ENOE PVS-NE1
+solar_ground,8,85,28.0,solar,LE BUISSON,ENGIE PV LE BUISSON PARC
+solar_ground,8,85,4.54,solar,Parc photovoltaïque de la Fieffe,PHOTOVOLTAIQUE DE
+solar_ground,8,87,0.99,solar,DIORS,LA FIEFFE MELVAN
+solar_ground,8,88,0.996,solar,ATB POWER 1,SUN'R POWER
+solar_ground,8,89,0.502,solar,EMILE HENRY,MW HYDRAULIQUE
+solar_ground,8,90,1.613,solar,Centrale de Larampeau,IDEX SOLAIRE ET MOBILITE
+solar_ground,8,91,15.5,solar,Mourmelon-leGrand,SK RENOUVELABLES 06
+solar_ground,8,92,8.5,solar,Parc Solaire du Roujanel - Tranche 2,Parc Solaire du Roujanel
+solar_ground,8,93,0.99,solar,SL15 - Melgven - MiniSol,SOLARION 15
+solar_ground,8,94,3.17,solar,Projet Delouche Ségalas Finautou,SOL2304
+solar_ground,8,95,4.51,solar,La Forge Sud,ALLIER AGRISOLAIRE
+solar_ground,8,96,4.531,solar,Centrale au Sol - Blaye les Mines 2,CS LA CARRETEIRE
+solar_ground,8,96,3.055,solar,Centrale au sol de Combe-Nègre,CS LA CARRETEIRE
+solar_ground,8,98,4.684,solar,CS Montigny-leChartif,CS LA CARRETEIRE
+solar_ground,8,99,3.228,solar,PV SOL_ST PROUANT,ENERGIE EN PAYS DE CHANTONNAY
+solar_ground,8,100,3.065,solar,PPE2-4938,URBA 522
+solar_ground,8,101,4.168,solar,Parc solaire de Micatoste,PARC SOLAIRE DE MICATOSTE
+solar_ground,8,101,8.691,solar,Parc solaire du Camp Del Bosc,PARC SOLAIRE DU CAMP DEL BOSC
+solar_ground,8,101,11.88,solar,PARC SOLAIRE DE SAINT-ANNE,PARC SOLAIRE DE SAINT-ANNE
+solar_ground,8,104,3.95,solar,ONZE JOURNAUX,Flexol Onze Journaux
+solar_ground,8,105,14.2,solar,CARRIERE DE SAINT-PAPOUL,ENGIE PV CARRIERE DE SAINT-PAPOUL
+solar_ground,8,105,0.99,solar,395SB,Serfim Energies Renouvelables
+solar_ground,8,105,0.81,solar,VIC EN BIGORRE,GSOLAIRE 20
+solar_ground,8,105,0.87,solar,LOUDES,GSOLAIRE 20
+solar_ground,8,105,3.6,solar,REBOURSIN,GY PV 102
+solar_ground,8,110,0.994,solar,SOL1M03 - CODINA,LANDES 10 ENERGY
+solar_ground,8,111,2.86,solar,Projet Boury Entrée Ségalas Gervignie Haute,SOL2304
+solar_ground,8,112,3.1,solar,Projet photovoltaïque de Saint-Chélyd'Apcher,SOLEIL ELEMENTS 22
+solar_ground,8,113,2.987,solar,RS124 centrale solaire au sol,REDEN PROJET 2026 4
+solar_ground,8,114,2.17,solar,Parc solaire des Pins,PARC SOLAIRE DES PINS
+solar_ground,8,114,8.6,solar,MOULINET,C.P.E.S. MOULINET
+solar_ground,8,114,1.895,solar,Malauzat Centrale PV de,UNITe
+solar_ground,8,117,0.835,solar,Pouilly sous Charlieu,SIEL TE Loire
+solar_ground,8,117,0.95,solar,Centrale PV d'Usson en Forez,SIEL TE Loire
+solar_ground,8,119,4.99,solar,Les Bruges Solaire Centrale,Les Bruges Solaire SAS
+solar_ground,8,120,31.8,solar,Photovoltaïque de l'Aérodrome de,CVSE Ei57
+solar_ground,8,121,3.934,solar,Regniowez PPE2-5110,URBA 521
+solar_ground,8,122,4.71,solar,HYMONT PV Centrale,HYMONT PV
+solar_ground,8,123,0.9,solar,Photovoltaïque de Naintré,APEX 35
+solar_ground,8,124,7.51,solar,Energie Polisot,Energie Polisot CENTRALE
+solar_ground,8,125,2.37,solar,Antogny-le-Tillac - Les Fougères,PHOTOVOLTAIQUE
+solar_ground,8,126,2.13,solar,Les Alleux,PVEOLE 24 SPV DEV'EnR 15
+solar_ground,8,126,5.77,solar,Saint Malo,CPV SUN 67
+solar_ground,8,126,7.5,solar,Bois de l'Affichot 2 PARC SOLAIRE,Centrale Solaire du Bois de l'Affichot
+solar_ground,8,126,3.04,solar,DES BONNES,PARC SOLAIRE DES BONNES FILLES
+solar_ground,8,130,0.99,solar,FILLES Gurgy,MELVAN
+solar_ground,8,130,0.9,solar,Saint Quentin sur Indrois,MELVAN
+solar_ground,8,130,0.99,solar,Saint Martin de Bavel,MELVAN SAS
+solar_ground,8,130,0.99,solar,Marnières AFR PS,MELVAN SAS
+solar_ground,8,130,0.99,solar,FOUGEROUSES_8 AFR PS FOUGEROUSES 795,
+solar_ground,8,135,7.17,solar,Centrale photovoltaïque de Saint-Sever,Centrales PV France
+solar_ground,8,136,2.8,solar,Centrale Photovoltaïque de Levroux,SOLEFRA 7
+solar_ground,8,137,0.998,solar,ODEN SOLAR IBENET,ODEN SOLAR I
+solar_ground,8,138,7.25,solar,PARC SOLAIRE DE MERLE SUD,PARC SOLAIRE DE MERLE SUD
+solar_ground,8,139,13.7,solar,Dordives,Dordives Energies
+solar_ground,8,140,5.77,solar,La Chapelle Bouexic,CPV SUN 66
+solar_ground,8,140,4.99,solar,Rivailles Projet Boury,C.P.E.S Rivailles
+solar_ground,8,142,2.39,solar,Ségalas Grand Roudie,SOL2304
+solar_ground,8,143,4.99,solar,Parnay A2,SOLEIA RNA
+solar_ground,8,144,4.8,solar,Centrale solaire de HEXAGONE ENERGIE Tournissan 1bis,TRN
+solar_ground,8,145,6.67,solar,Centrale photovoltaïque de Tramont-Lassus,Solefra 45 SAS
+solar_ground,8,146,3.418,solar,P1564,ROUTASUN
+solar_ground,8,146,2.311,solar,P1563,ROUTASUN
+solar_ground,8,148,0.99,solar,La Rochebeaucourt,Latitude Solaire
+solar_ground,8,149,0.99,solar,LS-Beaulon,Longitude 2
+solar_ground,8,150,0.99,solar,Maison rouge Centrale,MELVAN SAS
+solar_ground,8,151,0.96,solar,photovoltaïque au sol de Tergnier,APEX 35
+solar_ground,8,152,2.35,solar,Centrale photovoltaïque de WEITBRUCH Nord,EPV43
+solar_ground,8,153,8.1,solar,Cesson Sevigne Est,CPV SUN 65
+solar_ground,8,154,7.0,solar,Bruere Allichamps,CPV SUN 64
+solar_ground,8,155,4.277,solar,Cressin-Rochefort,SLRT RHONA'LEA
+solar_ground,8,155,0.844,solar,BEAUCHASTEL,SLR1
+solar_ground,8,155,0.996,solar,Lavours Ile des Isserts,SLRT RHONA'LEA
+solar_ground,8,158,0.99,solar,Centrale photovoltaïque au sol de Marcilly-leChatel,APEX 35
+solar_ground,8,158,0.999,solar,Centrale photovoltaïque au sol de Rampoux,APEX 35
+solar_ground,8,158,0.999,solar,Centrale photovoltaïque au sol de Condom,APEX 35
+solar_ground,8,158,0.999,solar,Centrale photovoltaïque au sol d'Izeaux,APEX 35
+solar_ground,8,162,7.67,solar,BITRY 1,SOLEIA TRY
+solar_ground,8,163,15.0,solar,LE GRAND CODERC,ENGIE PV GRAND CODERC
+solar_ground,8,163,34.5,solar,Centrale photovoltaïque flottante Romilly,Centrale Solaire Romilly 2
+solar_ground,8,163,0.99,solar,Saint-Eloi Ferme Solaire - Gurgy,FERME SOLAIRE
+solar_ground,9,1,12.882,solar,P1301,Sun'R Power
+solar_ground,9,2,11.796,solar,P1372,Sun'R Power
+solar_ground,9,3,1.981,solar,PPE2.9_S21,COFINSOL 3
+solar_ground,9,4,25.583,solar,PPE2.9_S4,COFINSOL 3
+solar_ground,9,5,4.755,solar,P1186,Sun'R Power REDEN PROJET 2026
+solar_ground,9,6,27.69,solar,P003335,4
+solar_ground,9,7,7.213,solar,P1401,Sun'R Power REDEN PROJET 2026
+solar_ground,9,8,24.625,solar,P003310,4
+solar_ground,9,9,6.985,solar,P1393,Sun'R Power REDEN PROJET 2026
+solar_ground,9,10,29.905,solar,P003336,4
+solar_ground,9,11,11.737,solar,PPE2.9_S22,COFINSOL 4
+solar_ground,9,12,18.258,solar,PPE2.9_S5,COFINSOL 4
+solar_ground,9,13,4.984,solar,P1400,Sun'R Power REDEN PROJET 2026
+solar_ground,9,14,29.905,solar,P003338,4
+solar_ground,9,15,15.477,solar,P1504,Sun'R Power
+solar_ground,9,16,10.687,solar,RS93 Rosnay Flottant,REDEN 2026 Rosnay Flottant Solaire
+solar_ground,9,17,2.55,solar,Solaire 2,SAS REDEN PROJET 2026
+solar_ground,9,18,16.707,solar,P002481 Sol-027-SAULT,3
+solar_ground,9,19,6.683,solar,SAINT CHRISTOL,LANDES 10 ENERGY Technique Solaire
+solar_ground,9,20,14.809,solar,PPE2.9_S19,Invest 62 Technique Solaire
+solar_ground,9,21,18.458,solar,PPE2.9_S6,Invest 62 Centrales
+solar_ground,9,22,2.84,solar,Bassin de l'Ancione,Photovoltaïques de la Meyne Centrales
+solar_ground,9,23,2.94,solar,Bassin de Merderic,Photovoltaïques de la Meyne Centrales
+solar_ground,9,24,6.69,solar,Bassin de CagnanRaphaëlis,Photovoltaïques de la Meyne Centrales
+solar_ground,9,25,10.2,solar,Bassin de Pont Balençant,Photovoltaïques de la Meyne SOLAIRE ET
+solar_ground,9,26,29.997,solar,PPE2.9_S3,TERRITOIRES REDEN PROJET 2026
+solar_ground,9,27,9.544,solar,P002350,3 REDEN PROJET 2026
+solar_ground,9,28,13.383,solar,P002336 Centrale,3
+solar_ground,9,29,0.989,solar,Photovoltaïque d'Alignan du Vent Centrale,INCIDENCES
+solar_ground,9,30,0.89,solar,photovoltaïque de Limoux Massia,INCIDENCES PARTICIPATION 1
+solar_ground,9,31,17.0,solar,Juvancourt 2 Projet photovoltaïque,CPV SUN 71
+solar_ground,9,32,9.985,solar,de La Ville-Dieu-duTemple,SOLEIL ELEMENTS 13 REDEN PROJET 2026
+solar_ground,9,33,6.77,solar,P002364 Centrale,3
+solar_ground,9,34,6.48,solar,photovoltaïque de Bougneau Nord Centrale,Centrale Photovoltaïque de Bougneau
+solar_ground,9,35,20.99,solar,photovoltaïque de Bougneau Sud,Centrale Photovoltaïque de Bougneau
+solar_ground,9,36,9.1,solar,Vaux Projet photovoltaïque,CPV SUN 67 SOLEIL DES
+solar_ground,9,37,3.453,solar,des Clotinières Centrale photovoltaïque de,CLOTINIERES
+solar_ground,9,38,4.98,solar,Lespignan - La Distillerie,SOLEIL DE LESPIGNAN REDEN PROJET 2026
+solar_ground,9,39,4.95,solar,P002482 Montreuil sur,3
+solar_ground,9,40,24.0,solar,Thonnance,CPV SUN 69
+solar_ground,9,41,11.688,solar,PPE2.9_S2 Levens Arpasse,FPV BOLT SolArpasse Energie
+solar_ground,9,42,11.0,solar,Energie,SAS Technique Solaire
+solar_ground,9,43,7.923,solar,PPE2.9_S1 Centrale,Invest 54
+solar_ground,9,44,21.48,solar,photovoltaïque de Chassignelles 2 Centrale,Centrale Photovoltaïque de Chassignelles
+solar_ground,9,45,29.94,solar,photovoltaïque de Chassignelles 1 GRAND-AUVERNE 4,Centrale Photovoltaïque de Chassignelles GRAND-AUVERNE 4
+solar_ground,9,46,7.99,solar,PV Centrale photovoltaïque de,PV
+solar_ground,9,47,0.918,solar,Saint-Eloy-lès-Mines 1bis CENTRALE,INCIDENCES PARTICIPATION 1
+solar_ground,9,48,0.955,solar,PHOTOVOLTAÏQUE DE MARCILLAT Centrale,INCIDENCES PARTICIPATION 1
+solar_ground,9,49,0.965,solar,photovoltaïque de Thevet-Saint-Julien,INCIDENCES PARTICIPATION 1 ENERGIES RENOUVELABLES
+solar_ground,9,50,0.838,solar,Projet photovoltaïque de Brevilliers,CITOYENNES ET SOLIDAIRES
+solar_ground,9,51,29.09,solar,INGRANDES PV,INGRANDES PV
+solar_ground,9,52,20.0,solar,Juvancourt 1,CPV SUN 71 Technique Solaire
+solar_ground,9,53,0.998,solar,PPE2.9_S9 Centrale Photovoltaïque de,Invest 77 Centrale Photovoltaïque
+solar_ground,9,54,9.8,solar,Saint-Simon-deBordes,de Saint-Simon-deBordes Technique Solaire
+solar_ground,9,55,0.998,solar,PPE2.9_S14 Projet photovoltaïque,Invest 71
+solar_ground,9,56,4.98,solar,de l'Argile CS DE BLENEAU,SOLEIL ELEMENTS 16
+solar_ground,9,57,4.55,solar,SUD,CS DE BLENEAU
+solar_ground,9,58,8.2,solar,Brechainville,CPV SUN 65
+solar_ground,9,59,4.67,solar,PERQUIE 2 PV,PERQUIE 2 PV
+solar_ground,9,60,0.818,solar,1012-CARLES,DIDEROT ENERGY
+solar_ground,9,61,0.948,solar,2127-SOULARD,BERTIN ENR
+solar_ground,9,62,0.96,solar,2123-PUJOL,BERTIN ENR
+solar_ground,9,63,0.992,solar,1933-Pujol SOL1M-020-VAN,BERTIN ENR
+solar_ground,9,63,0.992,solar,BEERS,BERTIN ENR
+solar_ground,9,65,0.993,solar,1897-DUSSAC 2835-GUILLAUME,BERTIN ENR
+solar_ground,9,65,0.993,solar,LACOSTE,BERTIN ENR
+solar_ground,9,65,0.993,solar,2321-DELIGNAC 2346-SCI,BERTIN ENR
+solar_ground,9,65,0.993,solar,TERREVIEILLE SOL-141-DRUY,BERTIN ENR
+solar_ground,9,65,0.993,solar,PARIGNY Centrale,LANDES 10 ENERGY
+solar_ground,9,70,4.99,solar,Photovoltaïque d'Aramon 3,Centrale Photovoltaïque d'Aramon 3
+solar_ground,9,71,8.21,solar,SERPAIZE PV,SERPAIZE PV
+solar_ground,9,72,7.46,solar,Montéléger ALPHA ENERGIE-12,CS DE L'ESTER
+solar_ground,9,73,0.999,solar,CROUSEILLES,ALPHA ENERGIE
+solar_ground,9,74,34.384,solar,CRIQUEBEUF,GSOLAIRE 17 REDEN PROJET 2026
+solar_ground,9,75,13.549,solar,P002486 SAINT-ROMAIN-DE,2
+solar_ground,9,76,0.93,solar,MONPAZIER LIMALONGES - LE,PUR-SUN 1
+solar_ground,9,77,0.994,solar,CHAMP DE LA SERPE SAINTE-CHRISTIE,PUR-SUN 1
+solar_ground,9,78,20.36,solar,ROQUELAURE CENTRALE DE ST,CS DE L'ESTER SAS Vienne Condrieu
+solar_ground,9,79,0.999,solar,ALBAN LES VIGNES ALPHA ENERGIE-9,Energies Renouvelables
+solar_ground,9,80,0.999,solar,PRADE,ALPHA ENERGIE
+solar_ground,9,81,4.42,solar,CAUSSADE PV,CAUSSADE PV
+solar_ground,9,82,4.99,solar,ROSET-FLUANS PV Centrale,ROSET-FLUANS PV
+solar_ground,9,83,21.3,solar,photovoltaïque au sol de LE FOLGOET,Centrale Photovoltaïque de le Folgoët
+solar_ground,9,84,12.5,solar,Radenac LotA,CPV Sablière du Moulin
+solar_ground,9,85,4.04,solar,COULLONS PV,COULLONS PV
+solar_ground,9,86,4.99,solar,Chambroncourt 1,CPV SUN 66 IDEX SOLAIRE ET
+solar_ground,9,87,3.64,solar,Sol Vernon,MOBILITE
+solar_ground,9,88,4.97,solar,Esbarres ALPHA ENERGIE-11,CPV SUN 69
+solar_ground,9,89,0.999,solar,POURCHOUX,ALPHA ENERGIE
+solar_ground,9,90,0.789,solar,BELVEZE-DU-RAZES L'ALLIANCE,PUR-SUN 1
+solar_ground,9,91,2.08,solar,SOLAIRE BAUGÉ-EN-ANJOU 5,L'ALLIANCE SOLAIRE BAUGÉ-EN-ANJOU 5
+solar_ground,9,92,4.86,solar,PV,PV Technique Solaire
+solar_ground,9,93,0.885,solar,PPE2.9_S12,Invest 89
+solar_ground,9,94,4.13,solar,CASTELNAU PV,CASTELNAU PV
+solar_ground,9,95,4.63,solar,Tricot 2,CPV SUN 72
+solar_ground,9,96,0.999,solar,Saint-Cosme Solaire Perpignan PV Doc,SMEG Renouvelables
+solar_ground,9,97,0.999,solar,Cadre,Solaire Elisa CENTRALE SOLAIRE
+solar_ground,9,98,4.996,solar,PPE2.9_S7 ALPHA ENERGIE-6,AMDA VIII SAS
+solar_ground,9,99,0.999,solar,VIEUXPRE,ALPHA ENERGIE
+solar_ground,9,100,0.999,solar,Solaire Queuille,Provence Eco Energie
+solar_ground,9,101,4.64,solar,LA FLECHE PV CENTRALE PV DE,LA FLECHE PV
+solar_ground,9,102,3.48,solar,COLOMBIER FONTAINE,TROIS CANTONS SOLAIRE
+solar_ground,9,103,4.22,solar,Surgères,CPV SUN 67
+solar_ground,9,104,4.98,solar,OUANNE PV PAMPLIE LA,OUANNE PV PAMPLIE LA
+solar_ground,9,105,4.99,solar,BARAUDIÈRE PV LES COTEAUX,BARAUDIÈRE PV LES COTEAUX
+solar_ground,9,106,4.83,solar,PÉRIGOURDINS PV,PÉRIGOURDINS PV
+solar_ground,9,107,4.36,solar,Mussey sur Marne,CPV SUN 75
+solar_ground,9,108,4.99,solar,ETRABONNE PV ALPHA ENERGIE-14,ETRABONNE PV
+solar_ground,9,109,0.999,solar,GUIBERT SL15 - Finhan la,ALPHA ENERGIE
+solar_ground,9,110,0.675,solar,Cendrière,SOLARION 15
+solar_ground,9,111,0.684,solar,SL15 - Savenès,SOLARION 15
+solar_ground,9,112,0.792,solar,SL15 - Brandérion,SOLARION 15
+solar_ground,9,113,0.808,solar,SL15 - Saint-Hilaire,SOLARION 15
+solar_ground,9,114,0.852,solar,SL15 - Souvigné SL15 - Pré-Saint,Solarion 15
+solar_ground,9,115,0.965,solar,Martin,SOLARION 15
+solar_ground,9,116,0.994,solar,SL15 - Coulgens,SOLARION 15
+solar_ground,9,117,0.998,solar,SL15 - Saint-Aubin,SOLARION 15
+solar_ground,9,118,3.309,solar,SL16 - TORTERON 1 CENTRALE PV DE,SOLARION 16
+solar_ground,9,119,0.862,solar,LES MOLLETTES,ESPACE VOLT'AIRE COOPERATIVE DE PRODUCTION D ENERGIE CITOYENNE
+solar_ground,9,120,0.999,solar,LA BRIE SOLAIRE,EN AUNIS ATLANTIQUE (COOPEC)
+solar_ground,9,121,4.99,solar,SAVIGNE 2 PV SAINT-JULIEN-DE,SAVIGNE 2 PV SAINT-JULIEN-DE
+solar_ground,9,122,4.53,solar,VOUVANTES PV,VOUVANTES PV
+solar_ground,9,123,4.96,solar,SAINT FELIX PV PLATEAU DE,SAINT FELIX PV PLATEAU DE
+solar_ground,9,124,4.9,solar,CHOIGNES SAINT GENEST D,CHOIGNES SAINT GENEST D
+solar_ground,9,125,4.99,solar,AMBIERE 5 PV,AMBIERE 5 PV
+solar_roof,1,1,2.62,solar,SILVER_STHITIM,SOCIETE FAMILIALE HENRY D’INVESTISSEMENT ET DE PARTICIPATION
+solar_roof,1,2,1.589,solar,Ombrières Fonsorbes,TS037RODE
+solar_roof,1,3,1.7,solar,NRD,FLEXOL ALPHA
+solar_roof,1,4,3.05,solar,Serres Photovoltaiques Morea,MOREA ENERGIE
+solar_roof,1,5,12.849,solar,PPE2-3470,URBA 318
+solar_roof,1,6,3.59,solar,PPE2-3627,URBA 305
+solar_roof,1,7,2.0,solar,CARAMAN,FLEXOL CARAMAN
+solar_roof,1,8,4.571,solar,PPE2.1_B2,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,9,1.15,solar,SANHES-12-5659,THYGO 5
+solar_roof,1,10,1.6,solar,BRIE 5,PANHARD ENERGIE
+solar_roof,1,11,8.04,solar,PPE2-3159,URBA 257
+solar_roof,1,12,3.44,solar,PPE2-4417,URBA 433
+solar_roof,1,13,5.702,solar,PPE2-4488,URBA 285
+solar_roof,1,14,7.993,solar,PPE2.1_B13,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,15,1.262,solar,SEMMARIS BATIMENT C1,RS SPVIR B2
+solar_roof,1,16,1.455,solar,TEL LELY 1,JUPITER
+solar_roof,1,17,3.28,solar,PPE2-3766,URBA 317
+solar_roof,1,18,3.01,solar,ENOE PV 11 - SPALEMI,ENOE PV 11
+solar_roof,1,20,3.776,solar,APEXSOLAR27_02,APEX SOLAR 27
+solar_roof,1,21,5.036,solar,PPE2.1_B11,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,22,0.995,solar,Ombrières Dagneaux,TS082RIOM
+solar_roof,1,23,2.611,solar,PROFIL SYSTEME,RS SPV3
+solar_roof,1,24,6.047,solar,PPE2.1_B12,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,25,3.83,solar,PPE2-1348,URBA 372
+solar_roof,1,26,3.325,solar,PPE2.1_B8,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,27,3.586,solar,OMBRIERES DE CAMELAS,SOLEIL ELEMENTS 11
+solar_roof,1,28,1.456,solar,200612 - FERRAND,OUEST ENERGIES 4
+solar_roof,1,29,1.81,solar,KING JOUET,PV BELLEDONNE
+solar_roof,1,30,1.965,solar,ENOE PV 03 - SCCVKAPART,ENOE PV 3
+solar_roof,1,31,5.0,solar,Le Pal 1,PHOTOSOL SPV 45
+solar_roof,1,32,0.947,solar,BON ENCONTRE,AV SOLAIRE 1
+solar_roof,1,33,2.742,solar,Gefco Blyes 4,CS SOLARSHARE BORDEAUX
+solar_roof,1,34,1.842,solar,PPE2.1_B1,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,35,1.073,solar,BAHOSUD,Ferme PV33
+solar_roof,1,36,0.508,solar,VILLJOU,Ferme PV33
+solar_roof,1,37,1.073,solar,BAHONORD,Ferme PV33
+solar_roof,1,38,7.584,solar,PPE2.1_B7,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,39,2.23,solar,Prologis - DC7 - Clésud,PROLOGIS FRANCE SOLAR EURL
+solar_roof,1,40,5.978,solar,PPE2.1_B5,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,41,1.251,solar,ED63 - 3793,ED63
+solar_roof,1,42,1.636,solar,ED64 - 1566,ED64
+solar_roof,1,43,2.557,solar,PPE2.1_B6,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,44,3.24,solar,AFD35 - 5840,AFD 35
+solar_roof,1,45,3.627,solar,PPE2.1_B9,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,46,1.384,solar,GUYAMIER,RS SPV3
+solar_roof,1,47,3.019,solar,Fouillas,Les Vergers du Fouillas
+solar_roof,1,48,1.711,solar,Hermite,Les Vergers du Fouillas
+solar_roof,1,49,3.176,solar,PPE2.1_B3,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,50,1.715,solar,PPE2.1_B4,TECHNIQUE SOLAIRE INVEST 58
+solar_roof,1,51,0.8,solar,EDIPON10847,TENGO
+solar_roof,1,52,0.709,solar,APEX32_04,APEX 32
+solar_roof,2,1,4.14,solar,RS114,RD PROJET 5
+solar_roof,2,2,3.587,solar,PPE2-3833,URBA 363
+solar_roof,2,3,10.361,solar,PPE2-4866,URBA 458
+solar_roof,2,4,1.186,solar,ARS-PV,GY PV 104
+solar_roof,2,4,2.841,solar,VTLC-PV,GY PV 105
+solar_roof,2,4,1.95,solar,VTCH-PV,GY PV 105
+solar_roof,2,4,10.153,solar,FRUEHAUF,SPV PV19
+solar_roof,2,8,1.142,solar,CHARTRES 2,MOUNTPARK EU CHARTRES SNC
+solar_roof,2,9,0.967,solar,CRE4BAT-PPE2P2-69-OL-ARE,RS HOLING C
+solar_roof,2,10,2.257,solar,BEADE,AV SOLAIRE 1
+solar_roof,2,11,3.927,solar,PPE2-4485,URBA 41
+solar_roof,2,12,1.44,solar,Toiture HRS,Ferme d'Akuo 19
+solar_roof,2,13,5.0,solar,OMBRIERES DE VIAS,"Par ailleurs, les pourcentages de contenus français et européen non renseignés par les candidats ont été considérés comme nuls. SOLEIL ELEMENTS 21"
+solar_roof,2,14,7.39,solar,LE HAVRE ENERGIE,LE HAVRE ENERGIE
+solar_roof,2,15,2.0,solar,MSKI,ENR3
+solar_roof,2,16,4.693,solar,CONS Ombrière Photo,SILOSUN PV8
+solar_roof,2,17,2.8,solar,voltaique de Maulan,EPSE 21 A
+solar_roof,2,18,1.145,solar,HLU PORT DE LYON,SAS SERL@ENERGIES
+solar_roof,2,19,4.355,solar,RS98,RD PROJET 5
+solar_roof,2,20,3.89,solar,PPE2-4499,URBA 250
+solar_roof,2,21,2.843,solar,RS102,RD PROJET 5
+solar_roof,2,22,3.941,solar,RS104 AOS-1080,RD PROJET 5
+solar_roof,2,23,1.559,solar,SAULZAIS LE POTIER,PHEBUS INVEST 05
+solar_roof,2,24,1.114,solar,AOS-1060 OMBRIERE FENOUILLET,PHEBUS INVEST 05
+solar_roof,2,25,1.555,solar,PPE2.2_B1,TECHNIQUE SOLAIRE INVEST 59
+solar_roof,2,26,1.545,solar,CRE4BAT-PPE2P2-03-LIG_ABR,RS SPV 3
+solar_roof,2,27,1.237,solar,CRE4BAT-PPE2P2-04-Mop-Sepla,RS SPV 5
+solar_roof,2,28,2.6,solar,CRE4BAT-PPE2P2-38-BEC-PCL,PV DRAC
+solar_roof,2,29,6.048,solar,QARSON,CR Renewables Caudry
+solar_roof,2,30,0.941,solar,AOS-1110 LAS COURTINES-2,PHEBUS INVEST 05
+solar_roof,2,31,0.923,solar,GH-15 MARTINEZ,VOLTAIRE ENR
+solar_roof,2,32,0.91,solar,CHEMAB11111,TENGO 2
+solar_roof,2,32,0.91,solar,COLEYG3772,TENGO 2
+solar_roof,2,34,2.623,solar,CNPE SA SU PHOTON FESSENHEIM TECHNOLOGIES 4,
+solar_roof,2,35,7.243,solar,ORV18 SUNNPROD 4,
+solar_roof,2,36,2.354,solar,PPE2.2_B2,TECHNIQUE SOLAIRE INVEST 59
+solar_roof,2,37,1.833,solar,APEXSOLAR27_01,APEX SOLAR 27
+solar_roof,2,38,1.235,solar,CAV13-L,GDSOL 108
+solar_roof,2,38,1.8,solar,CAV13-XL,GDSOL 108
+solar_roof,2,40,0.824,solar,CAV13-S,GDSOL 108
+solar_roof,2,41,6.5,solar,REFLEX,CS 21.09-5
+solar_roof,3,1,3.1,solar,SILVER_STMACIM,SILVERSUN TECHNICS
+solar_roof,3,2,1.107,solar,PPE2-5035,AENOW
+solar_roof,3,3,1.976,solar,TRAD SUD IMPULSE,SILOSUN PV11
+solar_roof,3,4,1.7,solar,ENERGIES - POINCY / SOLEWA,SC HOLDING JOLY
+solar_roof,3,5,4.034,solar,PPE2-4910,URBA 491
+solar_roof,3,6,2.1,solar,P006TLP Ombrières de Châ,Pyrénées Watt
+solar_roof,3,7,5.073,solar,lons-enChampagne,TS103CHAL
+solar_roof,3,8,2.169,solar,PPE2-5062,URBA 492
+solar_roof,3,9,8.499,solar,PPE2-3187,URBA 495
+solar_roof,3,10,4.299,solar,AFR 8_4696,AFR 8
+solar_roof,3,10,1.2,solar,Mazzu,AFR 23
+solar_roof,3,12,0.96,solar,TRAD NORD,SILOSUN PV11
+solar_roof,3,12,0.911,solar,SODIP,SILOSUN PV11
+solar_roof,3,14,9.563,solar,Brinon,UNITe
+solar_roof,3,15,3.716,solar,PPE2-4528,URBA 518
+solar_roof,3,16,3.22,solar,RS101,RD PROJET 5
+solar_roof,3,17,2.25,solar,AFRD 72 - 9565,AFRD 72
+solar_roof,3,18,15.951,solar,Benquet,Centrale Solaire Benquet
+solar_roof,3,19,1.594,solar,AOS-1080 SAULZAIS LE POTIER,PHEBUS INVEST 05
+solar_roof,3,20,1.137,solar,AOS-1060 OMBRIERE FENOUILLET,PHEBUS INVEST 05
+solar_roof,3,21,2.345,solar,PPE2.3_B2,TECHNIQUE SOLAIRE INVEST 59
+solar_roof,3,22,5.83,solar,AP2501,APEX 25
+solar_roof,3,23,2.4,solar,ITM Narbonne,LUCACT
+solar_roof,3,23,0.773,solar,GH-22 MARTINEZ,VOLTAIRE ENR
+solar_roof,3,25,2.915,solar,PPE2.3_B6,TECHNIQUE SOLAIRE INVEST 59
+solar_roof,3,26,0.998,solar,GH-35 - VITIELLO,VOLTAIRE ENR
+solar_roof,4,1,1.92,solar,113 SAINT CARADEC,I-SOLAR 2
+solar_roof,4,2,1.63,solar,DOMAINE DE CONFOUX,SILOSUN PV10
+solar_roof,4,3,0.8,solar,SICA 4,SILOSUN PV7
+solar_roof,4,4,2.58,solar,Ombrières du Stade de Sauvian,SPV DEV'ENR 6
+solar_roof,4,5,0.74,solar,CS1 078,CS1
+solar_roof,4,6,1.76,solar,NOLG C,VERTSUN SAS
+solar_roof,4,7,1.95,solar,SELP FRANCE ENERGY,PPE2-4222
+solar_roof,4,8,6.28,solar,Soleil de Mitra 2,SOLEIL ELEMENTS 20
+solar_roof,4,9,1.66,solar,KINEDO NORD,SILOSUN PV10
+solar_roof,4,10,2.8,solar,MARINE 2000,DEVENCO INGENIERIE
+solar_roof,4,11,6.15,solar,CONSERVE-SAINT-SYLVESTRE,SILOSUN PV12
+solar_roof,4,12,2.56,solar,Ombrières de Graulhet,SOLEIL ELEMENTS 24
+solar_roof,4,13,3.5,solar,PAREFEUILLE PROVENCE,SOLEIL ELEMENTS 21
+solar_roof,4,14,2.95,solar,Guedj Cavaillon Energie,Provence Eco Energie Fi7
+solar_roof,4,15,19.8,solar,Helys,Centrale Solaire Helys
+solar_roof,4,16,0.51,solar,OMBRIERES DE SOLER,SOLEIL ELEMENTS 51
+solar_roof,5,1,31.0,solar,Ombrières agrivoltaïques de Sombernon,Ferme d'Akuo 12
+solar_roof,5,2,3.99,solar,RS103,REDEN PARTICIPATIONS 5
+solar_roof,5,3,2.51,solar,RS117,REDEN PARTICIPATIONS 5
+solar_roof,5,4,4.25,solar,RS135,REDEN PARTICIPATIONS 5
+solar_roof,5,5,4.33,solar,PPE2-4831,URBA 541
+solar_roof,5,6,1.97,solar,RS116,REDEN PARTICIPATIONS 5
+solar_roof,5,7,4.16,solar,RS127,REDEN PARTICIPATIONS 5
+solar_roof,5,8,3.01,solar,RS131,REDEN PARTICIPATIONS 5
+solar_roof,5,9,4.92,solar,AUTGL,GY PV 108
+solar_roof,5,10,3.18,solar,RS132,REDEN PARTICIPATIONS 5
+solar_roof,5,11,2.93,solar,PPE2-3648,URBA 349
+solar_roof,5,12,5.2,solar,PPE2.5_B23,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,13,1.82,solar,PPE2-5742,URBA 572
+solar_roof,5,14,7.59,solar,PPE2.5_B24,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,15,1.84,solar,PPE2-4627,URBA 460
+solar_roof,5,16,2.84,solar,RS115,REDEN PARTICIPATIONS 5
+solar_roof,5,17,4.13,solar,RS123,REDEN PARTICIPATIONS 5
+solar_roof,5,18,3.71,solar,PPE2.5_B18,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,19,2.41,solar,PPE2.5_B21,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,20,0.87,solar,COLISEE - TREMBLAY EN FRANCE,SUN INJECT
+solar_roof,5,21,8.01,solar,PPE2-3060,URBA 243
+solar_roof,5,22,3.56,solar,PPE2.5_B27,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,23,3.49,solar,PPE2.5_B26,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,24,3.46,solar,PPE2.5_B28,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,25,3.57,solar,PPE2-5861,URBA 571
+solar_roof,5,26,8.27,solar,PPE2-5439,URBA 570
+solar_roof,5,27,2.75,solar,RS128,REDEN PARTICIPATIONS 5
+solar_roof,5,28,1.37,solar,PPE2-5009,SOLAR LOG NÎMES
+solar_roof,5,29,3.61,solar,PPE2-5010,SOLAR SAINT-RAMBERT
+solar_roof,5,30,3.93,solar,PPE2-5234,URBA 532
+solar_roof,5,31,4.56,solar,MARMAK,GY PV 109
+solar_roof,5,32,3.08,solar,PPE2.5_B25,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,33,3.96,solar,RS130,REDEN PARTICIPATIONS 5
+solar_roof,5,34,2.92,solar,PPE2.5_B2,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,35,1.92,solar,MARC LECLERC,SLR1
+solar_roof,5,36,0.94,solar,LESCURE_DEVELOPP SUN,SAS DELNRJ
+solar_roof,5,37,1.43,solar,NEWSTA - MONTBERT,MONTBERTNEW
+solar_roof,5,38,1.93,solar,Toitures PV Seclin,IDEX SOLAR
+solar_roof,5,39,3.0,solar,RDP,R.D.P SOLAIRE OCCITANIE
+solar_roof,5,40,8.03,solar,PPE2.5_B20,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,41,17.19,solar,PPE2-3801,URBA 438
+solar_roof,5,42,1.28,solar,PPE2-5023,URBA 544
+solar_roof,5,43,2.46,solar,PPE2-4429,URBA 39
+solar_roof,5,44,2.7,solar,VGP Park Rouen - PV 1,VGP Park Rouen 1
+solar_roof,5,45,1.0,solar,Guedj Manosque Energie,Provence Eco Energie Fi7
+solar_roof,5,46,0.97,solar,GH-121,VOLTAIRE ENR
+solar_roof,5,47,1.0,solar,GH-120,VOLTAIRE ENR
+solar_roof,5,48,1.96,solar,PPE2-5038,URBA 490
+solar_roof,5,49,1.93,solar,PPE2.5_B10,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,50,1.7,solar,PPE2-4381,LOGIPREST
+solar_roof,5,51,1.3,solar,Parc solaire de Jonage,EPSE 21 A
+solar_roof,5,52,1.3,solar,Parc solaire de Jons,EPSE 21 A SAS
+solar_roof,5,53,1.2,solar,Parc Solaire Naza,SP11 Coruscant SAS
+solar_roof,5,54,0.8,solar,Parc Solaire Stax,SP11 Coruscant SAS
+solar_roof,5,55,1.18,solar,CREBAT-PPE2-P5-76PROU-LH,RS IR AO D1
+solar_roof,5,56,1.86,solar,Cavalloni XL,Provence Eco Energie
+solar_roof,5,57,2.49,solar,PPE2.5_B19,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,58,2.9,solar,"SOULEUVRE PV AO PPE2 PV Bâtiment,",SOULEUVRE PV
+solar_roof,5,59,8.04,solar,lieu dit PARC SPIROU à Monteux (84),NC Vaucluse
+solar_roof,5,60,2.8,solar,"AO PPE2 PV Bâtiment, lieu-dit Parc Wave Island à Monteux (84)",NC Vaucluse
+solar_roof,5,61,7.82,solar,PPE2.5_B17,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,62,5.5,solar,PPE2-3510,KIMMEL ENERGIE
+solar_roof,5,63,0.99,solar,SOLAR LEERS,Exeter III France 1
+solar_roof,5,64,5.21,solar,PPE2.5_B4,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,65,12.86,solar,PVt41-0040,EneR CENTRE-VAL DE LOIRE
+solar_roof,5,66,0.96,solar,Ombrières Véhicules Anciens Aoste,SERFIM ENR INVEST
+solar_roof,5,67,4.39,solar,CREBAT-PPE2-P5-35CO-REN,RS IR AO D1
+solar_roof,5,68,3.97,solar,CREBAT-PPE2-P5-57CO-MM,RS IR AO D1
+solar_roof,5,69,7.81,solar,Sunrock-ValenceNUV001-AVCO001,Sunrock Assets France I SAS
+solar_roof,5,70,4.0,solar,AOS-1169 DUSSAC SERRES,PHEBUS INVEST 05
+solar_roof,5,71,8.28,solar,PPE2.5_B16,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,72,11.74,solar,EUREXPO 2030,SOCIETE D'EXPLOITATION DU PARC DES EXPOSITIONS DE LYON (SEPEL)
+solar_roof,5,73,3.54,solar,PPE2.5_B1,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,5,74,5.7,solar,Sunrock-VenetteAXA001-VENE036,Sunrock Assets France I SAS
+solar_roof,5,75,1.6,solar,P22X0006_CHENE VERT 47,ALBIOMA SOLAR ASSETS France 2
+solar_roof,5,76,3.07,solar,P1183,RACINES DEVELOPPEMENT
+solar_roof,5,77,13.6,solar,Lieu-Saint-Amand,Centrale Solaire Lieu-SaintAmand
+solar_roof,5,78,3.04,solar,AGR-1261 FIORITO,PHEBUS INVEST 05 AEROPORT TOULOUSE
+solar_roof,5,79,8.0,solar,ATB P6,BLAGNAC ENERGIE RENOUVELABLE 1
+solar_roof,5,80,3.33,solar,PPE2.5_B12,TECHNIQUE SOLAIRE INVEST 70
+solar_roof,6,1,3.05,solar,SERRE PHOTOVOLTAIQUE MOREA,SARL MOREA ENERGIE
+solar_roof,6,2,3.5,solar,VILL-SOLAIRE 1,AV SOLAIRE 2
+solar_roof,6,3,3.92,solar,RS160,REDEN 2024 S1
+solar_roof,6,3,1.76,solar,RS166,REDEN 2024 S1
+solar_roof,6,5,1.81,solar,ENOE PV17 - SCEA BONNY,ENOE PV17
+solar_roof,6,6,18.2,solar,AKUO-PPE2.6BAT-1,AKUO WESTERN EUROPE AND OVERSEAS
+solar_roof,6,7,2.05,solar,PPE2-4498,URBA 483
+solar_roof,6,8,5.7,solar,CNPE CHINON PARKING SUD,PHOTON TECHNOLOGIES 8
+solar_roof,6,9,3.01,solar,CHOLET CORMIER V,WESTEA
+solar_roof,6,10,1.5,solar,Agroparc,MELVAN SAS
+solar_roof,6,11,4.12,solar,PPE2-5019,URBA 497
+solar_roof,6,12,1.6,solar,HPS Négoloc,MELVAN SAS
+solar_roof,6,13,4.13,solar,PPE2-4499,URBA 250
+solar_roof,6,14,5.0,solar,ASSO TIR,AMOK SUN 4
+solar_roof,6,15,2.5,solar,SPI PIPA Saint-Vulbas,SERFIM ENR INVEST
+solar_roof,6,16,10.48,solar,CS OMB Marckolsheim 3,CS RENFR 422
+solar_roof,6,16,13.66,solar,CS OMB Marckolsheim 24,CS RENFR 422
+solar_roof,6,16,33.78,solar,TRAMOSA,CS RENFR 436
+solar_roof,6,19,8.7,solar,V-FON,GY PV 117
+solar_roof,6,20,1.89,solar,ASQ,GY PV 110
+solar_roof,6,20,2.05,solar,IRIS SERRE PV,IRIS SERRE PV
+solar_roof,6,22,4.6,solar,CAVAILLON,CAVAILLON ENERGIES
+solar_roof,6,23,1.44,solar,CANET,Ferme PV34
+solar_roof,6,23,1.73,solar,PUICH N,Ferme PV34
+solar_roof,6,23,2.93,solar,PUICH S,Ferme PV34 PARC SOLAIRE LA CROIX DE
+solar_roof,6,26,3.78,solar,LA CROIX DE FER,FER
+solar_roof,6,27,8.21,solar,PPE2-4493,URBA 547
+solar_roof,6,28,1.95,solar,PPE2-6181,IE TERGNIER C 23 009
+solar_roof,6,28,2.2,solar,PPE2-6463,IDEN 21 055
+solar_roof,6,28,3.83,solar,PPE2-6088,IE MIGNIERES 23 004
+solar_roof,6,31,1.0,solar,Ombrières Tarascon CS OMB Beaurepaire,TS076TARA
+solar_roof,6,32,3.01,solar,en-Bresse,CS RENFR 412
+solar_roof,6,33,5.55,solar,Kaiser Longuyon Ombrières photovoltaïques,CS de Longuyon
+solar_roof,6,34,2.7,solar,Limoges Family Village,SCI LIMOGES INVEST
+solar_roof,6,35,2.0,solar,GH-083,VOLTAIRE ENR
+solar_roof,6,36,3.41,solar,RS 154,REDEN 2024 S1
+solar_roof,6,37,3.0,solar,Le Parc Manceau 1492 - RECTOR,H2Watt
+solar_roof,6,38,2.4,solar,LESAGE - BERRE 1495 - RECTOR,SOLVEO ENERGIES
+solar_roof,6,39,4.5,solar,LESAGE - TOURNEFEUILLE,SOLVEO ENERGIES
+solar_roof,6,40,1.5,solar,Saumur - Le Breil,TS036SAVE
+solar_roof,6,41,14.42,solar,Berrac CS OMB Bourg-en,Centrale Solaire de Berrac
+solar_roof,6,42,19.18,solar,Bresse,CS RENFR 627
+solar_roof,6,43,3.3,solar,RS129,REDEN 2024 S1
+solar_roof,6,44,1.7,solar,SR-OS01,Sunrock Assets France I SAS
+solar_roof,6,44,1.28,solar,SR-FSM01 Ombrières de,Sunrock Assets France I SAS
+solar_roof,6,46,2.16,solar,l'Autocross d'Ortaffa,SOLEIL ELEMENTS 36
+solar_roof,6,47,2.17,solar,PPE2-6087,DROME ENERGIES
+solar_roof,6,47,1.41,solar,PPE2-6182,KIMMEL IMMOBILIER
+solar_roof,6,49,12.0,solar,PVt37-0026 CATELLA,EneR CENTRE-VAL DE LOIRE
+solar_roof,6,50,1.0,solar,OCHA,SLR1
+solar_roof,6,51,2.75,solar,P1399,SPES POWER 5
+solar_roof,6,51,1.05,solar,SR-MX01,Sunrock Assets France I SAS
+solar_roof,6,53,2.7,solar,SR-SBA01,Sunrock Assets France I SAS
+solar_roof,6,54,1.38,solar,EPV72-Le Bignon,EPV72
+solar_roof,6,55,2.1,solar,MESEA_Villognon ONA-0013,Sunmind
+solar_roof,6,55,2.61,solar,Chatellerault,OMBRIERES NA
+solar_roof,6,57,2.9,solar,RS164,REDEN 2024 S1
+solar_roof,6,58,3.12,solar,P1157,RACINES DEVELOPPEMENT
+solar_roof,6,58,3.01,solar,P1158,RACINES DEVELOPPEMENT
+solar_roof,6,58,3.02,solar,P1159,RACINES DEVELOPPEMENT
+solar_roof,6,58,3.24,solar,P1200,RACINES DEVELOPPEMENT
+solar_roof,6,58,3.23,solar,P1235,RACINES DEVELOPPEMENT
+solar_roof,6,58,3.45,solar,P1242,RACINES DEVELOPPEMENT
+solar_roof,6,64,7.24,solar,ORV18,SUNNPROD 4
+solar_roof,6,65,5.26,solar,SR-SGE01 Monteux Wave Island,Sunrock Assets France I SAS
+solar_roof,6,66,1.24,solar,Nord,NC Vaucluse
+solar_roof,6,67,1.0,solar,P1151,MECO 26
+solar_roof,6,68,0.99,solar,ILLCAM8914,Tengo 7
+solar_roof,6,68,2.5,solar,CHAMAL11120,Tengo 7
+solar_roof,6,70,3.35,solar,P1166,RACINES DEVELOPPEMENT
+solar_roof,6,70,2.04,solar,P1211,RACINES DEVELOPPEMENT
+solar_roof,6,70,1.73,solar,P1259,RACINES DEVELOPPEMENT
+solar_roof,6,73,2.64,solar,SAINT PALAIS PV,SAINT PALAIS PV
+solar_roof,6,74,1.02,solar,BREN,SILOSUN PV 15
+solar_roof,6,74,1.04,solar,LEV,SILOSUN PV 15
+solar_roof,6,76,4.46,solar,Le Mans Sud 1494 - RECTOR,H2Watt
+solar_roof,6,77,4.23,solar,LESAGE - RAVEL 1493 - RECTOR,SOLVEO ENERGIES
+solar_roof,6,78,2.72,solar,LESAGE - COUERON,SOLVEO ENERGIES
+solar_roof,6,79,1.33,solar,LE PAL 2,PHOTOSOL SPV 45
+solar_roof,6,80,4.43,solar,RS134,REDEN 2024 S1
+solar_roof,6,81,3.64,solar,Montereau Ombrières de,TS136SLO
+solar_roof,6,81,5.07,solar,Châlons-enChampagne CVE-Zénith,TS103CHAL
+solar_roof,6,83,4.42,solar,Strasbourg,CVSE Ei67
+solar_roof,6,84,6.58,solar,ALKERN CESTAS ALKERN,ENGIE PV ALKERN
+solar_roof,6,84,4.13,solar,CHARANTONNAY,ENGIE PV ALKERN
+solar_roof,6,86,0.89,solar,006645_BRETIGNY,Helexia Solar 15
+solar_roof,6,86,1.34,solar,005767_BLOIS,Helexia Solar 15
+solar_roof,6,86,0.9,solar,005771_PERIGUEUX,Helexia Solar 15
+solar_roof,6,86,1.38,solar,005772_POITIERS 006646_SEMECOUR,Helexia Solar 15
+solar_roof,6,86,1.3,solar,T,Helexia Solar 15
+solar_roof,7,1,0.9,solar,VOLTAIRE ENR,GH-13 RS140 serre agricole à
+solar_roof,7,2,4.6,solar,REDEN 2024 S1,couverture photovoltaïque CELLES SUR BELLE
+solar_roof,7,3,4.5,solar,REDEN 2024 S1,RS184 serre à usage agricole avec couverture photovoltaïque LAURABUC
+solar_roof,7,3,3.6,solar,REDEN 2024 S1,RS189 serre à usage agricole avec toiture photovoltaïque BRAM
+solar_roof,7,3,3.5,solar,REDEN 2024 S1,RS177 serre agricole à couverture photovoltaïque à NIMES
+solar_roof,7,6,2.7,solar,REDEN 2024 S1,RS136 serre avec couverture photovoltaïque MOUSSOULENS
+solar_roof,7,7,3.7,solar,PHOTON TECHNOLOGIES 4,PITCH_LA BOISSE
+solar_roof,7,8,2.3,solar,SLR1,Serres Piolenc
+solar_roof,7,9,3.1,solar,PPE2-5812,URBA 616
+solar_roof,7,9,2.6,solar,PPE2-5814,URBA 615
+solar_roof,7,9,2.1,solar,PPE2-6480,URBA 375
+solar_roof,7,9,5.5,solar,CS 21.09-5,REFLEX
+solar_roof,7,9,3.7,solar,PPE2-4696,URBA 528
+solar_roof,7,14,3.5,solar,PPE2-5481,URBA 604
+solar_roof,7,15,2.0,solar,CHOLEIL,CHOLEIL49
+solar_roof,7,16,2.4,solar,Boralex Le Bosquet SAS,Le Bosquet
+solar_roof,7,17,4.1,solar,PPE2-3761,LogiCor 1
+solar_roof,7,17,3.2,solar,PPE2-6357,ARROW MACON LAND SNC
+solar_roof,7,19,3.1,solar,PPE2-4892,URBA 498
+solar_roof,7,20,1.3,solar,GY PV 103,P-MOI
+solar_roof,7,21,2.8,solar,GY PV 103,P-PUC
+solar_roof,7,21,6.3,solar,GY PV 111,S-HAT
+solar_roof,7,21,17.6,solar,Centrale Solaire Tourneuve,Tourneuve 1
+solar_roof,7,21,2.3,solar,ALBIOMA SOLAR ASSETS FRANCE 2,F21Z0010 LMB1
+solar_roof,7,21,2.7,solar,LCP FR DC5,LCP AMILLY PHOTOVOLTAIQUE
+solar_roof,7,26,1.3,solar,AFR 25,AFR25_ 8082
+solar_roof,7,27,2.3,solar,PPE2-6643,IDES 24 002
+solar_roof,7,27,2.7,solar,RACINES DEVELOPPEMENT,P1139C
+solar_roof,7,29,3.2,solar,SUN'AGRI,P1435
+solar_roof,7,30,3.4,solar,PPE2-6676,IDES 24 004
+solar_roof,7,31,3.4,solar,PPE2-5705,URBA 576
+solar_roof,7,31,4.5,solar,PPE2-5230,URBA 442 OMBRIERES
+solar_roof,7,33,3.9,solar,SOLAIRE DE,OMBRIERES SOLAIRE DE BILTZHEIM
+solar_roof,7,34,4.2,solar,BILTZHEIM SAS GY PV 103,W-LOU
+solar_roof,7,34,9.5,solar,GY PV 119 VGP ÉNERGIES,P-BOL
+solar_roof,7,36,1.7,solar,RENOUVELABLES FRANCE,VGP PARK ROUEN PV 2
+solar_roof,7,36,7.8,solar,CENTRALE SOLAIRE AMDA I,Centrale Solaire AMDA I
+solar_roof,7,38,5.9,solar,RACINES DEVELOPPEMENT,P1248
+solar_roof,7,39,1.2,solar,PPE2.7_B1,TECHNIQUE SOLAIRE INVEST 72
+solar_roof,7,40,4.0,solar,PPE2-3765,URBA 529
+solar_roof,7,40,1.8,solar,TS173CHAU,Chaumont
+solar_roof,7,42,1.3,solar,SILOSUN PV 15,DECOU
+solar_roof,7,43,1.3,solar,PPE2-3939,GAUTHIER TRANSPORTS
+solar_roof,7,43,1.9,solar,PPE2-6600,IDES 24 003
+solar_roof,7,45,2.8,solar,GY PV 120 AKUO WESTERN,A-FON
+solar_roof,7,46,5.9,solar,EUROPE AND OVERSEAS,AKUO-PPE2.7BAT-1
+solar_roof,7,46,4.4,solar,ROUSSEAU ENERGY,1041-BRUN
+solar_roof,7,48,3.4,solar,SOLVEO ENERGIES,1481
+solar_roof,7,49,1.4,solar,PPE2-6103,URBA 383
+solar_roof,7,49,2.7,solar,TS012NONT,La Fleche Monnerie
+solar_roof,8,1,0.922,solar,SYSIV009_PloufraganMDG Projet photovoltaïque,SY SIV
+solar_roof,8,2,2.954,solar,en toiture PARC SOLAIRE 2,SAS PARC SOLAIRE 2
+solar_roof,8,3,1.416,solar,AFR 45_9416,AFR 45
+solar_roof,8,4,5.222,solar,SOLGES INVEST 9,SOLGES INVEST
+solar_roof,8,5,5.0,solar,ALOA'SOL,ALOA'SOL ROZIER SOLUTIONS
+solar_roof,8,6,1.754,solar,ROZIER 2,SOLAIRES
+solar_roof,8,7,1.8,solar,SCI DOMAQ,LOGEXOR
+solar_roof,8,8,3.56,solar,AFR 68_10239,AFR 68 TECHNIQUE SOLAIRE
+solar_roof,8,9,4.898,solar,PPE2.8_B14,INVEST 72
+solar_roof,8,10,4.3,solar,Domaine de Bayssan,MELVAN SAS
+solar_roof,8,11,3.311,solar,Marseille Estaque FERME DES,SPV 2024
+solar_roof,8,12,2.0,solar,DELICES,SAS METHA SERMAGES
+solar_roof,8,13,2.017,solar,AFR 1_10238,AFR 1
+solar_roof,8,14,1.433,solar,AFR 45_9892,AFR 45 Sunrock Assets France I
+solar_roof,8,15,3.84,solar,SRLCLC001,SAS TECHNIQUE SOLAIRE
+solar_roof,8,16,7.818,solar,PPE2.8_B5,INVEST 72
+solar_roof,8,17,8.254,solar,AIN01 AFR23_6534_Mazzu_,SAS TERRA PV 4
+solar_roof,8,18,1.1,solar,Roquebrune_Argens_ Serre,AFR 23
+solar_roof,8,18,1.274,solar,AFR 53_9908,AFR 53
+solar_roof,8,20,1.474,solar,Saint-Lô,TS012NONT
+solar_roof,8,21,2.832,solar,PPE2-4888,URBA 374 Sunrock Assets France I
+solar_roof,8,22,3.6,solar,SR-PARC000,SAS Sunrock Assets France I
+solar_roof,8,22,4.4,solar,SR-COMM026,SAS Sunrock Assets France I
+solar_roof,8,22,4.4,solar,SR-TROY003,SAS Sunrock Assets France I
+solar_roof,8,22,4.85,solar,SR-RDSA000,SAS TECHNIQUE SOLAIRE
+solar_roof,8,26,17.0,solar,PPE2.8_B7,INVEST 72
+solar_roof,8,27,3.81,solar,EDIL,SILOSUN PV19
+solar_roof,8,27,1.15,solar,CCPERP,SILOSUN PV19
+solar_roof,8,27,1.62,solar,CCCOL,SILOSUN PV 19
+solar_roof,8,30,1.613,solar,Vauvert Centrale,SPV 2024
+solar_roof,8,31,1.665,solar,Photovoltaïque ARTICOP L'Horme,HOR-SÔL
+solar_roof,8,32,8.2,solar,VILL-TOUT,Ferme PV34 TECHNIQUE SOLAIRE
+solar_roof,8,33,7.8,solar,PPE2.8_B4,INVEST 72
+solar_roof,8,34,1.641,solar,Clermont l’Hérault,SPV 2024 Klara Immobilier Meyzieu
+solar_roof,8,35,1.62,solar,Meyzieu,24.1
+solar_roof,8,36,6.821,solar,PPE2-3160,URBA 246
+solar_roof,8,37,2.76,solar,PUYREAUX PV,PUYREAUX PV
+solar_roof,8,38,2.53,solar,PPE2-5593,URBA 489
+solar_roof,8,39,4.274,solar,TET01 PV LES BUDDLEIAS,SAS TERRA PV 4
+solar_roof,8,40,2.17,solar,1,LES BUDDLEIAS
+solar_roof,8,40,1.984,solar,Meaux,SPV 2024
+solar_roof,8,42,1.5,solar,BCR 5 ENERGIE,BCR 5 ENERGIE
+solar_roof,8,43,1.516,solar,PPE2-6764,URBA 379
+solar_roof,8,44,1.478,solar,SAINT-GEORGES,GDSOL 126
+solar_roof,8,45,3.95,solar,PPE2-5215,URBA 365
+solar_roof,8,46,4.73,solar,P1395,SUN'R POWER
+solar_roof,8,47,5.39,solar,PPE2-5563,URBA 426 TECHNIQUE SOLAIRE
+solar_roof,8,48,3.816,solar,PPE2.8_B12,INVEST 72
+solar_roof,8,49,1.424,solar,Bois Grenier,SPV 2024
+solar_roof,8,50,6.275,solar,PPE2-5057 CREBAT-PPE2-P8,URBA 420
+solar_roof,8,51,4.8,solar,38-WA-LAVT,SOLAR ROUVEDE TECHNIQUE SOLAIRE
+solar_roof,8,52,1.9,solar,PPE2.8_B19,INVEST 72 Centrale Solaire Lorraine
+solar_roof,8,53,6.81,solar,Lorraine Airport RS186 serre à usage,Airport
+solar_roof,8,53,2.06,solar,agricole avec toiture photovoltaïque RS 191 serre à,REDEN 2024 S1
+solar_roof,8,53,5.6,solar,usage agricole avec toiture photovoltaïque RS192 serre à usage,REDEN 2024 S1
+solar_roof,8,53,4.564,solar,agricole avec toiture photovoltaïque,REDEN 2024 S1
+solar_roof,8,57,3.51,solar,P1425,SUN'AGRI TECHNIQUE SOLAIRE
+solar_roof,8,58,2.773,solar,PPE2.8_B11,INVEST 72 TECHNIQUE SOLAIRE
+solar_roof,8,59,5.951,solar,PPE2.8_B18 AGR-1439 GAURRAT,INVEST 72
+solar_roof,8,60,2.585,solar,PAU G1 1497 - TOUVERAC,PHEBUS INVEST 06
+solar_roof,8,61,2.099,solar,OMBRIERES,SOLVEO ENERGIES
+solar_roof,8,62,3.641,solar,PPE2-6353 CREBAT-PPE2-P8,URBA 417
+solar_roof,8,63,3.555,solar,33-CR-BDX ENOE PV19,BME-RS
+solar_roof,8,64,1.36,solar,BORDES,ENOE PV19 TECHNIQUE SOLAIRE
+solar_roof,8,65,2.6,solar,PPE2.8_B1,INVEST 72
+solar_roof,8,66,2.061,solar,PPE2-5146 NANTEUIL C,URBA 385
+solar_roof,8,67,1.85,solar,ENERGIE,NANTEUIL C ENERGIE
+solar_roof,8,68,0.98,solar,CARCMES,SILVERSUN13 TECHNIQUE SOLAIRE
+solar_roof,8,69,4.431,solar,PPE2.8_B8,INVEST 72
+solar_roof,8,70,4.859,solar,PPE2-5056,URBA 415
+solar_roof,8,71,1.45,solar,COMBRONDE,NOVENGO 6
+solar_roof,8,72,2.7,solar,CHANDEIL59,CHANDEIL
+solar_roof,9,1,1.6,solar,24-0264 S2CN,S2CN
+solar_roof,9,2,1.11,solar,SMD Ombrières,Saint-Malo Distribution
+solar_roof,9,3,8.455,solar,GLP SMC4,SCI GLP SAINT MARTIN 4
+solar_roof,9,4,1.48,solar,GLP LORMAISON CHAMPS DES,SCI GLP LORMAISON
+solar_roof,9,5,1.104,solar,DAURONS,TOURNESOL PV 1 GLP FRANCE ONSITE
+solar_roof,9,6,3.356,solar,GLP SMC1 SPV_CBN_STVULBA,RENEWABLES SAS
+solar_roof,9,7,2.97,solar,S,CARB0N SEIM 1
+solar_roof,9,8,1.843,solar,SYS VI-0013-Lajanais Heolog 85-001,SYS VI
+solar_roof,9,8,2.289,solar,Dompierre,Heolog 85
+solar_roof,9,10,3.84,solar,PPE2-5889,URBA 390
+solar_roof,9,10,2.188,solar,PPE2-5219 Ombrières Solaires,URBA 602
+solar_roof,9,12,1.8,solar,Aeroport de Grenoble,ISERE ENR GLP FRANCE ONSITE
+solar_roof,9,13,7.579,solar,GLP DENAIN,RENEWABLES SAS
+solar_roof,9,14,6.318,solar,Sainte-Pazanne,UNITe
+solar_roof,9,15,5.894,solar,MOULINS 3000,VENTE-UNIQUE.COM
+solar_roof,9,15,2.02,solar,SH ENR LQEB,SH ENR LQEB
+solar_roof,9,17,13.423,solar,Lorris Gamard,UNITe
+solar_roof,9,18,9.113,solar,Lorris Kutzner,UNITe
+solar_roof,9,19,16.69,solar,PPE2-5559,URBA 188
+solar_roof,9,20,3.624,solar,PPE2-6328,URBA 219
+solar_roof,9,21,1.5,solar,MOLD USINAGE,TOURNESOL PV 1
+solar_roof,9,22,1.693,solar,HIRSH,SILOSUN PV 19
+solar_roof,9,22,2.137,solar,AGRA,SILOSUN PV 19
+solar_roof,9,22,2.519,solar,LEDUC-LUBOT SCI MARTIN,SILOSUN PV 19
+solar_roof,9,22,0.996,solar,INVESTISSEMENTS,SILOSUN PV 19
+solar_roof,9,26,4.288,solar,Bonneuil-les-Eaux,UNITe IDEX SOLAIRE ET
+solar_roof,9,27,12.96,solar,PV ARA Amiens,MOBILITE AZOLIS DEVELOPPEMENT
+solar_roof,9,28,0.926,solar,GASCHET,3
+solar_roof,9,29,4.203,solar,P1437,SUN'AGRI
+solar_roof,9,29,2.16,solar,P1326,SUN'AGRI PATRIMOINE ET
+solar_roof,9,31,2.0,solar,KARANAPV,ENERGIES 1
+solar_roof,9,32,4.49,solar,PPE2-5075,URBA 503 TENERGIE
+solar_roof,9,33,1.13,solar,MIRANDE1123,DEVELOPPEMENT Sunrock Assets France I
+solar_roof,9,34,2.4,solar,SR-BELA001,SAS
+solar_roof,9,35,4.408,solar,PPE2-6565,URBA 407
+solar_roof,9,35,1.96,solar,PPE2-6623,URBA 340 TECHNIQUE SOLAIRE
+solar_roof,9,37,8.1,solar,PPE2.9_B9,INVEST 72
+solar_roof,9,38,1.68,solar,Vendargues 18006_FONTEDOIX_,SPV 2024 Energie en Pays de
+solar_roof,9,39,11.0,solar,PV Groupe Seb Energie,Fontenay-Vendée IMMOBILIERE GROUPE
+solar_roof,9,40,2.1,solar,Til Chatel,SEB
+solar_roof,9,41,5.635,solar,Souesmes,UNITe Sunrock Assets France I
+solar_roof,9,42,10.25,solar,SR-AHRA001,SAS IDEX SOLAIRE ET
+solar_roof,9,43,2.67,solar,Toitures PV Atton CREBAT-PPE2-P9,MOBILITE
+solar_roof,9,44,3.133,solar,35-AVI-AML,RS IR AO C2
+solar_roof,9,45,1.874,solar,Dijon,SPV 2024
+solar_roof,9,45,1.204,solar,Bayonne BAYTREE,SPV 2024
+solar_roof,9,47,1.41,solar,HONFLEUR A Centrale,LOG HONFLEUR
+solar_roof,9,48,1.317,solar,Photovoltaïque toiture UNILIN,EH2SPV25
+solar_roof,9,49,3.686,solar,PPE2-4957,URBA 520 TECHNIQUE SOLAIRE
+solar_roof,9,50,6.128,solar,PPE2.9_B10,INVEST 72
+solar_roof,9,51,2.423,solar,E-Bel,DERASP
+solar_roof,9,51,3.41,solar,E-Sihole,DERASP TECHNIQUE SOLAIRE
+solar_roof,9,53,3.16,solar,PPE2.9_B15 RS199 - Serre à usage agricole à,INVEST 72
+solar_roof,9,54,4.664,solar,couverture photovoltaïque,REDEN 2024 S2
+solar_roof,10,1,1.48,solar,G2 IMMO - SOLEWA WEWISE,G2 IMMO
+solar_roof,10,2,0.99,solar,EDL240548,ELDL 8
+solar_roof,10,3,6.843,solar,SH ENR MAGNY,STONE HEDGE ENR
+solar_roof,10,3,3.344,solar,SH ENR AOSTE,STONE HEDGE ENR
+solar_roof,10,3,1.443,solar,SH-FOS-SUR-MER,STONE HEDGE ENR
+solar_roof,10,3,1.814,solar,SH ENR MOULT MO,STONE HEDGE ENR
+solar_roof,10,7,1.48,solar,035_HippodromeCrao nP Ombrières PV,MAYENNE OMBRIERES GazelEnergie
+solar_roof,10,7,1.575,solar,Provence,Renouvelables SAS
+solar_roof,10,9,1.009,solar,KINEDO NORD 2,SILOSUN PV10
+solar_roof,10,9,0.754,solar,KINEDO SUD 2 CABANON DE,SILOSUN PV10
+solar_roof,10,9,2.6,solar,PROVENCE CREBAT-PPE2-P10,SILOSUN PV21
+solar_roof,10,12,5.291,solar,42-LU-MAB CREBAT-PPE2-P10,RS IR AO C2
+solar_roof,10,13,1.874,solar,21-SDS-GCH CREBAT-PPE2-P10,RS IR AO C2
+solar_roof,10,14,1.304,solar,84-CRF-OGE CREBAT-PPE2-P10,SPV CRF 1
+solar_roof,10,15,0.705,solar,95-CRF-GSV,SPV CRF 1
+solar_roof,10,16,2.4,solar,LEPOSAT CREBAT-PPE2-P10,SILVERSUN TECHNICS
+solar_roof,10,17,2.977,solar,60-CRF-VEN CREBAT-PPE2-P10,SPV CRF 3
+solar_roof,10,18,1.395,solar,78-CRF-LIM RS197 serre à usage,SPV CRF 3
+solar_roof,10,19,4.248,solar,agricole à couverture photovoltaïque CREBAT-PPE2-P10,REDEN 2024 S2
+solar_roof,10,20,2.403,solar,27-VI-ASG CREBAT-PPE2-P10,RS IR AO C2
+solar_roof,10,21,1.332,solar,02-CRF-LAO CREBAT-PPE2-P10,SPV CRF 3
+solar_roof,10,22,1.169,solar,10-CRF-LAC CREBAT-PPE2-P10,SPV CRF 2
+solar_roof,10,23,5.171,solar,78-CRF-FLI,SPV CRF 3
+solar_roof,10,24,4.344,solar,AFR 8_4696 CREBAT-PPE2-P10,AFR 8
+solar_roof,10,25,1.695,solar,91-CRF-ATH,SPV CRF 3 Coulommiers Energie
+solar_roof,10,26,1.117,solar,CTM Coulommiers,Solaire
+solar_roof,10,27,6.835,solar,PPE2-7099 RS187 - Serre à,URBA 463
+solar_roof,10,27,3.961,solar,usage agricole avec toiture photovoltaïque,REDEN 2024 S2
+solar_roof,10,29,1.17,solar,POSTGPA Centrale agrivoltaïque,SILVERSUN TECHNICS
+solar_roof,10,30,3.3,solar,de Lapalud lieu-dit les Contras sud CREBAT-PPE2-P10,Qair France
+solar_roof,10,31,6.363,solar,26-ETC-PLT,SPV PV 7
+solar_roof,10,32,4.053,solar,AFR 9_4693 CREBAT-PPE2-P10,AFR 9
+solar_roof,10,33,7.5,solar,84-PT-BOL,RS IR AO C2
+solar_roof,10,33,7.895,solar,PPE2-6760,SOLAR CERGY-PONTOISE
+solar_roof,10,35,2.2,solar,ARLES I PV VIRTUO SCI VAL DEVELOPPEMENT,
+solar_roof,10,35,1.74,solar,ARLES II PV VIRTUO SCI VAL DEVELOPPEMENT,
+solar_roof,10,35,1.24,solar,SENAS PV VIRTUO SCI VAL DEVELOPPEMENT,
+solar_roof,10,38,2.444,solar,PPE2-6689,URBA 428
+solar_roof,10,38,2.442,solar,PPE2-6918 RS194 - Serre à,URBA 439
+solar_roof,10,38,4.669,solar,usage agricole avec toiture photovoltaïque,REDEN 2024 S2
+solar_roof,10,41,4.55,solar,Balan SKFP RS198 - Serre à,MELVAN SAS
+solar_roof,10,42,2.901,solar,usage agricole avec toiture photovoltaïque,REDEN 2025
+solar_roof,10,43,5.413,solar,P1483,SUN'AGRI
+solar_roof,10,44,2.109,solar,PPE2-4492,IDES 24 012 TECHNIQUE SOLAIRE
+solar_roof,10,45,4.464,solar,PPE2.10_B5 Oncopole_Toulouse_A,INVEST 84 VIRYA C&I SOLUTIONS
+solar_roof,10,46,1.577,solar,QUILA_TISSEO,AQUILA
+solar_roof,10,46,2.308,solar,AMIENS CREBAT-PPE2-P10,SPV 2024
+solar_roof,10,48,0.999,solar,66-PR-RIV,RS IR AO C2 TECHNIQUE SOLAIRE
+solar_roof,10,49,1.56,solar,PPE2.10_B8 CREBAT-PPE2-P10,INVEST 84
+solar_roof,10,50,2.516,solar,11-ITM-CAS,RS IR AO C2
+solar_roof,10,51,1.362,solar,8601 - BALAY,CS PHENIX 3
+solar_roof,10,52,1.745,solar,VEDENE,SPV 2024
+solar_roof,10,53,1.151,solar,PPE2-6757,URBA 284
+solar_roof,10,54,0.732,solar,Pont à Loups,SC IOOS
+solar_roof,10,55,5.032,solar,Tendu,UNITe
+solar_roof,10,56,1.952,solar,AGDE BESSAN,SPV 2024
+solar_roof,10,57,2.7,solar,BFA - 66,TENERGIE
+solar_roof,10,58,1.438,solar,CIAGLIERE,SLR1 EUROWATT
+solar_roof,10,59,1.55,solar,RETAIL BRUMATH,DEVELOPPEMENT
+solar_roof,10,60,3.328,solar,P1438 71500-2-SL17 > Rue,SUN'AGRI
+solar_roof,10,61,0.999,solar,de la Mairie R,Solarion 17 PATRIMOINE ET
+solar_roof,10,62,3.356,solar,PIC12PV SH ENR,ENERGIES 3
+solar_roof,10,63,4.628,solar,FOUCHERES,STONE HEDGE ENR
+solar_roof,10,64,2.5,solar,Bézenet faisans,UNITe TECHNIQUE SOLAIRE
+solar_roof,10,65,6.365,solar,PPE2.10_B3,INVEST 84 Sunrock Assets France I
+solar_roof,10,66,2.0,solar,SR-ZACA001-2,SAS
+solar_roof,10,67,0.556,solar,OWENS,SLR1
+solar_roof,10,68,0.946,solar,PPE2-5813 OMBRIERES DALFA,URBA 617
+solar_roof,10,69,1.0,solar,999 KWC,ETERNASOL
+solar_roof,10,70,0.6,solar,DL-47,TENERGIE
+solar_roof,10,71,0.505,solar,1101 -GARCIA,CS PHENIX 2
+solar_roof,10,71,0.501,solar,6602-SCT MARMER,CS PHENIX 2
+solar_roof,10,73,0.721,solar,MENUISERIE,PHEBUS INVEST 06
+solar_roof,10,74,0.522,solar,SCI DE SAMAROUX,PHEBUS INVEST 07
+solar_roof,11,1,0.624,solar,EARL DE L'ISERAIE BE DULAR Circuit,ARKOLIA INVEST 160
+solar_roof,11,1,0.794,solar,Nogaro BE AO SCEA VAN HEEL,ARKOLIA INVEST 158
+solar_roof,11,1,0.999,solar,AO TUDAL DAMIEN,ARKOLIA INVEST 157
+solar_roof,11,4,0.958,solar,OMBRIERE AO GODOT Janine,ARKOLIA INVEST 160
+solar_roof,11,5,0.64,solar,BAC 690092,ARKOLIA INVEST 158
+solar_roof,11,6,0.991,solar,RHONEALPESLIM Groupe Berthelot,CERES
+solar_roof,11,7,0.507,solar,Angouleme Boissons Groupe Berthelot,ARKOLIA INVEST 151
+solar_roof,11,7,0.518,solar,Poitou Boissons,ARKOLIA INVEST 151
+solar_roof,11,9,2.179,solar,LA LEGUMIERE SCCV SPACE,ARKOLIA INVEST 159
+solar_roof,11,10,0.975,solar,EUROPE GRENOBLE FAUCONNIER,GREENVOLT NEXT FRANCE II INVEST
+solar_roof,11,11,0.66,solar,Olivier BAC GAEC DE L'ELAN,ARKOLIA INVEST 158
+solar_roof,11,12,0.64,solar,BAC COMBE,ARKOLIA INVEST 159
+solar_roof,11,13,0.625,solar,CHEVALEYRE Nicolas BAC ENRSPV974_LA,ARKOLIA INVEST 160
+solar_roof,11,14,1.366,solar,SETINVEST-4935,DAVAI ENRSPV974
+solar_roof,11,15,0.937,solar,BTLEC OUEST,BT LEC OUEST
+solar_roof,11,15,0.65,solar,GAEC DE VIACLAU MATHIEU Nicolas,GAEC DE VIACLAU
+solar_roof,11,17,0.608,solar,BAC TERRADE,ARKOLIA INVEST 159
+solar_roof,11,17,0.51,solar,Stéphane BAC,ARKOLIA INVEST 159 PHOTON
+solar_roof,11,17,11.972,solar,GCA Sète 25019032,TECHNOLOGIES 8
+solar_roof,11,20,2.696,solar,EUROPLASMA SA BAVEREL Bernard,LMSI 2
+solar_roof,11,21,0.625,solar,BAC,ARKOLIA INVEST 160 TECHNIQUE SOLAIRE
+solar_roof,11,22,3.64,solar,PPE2.11_B16,INVEST 84 TECHNIQUE SOLAIRE
+solar_roof,11,23,4.527,solar,PPE2.11_B11 Valorisation photovoltaïque par ombrières sur la,INVEST 84
+solar_roof,11,24,11.6,solar,route départementale - Déviation de Lubersac BAILLY Daniel et,Conseil départemental de la Corrèze
+solar_roof,11,25,0.854,solar,Dominique AO GUERRIER,ARKOLIA INVEST 158
+solar_roof,11,25,0.594,solar,Clément BAC,ARKOLIA INVEST 158
+solar_roof,11,25,2.6,solar,PV LA FARLEDE 1 LA BASTIDE SAINT,SOREPRIM
+solar_roof,11,28,4.435,solar,PIERRE,WDP France
+solar_roof,11,29,4.65,solar,PPE2-5734,URBA 321 TECHNIQUE SOLAIRE
+solar_roof,11,30,4.143,solar,PPE2.11_B12 Production équestre,INVEST 84
+solar_roof,11,31,1.714,solar,Bordeaux le Bouscat - PE2B PARCELLE,ALD investissement
+solar_roof,11,32,0.994,solar,CRAILES BOULODROME ET,SAS AGRIPV TAGNON
+solar_roof,11,33,1.137,solar,PARKING MAGESCQ,SEML ENERLANDES AKUO WESTERN
+solar_roof,11,34,8.2,solar,Liman Chartres bât,EUROPE AND OVERSEAS
+solar_roof,11,35,1.289,solar,B+C_1289 PHOTON kWc_phase 1_à plat TECHNOLOGIES 8,
+solar_roof,11,35,2.819,solar,VPARK ENNERY DEWAMBRECHIES,LE SOLEIL C'EST BIEN
+solar_roof,11,37,0.994,solar,Alain Serre AO,ARKOLIA INVEST 158
+solar_roof,11,38,4.778,solar,APEX 5901,APEX 59 TECHNIQUE SOLAIRE
+solar_roof,11,39,6.015,solar,PPE2.11_B13,INVEST 84 TECHNIQUE SOLAIRE
+solar_roof,11,40,7.001,solar,PPE2.11_B4,INVEST 84
+solar_roof,11,41,6.309,solar,UDM - VAUVERT,SOLEIL ELEMENTS 46
+solar_roof,11,42,2.514,solar,PPE2-6563,L'ECUSSON
+solar_roof,11,42,1.35,solar,PPE2-5735 GFA DE,URBA 333
+solar_roof,11,44,0.64,solar,WASCOURT BAC,ARKOLIA INVEST 159
+solar_roof,11,44,1.515,solar,MINGRE Céline AO ARKOLIA INVEST 147 CRUSEM Pierre et,
+solar_roof,11,44,0.584,solar,Delphine BAC CREBAT-PPE2,ARKOLIA INVEST 158
+solar_roof,11,44,9.122,solar,P11-14-CRF-MDV,SPV CRF 2
+solar_roof,11,44,0.86,solar,PV LA MALLE YUMA CREBAT-PPE2,
+solar_roof,11,49,7.717,solar,P11-77-CRF-COL P003045 serre,SPV CRF 3
+solar_roof,11,50,2.945,solar,agricole avec toiture photovoltaïque Halle du Parc des,REDEN 2025
+solar_roof,11,50,1.97,solar,Expositions du Comminges PROJET D'INSTALLATION D'OMBRIERES,TSO001
+solar_roof,11,50,0.823,solar,S – MARSEILLAN - ENTREE DE STATION BALNEAIRE,MEV001 TECHNIQUE SOLAIRE
+solar_roof,11,53,0.691,solar,PPE2.11_B7 CREBAT-PPE2,INVEST 84
+solar_roof,11,54,5.779,solar,P11-77-CRF-VIL,SPV CRF 1
+solar_roof,11,55,7.077,solar,BILS DEROO-4816 GIRASPV23 CREBAT-PPE2,
+solar_roof,11,56,5.606,solar,P11-77-CRF-PON CREBAT-PPE2,SPV CRF 2
+solar_roof,11,57,5.213,solar,P11-76-CRF-BAR A0061-GYMA,SPV CRF 2
+solar_roof,11,58,2.353,solar,LIBERFY,LIBERFY COURTENAY TECHNIQUE SOLAIRE
+solar_roof,11,59,0.987,solar,PPE2.11_B9 CREBAT-PPE2,INVEST 84
+solar_roof,11,60,4.445,solar,P11-66-CRF-PCL,SPV CRF 3 TECHNIQUE SOLAIRE
+solar_roof,11,61,0.526,solar,PPE2.11_B18 CREBAT-PPE2,INVEST 84
+solar_roof,11,62,4.176,solar,P11-27-CRF-EVR,SPV CRF 1 TECHNIQUE SOLAIRE
+solar_roof,11,63,0.519,solar,PPE2.11_B17,INVEST 84 DEUX SEVRES
+solar_roof,11,64,0.991,solar,PPE2.11_B8 CREBAT-PPE2,BIOGAZ 7
+solar_roof,11,65,2.617,solar,P11-29-CRF-QUI Ombrière PV Village IDEX SOLAIRE ET,SPV CRF 2
+solar_roof,11,66,5.139,solar,Nature CREBAT-PPE2,MOBILITE
+solar_roof,11,67,2.257,solar,P11-45-CRF-SAR LOMBARD,SPV CRF 2 LOMBARD CAPPELLE
+solar_roof,11,67,1.057,solar,CAPPELLE SCI EMMAUS PV,SCI SEM ROANNAISE DES
+solar_roof,11,69,0.715,solar,Ombrières de parking CREBAT-PPE2,ENERGIES RENOUVELABLES
+solar_roof,11,70,2.254,solar,P11-33-CRF-LIB Projet,SPV CRF 3
+solar_roof,11,71,1.153,solar,photovoltaîque P+R Woippy CREBAT-PPE2,UEM
+solar_roof,11,72,2.241,solar,P11-34-CRF-SCR,SPV CRF 1 TECHNIQUE SOLAIRE
+solar_roof,11,73,0.999,solar,PPE2.11_B6 CREBAT-PPE2,INVEST 84
+solar_roof,11,74,2.054,solar,P11-87-CRF-LMG,SPV CRF 2 SCI GAZELEY SAINT
+solar_roof,11,75,4.484,solar,GLP SMC2-3 CREBAT-PPE2,MARTIN
+solar_roof,11,76,1.799,solar,P11-30-CRF-NMS,SPV CRF 3 TECHNIQUE SOLAIRE
+solar_roof,11,77,0.508,solar,PPE2.11_B24 CREBAT-PPE2,INVEST 84
+solar_roof,11,78,1.578,solar,P11-57-CRF-THI AXTOM_PRO A,SPV CRF 3
+solar_roof,11,79,2.161,solar,PRO_Château Gontier PISCICULTURE,PHOTON TECHNOLOGIES 8
+solar_roof,11,79,1.78,solar,FONTROME - MANTHES - PV TI,PHOTON TECHNOLOGIES 8
+solar_roof,11,79,8.576,solar,GM57PV AXTOM P_AdPark,GANDRANGE PV
+solar_roof,11,79,1.654,solar,"Calais_1,654 MWc_à plat SUPER U",PHOTON TECHNOLOGIES 8
+solar_roof,11,79,1.0,solar,MARIGNIER,ENERGIE DES SAVOIE
+solar_roof,11,84,3.532,solar,PPE2-3712 CREBAT-PPE2,URBA 151
+solar_roof,11,85,1.317,solar,P11-42-CRF-FRS,SPV CRF 2
+solar_roof,11,86,8.497,solar,PPE2-6340 CREBAT-PPE2,URBA 24
+solar_roof,11,87,0.972,solar,P11-64-CRF-JLZ CREBAT-PPE2,SPV CRF 1
+solar_roof,11,88,0.927,solar,P11-51-CRF-REI,SPV CRF 2
+solar_roof,11,89,4.586,solar,PPE2-5424 CREBAT-PPE2,URBA 475
+solar_roof,11,90,0.725,solar,P11-23-CRF-GUE CREBAT-PPE2,SPV CRF 2
+solar_roof,11,91,0.682,solar,P11-91-CRF-EPI TERRE SOLAIRE,SPV CRF 1
+solar_roof,11,92,1.0,solar,POULT CREBAT-PPE2,SOLPROJET1
+solar_roof,11,93,0.547,solar,P11-59-CRF-MAU,SPV CRF 2
+solar_roof,11,94,3.516,solar,PPE2-6326 CREBAT-PPE2,URBA 120
+solar_roof,11,95,2.393,solar,P11-62-LOO-BAG Centrale en ombrières,RS IR AO C2
+solar_roof,11,96,4.399,solar,agrivoltaïques de Rasey CREBAT-PPE2,RHUB'EnR SAS
+solar_roof,11,97,3.486,solar,P11-89-LAK-SFL,SPV PV 8 VIRYA C&I SOLUTIONS
+solar_roof,11,97,6.877,solar,VCI_0937,AQUILA
+solar_roof,11,99,2.059,solar,PPE2-6040,URBA 603
+solar_roof,11,100,2.5,solar,Naos De La Croix St,SOLARGEN
+solar_roof,11,101,0.732,solar,Pierre Centrale,EARL Pégorier
+solar_roof,11,102,0.54,solar,Photovoltaïque Transport Gardois Aéroport Bordeaux,EH2 ERV AUTOCONSO
+solar_roof,11,103,8.03,solar,Mérignac,Rubis Photosol Mobexi 4
+solar_roof,11,103,3.97,solar,Hauconcourt,Rubis Photosol E52 PATRIMOINE ET
+solar_roof,11,105,0.531,solar,CV84PV,ENERGIES IDEX SOLAIRE ET
+solar_roof,11,106,0.675,solar,Toiture PV Lannion,MOBILITE
+solar_roof,11,107,0.953,solar,P NIORT,SILOSUN PV23
+solar_roof,11,107,0.896,solar,PBA,SILOSUN PV21
+solar_roof,11,107,0.893,solar,MONTI,SILOSUN PV23
+solar_roof,11,107,0.925,solar,CAYRON,SILOSUN PV23 SCEA DES TRENTE
+solar_roof,11,111,0.8,solar,GMB3 SOLAIRE NARBONNE,ARPENTS
+solar_roof,11,111,0.683,solar,ACCESSOIRES 2,SOVASUN 5 IDEX SOLAIRE ET
+solar_roof,11,113,0.856,solar,Toiture PV Nérac PROJET PV DU,MOBILITE
+solar_roof,11,114,0.523,solar,PARKING DU LAVOIR,SOLEIL ELEMENTS 47
+solar_roof,11,114,0.687,solar,4801-ROUSSES OMBRIERE,CS PHENIX 3
+solar_roof,11,116,0.995,solar,PARKING LAPALUD,PHEBUS INVEST 07 Sunrock Assets France I
+solar_roof,11,117,0.85,solar,SR-RDLM000,SAS
+solar_roof,11,117,0.587,solar,Adassus,SOPV 1
+solar_roof,11,119,0.518,solar,BERGER DECATHLON,PHEBUS INVEST 07
+solar_roof,11,120,0.74,solar,AUBAGNE toiture,NOVENGO 6
+solar_roof,11,120,0.983,solar,GAEC MISTRAL,SOLYS 1
+solar_roof,11,122,0.518,solar,GRZESKOWIAK 71990-3-SL19,PHEBUS INVEST 07
+solar_roof,11,123,0.83,solar,Bieux R,Solarion 19
+solar_roof,11,124,0.527,solar,SCEA POZZOBON 25170-3-SL19,PHEBUS INVEST 07
+solar_roof,11,124,0.815,solar,Impasse du Rang R & C SAINT-ESTÈVE,Solarion 19
+solar_roof,11,126,0.838,solar,FERME PÉDAGOGIQUE 58300-41-SL19,SOSTEA
+solar_roof,11,127,0.684,solar,SPCI 47150-1-SL19,Solarion 19
+solar_roof,11,128,0.551,solar,Lestancou R,Solarion 19
+solar_roof,11,129,0.516,solar,ECURIE DU VILET,PHEBUS INVEST 07
+solar_roof,12,1,0.767,solar,Parking Centre Culturel Paul Perin - Nomexy,TERR'ENR
+solar_roof,12,2,0.995,solar,Mithra,MOULAGE TECHNIQUE SOUFFLAGE MTS
+solar_roof,12,3,0.501,solar,POUBER,SILVERSUN18
+solar_roof,12,4,0.562,solar,MANTALB,SILVERSUN18
+solar_roof,12,5,0.75,solar,MANOCLO,SILVERSUN18
+solar_roof,12,6,0.515,solar,FERME SOLAIRE BOISROND,IEL EXPLOITATION 85
+solar_roof,12,7,0.708,solar,VENTPOM,SILVERSUN TECHNICS
+solar_roof,12,8,0.546,solar,MOIQUER,SILVERSUN18 CHAUDRONNERIE ET
+solar_roof,12,9,0.91,solar,CHAUDRONNERIE ET INGENIERIE DE BOUVIER,INGENIERIE DE
+solar_roof,12,10,0.5,solar,DEMINEX,BOUVIER NEXTIS
+solar_roof,12,11,0.513,solar,FERME SOLAIRE DESHAYES,IEL Exploitation 85
+solar_roof,12,12,0.525,solar,FERME SOLAIRE DEFFEND,IEL EXPLOITATION 85
+solar_roof,12,13,0.547,solar,FERME SOLAIRE CHEZ DORANGE 2,IEL EXPLOITATION 85
+solar_roof,12,14,0.887,solar,CSE MAR T,SILOSUN PV23
+solar_roof,12,15,0.504,solar,SYSV-0049_CessonPadel,SYS V
+solar_roof,12,16,0.641,solar,BSP-0064_LiffrePadel,BRETI SUN PARK
+solar_roof,12,17,0.511,solar,SYS-0173_IMMOSYSManoir,SEE YOU SUN
+solar_roof,12,18,0.628,solar,SYS-0169_PadelSACormier,SEE YOU SUN
+solar_roof,12,19,1.651,solar,ARIA,SILOSUN PV 25
+solar_roof,12,20,1.55,solar,COP CA,SILOSUN PV 26
+solar_roof,12,21,0.735,solar,26-0065 GAEC DU CEZALLIER,MECOJIT
+solar_roof,12,22,0.758,solar,26-0061 CUBIZOLLES Bruno,MECOJIT
+solar_roof,12,23,1.0,solar,26-0062 GAEC DE JEANDU,MECOJIT SAS Vienne Condrieu
+solar_roof,12,24,0.586,solar,VCEnR Gémens AO,Energies Renouvelables
+solar_roof,12,25,0.516,solar,380181-ECURIE MATISSEVEREL,LYRE
+solar_roof,12,26,0.508,solar,OS740004_RumillyGrangettes,OMBRIERES SOLAIRES 74
+solar_roof,12,27,0.574,solar,DSUN ENR 5 - 4075 - BEAUDET JEAN-MARC - Lhuis,DSUN ENR 5
+solar_roof,12,28,0.69,solar,NEXHOS ENERGIES - ELVEN PERIN,DENIS ENERGIE
+solar_roof,12,29,1.23,solar,SOTRANDIS DSUN ENR 5 - 6047,SOTRANDIS
+solar_roof,12,30,0.545,solar,MAISTRELLO GAETAN - Pignols,DSUN ENR 5
+solar_roof,12,31,0.85,solar,PONZ,SILOSUN PV 25
+solar_roof,12,32,0.72,solar,SP JACK,SILOSUN PV25
+solar_roof,12,33,0.798,solar,CSE MAR 0,SILOSUN PV23
+solar_roof,12,34,1.221,solar,BORDN,SILOSUN PV 25
+solar_roof,12,35,0.609,solar,PJS-0008_CapEmeraude2,PJ SOLENERGIE
+solar_roof,12,36,0.501,solar,2962-AUBARD,DALEMBERT ENERGY
+solar_roof,12,37,0.505,solar,3496-MIALON,DALEMBERT ENERGY
+solar_roof,12,38,0.51,solar,3237-BAILLARGEAT,DALEMBERT ENERGY
+solar_roof,12,39,0.51,solar,2549-PEUCH,CONDORCET ENR
+solar_roof,12,39,0.51,solar,2307-RENIER,DALEMBERT ENERGY
+solar_roof,12,39,0.51,solar,3339-PETIT,DALEMBERT ENERGY
+solar_roof,12,42,0.513,solar,3340-HERAULT,DALEMBERT ENERGY
+solar_roof,12,43,0.525,solar,2438-RICHARD,DALEMBERT ENERGY
+solar_roof,12,44,0.6,solar,2363-DETRONCHET,DALEMBERT ENERGY
+solar_roof,12,45,0.64,solar,2625-PASTEL,DALEMBERT ENERGY
+solar_roof,12,46,0.65,solar,2566-SCI UMBERTI,DALEMBERT ENERGY
+solar_roof,12,47,0.763,solar,1562-BONNOT,CONDORCET ENR
+solar_roof,12,48,0.816,solar,1041-Brun-Bat 5-Phase 2,ROUSSEAU ENERGY
+solar_roof,12,49,0.849,solar,1111-CHEVAU,CONDORCET ENR
+solar_roof,12,50,0.97,solar,GH-127-CHARRUAU,ROUSSEAU ENERGY
+solar_roof,12,51,1.442,solar,1649-DOMAINE DE LA MOUTASSE,DALEMBERT ENERGY
+solar_roof,12,52,1.566,solar,1331-AMI DE SAIX,CONDORCET ENR
+solar_roof,12,53,1.683,solar,2550-BOUDOU DSUN ENR 5 - 6360,CONDORCET ENR
+solar_roof,12,54,0.54,solar,MONTANDREAU DAVID - Echassières,DSUN ENR 5
+solar_roof,12,55,0.81,solar,DSUN ENR 5 - 5976 - MENESTRIER DANIEL - Boujailles,DSUN ENR 5
+solar_roof,12,56,0.999,solar,D SUN ENR 5 - 6129 - GAEC DE BEAUMONT - Saint Sornin,DSUN ENR 5
+solar_roof,12,57,0.538,solar,Ensemble Immobilier Le Clos Saint Eloi,SERENYFLEX SAS
+solar_roof,12,58,1.781,solar,OMB-03-HAUTERIVE,CPVH
+solar_roof,12,59,0.519,solar,100,SILOSUN PV 26
+solar_roof,12,60,1.156,solar,Lesbal-T,DIMEO INVEST
+solar_roof,12,61,0.501,solar,Vernes - T,DIMEO INVEST
+solar_roof,12,62,0.501,solar,Boispièto-T,DIMEO INVEST
+solar_roof,12,62,0.501,solar,GRICE - H,DIMEO INVEST
+solar_roof,12,64,0.502,solar,Devave-H,DIMEO INVEST
+solar_roof,12,64,0.502,solar,GVRIER - H,DIMEO INVEST
+solar_roof,12,66,0.512,solar,ALZAC-H,DIMEO INVEST
+solar_roof,12,67,0.525,solar,PhiDuH,DIMEO INVEST
+solar_roof,12,67,0.525,solar,Imgrand-TH,DIMEO INVEST
+solar_roof,12,69,0.572,solar,DEUCHE - T,DIMEO INVEST
+solar_roof,12,70,0.606,solar,Lade - T,DIMEO INVEST
+solar_roof,12,71,0.731,solar,GDJ-T,DIMEO INVEST
+solar_roof,12,72,0.734,solar,Closser-T,DIMEO INVEST
+solar_roof,12,73,0.891,solar,Galoi-TH,DIMEO INVEST
+solar_roof,12,74,0.926,solar,EARO-T,DIMEO INVEST
+solar_roof,12,75,0.721,solar,EDL250119,KATIA LOGISTIC
+solar_roof,12,76,0.585,solar,ALAIN B,SILOSUN PV 25
+solar_roof,12,77,0.848,solar,P TOUL,SILOSUN PV25
+solar_roof,12,78,0.501,solar,ILLIC,SILOSUN PV 25
+solar_roof,12,79,0.505,solar,ODA-0070_BoulodromeSRD,Ombrières d'Auvergne
+solar_roof,12,80,0.792,solar,SYSV0033_MirambeauTennis,SYS V
+solar_roof,12,81,0.51,solar,OI-0032_ArandonPetanque,OMBR'ISERE
+solar_roof,12,82,1.3,solar,ILLE,SILOSUN PV24
+solar_roof,12,83,1.051,solar,GLAR,SILOSUN PV24
+solar_roof,12,84,0.812,solar,P JAUNAY,SILOSUN PV 23
+solar_roof,12,85,1.218,solar,PAV MONT,SILOSUN PV 24
+solar_roof,12,86,0.642,solar,PR/2024/00067,SAS VOLTAICA
+solar_roof,12,86,0.642,solar,PR/2025/00115,SAS VOLTAICA
+solar_roof,12,88,0.67,solar,LEA APP,SILOSUN PV23
+solar_roof,12,89,0.7,solar,P MONT,SILOSUN PV 25
+solar_roof,12,90,0.528,solar,GAEC DU VAL D ORNAIN,ARKOLIA INVEST 185
+solar_roof,12,91,0.543,solar,BUCHILLET Gerard et Jean Marc,ARKOLIA INVEST 185
+solar_roof,12,92,0.592,solar,LANEYRIE Rémy,ARKOLIA INVEST 185
+solar_roof,12,93,0.595,solar,GFA ELAN HECHINGER,ARKOLIA INVEST 185
+solar_roof,12,94,0.625,solar,MILLIOT François Xavier,ARKOLIA INVEST 185
+solar_roof,12,94,0.625,solar,DUCHESNE Emilie,ARKOLIA INVEST 185
+solar_roof,12,96,0.5,solar,Dag-H,DIMEO INVEST
+solar_roof,12,97,0.501,solar,Commer-T,DIMEO INVEST
+solar_roof,12,98,0.501,solar,SAMJ-H,DIMEO INVEST
+solar_roof,12,98,0.501,solar,Chads-T,DIMEO INVEST
+solar_roof,12,98,0.501,solar,Eabod-T,DIMEO INVEST
+solar_roof,12,98,0.501,solar,Celauto-O,DIMEO INVEST
+solar_roof,12,98,0.501,solar,Thibaoui-T,DIMEO INVEST
+solar_roof,12,98,0.501,solar,Chasun-TH,DIMEO INVEST
+solar_roof,12,98,0.501,solar,Nombre-T,DIMEO INVEST
+solar_roof,12,105,0.502,solar,Gaval-H,DIMEO INVEST
+solar_roof,12,106,0.506,solar,Gouval-T,DIMEO INVEST
+solar_roof,12,107,0.508,solar,Dorim-H,DIMEO INVEST
+solar_roof,12,108,0.511,solar,Isse-H,DIMEO INVEST
+solar_roof,12,109,0.512,solar,Charar-H,DIMEO INVEST
+solar_roof,12,110,0.516,solar,Gapic-T,DIMEO INVEST
+solar_roof,12,111,0.525,solar,BenisH,DIMEO INVEST
+solar_roof,12,112,0.536,solar,Mel-TH,DIMEO INVEST
+solar_roof,12,113,0.594,solar,Calme-T,DIMEO INVEST
+solar_roof,12,114,0.595,solar,BEC - HT,DIMEO INVEST
+solar_roof,12,115,0.612,solar,Scantier-T,DIMEO INVEST
+solar_roof,12,116,0.635,solar,VINBAS,DIMEO INVEST
+solar_roof,12,117,0.646,solar,Laue - T,DIMEO INVEST
+solar_roof,12,118,0.724,solar,OHI - T - H,DIMEO INVEST
+solar_roof,12,119,0.758,solar,Fer - T,DIMEO INVEST
+solar_roof,12,120,0.907,solar,Cher-TO,DIMEO INVEST
+solar_roof,12,121,0.941,solar,Pat-T,DIMEO INVEST
+solar_roof,12,122,0.989,solar,Sevequi-H,DIMEO INVEST
+solar_roof,12,123,1.011,solar,Lama-T,DIMEO INVEST
+solar_roof,12,124,1.047,solar,Char -T,DIMEO INVEST
+solar_roof,12,125,1.126,solar,Gapo-H+T,DIMEO INVEST
+solar_roof,12,126,1.408,solar,COTO,DIMEO INVEST
+solar_roof,12,127,2.0,solar,LGRivièreT,DIMEO INVEST
+solar_roof,12,128,0.823,solar,DEVAUX Florian,ARKOLIA INVEST 185
+solar_roof,12,129,0.511,solar,MALATAVERNE 2,SPV 2024
+solar_roof,12,129,0.511,solar,MONTAUBAN 2,SPV 2024
+solar_roof,12,131,0.523,solar,LAZARE Jean-Luc,ARKOLIA INVEST 185
+solar_roof,12,132,0.555,solar,LA COUCOURDE 2,SPV 2024
+solar_roof,12,133,0.557,solar,AGEN 2,SPV 2024
+solar_roof,12,133,0.557,solar,CALAIS 2,SPV 2024
+solar_roof,12,133,0.557,solar,MARIGNIER 2,SPV 2024
+solar_roof,12,136,0.566,solar,SAINT MAUR 2,SPV 2024
+solar_roof,12,137,0.571,solar,SENAS 2,SPV 2024
+solar_roof,12,138,0.597,solar,BOURGES ST GERMAIN DU PUY 1,SPV 2024
+solar_roof,12,139,0.615,solar,AUTERIVE 2,SPV 2024
+solar_roof,12,140,0.641,solar,DOUMAYZEL Baptiste,ARKOLIA INVEST 185
+solar_roof,12,141,0.648,solar,CHAMPENOUX 2,SPV 2024
+solar_roof,12,141,0.648,solar,DISSAY 2,SPV 2024
+solar_roof,12,143,0.655,solar,ST AVIT 2,SPV 2024
+solar_roof,12,144,0.707,solar,EARL LAMANDE,ARKOLIA INVEST 185
+solar_roof,12,145,0.714,solar,L'ISLE D'ESPAGNAC 1,SPV 2024
+solar_roof,12,146,0.733,solar,BERGERAC 2,SPV 2024
+solar_roof,12,147,0.742,solar,TROYES 2,SPV 2024
+solar_roof,12,148,0.835,solar,ONNAING 2,SPV 2024
+solar_roof,12,149,0.881,solar,PERPIGNAN AÉROPORT,SPV 2024
+solar_roof,12,150,1.0,solar,Groupe Tardy,ARKOLIA INVEST 185
+solar_roof,12,151,1.443,solar,GUEREINS 2,SPV 2024
+solar_roof,12,152,1.585,solar,NOUSTY 1,SPV 2024
+solar_roof,12,153,1.73,solar,HARAS DE JAVOT,SAS EUROPE
+solar_roof,12,154,1.966,solar,NARBONNE,SPV 2024
+solar_roof,12,155,0.508,solar,ODA-0073_AvermesTennis,Ombrières d'Auvergne
+solar_roof,12,156,0.524,solar,ATS-0037_Colibri,ANJOU TERRITOIRE SOLAIRE
+solar_roof,12,157,1.633,solar,ATS-0059_Meggit,ANJOU TERRITOIRE SOLAIRE
+solar_roof,12,158,0.534,solar,GROPP Frédéric,ARKOLIA INVEST 185
+solar_roof,12,159,0.507,solar,PSPAII0006_VillefranqueCross,PSPA II
+solar_roof,12,160,0.752,solar,SYSVI0178_SeracGroup_LaFerte OS74,SYS VI
+solar_roof,12,161,0.83,solar,0005_PkgBoulodromeRumill y,OMBRIERES SOLAIRES 74
+solar_roof,12,162,1.721,solar,TSGE-0001_VittelStade1,Territoire solaire grand Est
+solar_roof,12,163,0.501,solar,BIJOT Brice,ARKOLIA INVEST 185
+solar_roof,12,164,0.502,solar,DECONYNCK Philippe et Agnes,ARKOLIA INVEST 185
+solar_roof,12,165,0.586,solar,TESSON André,ARKOLIA INVEST 185
+solar_roof,12,166,1.034,solar,OI-0019_BeaurepaireBP,OMBR'ISERE
+solar_roof,12,167,0.68,solar,JIPAIBET02,JIPAIBET
+solar_roof,12,168,0.508,solar,ORN-0012_SteGauburge2,ORNE OMBRIERES
+solar_roof,12,169,0.543,solar,EARL DE LA TOURELLE BAC,ARKOLIA INVEST 185
+solar_roof,12,170,0.558,solar,AXEL TORSET,TORSET AXEL GROUPEMENT
+solar_roof,12,171,0.593,solar,GROUPEMENT FORESTIER DE LA FORET DE CLOSSAY,FORESTIER DE LA
+solar_roof,12,172,1.15,solar,CENTU,FORET DE CLOSSAY SILOSUN PV 25
+solar_roof,12,173,0.566,solar,TRUCHON Rémi BAC,ARKOLIA INVEST 185
+solar_roof,12,174,0.531,solar,MALLET Jean François,ARKOLIA INVEST 185
+solar_roof,12,175,0.543,solar,CATHERINE Albert et Alexia ARKOLIA INVEST 185,
+solar_roof,12,176,0.584,solar,JOLLY Stéphane,ARKOLIA INVEST 185
+solar_roof,12,177,2.722,solar,BERT&YOU MONTLUCON,GREENVOLT SUNRISE
+solar_roof,12,178,0.543,solar,CHIEULET Sébastien,ARKOLIA INVEST 185
+solar_roof,12,179,0.588,solar,LE PATY,SCI LE PATY
+solar_roof,12,180,0.617,solar,SOLEIL DES PIERRES BLANCHES,SAS SOLEIL DES PIERRES BLANCHES
+solar_roof,12,181,1.294,solar,TREMBLAYE LOGISTIQUE LA BAZOGE,TREMBLAYE LOGISTIQUE
+solar_roof,12,182,0.525,solar,MS4-GAEC DU CREUX,MONREN SOLAIRE 4
+solar_roof,12,183,0.543,solar,PEEL Damien,ARKOLIA INVEST 185
+solar_roof,12,184,0.62,solar,CLARAC Didier,ARKOLIA INVEST 185
+solar_roof,12,185,0.501,solar,BOUDET David,ARKOLIA INVEST 185
+solar_roof,12,186,0.543,solar,GFA de la Ferme,ARKOLIA INVEST 185
+solar_roof,12,187,0.696,solar,GFA LA CENTAURE,ARKOLIA INVEST 185
+solar_roof,12,188,0.524,solar,RASTOUL,ARKOLIA INVEST 185
+solar_roof,12,189,0.599,solar,ESPITALIER,ARKOLIA INVEST 185
+solar_roof,12,190,0.612,solar,SASU JULIEN,ARKOLIA INVEST 185
+solar_roof,12,191,0.626,solar,FLDV BEZONS SCI,GREENVOLT SUNRISE
+solar_roof,12,192,0.592,solar,CHIEULET Loic,ARKOLIA INVEST 185
+solar_roof,12,193,1.011,solar,BOLFA HGR - 12067,Tengo 8
+solar_roof,12,194,0.58,solar,150022-GAEC PANIS,LYRE
+solar_roof,12,195,0.592,solar,DELAUNAY Alain,ARKOLIA INVEST 185
+solar_roof,12,196,0.64,solar,HOLLANDTS Nicolas,ARKOLIA INVEST 185
+solar_roof,12,197,1.248,solar,P MARS,SILOSUN PV23
+solar_roof,12,198,0.534,solar,DEGOUTTE Daniel,ARKOLIA INVEST 185
+solar_roof,12,199,0.568,solar,OCC-0088_BarcelonneTennis,OO2
+solar_roof,12,200,0.842,solar,Centrale Photovoltaïque LCSA,WATT ELSE
+solar_roof,12,201,0.999,solar,Centrale Photovoltaïque ELS3,WATT ELSE
+solar_roof,12,201,0.999,solar,Centrale Photovoltaïque Transport Monin,WATT ELSE
+solar_roof,12,203,0.667,solar,MJ ANDRE,SAS SOLEILCONSTANT5
+solar_roof,12,204,0.71,solar,ECOPARK NEVEZ - NEXHOS,NEVEZ
+solar_roof,12,205,3.7,solar,GAILLON,NEXINVEST 2026
+solar_roof,12,206,5.462,solar,SNC PLAC 2,GREENVOLT SUNRISE
+solar_roof,12,207,0.846,solar,BONTEMS Michel AO,ARKOLIA INVEST 185
+solar_roof,12,208,0.826,solar,SYSVI-0019_LoyettesTennis,SYS VI
+solar_roof,12,209,1.008,solar,MILLEWAY PARKS VILLEJUST GREENVOLT ZENITH,
+solar_roof,12,210,0.704,solar,SCI PACHADOR,ARKOLIA INVEST 185
+solar_roof,12,211,3.745,solar,PPE2.12_B6,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,212,1.0,solar,CAZ,SILOSUN PV 26
+solar_roof,12,213,0.988,solar,EARL LAMERMONT,ARKOLIA INVEST 185
+solar_roof,12,214,2.02,solar,MIRASTAR SQF,GREENVOLT SUNRISE
+solar_roof,12,215,0.501,solar,GAEC DE TRICHAUPONT,ARKOLIA INVEST 185
+solar_roof,12,216,0.728,solar,26-0047 BERGHEAUD,MECOJIT
+solar_roof,12,217,0.534,solar,DUCLUZEAUD Ludovic,ARKOLIA INVEST 185
+solar_roof,12,218,0.502,solar,PSPAII-0011_RivehauteTP,PSPA II
+solar_roof,12,219,0.521,solar,PSPAII-0012_ArthezTennis,PSPA II
+solar_roof,12,220,0.543,solar,FRANCOIS Damien,ARKOLIA INVEST 185
+solar_roof,12,220,0.543,solar,VALLAT Pascal et Simone,ARKOLIA INVEST 185
+solar_roof,12,222,0.643,solar,CHAPOULAUD Johan,ARKOLIA INVEST 185
+solar_roof,12,223,0.563,solar,SAS LP FINANCES SETE,ARKOLIA INVEST 185
+solar_roof,12,224,0.548,solar,SYSVI-0078_GrenadeParking,SYS VI
+solar_roof,12,225,0.56,solar,SYSVI-0002_BrossacTennis,SYS VI
+solar_roof,12,226,0.61,solar,SYSVI0169_HippodromeMDB,SYS VI
+solar_roof,12,227,2.78,solar,EDC0003_ChamblyParkStade,SYSVI
+solar_roof,12,228,0.534,solar,SENETAIRE Jean-Christophe ARKOLIA INVEST 185,
+solar_roof,12,229,0.773,solar,ARRIUBERGE ROGER,ARKOLIA INVEST 185
+solar_roof,12,230,0.55,solar,GRAND BAUDRUSSAIS 1-549 780 Wc,GAEC DU GRAND BAUDRUSSAIS
+solar_roof,12,231,1.29,solar,DL Aquitaine - Tercis,AURA
+solar_roof,12,232,0.534,solar,MARION Jérôme,ARKOLIA INVEST 185
+solar_roof,12,233,0.502,solar,SPESSOTTO Ovyla,ARKOLIA INVEST 185
+solar_roof,12,234,0.511,solar,SYSVI0036_SYSPIDaumeray1,SYSVI
+solar_roof,12,235,0.539,solar,MUNIER Stéphane,ARKOLIA INVEST 185
+solar_roof,12,236,0.566,solar,PICOCHE Michel,ARKOLIA INVEST 185
+solar_roof,12,237,0.608,solar,DURUPT Geoffrey,ARKOLIA INVEST 185
+solar_roof,12,238,0.506,solar,0005-PIRAUX,AMANITA 01
+solar_roof,12,239,0.625,solar,CHAP,SILOSUN PV 23
+solar_roof,12,240,0.592,solar,MULLER Dominique,ARKOLIA INVEST 185
+solar_roof,12,241,0.555,solar,MS4-MAHU,MONREN SOLAIRE 4
+solar_roof,12,242,0.616,solar,RENAUD Benoit,ARKOLIA INVEST 185
+solar_roof,12,243,1.849,solar,MS4-THEBES,MONREN SOLAIRE 4
+solar_roof,12,244,0.895,solar,DEVAUX Florian Lydie Lucas et Kevin,ARKOLIA INVEST 185
+solar_roof,12,245,0.55,solar,GFA de la Graousse,ARKOLIA INVEST 185
+solar_roof,12,246,2.33,solar,HUNINGE,NEXINVEST 2026
+solar_roof,12,247,5.919,solar,PPE2.12_B1,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,248,0.539,solar,LECOMTE Bernard,ARKOLIA INVEST 185
+solar_roof,12,249,0.569,solar,LASSALLETTE Sébastien,ARKOLIA INVEST 185
+solar_roof,12,250,2.823,solar,ALKERN_ TALLARD - 7484,GIRASPV21
+solar_roof,12,251,3.701,solar,ALKERN_ LA PEYRATTE - 7483,GIRASPV21
+solar_roof,12,252,5.728,solar,ALKERN_ ARTHON - 7482,GIRASPV21
+solar_roof,12,253,0.509,solar,GAEC LA FERME DE MAURE - 4845,GIRASPV25
+solar_roof,12,254,0.526,solar,BATIMENT - Yannick SCHATTEL - 5976,GIRASPV25
+solar_roof,12,254,0.526,solar,GAEC DU MONTEZOUR - 6060,GIRASPV25
+solar_roof,12,256,0.543,solar,PENAUD 2 - 6305,GIRASPV25
+solar_roof,12,257,0.593,solar,BENOIT CONTIE - 4522,GIRASPV25
+solar_roof,12,258,0.607,solar,ZECCHIN - 7074,GIRASPV25
+solar_roof,12,259,0.62,solar,EARL DE BILLOUX - 6149,GIRASPV25
+solar_roof,12,260,0.646,solar,GAEC CENTRE DU SOULARAC - 4860,GIRASPV25
+solar_roof,12,261,0.534,solar,GAEC DE CLOSEL,ARKOLIA INVEST 185
+solar_roof,12,262,0.503,solar,106-00463-DELORS STAB,SAS ORKANE ONE
+solar_roof,12,263,0.511,solar,106-30309-BENETEIX,SAS ORKANE ONE
+solar_roof,12,264,0.539,solar,106-30733-TENNIS BRUGUIERES,SAS ORKANE ONE
+solar_roof,12,265,0.625,solar,106-30737-ARTOLA,SAS ORKANE ONE
+solar_roof,12,266,0.704,solar,106-00194-TEN EAUNES,SAS ORKANE ONE
+solar_roof,12,267,0.75,solar,106-00578-BERNARD,SAS ORKANE ONE
+solar_roof,12,268,0.906,solar,106-00345-BECLE 1,SAS ORKANE ONE
+solar_roof,12,269,0.929,solar,106-00413-SCI ARNAUD,SAS ORKANE ONE
+solar_roof,12,270,0.947,solar,106-00336-GALLES,SAS ORKANE ONE
+solar_roof,12,271,2.068,solar,106-30072-AMI MALEMORT,SAS ORKANE ONE
+solar_roof,12,272,0.99,solar,BET152-SARL CHAMPAGNE LORRAINE ENERGIE,SARL CHAMPAGNE LORRAINE ENERGIE
+solar_roof,12,273,0.994,solar,BET141-SARL D'EUVY,SARL D'EUVY
+solar_roof,12,274,0.592,solar,HOYEZ Sylvain,ARKOLIA INVEST 185
+solar_roof,12,275,0.543,solar,EARL LA PAPEROTTE,ARKOLIA INVEST 185
+solar_roof,12,276,0.534,solar,TULOUP Séverine et Sébastien,ARKOLIA INVEST 185
+solar_roof,12,277,0.692,solar,EARL CAILLER,ARKOLIA INVEST 185
+solar_roof,12,278,0.655,solar,SS15_MUZNE,SMART SOLAR-15
+solar_roof,12,279,3.46,solar,LE SOLER RIERA ORATORI,Calce Solaire
+solar_roof,12,280,0.543,solar,COMTE Philippe Josette et François,ARKOLIA INVEST 185
+solar_roof,12,281,1.046,solar,OPP0016129 - SARL L&B LES OEUFS DE L'OURCQ,SARL L&B LES ŒUFS DE L'OURCQ
+solar_roof,12,282,0.534,solar,LOISON Pierre,ARKOLIA INVEST 185
+solar_roof,12,283,0.539,solar,CARRE Bruno et Myriam,ARKOLIA INVEST 185
+solar_roof,12,284,1.065,solar,GAEC DE MAGET,ARKOLIA INVEST 185
+solar_roof,12,285,0.785,solar,LARCH,SILOSUN PV21
+solar_roof,12,286,3.284,solar,PPE2.12_B5,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,287,0.534,solar,GUILLEMIN Fabrice BAC,ARKOLIA INVEST 185
+solar_roof,12,288,0.56,solar,PPE2.12_B53,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,289,0.543,solar,DRIAT Maud,ARKOLIA INVEST 185
+solar_roof,12,290,0.534,solar,MAREY Sebastien,ARKOLIA INVEST 185
+solar_roof,12,291,0.998,solar,EDL250450,ELDL 10
+solar_roof,12,292,0.993,solar,DEJAVEL,ARKOLIA INVEST 185
+solar_roof,12,293,0.501,solar,AVL BENOIST,ARKOLIA INVEST 185
+solar_roof,12,294,0.534,solar,LACRAMPE Jérôme,ARKOLIA INVEST 185
+solar_roof,12,295,2.869,solar,LED,SILOSUN PV 23
+solar_roof,12,296,0.972,solar,NFS_ENNERY,NOVASOL 102
+solar_roof,12,297,0.543,solar,SCHAFF Laetitia,ARKOLIA INVEST 185
+solar_roof,12,298,4.585,solar,PPE2.12_B77,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,299,8.535,solar,PPE2.12_B10,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,300,0.824,solar,PPE2.12_B51,VIVONNE BIOGAZ
+solar_roof,12,301,0.999,solar,EDL250605,KER SOL
+solar_roof,12,302,1.0,solar,BARYFLOR02 Toiture PV sur le bâtiment,BARYFLOR
+solar_roof,12,303,1.672,solar,Rue de la Série E - L’Argentière la Bessée,HAUTES ALPES ENERGIES
+solar_roof,12,304,3.136,solar,PPE2.12_B4,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,305,0.539,solar,BALANCHE Loic,ARKOLIA INVEST 185
+solar_roof,12,306,1.664,solar,PPE2.12_B39,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,307,0.552,solar,PPE2.12_B55,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,308,0.814,solar,SUDRE (T-SUD952),PASEO 2
+solar_roof,12,309,0.552,solar,PPE2.12_B41,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,310,2.413,solar,GAEC DE NAVARRE,ARKOLIA INVEST 185
+solar_roof,12,311,0.535,solar,FRIONNET Emilie,ARKOLIA INVEST 185
+solar_roof,12,312,0.54,solar,TERRITORIA -Ombrières - 5408,DAVAI PV3
+solar_roof,12,313,0.8,solar,PREST,SILOSUN PV25
+solar_roof,12,314,1.488,solar,HIRS V,SILOSUN PV23
+solar_roof,12,315,2.368,solar,NIC ENV,SILOSUN PV 23
+solar_roof,12,316,0.56,solar,PPE2.12_B42,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,317,0.523,solar,FERRUSSAC,Hathor Energies
+solar_roof,12,318,0.842,solar,BOSSOUTROT,Hathor Energies VGP ÉNERGIES
+solar_roof,12,319,1.915,solar,VGP Park Mulhouse PV1,RENOUVELABLES FRANCE
+solar_roof,12,320,3.31,solar,VGP Park Rouen PV3,VGP ENERGIES RENOUVELABLES FRANCE
+solar_roof,12,321,0.501,solar,BABLON Patricia,ARKOLIA INVEST 185
+solar_roof,12,322,2.08,solar,BESSE PARTHENAY 2MWc,RIV FINANCE
+solar_roof,12,323,0.552,solar,PPE2.12_B48,TECHNIQUE SOLAIRE INVEST 94
+solar_roof,12,324,0.506,solar,Les écuries du canal BOUBALIN - 3610,GIRASPV25
+solar_roof,12,325,0.513,solar,EARL LA MUSTRIE - 5837,GIRASPV25
+solar_roof,12,326,0.519,solar,FAUCHET Sophie - 4302,GIRASPV25
+wind,1,1,29.4,wind,Parc Eolien du Bois Régnier,Parc éolien du Bois Régnier
+wind,1,2,4.4,wind,FUCHSIAS,EOLIENNES DES FUCHSIAS
+wind,1,3,3.0,wind,LA VALLEE 3 (Eolienne E6),EOLIENNES DE LA VALLEE
+wind,1,4,13.5,wind,CPENR DE BENA,CPENR DE BENA
+wind,1,5,21.6,wind,CUXAC,CEPE DE CUXAC CENTRALE EOLIENNE DE
+wind,1,6,7.2,wind,GRAND BOIS,PRODUCTION D'ENERGIE DE GRANDBOIS
+wind,1,7,14.4,wind,Parc Eolien de SaintAmbroix Est,CHAMPS ORNITHOGALE
+wind,1,8,25.6,wind,parc éolien du Moulin Blanc,Les Vents de Picardie
+wind,1,9,6.0,wind,Les Dix-Huit,"S.E.P.E. ""LES DIX-HUIT"""
+wind,1,10,13.2,wind,Les Mottes,"S.E.P.E. ""LES MOTTES"""
+wind,1,11,12.0,wind,Fond du Moulin 2,FOND DU MOULIN
+wind,1,12,31.5,wind,PARC EOLIEN DU MIREBALAIS,PARC EOLIEN DU MIREBALAIS
+wind,1,13,10.8,wind,Parc Eolien du Pays de Caux,Parc Eolien du Pays de Caux
+wind,1,14,25.2,wind,Ferme Eolienne de la Région de Guise,Ferme Eolienne de la Région de Guise SAS
+wind,1,15,3.0,wind,Aupiac,SARL Aupiac diversification
+wind,1,16,17.0,wind,ANDILLY,Parc éolien d'Andilly les Marais
+wind,1,17,38.4,wind,Verdonnet Jully,CENTRALE EOLIENNE DE VERDONNET-JULLY
+wind,1,18,21.6,wind,Payroux - La Plaine Enertrag Poitou Charentes de Beauvais,III
+wind,1,19,2.0,wind,Les Ramonières,"S.E.P.E. ""LES RAMONIERES"""
+wind,1,20,13.2,wind,Les Havettes,"S.E.P.E. ""LES HAVETTES"""
+wind,1,21,27.0,wind,PARC EOLIEN DU MOULIN DU BOIS,PARC EOLIEN DU MOULIN DU BOIS
+wind,1,22,15.0,wind,PARC EOLIEN DE PRINQUIES,PARC EOLIEN DE PRINQUIES
+wind,1,23,18.0,wind,PARC EOLIEN DE SAINT-SOUPLET,PARC EOLIEN DE SAINTSOUPLET
+wind,1,24,14.1,wind,FERME EOLIENNE FERME EOLIENNE DE PLO DE PLO D'AMOURES,D'AMOURES
+wind,1,25,14.4,wind,Parc Eolien du Catésis (Parc du Champ Bérant),PARC EOLIEN DU CATESIS
+wind,1,26,11.7,wind,Parc Eolien de la Saussinais,Parc Eolien de la Saussinais
+wind,1,27,15.0,wind,Eoliennes de Marne Eoliennes de Marne et Moet Moselle,selle
+wind,1,28,23.0,wind,Grez Le Hamel,Enertrag Picardie Verte
+wind,1,29,19.8,wind,Parc éolien Le Bois de Saint-Aubert,LES VENTS DU SUD CAMBRESIS
+wind,1,30,16.5,wind,Parc éolien Les Cent Mencaudées,LES VENTS DE L'EPINETTE
+wind,1,31,10.8,wind,Parc Eolien de Thollet et Coulonges,Parc Eolien de Thollet et Coulonges
+wind,1,32,12.0,wind,Parc Eolien de Nongée,PARC EOLIEN DE NONGEE
+wind,2,1,12.0,wind,Percey-le-Grand,SOCIETE D'EXPLOITATION DU PARC EOLIEN ORCHIS
+wind,2,2,16.1,wind,Renouvellement Moulins à Vent du Fitou,ENGIE GREEN FITOU
+wind,2,3,19.2,wind,Parc Eolien des Raisinières,PARC EOLIEN DES RAISINIERES
+wind,2,4,21.6,wind,Parc Eolien de Catillon-Fumechon,PARC EOLIEN DE CATILLON-FUMECHON
+wind,2,5,2.2,wind,FLEUR DU NIVERNAIS,CEPE FLEUR DU NIVERNAIS
+wind,2,6,26.1,wind,Parc éolien des Groies,Parc Eolien des Groies
+wind,2,7,12.0,wind,Pihem Plein Vent Freysse,SOCIETE D'EXPLOITATION DU PARC EOLIEN ZEPHIR
+wind,2,8,7.2,wind,net Saint Martin des,Plein Vent Freyssenet Saint Martin des Besaces
+wind,2,9,21.3,wind,Besaces Parc éolien de Tivernon,LES EOLIENNES CITOYENNES 1
+wind,2,10,14.4,wind,Parc éolien du SudArtois,Parc éolien du Sud-Artois
+wind,2,11,33.3,wind,EOLIENNES DU PAYS D'AUGE,EOLIENNES DU PAYS D'AUGE
+wind,2,12,28.8,wind,Parc éolien de l'Epinette,PARC EOLIEN DE L'EPINETTE
+wind,2,13,27.0,wind,Projet du Souffle d'espoir,LE SOUFFLE D'ESPOIR
+wind,2,14,14.4,wind,PE de Boussais CPENR DE SAINT,PE DE BOUSSAIS
+wind,2,15,12.6,wind,NICOLAS-DES-BIEFS NORD,CPENR DE SAINT-NICOLASDES-BIEFS NORD
+wind,3,1,10.8,wind,Parc éolien des Chaumes Carrées,Parc éolien des Chaumes Carrées
+wind,3,2,10.8,wind,Parc éolien de Saint Parc éolien de Saint Aubin du Aubin du Plain,Plain
+wind,3,3,10.8,wind,Parc éolien des Monts de Chalus,Parc éolien des Monts de Chalus
+wind,3,4,21.6,wind,Parc éolien de Saulnois,Société du Parc Eolien de Saulnois
+wind,4,1,2.3,wind,AVEL BRAZ EOLIENNES DE LA VALLEE (E,AVEL BRAZ EOLIENNES DE LA
+wind,4,2,18.0,wind,"oliennes E1,E2,E3,E4,E5,E7)",VALLEE
+wind,4,3,25.2,wind,Parc éolien Les éoliennes citoyennes 11,LES EOLIENNES CITOYENNES 11
+wind,4,4,28.8,wind,Vallée de Moÿ Extension de la Centrale Eo,Enertrag Aisne XI Centrale Eolienne de Fal
+wind,4,5,9.0,wind,lienne de Falvieux,vieux
+wind,4,6,13.2,wind,EOLIENNES DES PIVOINES,EOLIENNES DES PIVOINES
+wind,4,7,9.4,wind,Forces Eoliennes du Gevaudan,Forces Eoliennes du Gevaudan
+wind,4,8,21.2,wind,Parc Eolien de Moisville,Centrale Eolienne de Moisville
+wind,4,9,12.0,wind,Eoliennes du Mont d'Hiette - Rely/Norrent Fontes,EOLIENNES DU MONT D'HIETTE (EMDH)
+wind,4,10,8.0,wind,Kervellin,DU PARC EOLIEN KERVELLIN
+wind,4,11,12.0,wind,Parc Eolien des Terrages,Enertrag Poitou Charentes IV
+wind,4,12,6.0,wind,FERME EOLIENNE D'HAUCOURT,FERME EOLIENNE D'HAUCOURT
+wind,4,13,10.8,wind,FERME EOLIENNE DE LA FRIERE,FERME EOLIENNE DE LA FRIERE
+wind,4,14,19.8,wind,TERRIER DE LA POINTE,CEPE TERRIER DE LA POINTE
+wind,4,15,17.0,wind,Blessy,SOCIETE D'EXPLOITATION DU PARC EOLIEN GENTIANE
+wind,4,16,4.4,wind,FERME EOLIENNE DE VILLERS SAINT CHRISTOPHE 1 - E1+E2,FERME EOLIENNE DE VILLERS SAINT CHRISTOPHE 1
+wind,4,17,7.2,wind,Parc éolien de la Coutancière,Parc éolien de la Coutancière
+wind,4,18,29.4,wind,Parc éolien des Sceaux Projet éolien de Chaintrix,EDPR France Holding SOCIETE D'EXPLOITATION
+wind,4,19,20.79,wind,Bierges - Postes de livraison 2 et 3,DU PARC EOLIEN DE CHAINTRIX BIERGES
+wind,4,20,13.2,wind,FERME EOLIENNE DE VILLERS SAINT CHRISTOPHE 2 - E3 à E8,FERME EOLIENNE DE VILLERS SAINT CHRISTOPHE 2
+wind,4,21,14.4,wind,Projet éolien de Pamproux,Ferme éolienne de Pamproux
+wind,4,22,14.4,wind,FERME EOLIENNE LE MURIER,FERME EOLIENNE LE MURIER
+wind,4,23,11.0,wind,Parc Eolien de la Lys,Enertrag Ternois Lisbourg
+wind,4,24,17.5,wind,Projet éolien d'Irais,Ferme éolienne d'Irais Parc éolien du Bois Ré
+wind,4,25,29.4,wind,Parc Eolien du Bois Régnier,gnier
+wind,4,26,28.8,wind,CE Blancs Monts,WP FRANCE 20 PARC EOLIEN DE
+wind,4,27,7.2,wind,CE de l’Equinville,L'EQUINVILLE
+wind,4,28,12.0,wind,PARC EOLIEN DES MOTHEES,PARC EOLIEN DES MOTHEES
+wind,4,29,11.25,wind,Ferme éolienne de la Bese,Ferme Eolienne de La Besse SAS
+wind,4,30,14.7,wind,Parc Eolien de Beg Ar C'Hra,PARC EOLIEN DE BEG AR C'HRA
+wind,4,31,21.0,wind,L'Epinette FERME EOLIENNE DE LA,EOLIS.NOROÎT FERME EOLIENNE DE LA
+wind,4,32,6.6,wind,LANDE,LANDE SAS
+wind,4,33,21.0,wind,PARC EOLIEN DE LA MOIVRE,TENERGIE DEVELOPPEMENT
+wind,4,34,16.8,wind,FERME EOLIENNE LE QUESNOT,FERME EOLIENNE LE QUESNOT
+wind,4,35,25.2,wind,FERME EOLIENNE DU MOULIN SACARD,FERME EOLIENNE DU MOULIN SACARD
+wind,4,36,9.9,wind,EOLIENNES DU TREFLE,EOLIENNES DU TREFLE
+wind,4,37,12.0,wind,EOLIENNES DU JASMIN,EOLIENNES DU JASMIN
+wind,4,38,25.2,wind,Parc Eolien de Kergrist,EGM WIND
+wind,4,39,18.0,wind,ROUANS,ROUANS ENERGIES PARC EOLIEN AUDUNOIS
+wind,4,40,21.0,wind,Audunois Nord,NORD
+wind,4,41,17.25,wind,LA PLAINE DES MOULINS,LA PLAINE DES MOULINS ENERGIES
+wind,4,42,16.5,wind,Bernes Extension,ENGIE GREEN BERNES EXTENSION
+wind,4,43,10.8,wind,Ferme éolienne du Paradis,Ferme éolienne du Paradis SAS
+wind,4,44,9.0,wind,Parc Eolien Branfeul,PARC EOLIEN BRANFEUL Centrale Eolienne de l'Or
+wind,4,45,20.0,wind,L'Orvin,vin
+wind,4,46,15.2,wind,Neo Avel,Centralie Eolienne Neo Avel
+wind,4,47,11.4,wind,Les Hauts de Plessala,Centralie Eolienne Les Hauts de Plessala
+wind,4,48,3.45,wind,Parc éolien des Grands Bails,EDPR France Holding Ferme éolienne de Plai
+wind,4,49,17.25,wind,Ferme éolienne de Plaisance,sance SAS
+wind,4,50,10.8,wind,Parc Eolien de Catillon-Fumechon 2,PARC EOLIEN DE CATILLON-FUMECHON
+wind,4,51,15.0,wind,Capy,Enertrag Sud Artois I CPENR DE HENT GLAZ
+wind,4,52,13.5,wind,CPENR DE HENT GLAZ,SAS
+wind,4,53,14.4,wind,Parc Eolien d'Aunis 1,Ferme eolienne de Chambon Puyravault
+wind,4,54,14.4,wind,Parc Eolien d'Aunis 2,Ferme eolienne de Chambon Puyravault
+wind,4,55,11.0,wind,L'ESCUR,CEPE DE L'ESCUR SOCIETE D'EXPLOITATION Projet éolien de Quatre Val
+wind,4,56,20.79,wind,lées VII - Postes de livraison 1 et 2,DU PARC EOLIEN DE PRINGY
+wind,4,57,9.4,wind,Cap Estève,FERME EOLIENNE DU CAP ESTEVE
+wind,4,58,18.075,wind,Mont de Bagny 2,Parc éolien Les Vents du Caudrésis 2
+wind,4,59,9.0,wind,Landes de Couesmé 4,EOLIS.ALIZE
+wind,4,60,14.4,wind,FIEF-SAUVIN,FIEF-SAUVIN ENERGIES
+wind,4,61,18.0,wind,EOLIENNES DU CAMELIA,EOLIENNES DU CAMELIA EOLIENNES DES
+wind,4,62,11.0,wind,EOLIENNES DES CAPUCINES,CAPUCINES
+wind,5,1,7.2,wind,Parc éolien Des Noues,IEL EXPLOITATION 55
+wind,5,2,9.125,wind,Parc Eolien du Catesis (Partie Champ Berant),Parc Eolien du Catesis
+wind,5,3,25.2,wind,Parc éolien de Tivernon,LES EOLIENNES CITOYENNES 1
+wind,5,4,13.2,wind,Les Ramonières II,"S.E.P.E. ""LES RAMONIERES"""
+wind,5,5,12.0,wind,Parc Eolien du Bocage 1,PARC EOLIEN DU BOCAGE
+wind,5,6,5.0,wind,Parc Eolien du Bocage 2,PARC EOLIEN DU BOCAGE
+wind,5,7,18.0,wind,Parc éolien des Brandes de l'Ozon Nord,SENILLE ENERGIE
+wind,5,8,14.4,wind,Parc éolien de La Croix de Pauvet,AVAILLE ENERGIE
+wind,5,9,26.1,wind,Parc éolien des Groies,Parc Eolien des Groies
+wind,5,10,13.2,wind,Ferme éolienne d'Arnacsur-dourdou SAS,Ferme éolienne d'Arnac-sur-dourdou SAS
+wind,5,11,15.75,wind,Les Hauts de la Rigotte,Energies des Hauts de la Rigotte
+wind,5,12,16.0,wind,Parc Eolien du Bois Merle,Parc Eolien du Bois Merle
+wind,5,13,16.0,wind,FERME EOLIENNE DE GUMIERES,FERME EOLIENNE DE GUMIERES SAS
+wind,5,14,43.2,wind,MONT BENHAUT,MONT BENHAUT
+wind,5,15,21.9,wind,Parc éolien des 4 chemins E4C-3,EOLIENNES DES 4 CHEMINS
+wind,5,16,10.0,wind,Bois Désiré,Parc éolien du Bois Désiré SAS
+wind,5,17,12.0,wind,PARC EOLIEN DE L’ENERGIE DES FEES,SAS FEEOLE
+wind,5,18,12.0,wind,2,Parc Eolien de SauveParc Eolien de Sauveterre terre 2
+wind,5,19,8.4,wind,sion,FERME EOLIENNE DE Gorges-Gonfreville extenGORGES-GONFREVILLE
+wind,5,20,31.5,wind,Parc Eolien du Mirebalais,PARC EOLIEN DU MIREBALAIS
+wind,5,21,25.2,wind,Serein,W.E.B Parc éolien des Parc éolien des Vents du Vents du Serein
+wind,5,22,11.0,wind,Les Granges,Centrale Eolienne les Granges
+wind,5,23,18.0,wind,FERME EOLIENNE DE ROMAZIERES,FERME EOLIENNE DE ROMAZIERES
+wind,5,24,15.0,wind,Nord,PARC EOLIEN DU VAL Parc éolien de Massangis NANTE
+wind,5,25,15.0,wind,Parc éolien de Massangis Sud,PARC EOLIEN DE LA COME LOTHEREAU FERME EOLIENNE DE
+wind,5,26,13.75,wind,FERME EOLIENNE DE POULIGNY-SAINT-PIERRE,POULIGNY-SAINT
+wind,5,27,33.6,wind,Parc éolien de Laignes,PIERRE S.A.S. PARC EOLIEN DE LAIGNES
+wind,5,28,18.0,wind,Parc éolien du Grand Chemin,SASSIERGES ENERGIE
+wind,5,29,15.0,wind,Keranna,Keranna Energies
+wind,5,30,21.6,wind,Parc éolien Les Landes du Tiers,PARC EOLIEN LES LANDES DU TIERS
+wind,5,31,17.0,wind,FERME EOLIENNE DE SAINT MAURICE,FERME EOLIENNE DE SAINT MAURICE
+wind,5,32,14.4,wind,Les Havettes,"S.E.P.E. ""LES HAVETTES"""
+wind,5,33,14.4,wind,Les Mottes,"S.E.P.E. ""LES MOTTES"""
+wind,5,34,13.2,wind,Projet éolien de Saint-Sulpice,EOLIENNES DE BOSJEAN
+wind,5,35,12.0,wind,Neuvillalais,FERME EOLIENNE DE NEUVILLALAIS
+wind,5,36,12.0,wind,Montreuil en Caux,MSE SAINT MEDARD
+wind,5,37,6.6,wind,FERME EOLIENNE LE ROUTIS,FERME EOLIENNE LE ROUTIS
+wind,5,38,8.0,wind,Les Landes de Tanouarn,IEL EXPLOITATION 9
+wind,5,39,12.6,wind,PARC EOLIEN DES RIVES DE LA SAANE,PE DES RIVES DE LA SAANE
+wind,5,40,19.0,wind,RENOUVELLEMENT DU PARC EOLIEN DE LA PLAINE DU MOULIN,SOCIETE DU PARC EOLIEN DE LA PLAINE DU MOULIN
+wind,5,41,10.0,wind,Parc éolien des Moulins,Energie 08 SOCIETE
+wind,5,42,10.0,wind,Parc éolien de Saint Loup de Saintonge,D'EXPLOITATION DU PARC EOLIEN DE SAINT LOUP DE SAINTONGE
+wind,5,43,84.0,wind,EOLE DE LA VAURE PDL1+PDL2+PDL3+PDL4 +PDL5+PDL6+PDL7,Eole de la Vaure
+wind,5,44,10.8,wind,Auvilliers,ENGIE GREEN AUVILLIERS
+wind,5,45,21.6,wind,FERME EOLIENNE DES RIMALETS,FERME EOLIENNE DES RIMALETS SAS
+wind,5,46,18.0,wind,PARC EOLIEN DE SEPMES,PARC EOLIEN DE SEPMES
+wind,5,47,12.0,wind,Les Vents Meuse Sud LVMS,Les Vents Meuse Sud
+wind,5,48,14.0,wind,Parc éolien de Saint-Barbant,Energie Saint-Barbant
+wind,5,49,28.0,wind,CPENR DE FOUQUEURE,CPENR DE FOUQUEURE SAS
+wind,5,50,7.98,wind,Armaillé,FUTURES ENERGIES LANDES DE PRUILLE
+wind,5,51,14.4,wind,Parc éolien de l'Argonne Meusienne,Parc éolien de l'Argonne Meusienne
+wind,5,52,33.2,wind,PARC EOLIEN DE SAINTE CROIX,PARC EOLIEN DE SAINTE CROIX
+wind,5,53,10.8,wind,Parc éolien Saint-Bon,EDPR France Holding
+wind,5,54,11.0,wind,Ferme Eolienne de Genouillé,FERME EOLIENNE DE GENOUILLE SAS
+wind,6,1,28.8,wind,Parc Eolien de l'Epinette,PARC EOLIEN DE L'EPINETTE
+wind,6,2,26.2,wind,HAUT CHEMIN 2,CEPE DU HAUT PERRON
+wind,6,3,10.5,wind,PARC EOLIEN DE LA SAULAIE,PARC EOLIEN DE LA SAULAIE SNC
+wind,6,4,18.3,wind,Parc Eolien du Catesis (Partie Bois Marronnier),PARC EOLIEN DU CATESIS
+wind,6,5,9.6,wind,(LCCA) Parc Eolien d'Ormesnil Sud Est (ROCH 2),PARC EOLIEN D'ORMESNIL
+wind,6,5,25.2,wind,Ferme Eolienne de la Région de Guise,Ferme Eolienne de la Région de Guise SAS
+wind,6,7,8.8,wind,Parc éolien de La Plaine,IEL EXPLOITATION 72
+wind,6,7,14.4,wind,BEL ESSART,PE DU BEL ESSART
+wind,6,9,33.0,wind,Projet éolien de Tortebesse,EOLIENNES DE
+wind,6,10,10.5,wind,CPENR DE SAINTNICOLAS-DES-BIEFS,CPENR DE SAINTNICOLAS-DES-BIEFS
+wind,6,10,9.6,wind,NORD Les Grandes Brandes,NORD SAS IEL EXPLOITATION 54
+wind,6,10,22.8,wind,CUXAC,CEPE DE CUXAC
+wind,6,13,22.8,wind,Parc Eolien des Raisinières,PARC EOLIEN DES RAISINIERES
+wind,6,14,16.4,wind,BOIS DE L'AIGUILLE,CEPE BOIS DE L'AIGUILLE
+wind,6,15,28.8,wind,Darcey et Corpoyer-laChapelle,SOCIETE D'EXPLOITATION DU
+wind,6,16,36.0,wind,Projet du Parc éolien des vents de l'ouest,PARC EOLIEN IRIS Parc éolien des vents de l'ouest
+wind,6,17,12.6,wind,PARC EOLIEN DE RIBEMONT,PARC EOLIEN DE RIBEMONT
+wind,6,18,29.4,wind,PARC EOLIEN DE LA VALLEE BERLURE,PARC EOLIEN DE LA VALLEE BERLURE
+wind,6,19,1.8,wind,Parc éolien de Saint Clément,SOCIETE D'EXPLOITATION DU PARC EOLIEN DE ST
+wind,6,20,11.0,wind,Projet éolien de la Cense,CLEMENT PARC EOLIEN OISE 2
+wind,6,21,10.8,wind,FERME EOLIENNE DE SAINT-COSME,FERME EOLIENNE DE SAINT-COSME
+wind,6,22,18.0,wind,LAVAUSSEAU ENERGIES,LAVAUSSEAU ENERGIES
+wind,6,22,16.5,wind,COURDEMANGES,Courdemanges Energies
+wind,6,24,7.8,wind,Parc éolien de Confrançon,CHAMPS HELICONIA
+wind,6,25,12.0,wind,Lehaucourt,Aerodis
+wind,6,26,9.0,wind,Parc Eolien de Nongée 2,PE DE NONGEE 2
+wind,6,27,12.0,wind,Parc éolien de Hiesse,Energie Charente
+wind,6,28,21.0,wind,Parc éolien de la Tène,Energie des Cerisiers
+wind,6,29,20.0,wind,CPENR DES MIGNAUDIERES II,CPENR DES MIGNAUDIERES II
+wind,6,30,18.0,wind,Parc éolien des Portes du Porcien,SASU Energie des Tilleuls
+wind,6,31,21.6,wind,Séglien,PE DU HOUARN
+wind,6,32,24.5,wind,Parc Eolien du Bois des Margaines,Centrale Eolienne du Bois des Margaines
+wind,6,32,10.8,wind,DIOU,DIOU ENERGIES
+wind,6,34,12.0,wind,PARC EOLIEN LISLET 1,PARC EOLIEN LISLET 1 RENOUVELLEMENT DU
+wind,6,35,29.4,wind,PARC EOLIEN DU CHEMIN CROISE,PARC EOLIEN DU CHEMIN CROISE
+wind,6,36,22.5,wind,PARC EOLIEN DE MONTBELIARD,C.E.P.E. DE MONTBELIARD SAS - Centrale Eolienne de
+wind,6,36,10.8,wind,PARC EOLIEN DE SAINT SULPICE 1,Production d'Energie de Montbéliard PARC EOLIEN DE SAINT SULPICE
+wind,6,36,13.8,wind,Renouvellement Opoul,ENGIE GREEN 181
+wind,6,39,13.5,wind,CPENR LES PLANS,CPENR LES PLANS SAS
+wind,6,40,31.2,wind,Parc éolien de la Gondonnerie,Société du Parc Eolien de la Gondonnerie
+wind,6,41,18.0,wind,La Croisée de Chabanne,Enertrag Poitou Charentes X
+wind,6,42,18.0,wind,Parc éolien de MOMERSTROFF II-B,SOCIETE D'EXPLOITATION EOLIENNE
+wind,6,42,17.0,wind,Parc éolien de MOMERSTROFF II-A,MOMERSTROFF II SOCIETE D'EXPLOITATION EOLIENNE DE
+wind,6,44,13.5,wind,CPENR LES GALACEES,MOMERSTROFF III CPENR LES GALACEES SAS
+wind,6,45,10.8,wind,Voie Corette 1,PARC EOLIEN DE LA VOIE CORETTE
+wind,6,45,10.8,wind,Voie Corette 2,PARC EOLIEN DE LA VOIE CORETTE
+wind,6,47,18.0,wind,PARC EOLIEN DE SAINTSOUPLET,PARC EOLIEN DE SAINT-SOUPLET
+wind,6,47,11.4,wind,PARC EOLIEN DU MOULINET,PARC EOLIEN DU MOULINET
+wind,6,47,12.0,wind,PARC EOLIEN DU MOULIN,PARC EOLIEN DU MOULIN
+wind,6,50,21.4,wind,PARC EOLIEN DE LA COTE BELVAT II,PARC EOLIEN DE LA COTE BELVAT II
+wind,6,51,12.4,wind,Fond du Moulin 2,FOND DU MOULIN
+wind,6,51,14.4,wind,Fond du Moulin 1,FOND DU MOULIN
+wind,6,53,9.6,wind,Parc Eolien d’Ormesnil Nord Ouest (ROCH 1),PARC EOLIEN D'ORMESNIL
+wind,6,54,4.6,wind,MAGOAREM,LES ENERGIES DU POHER
+wind,6,54,25.2,wind,MARSANNE,CEPE DE MARSANNE
+wind,6,54,57.0,wind,Energie du Haut Dourdou,Energie du Haut Dourdou
+wind,6,54,21.0,wind,Parc éolien de La Nourais (Repowering),EGM WIND
+wind,7,1,17.0,wind,Parc Eolien SevignyWaleppe,"SEPE DE SEVIGNY, SAS"
+wind,7,2,12.2,wind,Landier Repowering,Elicio Bretagne SAS
+wind,7,3,18.0,wind,Ferme éolienne de St Jean de Liversay SAS,Ferme éolienne de St Jean de Liversay SAS
+wind,7,4,33.6,wind,Parc Eolien de La Plaine des Fiefs,Centrale Eolienne La Plaine des Fiefs
+wind,7,5,12.0,wind,Percey-le-Grand,SOCIETE D'EXPLOITATION DU PARC EOLIEN ORCHIS Plein Vent Freyssenet
+wind,7,6,8.0,wind,Parc Eolien de Saint-Martin des Besaces,Saint Martin des
+wind,7,7,13.2,wind,Parc éolien de Blancfossé,Besaces PARC EOLIEN DE BLANCFOSSE
+wind,7,8,36.0,wind,Eole des Pinceaux,Eole des Pinceaux PARC EOLIEN DES
+wind,7,9,29.4,wind,Parc Eolien des Chênaies Hautes,CHENAIES HAUTES
+wind,7,10,11.0,wind,Parc éolien du Sainbois,S.A.S. Parc éolien du Sainbois
+wind,7,11,11.0,wind,Parc éolien des Bornes de Cerqueux,Parc éolien des Bornes de Cerqueux
+wind,7,12,8.8,wind,Renouvellement Longchamps,ENGIE GREEN 187
+wind,7,13,7.2,wind,SEPE DE LA CHAPELLE SAINTE ANNE,SEPE DE LA CHAPELLE SAINTE ANNE
+wind,7,14,9.0,wind,COMBAYNART EST,CAMBERT ENERGIE
+wind,7,15,15.0,wind,COMBAYNART OUEST,FERME EOLIENNE DE PUECH DE CAMBERT
+wind,7,16,21.6,wind,Ferme éolienne de La Chapelle Bâton SAS,Ferme éolienne de La Chapelle Bâton SAS
+wind,7,17,15.0,wind,Vésigneul,PARC EOLIEN DE LA COTE DU MOULIN
+wind,7,18,12.0,wind,Fonches,PARC EOLIEN DE CHAMP SERPETTE
+wind,7,19,15.0,wind,Projet éolien de Lemoncourt,SOCIETE DU PARC EOLIEN DE LEMONCOURT
+wind,7,20,10.8,wind,Parc Eolien de la Queille,PE DE LA QUEILLE
+wind,7,21,15.0,wind,GATINAIS III,GATINAIS III
+wind,7,22,10.0,wind,Parc éolien de Plémet,EDPR France Holding
+wind,7,23,16.8,wind,PARC EOLIEN DE PHENIX,PARC EOLIEN DE PHENIX
+wind,7,24,13.0,wind,PARC EOLIEN DE PRINQUIES Ferme éolienne de la,PARC EOLIEN DE PRINQUIES
+wind,7,25,21.6,wind,Fontaine du Berger - Bois,Ferme éolienne de la Fontaine du Berger
+wind,7,26,14.4,wind,Bertaignemont Ferme éolienne de la Fontaine du Berger,Ferme éolienne de la Fontaine du Berger
+wind,7,27,21.6,wind,Brion,PARC EOLIEN DE BRION
+wind,7,28,31.5,wind,La Couture,SARL LA COUTURE ENERGIES
+wind,7,29,9.0,wind,Le Cayrol,"S.E.P.E. ""LE CAYROL"""
+wind,7,30,13.5,wind,SOR,SOR ENERGIES
+wind,7,31,15.0,wind,ARFONS,ARFONS ENERGIES
+wind,7,32,14.4,wind,La Croix Florent,"S.E.P.E. ""LA CROIX FLORENT"""
+wind,7,33,38.4,wind,Parc Eolien de Verdonnet Jully,Centrale Eolienne de Verdonnet Jully
+wind,7,34,7.5,wind,Braquette,CEPE de Braquette
+wind,7,35,10.8,wind,Eole des Muids,Eole des Muids SOCIETE DU PARC
+wind,7,36,15.0,wind,Parc éolien des Lavières,EOLIEN DE DELOUZEROSIERES
+wind,7,37,18.0,wind,Percey-le-Grand,SOCIETE D'EXPLOITATION DU PARC EOLIEN ORCHIS
+wind,7,38,10.0,wind,Parc éolien du Plateau Soissonnais,Energie Morbihan
+wind,7,39,16.8,wind,EOLE SAINT QUENTIN NORD,EOLE SAINT QUENTIN NORD
+wind,7,40,28.0,wind,Extension du Douiche,EXTENSION DU PARC EOLIEN DU DOUICHE
+wind,7,41,10.5,wind,PARC EOLIEN DU MOULIN,PARC EOLIEN DU MOULIN
+wind,7,42,11.4,wind,PARC EOLIEN DU MOULINET,PARC EOLIEN DU MOULINET
+wind,7,43,50.0,wind,PARC EOLIEN DE LA TORTILLE PDL1+PDL2+PDL3+PDL4,Eole de la Tortille SAS
+wind,7,44,18.375,wind,Le Chemin de Saint-Gilles,PARC EOLIEN DU CHEMIN DE SAINTGILLES
+wind,7,45,21.0,wind,Arzenc,PARC EOLIEN CHAN DES PLANASSES
+wind,7,46,9.0,wind,Parc éolien des Vaux Frégers,Energie Vaux Frégers
+wind,7,47,20.7,wind,LES QUATRE JALLOIS Eole HSR PDL1A & 1B & 2,LES QUATRE JALLOIS
+wind,7,48,128.8,wind,& 3A & 3B & 4A & 4B & 5 & 6A & 6B & 7 & 8,Eole HSR
+wind,8,1,7.2,wind,Parc Eolien de Gwiler Kerné,IEL EXPLOITATION 5
+wind,8,2,3.6,wind,Ferme Eolienne de la Région de Guise,Ferme Eolienne de la Région de Guise SAS
+wind,8,3,3.3,wind,EOLIENNES DE LA VALLEE (E6),EOLIENNE DE LA VALLEE
+wind,8,4,6.3,wind,Parc éolien des bois gallets,PARC EOLIEN DES BOIS GALLETS
+wind,8,5,14.4,wind,Ferme éolienne de St Fraigne SAS,Ferme éolienne de St Fraigne SAS
+wind,8,6,14.4,wind,La Briqueterie,Centrale Eolienne La Briqueterie
+wind,8,6,8.4,wind,Ferme éolienne des Groies de Parançay SAS,Ferme éolienne des Groies de Parançay SAS
+wind,8,8,15.4,wind,Les Fontennelles,Centrale Eolienne Fontennelles
+wind,8,9,28.8,wind,Parc éolien du Ronssoy - Lempire,Energie du Ronssoy
+wind,8,10,12.6,wind,Parc éolien du Ruisseau de Margot,Energie Bréhand
+wind,8,11,10.5,wind,Parc Eolien du Bois Merle 2,Parc Eolien du Bois Merle
+wind,8,11,21.0,wind,Parc éolien Les Cent Mencaudées,Les Vents de l'Epinette SAS
+wind,8,13,12.6,wind,Le Moulin à Vent,Centrale Eolienne du Moulin à Vent
+wind,8,14,11.4,wind,Eole Manche,Eole Manche
+wind,8,14,12.3,wind,Le Vexin,Centrale Eolienne Vexin
+wind,8,14,20.7,wind,LES PATIS LONGS,LES PATIS LONGS
+wind,8,14,15.6,wind,LES BOUCLES DU VINCOU,LES BOUCLES DU VINCOU
+wind,8,18,16.0,wind,Le Jusselin,Centrale Eolienne Le Jusselin
+wind,8,18,14.4,wind,Vesly,Eoliennes Vesly
+wind,8,18,13.8,wind,Mont de Transet,Centrale Eolienne Mont de Transet
+wind,8,18,2.8,wind,Mont de Transet - E3,Centrale Eolienne Mont de Transet - E3
+wind,8,18,16.5,wind,La Voie Verte,Centrale Eolienne de la Voie Verte
+wind,8,18,39.9,wind,EOLIENNES DU PAYS D'AUGE,EOLIENNES DU PAYS D'AUGE
+wind,8,18,16.8,wind,EOLIENNES DU PETIT KERMAUX,EOLIENNES DU PETIT KERMAUX
+wind,8,25,16.0,wind,CROISILLES,ENGIE GREEN CROISILLES
+wind,8,25,13.2,wind,LA THIERACHE,PARC EOLIEN DE LA THIERACHE
+wind,8,27,16.8,wind,FERME EOLIENNE GAUDINIERE,FERME EOLIENNE GAUDINIERE
+wind,8,28,21.0,wind,PARC EOLIEN DES BOULES,PARC EOLIEN DES BOULES
+wind,8,29,15.1,wind,PARC EOLIEN DU PUY PERET,PARC EOLIEN DU PUY PERET
+wind,8,30,22.5,wind,LA CHEVRERIE/LA FAYE,La Chevrerie Energies
+wind,8,31,11.0,wind,BESSY POUAN LES VALLEES,ENGIE GREEN BESSY POUAN
+wind,8,32,21.6,wind,FERME EOLIENNE DU MONT AUBIN,FERME EOLIENNE DU MONT AUBIN
+wind,8,33,27.0,wind,Viâpres-Le-Petit,SOCIETE D'EXPLOITATION DU PARC EOLIEN
+wind,8,33,12.6,wind,Ferme Eolienne du Champ Personnette SAS,GINGEMBRE Ferme Eolienne du Champ Personnette SAS
+wind,8,35,27.0,wind,Parc Eolien de la Vallée,Enertrag Poitou Charentes VII SAS
+wind,8,36,16.8,wind,Courtempierre,PARC EOLIEN DES GENEVRIERS SUD
+wind,8,36,6.6,wind,Parc éolien de Boissy-laRivière 3,BOISSY ENERGIE 3
+wind,8,36,16.8,wind,Parc éolien Les éoliennes citoyennes 15,LES EOLIENNES CITOYENNES 15
+wind,8,39,12.6,wind,Parc Eolien des Lavières,PE DES LAVIERES
+wind,8,40,29.5,wind,Les Pressoirs (PAU2),Parc éolien des Pressoirs
+wind,8,40,11.8,wind,Morgat (JARI2),Parc Eolien de Morgat
+wind,8,42,33.6,wind,Parc Eolien de la Bacoulette,Ferme Eolienne d'Ebouleau
+wind,8,43,13.5,wind,Parc éolien de Lury-surArnon,LURY ENERGIE
+wind,8,44,12.0,wind,Parc éolien de Saint-Légerde-Montbrun,wpd Energie 109
+wind,8,45,15.0,wind,VAUCHAMPS,Vauchamps Energies
+wind,8,46,8.0,wind,Projet éolien Bois-Lislet,SAS Eoles Futur Lilet
+wind,8,46,21.6,wind,PARC EOLIEN COAT AR BELLEGUES,PARC EOLIEN COAT AR BELLEGUES
+wind,8,48,15.0,wind,Les éoliennes du Chânois,Chânois EnR
+wind,9,1,9.0,wind,Les Deux Noues,Les Deux Noues SAS
+wind,9,2,8.8,wind,PLO DE LAURIER,C.E.P.E. PLO DU LAURIER SARL
+wind,9,3,16.4,wind,LASCOMBES,LASCOVENT
+wind,9,4,21.0,wind,Ferme éolienne de Montguerin,Ferme éolienne de Montguerin SAS
+wind,9,5,18.0,wind,CROIX DU PICQ,C.E.P.E. CROIX DU PICQ SARL
+wind,9,6,18.0,wind,CHAMPS CARRES,C.E.P.E. CHAMPS CARRES SARL
+wind,9,7,19.8,wind,NOYER BERGER,C.E.P.E. NOYER BERGER SARL
+wind,9,8,29.4,wind,COTE RENARD,C.E.P.E. COTE RENARD
+wind,9,9,21.0,wind,CHAMP EOLIEN DE LA CROIX NOLLET,CHAMP EOLIEN DE LA CROIX NOLLET SAS
+wind,9,10,30.0,wind,EOLIENNES DES ALTHEAS,EOLIENNES DES ALTHEAS
+wind,9,11,11.8,wind,LES DEUX CROIX,ENGIE GREEN LES DEUX CROIX
+wind,9,12,9.0,wind,Mont de l'Arbre III,CE MONT DE L'ARBRE III
+wind,9,13,3.6,wind,Ferme Eolienne de la Région de Guise,Ferme Eolienne de la Région de Guise SAS SOCIETE DU PARC
+wind,9,14,11.5,wind,Parc éolien de Luc-surOrbieu (Repowering),EOLIEN DE LUC SUR ORBIEU
+wind,9,14,15.0,wind,Parc éolien de Sauveterre 1 (Repowering),SAS NOREOLE
+wind,9,16,14.4,wind,PARC EOLIEN DE CHASSENEUIL,PARC EOLIEN DE CHASSENEUIL
+wind,9,17,21.0,wind,Ferme éolienne du Mont de l'Arbre,Ferme éolienne du Mont de l'Arbre SAS
+wind,9,18,59.0,wind,Nuisement et Cheniers (COOL),Parc éolien de Nuisement et Cheniers
+wind,9,18,17.7,wind,Soudron (SOUD),Parc éolien de Soudron
+wind,9,20,7.2,wind,Les Prés de Kerlaizan,EDPR France Holding
+wind,9,20,16.8,wind,Parc éolien de Doignies,EDPR Energies France SOCIETE DU PARC
+wind,9,22,27.2,wind,PLAINE DU TORS 2,EOLIEN DE LA PLAINE DU TORS
+wind,9,22,13.2,wind,Parc Eolien Vauvillers 2,Parc Eolien Vauvillers 2 CEPE DE MURAT SAS
+wind,9,24,27.2,wind,PARC EOLIEN DE MURAT,Centrale Eolienne de Production d'Energie de Murat
+wind,9,25,18.0,wind,Beau Soleil repowering,Elicio Bretagne SAS
+wind,9,26,28.5,wind,Chemin Vert (CREC),PARC EOLIEN DU CHEMIN VERT
+wind,9,27,20.6,wind,EOLIENNES DES JONQUILLES,EOLIENNES DES JONQUILLES
+wind,9,28,14.7,wind,RENOUVELLEMENT BEAU REGARD A,ENGIE GREEN 187
+wind,9,28,14.7,wind,RENOUVELLEMENT HAUT DE BANE A,ENGIE GREEN 187
+wind,9,28,22.1,wind,RENOUVELLEMENT MAURECHAMP,ENGIE GREEN 187
+wind,9,28,9.3,wind,RENOUVELLEMENT VILLER,ENGIE GREEN 187
+wind,9,32,8.4,wind,FERME EOLIENNE DES BOULEAUX,FERME EOLIENNE DES BOULEAUX
+wind,9,32,10.8,wind,Mont Herbé (COVI),PARC EOLIEN DU MONT HERBE
+wind,9,34,15.2,wind,Parc Eolien de Gouzeaucourt,EOLIENNES DE GOUZEAUCOURT
+wind,9,34,11.5,wind,Parc éolien de Fiennes (Repowering),Société du Parc Eolien de Fiennes
+wind,9,34,50.6,wind,Parc éolien de Villeseque (Repowering),Soicété du Parc éolien de Villeseque
+wind,9,37,11.0,wind,Parc Eolien des Trois Muids,Parc Eolien des Trois Muids
+wind,9,38,18.0,wind,Parc éolien de la Haute Voie,Eoliennes de Haute Voie
+wind,9,39,25.2,wind,PARC EOLIEN DE L'ESPERANCE,PARC EOLIEN DE L'ESPERANCE
+wind,9,40,24.0,wind,Vallée de l'Eaulne (FEVA),Parc Eolien de la Vallée de L'Eaulne
+wind,9,41,14.4,wind,PARC EOLIEN DE SERYLES-MEZIERES,PE DE SERY-LESMEZIERES
+wind,9,42,20.0,wind,CPENR DE BRANSAT ET LAFELINE,CPENR DE BRANSAT ET LAFELINE
+wind,9,43,17.0,wind,Parc Eolien du Harault,Parc Eolien du Harault
+wind,9,44,15.0,wind,BOUSSAIS,PE DE BOUSSAIS PARC EOLIEN DE LA
+wind,9,44,7.0,wind,LE PARC EOLIEN DE BRUNEHAUT,CHAUSSEE BRUNEHAUT
+wind,9,46,20.7,wind,Parc Eolien de Dionay ligne Nord,Parc Eolien de Dionay
+wind,9,47,17.7,wind,Les Ailes du Gâtinais (VACH),Parc Eolien des Ailes du Gatinais
+wind,9,48,12.6,wind,PARC EOLIEN DE SAINT SULPICE 2,PARC EOLIEN DE SAINT SULPICE
+wind,9,49,18.0,wind,Parc éolien de Maresqu'Eol,MARESQUEL ENERGIE
+wind,9,50,15.0,wind,EOLIENNES DES TERRS ROUGES,EOLIENNES DES TERRES ROUGES
+wind,9,51,24.2,wind,Monsures,PARC EOLIEN DE MONSURES
+wind,10,1,17.7,wind,Parc éolien du Chêne des Croix,Peleton II
+wind,10,2,11.025,wind,Energie Eolienne de Plouguernével 2,Energie Eolienne de Plouguernével SAS
+wind,10,3,16.8,wind,Rochereau 3,SOREGIES
+wind,10,4,3.0,wind,Parc éolien de Buire-leSec 2,InnoVent
+wind,10,5,16.8,wind,Parc Eolien du Château,Parc Eolien du Château
+wind,10,6,7.4,wind,Parc éolien Butte Noire,PARC EOLIEN BUTTE NOIRE
+wind,10,7,4.5,wind,Parc éolien Branfeul,PARC EOLIEN BRANFEUL
+wind,10,8,33.6,wind,PARC EOLIEN DU VILLAGE DE RICHEBOURG III,PARC EOLIEN DU VILLAGE DE RICHEBOURG III
+wind,10,9,20.7,wind,LES MOULINS DU BOIS ROBIN,LES MOULINS DU BOIS ROBIN
+wind,10,9,12.6,wind,Parc éolien Energie du Partage 16,Energie du Partage 16
+wind,10,9,30.0,wind,RENOUVELLEMENT CORBIERES MARITIMES,EG CORBIERES MARITIMES
+wind,10,12,22.5,wind,PARC EOLIEN DE L'HERBISSONNE III,PARC EOLIEN DE L'HERBISSONNE III
+wind,10,13,12.6,wind,PARC EOLIEN DE L'HERBISSONNE II,PARC EOLIEN DE L'HERBISSONNE II
+wind,10,14,19.8,wind,PARC EOLIEN DES PERRIERES II,PARC EOLIEN DES PERRIERES II
+wind,10,15,11.25,wind,EOLIENNES DES BRUYERES,EOLIENNES DES BRUYERES
+wind,10,15,21.6,wind,EOLIENNES DE MARGUERITE,EOLIENNES DE MARGUERITE
+wind,10,15,60.0,wind,EOLIENNES DES STELLAIRES,EOLIENNES DES STELLAIRES
+wind,10,15,21.0,wind,Ferme éolienne du Fourris SAS,Ferme éolienne du Fourris SAS
+wind,10,19,21.0,wind,Ferme éolienne de Ruffec SAS,Ferme éolienne de Ruffec SAS
+wind,10,20,42.0,wind,Les Ailes de taillard,LES AILES DE TAILLARD
+wind,10,20,17.0,wind,"Projet éolien ""Energie de Saint-Vincent""",ENERGIE DE SAINT VINCENT SOCIETE
+wind,10,22,36.75,wind,Les Grands Patureaux,D'EXPLOITATION DU PARC EOLIEN LES GRANDS PATUREAUX
+wind,10,23,101.4,wind,REPOWERING ALLY MERCOEUR - CHAZOTTES-RAGEADE,BORALEX SAS
+wind,10,23,14.4,wind,Ferme éolienne de St Fraigne SAS,Ferme éolienne de St Fraigne SAS
+wind,10,25,2.5,wind,Projet Eolien du Col de Benas,EOLIENNE DE ZELIE
+wind,10,26,10.8,wind,Balinot (BALI),Parc éolien du Balinot
+wind,10,26,21.0,wind,la Ville aux Bois,Energie du Chemin de Parc éolien du Chemin de la Ville aux Bois
+wind,10,26,10.0,wind,Parc éolien de Beaumont Sud,wpd Energie 105
+wind,10,29,29.4,wind,CE_la Luçoise,Centrale Eolienne La Luçoise
+wind,10,29,13.2,wind,Bermont,CE RENFR 220
+wind,10,29,10.0,wind,Parc éolien de la Vève,SAS Parc éolien de la Vève
+wind,10,29,27.0,wind,Vallée de la Craie,CE VALLEE DE LA CRAIE
+wind,10,33,16.8,wind,Projet éolien de Bosc Geffroy,EDPR France Holding
+wind,10,35,25.2,wind,Eole des Vignottes,Eole des Vignottes
+wind,10,35,14.4,wind,3009-REPOWERING DE BOULAY,FERME EOLIENNE DE WELLING
+wind,10,35,25.4,wind,Ferme Éolienne de la Vallée de Bernot,Ferme Éolienne de la Vallée de Bernot SAS
+wind,10,35,13.5,wind,Parc éolien de la Fosse Descroix,Parc éolien de la Fosse Descroix
+wind,10,35,10.8,wind,Langonnet (LGNT),PARC EOLIEN DE LANGONNET
+wind,10,39,85.0,wind,Parc éolien des Hauts de l'Armançon,Energie Armançon
+wind,10,40,3.75,wind,Les Croillières,Centrale Eolienne Les Croilieres
+wind,10,41,23.4,wind,Boralex Ouest Château Thierry,Boralex Ouest Château Thierry SARL
+wind,10,42,35.2,wind,Chapelle d'Eole - Repowering,Chapelle d'Eole
+wind,11,1,27.0,wind,Parc éolien de Pleugriffet et La Grande Place,Eoliennes de Pleugriffet
+wind,11,1,20.0,wind,Parc éolien de la Butte des Fraus,EGM WIND
+wind,11,3,54.6,wind,Parc éolien du Chemin d'Ablis R Nord,Parc éolien du Chemin d'Ablis
+wind,11,3,54.6,wind,Parc éolien du Chemin d'Ablis R Sud,Parc éolien du chemin d'Ablis
+wind,11,5,14.0,wind,Parc éolien des Landes du Tertre,EGM WIND
+wind,11,6,14.0,wind,Parc éolien de Mauron,EGM WIND
+wind,11,6,37.0,wind,Renouvellement Haute Lys,ERELIA PRODUCTION
+wind,11,8,22.0,wind,Renouvellement Raival,ENGIE GREEN 187
+wind,11,8,22.0,wind,Renouvellement Valette,ENGIE GREEN 187
+wind,11,8,7.0,wind,Renouvellement Beau Regard B,ERELIA PRODUCTION
+wind,11,8,7.0,wind,RENOUVELLEMENT HAUT DE BANE B,ERELIA PRODUCTION
+wind,11,12,36.0,wind,La Voie Sacrée Extension,SOCIETE DU PARC EOLIEN DE NICEY PIERREFITTE BELRAIN (SPENPB)
+wind,11,13,18.0,wind,Renouvellement Sole du Moulin Vieux,ERELIA PRODUCTION
+wind,11,13,23.0,wind,Renouvellement La Solerie,ERELIA PRODUCTION
+wind,11,15,22.0,wind,RENOUVELLEMENT KERIGARET,ERELIA PRODUCTION CEPE DU LOMONT
+wind,11,16,23.0,wind,Lomont Ouest,SNC CENTRALE EOLIENNE DE PRODUCTION D'ENERGIE DU
+wind,11,17,18.0,wind,Parc éolien de Séglien,LOMONT Centrale Eolienne de Séglien Ar Tri Milin
+wind,11,18,14.0,wind,Parc éolien du Plateau,Les Eoliennes du Plateau
+wind,11,19,11.0,wind,Parc éolien du Moulin de Froidure,Centrale Eolienne du Moulin de Froidure
+wind,11,20,27.0,wind,RENOUVELLEMENT MONT DE BEZARD 1-3,ERELIA PRODUCTION
+wind,11,21,22.0,wind,RENOUVELLEMENT PRES HAUTS,ERELIA PRODUCTION
+wind,11,22,21.0,wind,Parc éolien de Fitou,ENERGIE EOLIENNE FITOU
+wind,11,23,18.0,wind,Parc Eolien Les Houdonnières,IEL ENR 156
+wind,11,24,22.0,wind,Parc Eolien de la Vallée du Roi,Enertrag Beauce I
+wind,11,25,22.0,wind,Parc éolien des 47 Mines,SAS Parc Eolien des 47 Mines
+wind,11,26,27.0,wind,VILLERS LE CHÂTEAU ENERGIES,VILLERS LE CHATEAU ENERGIES
+wind,11,27,10.0,wind,LE FRESTOY,PARC EOLIEN DU FRESTOY
+wind,11,28,15.0,wind,PARC EOLIEN DE COL DE LA FAGEOLE,PARC EOLIEN DE COL DE LA FAGEOLE I
+wind,11,29,14.0,wind,Saint-Martin-des-Près,ENGIE GREEN SAINTMARTIN-DES-PRES
+wind,11,30,11.0,wind,Parc Eolien de Quatre chemins,Enertrag Normandie I
+wind,11,31,17.0,wind,PARC EOLIEN DU MOULIN DE LA TOUR,PARC EOLIEN DU MOULIN DE LA TOUR
+wind,11,32,21.0,wind,PARC EOLIEN DU MONT HUET,PARC EOLIEN DU MONT HUET
+wind,11,32,4.0,wind,Parc Eolien de VEZEC,IEL ENR 108
+wind,11,32,12.0,wind,Parc éolien de Guerlédan,PE D'HILVERN
+wind,11,35,11.0,wind,PE VENTE-BEN,PE VENTE-BEN
+wind,11,36,42.0,wind,Parc Eolien Le Haut Buisson,CENTRALE EOLIENNE LE HAUT BUISSON
+wind,11,37,24.0,wind,PARC EOLIEN DES CHAGNASSES,CENTRALE EOLIENNE DES CHAGNASSES
+wind,11,38,17.0,wind,FERME EOLIENNE DE LA PLAINE DU MOULIN,FERME EOLIENNE DE LA PLAINE DU MOULIN
+wind,11,39,8.0,wind,PARC EOLIEN DE LA VALLEE DU PAN,PARC EOLIEN DE LA VALLEE DU PAN
+wind,12,1,30.0,wind,SAPINOIS,C.E.P.E. Sapinois
+wind,12,2,18.0,wind,BEL AIR,C.E.P.E. BEL AIR SUD SAS
+wind,12,3,18.0,wind,MIREBELLOIS,C.E.P.E. MIREBELLOIS
+wind,12,4,10.8,wind,Parc Eolien de la Croix Dorée Sud,Parc Eolien de la Croix Dorée
+wind,12,5,15.12,wind,BOIS DE LA LONDE,C.E.P.E Bois de la Londe
+wind,12,6,12.6,wind,ORAIN,C.E.P.E. ORAIN
+wind,12,7,11.4,wind,Vallée de L'Eaulne (FEVA E8-E9),Parc Eolien de la vallée de l'Eaulne
+wind,12,8,2.2,wind,LUSIGNAN 2,SOREGIES
+wind,12,9,19.5,wind,Sole de Fours,WP FRANCE 24
+wind,12,10,26.25,wind,Parc éolien de Saintes Yolaine et Benoîte,Energie des Chataigniers
+wind,12,11,20.0,wind,Parc éolien de Montlouby I,EGM WIND
+wind,12,12,10.8,wind,Parc Eolien du Renouvellement de Saint,PARC EOLIEN DE SAINT LEGER
+wind,12,13,10.8,wind,Léger PPE2.12_E1,SEPE DE PLOUGUENAST LANGAST
+wind,12,14,21.0,wind,Renouvellement du Parc Eolien d'Erbray,ENR GIE ERBRAY
+wind,12,15,31.5,wind,Renouvellement du parc éolien de Sasseville et,Eoliennes de Sasseville et Drosay
+wind,12,16,22.5,wind,Drosay Parc Eolien de TignyNoyelle,SOCIETE D’EXPLOITATION DU PARC EOLIEN DE
+wind,12,17,16.5,wind,Parc Eolien d'Ostrevent,TIGNY-NOYELLE Les Vents du Douaisis SAS
+wind,12,18,22.5,wind,Parc éolien du Souffle de Gargantua,wpd Energie 113
+wind,12,19,18.0,wind,Parc Eolien de Courcellessur-Aire,PERFECT WIND
+wind,12,20,14.4,wind,PPE2.12_E2,SEPE DU ROCHER DE MEMENTU
+wind,12,21,16.8,wind,Parc éolien CARANLOUP,PARC EOLIEN GUEGON CARANLOUP SAS
+wind,12,22,13.2,wind,CHAMP EOLIEN DU CHEMIN DE CESAR,Champ Eolien du Chemin de César SAS
+wind,12,23,19.0,wind,Alaincourt,CE ALAINCOURT
+wind,12,24,18.59,wind,Parc éolien de La Marette,SECE.STA SAS
+wind,12,25,16.8,wind,Parc éolien des Trois Sentiers,Energie des Trois Sentiers
+wind,12,26,16.872,wind,Renouvellement du parc éolien de Soulvache,Eoliennes de Soulvache
+wind,12,27,16.8,wind,Ferme éolienne de Blanzay,Ferme éolienne de Blanzay
+wind,12,28,2.3,wind,EOLIENNE DE MURASSON,EOLIENNE DE MURASSON
+wind,12,29,11.4,wind,PARC EOLIEN DES GENEVRIERS NORD 2.2,PARC EOLIEN DES GENEVRIERS NORD 2
+wind,12,29,11.4,wind,PARC EOLIEN DES GENEVRIERS NORD 2.1,PARC EOLIEN DES GENEVRIERS NORD 2
+wind,12,31,11.5,wind,FERME EOLIENNE DE MURATEL,FERME EOLIENNE DE MURATEL
+wind,12,32,16.8,wind,Annick GERNÉ,FERME EOLIENNE DE BLANC PIGNON SAS
+wind,12,33,26.175,wind,Les Quatre Peupliers,Les Quatre Peupliers
+wind,12,34,7.2,wind,Parc éolien de Nurlu,EGM WIND
+wind,12,35,6.9,wind,FERME EOLIENNE LASSAY,FERME EOLIENNE LASSAY
+wind,12,36,8.4,wind,Renouvellement du Parc Eolien de Soudan,ENR GIE SOUDAN
+wind,12,37,8.8,wind,FERME EOLIENNE TERRE FERME EOLIENNE TERRE A FLACONS,
+wind,12,38,12.6,wind,Parc éolien de la Turelle EDPR Energies France,A FLACONS
+wind,12,39,17.5,wind,Renouvellement du Parc Eolien de Beaucaire,CN'AIR
+wind,12,40,22.0,wind,Eoliennes du Bois des Saules,Eoliennes du Bois des Saules
+wind,12,41,10.4,wind,FERME EOLIENNE DE AULNAY,FERME EOLIENNE DE AULNAY
+wind,12,42,11.25,wind,Parc Eolien Du Bois Drouet,CENTRALE EOLIENNE DU BOIS DROUET
+wind,12,43,14.0,wind,Les Beaux Piliers (LUNO),PARC EOLIEN LES BEAUX PILIERS
+wind,12,44,22.8,wind,Fallencourt,PE le Mont du Bouillet
+wind,12,45,14.75,wind,Maison des Champs ( BOUZ),Parc Eolien de la Maison des Champs
+wind,12,46,13.5,wind,Parc éolien d'Ambernac,Energie Ambernac
+wind,12,47,16.8,wind,PARC EOLIEN DU CAMP THIBAULT,PARC EOLIEN DU CAMP THIBAULT
+wind,12,48,27.2,wind,PARC EOLIEN DE BRONNE-SANS-SOUCI,PARC EOLIEN DE BRONNE-SANS-SOUCI
+wind,12,49,19.2,wind,PARC EOLIEN DE BERTAIGNEMONT,PARC EOLIEN DE BERTAIGNEMONT
+wind,12,50,13.5,wind,PARC EOLIEN DU FLOT,PARC EOLIEN DU FLOT
+wind,12,51,16.8,wind,Ferme éolienne des Rabaudières,Ferme éolienne des Rabaudières
+wind,12,52,11.4,wind,Les Forges,PE DE LA NAULERIE
+wind,12,53,12.0,wind,Baudignécourt 2,BAUDIGNECOURT
+wind,12,54,14.4,wind,PARC EOLIEN DE LINGHEM 2,PARC EOLIEN DE LINGHEM 2
+wind,12,54,14.4,wind,Parc éolien de SaintFergeux,PE ELEMENTS 22
+wind,12,56,16.8,wind,PARC EOLIEN DU BOSQUEL,PARC EOLIEN DU BOSQUEL
+wind,12,57,25.55,wind,PARC EOLIEN DES COLZAS,PARC EOLIEN DES COLZAS
+wind,12,58,13.5,wind,Parc éolien des Quatre Vents,Energie Quatre Vents
+wind,12,59,16.8,wind,PARC EOLIEN LE CHAMPS BESNARD,PELEIA 3
+wind,12,60,10.8,wind,Parc éolien de Clamanges et Villeseneux,Eoliennes de Clamanges et Villeseneux
+wind,12,61,25.2,wind,Parc éolien de Rampont I,EGM Wind
+wind,12,62,15.0,wind,Smermesnil,PE de Smermesnil
+wind,12,63,17.25,wind,Eole des Charmes,Eole des Charmes

@@ -726,7 +726,7 @@ def fr_market() -> None:
 @app.command("fr-build")
 def fr_build() -> None:
     """France station 3: units.parquet → web/public/data/fr/, then checked."""
-    from mastr_radar import fr_pipeline, fr_register
+    from mastr_radar import fr_pipeline, fr_register, fr_tenders
 
     s = load_settings()
     cfg = fr_register.load_config()
@@ -740,6 +740,7 @@ def fr_build() -> None:
             market_path=s.data_dir / "fr" / "market.json",
             targets=targets,
             tenders=fr_pipeline.load_tenders(),
+            tender_inputs=fr_tenders.load_inputs(),
         )
     except fr_pipeline.FranceError as exc:
         typer.echo(f"CHECK FAILED: {exc}", err=True)

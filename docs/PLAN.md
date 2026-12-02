@@ -574,6 +574,7 @@ correctly. Design and decisions: `docs/platform-plan.md`.
 - [ ] **WP132. France wind and solar pages.** Parks by size, year and region;
   repowering candidates.
 - [x] **WP133a. CRE tender rounds (2 Dec 2026).** 37 PPE2 periods hand-checked from CRE synthesis reports (`config/fr_tenders.yaml`, contract fr-0.2): prices, bids vs volume, on `/fr` pages and in the France report. Next: winner lists by company (WP133b), ENTSO-E capture prices.
+- [x] **WP133b/WP134 (2 Dec 2026). French tender analyses and reports.** Winner lists of all 37 rounds parsed and checked; CRE parent shares, land type, size, commitments; award-to-grid matching (lower bound); CfD position; `/fr/tenders`; France wind and solar tender reports (French structure). Open: parent-share charts that CRE publishes only as images (wind rounds 4–11), PPE3 volumes.
 - [ ] **WP133. CRE tenders.** Results per PPE2 period (volume, bids, winners,
   prices) from CRE documents; ENTSO-E capture prices.
 - [ ] **WP134. French reports.** Wind and solar tender reports in the German

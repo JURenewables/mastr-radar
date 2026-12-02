@@ -18,7 +18,7 @@ files=(
   datacentres/sites.json datacentres/economics.json datacentres/siting.json
 )
 # France (optional until the first French run): copied when present.
-for f in fr/overview.json fr/sites.json fr/departments.geojson fr/manifest.json; do
+for f in fr/overview.json fr/sites.json fr/departments.geojson fr/manifest.json fr/tenders.json; do
   [ -f "$src/$f" ] && files+=("$f")
 done
 for f in "${files[@]}"; do
