@@ -163,17 +163,16 @@ import yaml  # noqa: E402
 CONFIG = Path(__file__).resolve().parents[2] / "config"
 OPERATING = re.compile(r"(?i)exploitation|fonctionnement")
 BUILDING = re.compile(r"(?i)construction")
-CLOSED = re.compile(r"(?i)cess|arr[eê]t|fin d")
 
 
 def farm_stage(state: str | None) -> str:
-    s = state or ""
-    if CLOSED.search(s) and not OPERATING.search(s):
-        return "closed"
+    s = (state or "").lower()
+    if "fin d" in s or "cess" in s or "arr" in s:
+        return "ending"
     if BUILDING.search(s):
         return "construction"
     if OPERATING.search(s):
-        return "operating" if "sans titre" not in s.lower() else "operating"
+        return "operating"
     return "permitting" if s else "unknown"
 
 
@@ -284,6 +283,7 @@ def build(
                     "operating": int((x["stage"] == "operating").sum()),
                     "construction": int((x["stage"] == "construction").sum()),
                     "permitting": int((x["stage"] == "permitting").sum()),
+                    "ending": int((x["stage"] == "ending").sum()),
                     "mw_est": round(
                         float(pd.to_numeric(x["mw_est"], errors="coerce").fillna(0).sum()), 1
                     ),
@@ -319,7 +319,7 @@ def build(
                     "state": f["state"],
                     "authorised": f["authorised"],
                 }
-                for f in farms[farms["stage"].isin(["construction", "permitting"])]
+                for f in farms[farms["stage"].isin(["construction", "permitting", "ending"])]
                 .sort_values("authorised", na_position="last")
                 .to_dict("records")
             ][:800],

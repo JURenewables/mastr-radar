@@ -12,7 +12,6 @@ import { cssVar } from "@/lib/theme";
 const axis = () => ({ fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") });
 const SRC_ICPE = "Source: Géorisques, installations classées (ICPE, wind farms); owners from the Annuaire des entreprises; analysis Wattlas.";
 const SRC_REG = "Source: national register of production sites (RTE/ODRÉ, Licence Ouverte 2.0); operators from Géorisques where one farm operates in the commune; analysis Wattlas.";
-const STAGE_LABEL: Record<string, string> = { construction: "Under construction", permitting: "Permitted / in procedure" };
 
 export function FrancePipeline({ version }: { version: string }) {
   const p = useFrJson<FrPlayers>("players.json", version);
@@ -21,8 +20,8 @@ export function FrancePipeline({ version }: { version: string }) {
   if (p === false) return <div className="rounded-[24px] border border-rule bg-surface p-6 font-bold">The pipeline files arrive with the next data run.</div>;
   return (
     <div>
-      <WindPipeline p={p} />
       {t && <Unbuilt t={t} />}
+      <WindPipeline p={p} />
       <Repowering p={p} />
     </div>
   );
@@ -31,26 +30,21 @@ export function FrancePipeline({ version }: { version: string }) {
 function WindPipeline({ p }: { p: FrPlayers }) {
   const [q, setQ] = useState("");
   const w = p.wind_farms;
-  const rows = useMemo(() => (w?.pipeline ?? []).filter((f) => !q || `${f.name} ${f.group ?? ""} ${f.commune} ${f.region ?? ""}`.toLowerCase().includes(q.toLowerCase())), [w, q]);
+  const rows = useMemo(() => (w?.pipeline ?? []).filter((f) => f.stage === "ending" && (!q || `${f.name} ${f.group ?? ""} ${f.commune} ${f.region ?? ""}`.toLowerCase().includes(q.toLowerCase()))), [w, q]);
   if (!w) return null;
-  const reg = w.regions.filter((r) => r.construction + r.permitting > 0).sort((a, b) => b.construction + b.permitting - (a.construction + a.permitting));
-  const long = reg.flatMap((r) => [{ region: r.region, s: STAGE_LABEL.construction, n: r.construction }, { region: r.region, s: STAGE_LABEL.permitting, n: r.permitting }]);
-  const n = (w.stages.construction ?? 0) + (w.stages.permitting ?? 0);
-  const topGroups = w.groups.filter((g) => g.construction + g.permitting > 0).sort((a, b) => b.construction + b.permitting - (a.construction + a.permitting)).slice(0, 12);
+  const n = w.stages.ending ?? 0;
+  if (!n) return null;
+  const reg = w.regions.filter((r) => r.ending > 0).sort((a, b) => b.ending - a.ending);
+  const groups = w.groups.filter((g) => g.ending > 0).sort((a, b) => b.ending - a.ending).slice(0, 12);
   return (
-    <FrSection id="wind-pipeline" eyebrow="Wind pipeline" title={`${n.toLocaleString("en-GB")} wind farms are permitted or under construction${reg[0] ? `; ${reg[0].region} leads with ${reg[0].construction + reg[0].permitting}` : ""}`} lead="Wind farms in the permit register (ICPE) that are not yet operating, by region and by parent group. Farms, not MW: the permit register gives no capacity." source={SRC_ICPE} note="Status as recorded by the regional environment authorities (DREAL); updates can lag.">
-      <PlotFigure deps={[reg.length]} render={(width) => Plot.plot({ width, height: 26 * reg.length + 50, style: axis(), marginLeft: width < 520 ? 140 : 190, x: { label: "wind farms", grid: true }, y: { label: null, domain: reg.map((r) => r.region) }, color: { domain: Object.values(STAGE_LABEL), range: [TENDER_COLOR("wind"), "#93c5fd"], legend: true }, marks: [Plot.barX(long, { y: "region", x: "n", fill: "s", tip: true }), Plot.ruleX([0])] })} />
-      {topGroups.length > 0 && (
-        <>
-          <p className="mt-6 text-sm font-bold">Largest pipelines by group (farms)</p>
-          <PlotFigure deps={[topGroups.length, "g"]} render={(width) => Plot.plot({ width, height: 26 * topGroups.length + 40, style: axis(), marginLeft: width < 520 ? 120 : 170, x: { label: "wind farms", grid: true }, y: { label: null, domain: topGroups.map((g) => g.group) }, color: { domain: Object.values(STAGE_LABEL), range: [TENDER_COLOR("wind"), "#93c5fd"], legend: false }, marks: [Plot.barX(topGroups.flatMap((g) => [{ g: g.group, s: STAGE_LABEL.construction, n: g.construction }, { g: g.group, s: STAGE_LABEL.permitting, n: g.permitting }]), { y: "g", x: "n", fill: "s", tip: true }), Plot.ruleX([0])] })} />
-        </>
-      )}
+    <FrSection id="ending" eyebrow="Ending operation" title={`${n} wind farms are recorded as ending operation${reg[0] ? `; ${reg[0].region} has the most (${reg[0].ending})` : ""}`} lead={`Wind farms the regional environment authorities (DREAL) list as "en fin d'exploitation": decommissioning or repowering is next. ${w.count.toLocaleString("en-GB")} wind farms are in the permit register; permits still in procedure are not published there, so the forward pipeline below comes from CRE awards.`} source={SRC_ICPE}>
+      <PlotFigure deps={[reg.length]} render={(width) => Plot.plot({ width, height: 26 * reg.length + 40, style: axis(), marginLeft: width < 520 ? 140 : 190, x: { label: "wind farms", grid: true }, y: { label: null, domain: reg.map((r) => r.region) }, marks: [Plot.barX(reg, { y: "region", x: "ending", fill: TENDER_COLOR("wind"), tip: true }), Plot.ruleX([0])] })} />
+      {groups.length > 0 && <p className="mt-4 text-sm text-ink-muted">By group: {groups.map((g) => `${g.group} ${g.ending}`).join(" · ")}</p>}
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search farm, group, commune or region" className="mb-3 mt-5 w-full rounded-full border border-rule bg-paper px-4 py-2 text-sm" />
       <div className="max-h-[420px] overflow-auto rounded-[16px] border border-rule bg-paper">
         <table className="figures w-full text-[13px]">
-          <thead className="sticky top-0 bg-surface text-left text-ink-muted"><tr><th className="px-3 py-2">Farm (project company)</th><th className="px-3 py-2">Group</th><th className="px-3 py-2">Commune</th><th className="px-3 py-2">Region</th><th className="px-3 py-2">Status</th><th className="px-3 py-2">Authorised</th></tr></thead>
-          <tbody>{rows.slice(0, 300).map((f, i) => <tr key={`${f.name}${i}`} className="border-t border-rule"><td className="px-3 py-1.5">{f.name}</td><td className="px-3 py-1.5">{f.group ?? "–"}</td><td className="px-3 py-1.5">{f.commune} ({f.department})</td><td className="px-3 py-1.5">{f.region ?? "–"}</td><td className="px-3 py-1.5 text-ink-muted">{f.state}</td><td className="whitespace-nowrap px-3 py-1.5">{f.authorised ?? "–"}</td></tr>)}</tbody>
+          <thead className="sticky top-0 bg-surface text-left text-ink-muted"><tr><th className="px-3 py-2">Farm (project company)</th><th className="px-3 py-2">Group</th><th className="px-3 py-2">Commune</th><th className="px-3 py-2">Region</th><th className="px-3 py-2">Authorised</th></tr></thead>
+          <tbody>{rows.map((f, i) => <tr key={`${f.name}${i}`} className="border-t border-rule"><td className="px-3 py-1.5">{f.name}</td><td className="px-3 py-1.5">{f.group ?? "–"}</td><td className="px-3 py-1.5">{f.commune} ({f.department})</td><td className="px-3 py-1.5">{f.region ?? "–"}</td><td className="whitespace-nowrap px-3 py-1.5">{f.authorised ?? "–"}</td></tr>)}</tbody>
         </table>
       </div>
     </FrSection>

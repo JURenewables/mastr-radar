@@ -194,8 +194,8 @@ export interface FrPlayers {
     count: number;
     stages: Record<string, number>;
     with_group: number;
-    groups: { group: string; operating: number; construction: number; permitting: number; mw_est: number; regions: string[] }[];
-    regions: { region: string; operating: number; construction: number; permitting: number }[];
+    groups: { group: string; operating: number; construction: number; permitting: number; ending: number; mw_est: number; regions: string[] }[];
+    regions: { region: string; operating: number; construction: number; permitting: number; ending: number }[];
     pipeline: { name: string; group: string | null; commune: string; department: string; region: string | null; stage: string; state: string; authorised: string | null }[];
   };
   repowering?: {

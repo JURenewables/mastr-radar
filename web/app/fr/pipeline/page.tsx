@@ -7,7 +7,7 @@ import { loadFranceManifest } from "@/lib/fr-server";
 
 export const metadata: Metadata = {
   title: "Pipeline and repowering · France · Wattlas",
-  description: "Wind farms permitted or under construction (permit register), CRE awards not yet built, and old wind parks due for repowering.",
+  description: "CRE awards not yet built, wind farms ending operation (permit register) and old wind parks due for repowering.",
 };
 
 export default async function Page() {
@@ -16,7 +16,7 @@ export default async function Page() {
     <>
       <Header wide />
       <main className="w-full">
-        <FrHero active="/fr/pipeline" manifest={m} title="What comes next" accent="in France." text="Wind farms permitted or under construction (permit register), CRE awards not yet built, and old wind parks due for repowering." />
+        <FrHero active="/fr/pipeline" manifest={m} title="What comes next" accent="in France." text="CRE awards not yet built, wind farms ending operation (permit register) and old wind parks due for repowering." />
         <div className="mx-auto max-w-6xl px-5 py-8">
           <FrancePipeline version={m?.as_of ?? "0"} />
         </div>
