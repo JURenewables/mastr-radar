@@ -23,7 +23,7 @@ export function EuropePicker({ className = "" }: { className?: string }) {
           const [lx, ly] = EUROPE_LABELS[c.id];
           return (
             <a key={c.id} href={x.href} aria-label={`Open ${x.name}`} className="group outline-none">
-              <path d={c.d} className="fill-[#cfe5d9] stroke-white transition-colors group-hover:fill-lime group-focus-visible:fill-lime" strokeWidth={1.2} />
+              <path d={c.d} className="fill-[#8fd4a8] stroke-white transition-colors group-hover:fill-lime group-focus-visible:fill-lime" strokeWidth={1.2} />
               <g className="pointer-events-none">
                 <rect x={lx - 46} y={ly - 15} width={92} height={30} rx={15} fill="#0B3D3A" opacity={0.92} />
                 <text x={lx} y={ly + 5} textAnchor="middle" fontSize={15} fontWeight={800} fill="#fff">{x.name}</text>
