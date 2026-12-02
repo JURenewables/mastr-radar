@@ -5,9 +5,15 @@ name: France data check
 # the real columns. Writes nothing to the website.
 on:
   workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - pipeline/src/mastr_radar/fr_*.py
+      - pipeline/config/france.yaml
+      - .github/workflows/france-check.yml
   pull_request:
     paths:
-      - pipeline/src/mastr_radar/fr_register.py
+      - pipeline/src/mastr_radar/fr_*.py
       - pipeline/config/france.yaml
       - .github/workflows/france-check.yml
 
@@ -34,3 +40,14 @@ jobs:
         with:
           name: fr-register-report
           path: "**/fr_register_report.*"
+      - name: "Station 2: extract"
+        run: uv run mastr-radar fr-extract
+      - name: "Market: Energy-Charts prices (optional)"
+        continue-on-error: true
+        run: uv run mastr-radar fr-market
+      - name: "Station 3: build and check"
+        run: uv run mastr-radar fr-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fr-explorer-files
+          path: web/public/data/fr/

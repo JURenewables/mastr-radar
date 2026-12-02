@@ -51,6 +51,15 @@ jobs:
         continue-on-error: true
         run: uv run mastr-radar market-fetch
 
+      - name: "France: register, prices, explorer files (last files kept if this fails)"
+        working-directory: pipeline
+        continue-on-error: true
+        run: |
+          uv run mastr-radar fr-download
+          uv run mastr-radar fr-extract
+          uv run mastr-radar fr-market || true
+          uv run mastr-radar fr-build
+
       - name: "Station 3: build explorer files, check, cross-check"
         working-directory: pipeline
         run: uv run mastr-radar aggregate
