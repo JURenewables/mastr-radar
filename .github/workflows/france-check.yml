@@ -63,4 +63,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: fr-explorer-files
-          path: web/public/data/fr/
+          path: |
+            web/public/data/fr/
+            data/fr/units.parquet

@@ -171,10 +171,19 @@ def extract(register_csv: Path, out: Path, sep: str = ";") -> pd.DataFrame:
 EC = "https://api.energy-charts.info"
 
 
-def _ec(path: str, timeout: int = 90) -> dict:
-    r = requests.get(f"{EC}/{path}", timeout=timeout)
-    r.raise_for_status()
-    return r.json()
+def _ec(path: str, timeout: int = 90, tries: int = 5) -> dict:
+    """Energy-Charts with a pause between calls and backoff on 429 (rate limit)."""
+    import time
+
+    for k in range(tries):
+        time.sleep(1.2)
+        r = requests.get(f"{EC}/{path}", timeout=timeout)
+        if r.status_code == 429 and k < tries - 1:
+            time.sleep(10 * (k + 1))
+            continue
+        r.raise_for_status()
+        return r.json()
+    return {}
 
 
 def fetch_market(cache: Path, months: int = 24, today: date | None = None) -> Path:

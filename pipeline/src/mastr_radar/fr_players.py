@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from pathlib import Path
 
@@ -103,7 +104,9 @@ def _company(siren: str) -> dict | None:
     parents = [
         {"siren": x.get("siren"), "name": x.get("denomination"), "role": x.get("qualite")}
         for x in r.get("dirigeants") or []
-        if x.get("type_dirigeant") == "personne morale" and x.get("siren")
+        if x.get("type_dirigeant") == "personne morale"
+        and x.get("siren")
+        and not re.search(r"(?i)commissaire|audit", x.get("qualite") or "")
     ]
     return {"siren": siren, "name": r.get("nom_complet"), "parents": parents}
 
@@ -135,7 +138,17 @@ def fetch_owners(icpe: Path, cache: Path, depth: int = 3) -> Path:
 
 def probe() -> str:
     lines = ["## France probe"]
-    for q in ("capacité d'accueil", "caparéseau", "file d'attente", "postes sources"):
+    for q in (
+        "capacité d'accueil",
+        "caparéseau",
+        "capareseau",
+        "file d'attente",
+        "postes sources",
+        "poste source",
+        "S3REnR",
+        "capacité réservée",
+        "raccordement",
+    ):
         try:
             d = _get(f"{ODRE}/catalog/datasets", {"where": f'search("{q}")', "limit": 10})
             for ds in d.get("results", []):
@@ -154,8 +167,6 @@ def probe() -> str:
 
 
 # --- analysis (station 3) ---------------------------------------------------------
-
-import re  # noqa: E402
 
 import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
@@ -198,7 +209,11 @@ def resolve_groups(owners: dict | None, patterns: list[dict]) -> dict[str, str]:
                 break
             seen.add(cur)
             names.append(c.get("name") or "")
-            ps = c.get("parents") or []
+            ps = [
+                p
+                for p in c.get("parents") or []
+                if not re.search(r"(?i)commissaire|audit", p.get("role") or "")
+            ]
             pres = [
                 p for p in ps if re.search(r"(?i)pr[eé]sident|g[eé]rant", p.get("role") or "")
             ] or ps
