@@ -151,3 +151,266 @@ def probe() -> str:
     except Exception as exc:  # noqa: BLE001
         lines.append(f"- company API failed: {exc}")
     return "\n".join(lines)
+
+
+# --- analysis (station 3) ---------------------------------------------------------
+
+import re  # noqa: E402
+
+import pandas as pd  # noqa: E402
+import yaml  # noqa: E402
+
+CONFIG = Path(__file__).resolve().parents[2] / "config"
+OPERATING = re.compile(r"(?i)exploitation|fonctionnement")
+BUILDING = re.compile(r"(?i)construction")
+CLOSED = re.compile(r"(?i)cess|arr[eê]t|fin d")
+
+
+def farm_stage(state: str | None) -> str:
+    s = state or ""
+    if CLOSED.search(s) and not OPERATING.search(s):
+        return "closed"
+    if BUILDING.search(s):
+        return "construction"
+    if OPERATING.search(s):
+        return "operating" if "sans titre" not in s.lower() else "operating"
+    return "permitting" if s else "unknown"
+
+
+def resolve_groups(owners: dict | None, patterns: list[dict]) -> dict[str, str]:
+    """SIREN → group name: follow legal-entity directors up to three levels."""
+    if not owners:
+        return {}
+    comp = owners.get("companies", {})
+    pats = [(g["group"], re.compile(g["pattern"], re.I)) for g in patterns]
+
+    def label(name: str) -> str:
+        for g, p in pats:
+            if p.search(name):
+                return g
+        return name.title() if name.isupper() else name
+
+    out = {}
+    for siren in comp:
+        cur, seen, names = siren, set(), []
+        for _ in range(4):
+            c = comp.get(cur)
+            if not c or cur in seen:
+                break
+            seen.add(cur)
+            names.append(c.get("name") or "")
+            ps = c.get("parents") or []
+            pres = [
+                p for p in ps if re.search(r"(?i)pr[eé]sident|g[eé]rant", p.get("role") or "")
+            ] or ps
+            if not pres:
+                break
+            cur = pres[0]["siren"]
+            if cur not in comp:
+                names.append(pres[0].get("name") or "")
+                break
+        chain = [n for n in names if n]
+        if len(chain) < 2:
+            continue
+        # first chain member (above the SPV itself) that matches a known group, else the top
+        hit = next((g for n in chain[1:] for g, p in pats if p.search(n)), None)
+        out[siren] = hit or label(chain[-1])
+    return out
+
+
+def build(
+    icpe: dict | None,
+    owners: dict | None,
+    units: pd.DataFrame | None,
+    tender_inputs: dict | None,
+    deals: dict | None,
+    as_of,
+    repower_years: int = 20,
+) -> dict:
+    patterns = yaml.safe_load((CONFIG / "fr_tender_groups.yaml").read_text())["groups"]
+    patterns += (
+        yaml.safe_load((CONFIG / "fr_operator_groups.yaml").read_text())["groups"]
+        if (CONFIG / "fr_operator_groups.yaml").exists()
+        else []
+    )
+    groups = resolve_groups(owners, patterns)
+    farms = pd.DataFrame((icpe or {}).get("farms", []))
+    out: dict = {"as_of": str(as_of), "repower_years": repower_years}
+    u = None
+    if units is not None and not units.empty:
+        u = units[~units["is_small_aggregate"]].copy()
+        u["year"] = pd.to_datetime(u["commissioning_date"], errors="coerce").dt.year
+    dep_region = {}
+    if u is not None:
+        dep_region = (
+            u.dropna(subset=["department_code"])
+            .groupby("department_code")["region"]
+            .first()
+            .to_dict()
+        )
+
+    if not farms.empty:
+        # one ICPE entry per establishment: a farm can appear several times
+        farms["key"] = (
+            farms["name"]
+            .fillna("")
+            .str.lower()
+            .str.replace(r"[^a-z0-9]+", " ", regex=True)
+            .str.strip()
+        )
+        farms = farms.drop_duplicates(subset=["key", "insee"]).reset_index(drop=True)
+        farms["stage"] = farms["state"].map(farm_stage)
+        farms["siren"] = farms["siret"].astype(str).str[:9]
+        farms["group"] = farms["siren"].map(groups)
+        farms["region"] = farms["department"].map(dep_region)
+        # capacity estimate: register onshore wind MW per commune, shared by operating farms there
+        farms["mw_est"] = None
+        if u is not None:
+            w = (
+                u[u["technology"] == "wind_onshore"]
+                .groupby("municipality_key")["capacity_kw"]
+                .sum()
+                / 1000
+            )
+            op = farms[farms["stage"] == "operating"]
+            n_per = op.groupby("insee").size()
+            farms.loc[op.index, "mw_est"] = op["insee"].map(lambda k: w.get(k, 0) / n_per.get(k, 1))
+        stages = farms["stage"].value_counts().to_dict()
+        grp = []
+        for g, x in farms[farms["group"].notna()].groupby("group"):
+            grp.append(
+                {
+                    "group": g,
+                    "operating": int((x["stage"] == "operating").sum()),
+                    "construction": int((x["stage"] == "construction").sum()),
+                    "permitting": int((x["stage"] == "permitting").sum()),
+                    "mw_est": round(
+                        float(pd.to_numeric(x["mw_est"], errors="coerce").fillna(0).sum()), 1
+                    ),
+                    "regions": x["region"].dropna().value_counts().head(3).index.tolist(),
+                }
+            )
+        grp.sort(key=lambda r: (-r["mw_est"], -r["operating"]))
+        reg = []
+        for r, x in farms.groupby("region"):
+            reg.append(
+                {
+                    "region": r,
+                    **{
+                        s: int((x["stage"] == s).sum())
+                        for s in ("operating", "construction", "permitting")
+                    },
+                }
+            )
+        out["wind_farms"] = {
+            "count": int(len(farms)),
+            "stages": {k: int(v) for k, v in stages.items()},
+            "with_group": round(float(farms["group"].notna().mean()), 3),
+            "groups": grp[:60],
+            "regions": sorted(reg, key=lambda r: -r["operating"]),
+            "pipeline": [
+                {
+                    "name": f["name"],
+                    "group": f["group"],
+                    "commune": f["commune"],
+                    "department": f["department"],
+                    "region": f["region"],
+                    "stage": f["stage"],
+                    "state": f["state"],
+                    "authorised": f["authorised"],
+                }
+                for f in farms[farms["stage"].isin(["construction", "permitting"])]
+                .sort_values("authorised", na_position="last")
+                .to_dict("records")
+            ][:800],
+        }
+
+    if u is not None:
+        old = u[
+            (u["technology"] == "wind_onshore")
+            & (u["year"] <= pd.Timestamp(as_of).year - repower_years)
+        ]
+        reg = old.groupby("region")["capacity_kw"].agg(["sum", "size"]).reset_index()
+        dep = (
+            old.groupby(["department_code", "department"])["capacity_kw"]
+            .agg(["sum", "size"])
+            .reset_index()
+        )
+        byyear = old.groupby("year")["capacity_kw"].sum()
+        sites = old.sort_values("capacity_kw", ascending=False)
+        # operator via ICPE: the only operating farm in the commune
+        op_by_commune = {}
+        if not farms.empty:
+            ops = farms[farms["stage"] == "operating"]
+            single = ops.groupby("insee").filter(lambda x: len(x) == 1)
+            op_by_commune = dict(zip(single["insee"], single["group"], strict=False))
+        out["repowering"] = {
+            "mw": round(float(old["capacity_kw"].sum()) / 1000, 1),
+            "sites": int(len(old)),
+            "fleet_share": round(
+                float(
+                    old["capacity_kw"].sum()
+                    / max(1, u.loc[u["technology"] == "wind_onshore", "capacity_kw"].sum())
+                ),
+                3,
+            ),
+            "by_region": [
+                {"region": r["region"], "mw": round(r["sum"] / 1000, 1), "sites": int(r["size"])}
+                for _, r in reg.sort_values("sum", ascending=False).iterrows()
+            ],
+            "by_department": [
+                {
+                    "code": r["department_code"],
+                    "name": r["department"],
+                    "mw": round(r["sum"] / 1000, 1),
+                    "sites": int(r["size"]),
+                }
+                for _, r in dep.sort_values("sum", ascending=False).head(25).iterrows()
+            ],
+            "by_year": [
+                {"year": int(y), "mw": round(float(v) / 1000, 1)} for y, v in byyear.items()
+            ],
+            "sites_list": [
+                {
+                    "mw": round(r.capacity_kw / 1000, 2),
+                    "year": int(r.year),
+                    "municipality": r.municipality,
+                    "department_code": r.department_code,
+                    "region": r.region,
+                    "group": (
+                        op_by_commune.get(r.municipality_key)
+                        if isinstance(op_by_commune.get(r.municipality_key), str)
+                        else None
+                    ),
+                }
+                for r in sites.itertuples()
+                if r.capacity_kw >= 1000
+            ][:600],
+        }
+
+    if tender_inputs:
+        conv = []
+        for k, d in tender_inputs["details"].items():
+            par = d.get("parents") or {}
+            bids = dict(par.get("bids") or [])
+            for name, aw in par.get("awards") or []:
+                b = bids.get(name)
+                fam, p = k.split("|")
+                conv.append(
+                    {
+                        "family": fam,
+                        "period": int(p),
+                        "parent": name,
+                        "award_share": aw / 100,
+                        "bid_share": None if b is None else b / 100,
+                        "ratio": None if not b else round(aw / b, 2),
+                    }
+                )
+        out["conversion"] = sorted(
+            conv, key=lambda r: (r["family"], r["period"], -r["award_share"])
+        )
+
+    if deals:
+        ds = sorted(deals.get("deals", []), key=lambda d: str(d["date"]))
+        out["deals"] = {"notes": deals.get("notes", []), "deals": ds}
+    return out

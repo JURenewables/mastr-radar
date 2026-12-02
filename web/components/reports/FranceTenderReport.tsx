@@ -5,10 +5,13 @@
 // rounds and competition, prices and the contract for difference, land and
 // projects, parent companies, community commitments, award to grid.
 import { PlotFigure } from "@/components/explorer/PlotFigure";
+import * as Plot from "@observablehq/plot";
+
 import * as T from "@/components/fr/tenderCharts";
 import { Loading } from "@/components/monitor/ui";
 import { Appendix, BackPage, Exhibit, ExecSummary, Implications, MiniTable, ReportContents, ReportCover, day, int, numbering, type ChapterDef, type EditionInfo } from "@/components/reports/kit";
-import { type FrTenderFamily, TENDER_LABEL, useFranceTenders } from "@/lib/fr";
+import { type FrEconomics, type FrTenderFamily, TENDER_COLOR, TENDER_LABEL, useFrJson, useFranceTenders } from "@/lib/fr";
+import { cssVar } from "@/lib/theme";
 
 const SRC = "CRE synthesis reports per PPE2 tender period (prices, volumes, winner lists, parent companies); compiled and checked by Wattlas";
 const n1 = (v: number) => v.toLocaleString("en-GB", { maximumFractionDigits: 1 });
@@ -23,6 +26,7 @@ const CHAPTERS: Record<FrTenderKind, ChapterDef[]> = {
     { n: 3, title: "Parks and turbines", lead: "Park size, turbine size and makers as declared by winners.", keys: ["sizes", "turbines", "makers"] },
     { n: 4, title: "Who wins", lead: "Parent companies as reported by CRE, and groups recognisable from project-company names.", keys: ["parents", "groups"] },
     { n: 5, title: "Community and award to grid", lead: "CRE's bonus criteria, and which winners are already in the register.", keys: ["commitments", "built"] },
+    { n: 6, title: "Project economics", lead: "What a representative project earns at each round's award price, and what it may cost.", keys: ["irr", "breakeven", "sens"] },
   ],
   solar: [
     { n: 1, title: "Rounds and competition", lead: "Ground-mounted, rooftop and technology-neutral rounds: volume, bids and awards.", keys: ["competition"] },
@@ -30,13 +34,15 @@ const CHAPTERS: Record<FrTenderKind, ChapterDef[]> = {
     { n: 3, title: "Land and projects", lead: "Where parks may go under CRE's land-type rules, how big they are, and the reserved volume for small projects.", keys: ["landcount", "landprice", "sizes", "small", "neutral"] },
     { n: 4, title: "Who wins", lead: "Parent companies as reported by CRE, and groups recognisable from project-company names.", keys: ["parents", "parentsroof", "groups"] },
     { n: 5, title: "Community and award to grid", lead: "CRE's bonus criteria, and which winners are already in the register.", keys: ["commitments", "built"] },
+    { n: 6, title: "Project economics", lead: "What a representative project earns at each round's award price, and what it may cost.", keys: ["irr", "breakeven", "sens"] },
   ],
 };
-const KICK: Record<string, string> = { competition: "Bids and awards", prices: "Award prices", cfd: "Contract for difference", sizes: "Project size", turbines: "Turbine size", makers: "Turbine makers", landcount: "Land type: awards", landprice: "Land type: prices", small: "Small projects", neutral: "Neutral rounds", parents: "Parent companies", parentsroof: "Rooftop parents", groups: "Groups by name", commitments: "Community", built: "Award to grid" };
+const KICK: Record<string, string> = { irr: "Returns by round", breakeven: "Break-even capex", sens: "Sensitivities", competition: "Bids and awards", prices: "Award prices", cfd: "Contract for difference", sizes: "Project size", turbines: "Turbine size", makers: "Turbine makers", landcount: "Land type: awards", landprice: "Land type: prices", small: "Small projects", neutral: "Neutral rounds", parents: "Parent companies", parentsroof: "Rooftop parents", groups: "Groups by name", commitments: "Community", built: "Award to grid" };
 
 export function FranceTenderReport({ kind, version, base = "/data", edition }: { kind: FrTenderKind; version: string; base?: string; edition?: EditionInfo }) {
   const t = useFranceTenders(version, base);
-  if (t === null) return <Loading height={700} />;
+  const econ = useFrJson<FrEconomics>("economics.json", version, base);
+  if (t === null || econ === null) return <Loading height={700} />;
   if (t === false) return <p className="py-10 text-ink-muted">French tender data is not in this edition. The live edition has it once the nightly run has built the French files.</p>;
 
   const fams: FrTenderFamily[] = kind === "wind" ? ["wind"] : ["solar_ground", "solar_roof", "neutral"];
@@ -61,13 +67,19 @@ export function FranceTenderReport({ kind, version, base = "/data", edition }: {
   const shortBy = fams.map((f) => `${TENDER_LABEL[f].toLowerCase()} ${c.short.filter((r) => r.family === f).length} of ${rs.filter((r) => r.family === f).length}`).join(", ");
   const shortYears = [...new Set(c.short.map((r) => r.result_date.slice(0, 4)))].sort();
 
-  const has: Record<string, boolean> = { cfd: !!cf, turbines: kind === "wind" && s.hasTurb, makers: !!mk, landcount: !!land?.hasCounts, landprice: !!land?.hasPrice, small: true, neutral: !!nm, parents: !!pa, parentsroof: !!par, groups: !!g, commitments: !!cm };
-  const { shown, chaps, dn, N, chapterFor } = numbering(CHAPTERS[kind], has, [1, 2, 3, 4, 5]);
+  const ef = econ ? econ.families.filter((x) => (kind === "wind" ? x.family === "wind" : x.family !== "wind")) : [];
+  const e0 = ef[0];
+  const eLast = e0?.rounds.at(-1);
+  const pc1 = (v: number | null | undefined) => (v == null ? "–" : `${(v * 100).toLocaleString("en-GB", { maximumFractionDigits: 1 })}%`);
+  const ax = () => ({ fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") });
+  const has: Record<string, boolean> = { irr: !!e0, breakeven: !!e0, sens: !!e0, cfd: !!cf, turbines: kind === "wind" && s.hasTurb, makers: !!mk, landcount: !!land?.hasCounts, landprice: !!land?.hasPrice, small: true, neutral: !!nm, parents: !!pa, parentsroof: !!par, groups: !!g, commitments: !!cm };
+  const { shown, chaps, dn, N, chapterFor } = numbering(CHAPTERS[kind], has, [1, 2, 6, 3, 4, 5]);
 
   const exec = [
     { h: c.title, t: `${rs.length} rounds since 2021, ${n1(awardedGw)} GW awarded. Short rounds: ${shortBy}${shortYears.length ? ` (${shortYears[0]}–${shortYears.at(-1)})` : ""}.`, ex: N("competition") },
     { h: p.title, t: `Bid average ${last.bids_price ? `${n1(last.bids_price)} €/MWh` : "not published"}; prices fell as competition returned.`, ex: N("prices") },
     cf && sup && { h: cf.title, t: `Award ${n1(sup.award_price)} €/MWh vs ${n1(sup.capture_12m ?? 0)} €/MWh captured over 12 months. The CfD works both ways.`, ex: N("cfd") },
+    e0 && eLast && { h: `${e0.label} round ${eLast.period} returns about ${pc1(eLast.irr)} on our assumptions`, t: `Break-even capex ${eLast.breakeven_capex} €/kW at a ${pc1(e0.assumptions.hurdle as number)} hurdle; assumed ${e0.assumptions.capex_eur_kw} €/kW.`, ex: N("irr") },
     land && { h: land.title, t: `Degraded land (cas 3) took ${pc(land.degradedShare)} of ground-solar awards in the rounds CRE breaks down; agricultural land is capped per round.`, ex: N("landprice") || N("landcount") },
     { h: s.title, t: kind === "wind" ? "Bigger turbines, fewer per park: the unit size of winners keeps rising." : "Small projects keep a fixed share thanks to the reserved volume.", ex: N("sizes") },
     mk && { h: mk.title, t: "Declared, not binding; two makers dominate French onshore.", ex: N("makers") },
@@ -113,6 +125,28 @@ export function FranceTenderReport({ kind, version, base = "/data", edition }: {
         <Exhibit n={N("cfd")} chapter={chapterFor("cfd")} kicker={KICK.cfd} source={`${SRC}; capture prices Energy-Charts`} title={cf.title} note="Latest award price minus the volume-weighted market price of the last 12 months. Positive: the state tops up; negative: the producer pays back."
           sowhat={["The French complément de rémunération is two-sided: winners give back revenue above the award price.", "Low award prices plus high market prices mean the scheme currently earns money on new projects.", "For investors the CfD removes price risk, not volume risk; negative-price hours get no payment."]}>
           <PlotFigure deps={[kind, "cf"]} render={cf.render} />
+        </Exhibit>
+      )}
+
+
+      {e0 && eLast && (
+        <Exhibit n={N("irr")} chapter={chapterFor("irr")} kicker={KICK.irr} source="CRE award prices; capacity factors from the national register; costs, tail prices and hurdles are Wattlas assumptions; model Wattlas" title={`${e0.label}: round ${eLast.period} returns about ${pc1(eLast.irr)} against a ${pc1(e0.assumptions.hurdle as number)} hurdle`} note={`Representative project per round: award price for ${e0.assumptions.cfd_years} years, then ${e0.assumptions.tail_price_eur_mwh} €/MWh (2026 money) to year ${e0.assumptions.life_years}; capex ${e0.assumptions.capex_eur_kw} €/kW; capacity factor ${pc1(e0.capacity_factor)}. Pre-tax, nominal, unlevered.`}
+          sowhat={["Falling award prices cut returns faster than costs have fallen.", "With a two-sided CfD, the return is set at bid time: cost discipline and yield decide it.", "Assumptions are shown in full on the France economics page; change them to test your own case."]}>
+          <PlotFigure deps={[kind, "irr"]} render={(width) => Plot.plot({ width, height: 260, style: ax(), x: { label: null }, y: { label: "project IRR", tickFormat: "%", grid: true }, color: { domain: ef.map((x) => x.label), range: ef.map((x) => TENDER_COLOR(x.family)), legend: ef.length > 1 }, marks: [Plot.ruleY([e0.assumptions.hurdle as number], { stroke: "currentColor", strokeDasharray: "4,3" }), ...ef.map((x) => Plot.line(x.rounds, { x: (r) => new Date(`${r.result_date}T00:00:00`), y: "irr", stroke: TENDER_COLOR(x.family), strokeWidth: 2.5 })), ...ef.map((x) => Plot.dot(x.rounds, { x: (r) => new Date(`${r.result_date}T00:00:00`), y: "irr", fill: TENDER_COLOR(x.family), r: 3.5, tip: true, title: (r) => `${x.label} round ${r.period}: ${r.award_price} €/MWh → ${pc1(r.irr)}` }))] })} />
+        </Exhibit>
+      )}
+
+      {e0 && eLast && (
+        <Exhibit n={N("breakeven")} chapter={chapterFor("breakeven")} kicker={KICK.breakeven} source="Wattlas model on CRE award prices" title={`To earn the hurdle at round ${eLast.period}'s price, capex must stay under ${eLast.breakeven_capex.toLocaleString("en-GB")} €/kW`} note="Highest capex per kW at which the representative project still earns the hurdle rate, per round."
+          sowhat={["Where break-even capex falls below typical costs, winners must have cheaper sites, better yield or cheaper capital.", "Rising break-even capex in 2023–24 rounds created room; the latest rounds have squeezed it."]}>
+          <PlotFigure deps={[kind, "be"]} render={(width) => Plot.plot({ width, height: 240, style: ax(), x: { label: null, domain: e0.rounds.map((r) => `R${r.period}`) }, y: { label: "€/kW", grid: true }, marks: [Plot.ruleY([e0.assumptions.capex_eur_kw as number], { stroke: "#94a3b8", strokeDasharray: "4,3" }), Plot.barY(e0.rounds, { x: (r) => `R${r.period}`, y: "breakeven_capex", fill: TENDER_COLOR(e0.family), tip: true })] })} />
+        </Exhibit>
+      )}
+
+      {e0 && (
+        <Exhibit n={N("sens")} chapter={chapterFor("sens")} kicker={KICK.sens} source="Wattlas model" title={`Yield and the price after the CfD move returns most`} note={`Change in project IRR for ${e0.label.toLowerCase()} round ${eLast?.period}.`}
+          sowhat={["A 10 % yield miss costs more than a 10 % capex overrun.", "The merchant years after the CfD matter: 10–20 of the project's years are unhedged."]}>
+          <PlotFigure deps={[kind, "se"]} render={(width) => Plot.plot({ width, height: 30 * e0.sensitivities.length + 40, style: ax(), marginLeft: 150, x: { label: "change in IRR (pp)", grid: true, tickFormat: (v: number) => (v * 100).toFixed(1) }, y: { label: null, domain: e0.sensitivities.map((x) => x.case) }, marks: [Plot.barX(e0.sensitivities.filter((x) => x.delta != null), { y: "case", x: "delta", fill: (x) => ((x.delta ?? 0) >= 0 ? cssVar("--accent") : "#ef4444"), tip: true }), Plot.ruleX([0])] })} />
         </Exhibit>
       )}
 

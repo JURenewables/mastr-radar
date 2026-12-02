@@ -726,7 +726,7 @@ def fr_market() -> None:
 @app.command("fr-build")
 def fr_build() -> None:
     """France station 3: units.parquet → web/public/data/fr/, then checked."""
-    from mastr_radar import fr_pipeline, fr_register, fr_tenders
+    from mastr_radar import fr_economics, fr_pipeline, fr_register, fr_tenders
 
     s = load_settings()
     cfg = fr_register.load_config()
@@ -741,6 +741,8 @@ def fr_build() -> None:
             targets=targets,
             tenders=fr_pipeline.load_tenders(),
             tender_inputs=fr_tenders.load_inputs(),
+            players_inputs=_fr_players_inputs(s.data_dir / "fr"),
+            economics_cfg=fr_economics.load_config(),
         )
     except fr_pipeline.FranceError as exc:
         typer.echo(f"CHECK FAILED: {exc}", err=True)
@@ -767,3 +769,20 @@ def fr_probe() -> None:
     from mastr_radar import fr_players
 
     typer.echo(fr_players.probe())
+
+
+def _fr_players_inputs(d: Path) -> dict:
+    """Cached ICPE wind farms and owners (optional) plus the hand-checked deal list."""
+    import json
+
+    import yaml
+
+    def load(p: Path):
+        return json.loads(p.read_text()) if p.exists() else None
+
+    deals = Path(__file__).resolve().parents[2] / "config" / "fr_transactions.yaml"
+    return {
+        "icpe": load(d / "icpe_wind.json"),
+        "owners": load(d / "owners.json"),
+        "deals": yaml.safe_load(deals.read_text()) if deals.exists() else None,
+    }

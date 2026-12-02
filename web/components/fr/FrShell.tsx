@@ -55,6 +55,10 @@ const NAV = [
   { href: "/fr/solar", label: "Solar" },
   { href: "/fr/wind", label: "Wind" },
   { href: "/fr/tenders", label: "Tenders" },
+  { href: "/fr/players", label: "Players & deals" },
+  { href: "/fr/economics", label: "Economics" },
+  { href: "/fr/pipeline", label: "Pipeline" },
+  { href: "/fr/grid", label: "Grid" },
   { href: "/reports/live/france/full", label: "France report" },
 ];
 

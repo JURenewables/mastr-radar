@@ -169,3 +169,57 @@ export function useFranceTenders(version: string, base = "/data"): FrTendersFile
   return d;
 }
 export const LAND_LABEL: Record<string, string> = { urban: "Urban zone (cas 1)", natural: "Natural zone (cas 2)", agricultural: "Agricultural zone (cas 2 bis)", degraded: "Degraded land (cas 3)", cas4: "Cas 4", mixed: "Mixed" };
+
+// ---------- players.json, economics.json, grid.json (contract fr-0.4) ----------
+export function useFrJson<T>(name: string, version: string, base = "/data"): T | null | false {
+  const [d, setD] = useState<T | null | false>(null);
+  useEffect(() => {
+    let on = true;
+    fetch(`${base}/fr/${name}?v=${version}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((x) => on && setD(x))
+      .catch(() => on && setD(false));
+    return () => {
+      on = false;
+    };
+  }, [name, version, base]);
+  return d;
+}
+
+export interface FrDeal { id: string; date: string; technology: string; stage: string | null; mw: number | null; seller: string | null; seller_type: string | null; buyer: string; buyer_type: string; price: string | null; note?: string; flow?: "entry" | "exit"; status?: string; scope?: string; source: string; source_url: string }
+export interface FrPlayers {
+  as_of: string;
+  repower_years: number;
+  wind_farms?: {
+    count: number;
+    stages: Record<string, number>;
+    with_group: number;
+    groups: { group: string; operating: number; construction: number; permitting: number; mw_est: number; regions: string[] }[];
+    regions: { region: string; operating: number; construction: number; permitting: number }[];
+    pipeline: { name: string; group: string | null; commune: string; department: string; region: string | null; stage: string; state: string; authorised: string | null }[];
+  };
+  repowering?: {
+    mw: number;
+    sites: number;
+    fleet_share: number;
+    by_region: { region: string; mw: number; sites: number }[];
+    by_department: { code: string; name: string; mw: number; sites: number }[];
+    by_year: { year: number; mw: number }[];
+    sites_list: { mw: number; year: number; municipality: string; department_code: string; region: string; group: string | null }[];
+  };
+  conversion?: { family: FrTenderFamily; period: number; parent: string; award_share: number; bid_share: number | null; ratio: number | null }[];
+  deals?: { notes: string[]; deals: FrDeal[] };
+}
+export interface FrEconomics {
+  inflation: number;
+  hurdle_source: string;
+  families: {
+    family: "wind" | "solar_ground" | "solar_roof";
+    label: string;
+    assumptions: Record<string, number | string | number[]>;
+    capacity_factor: number;
+    cf_from_register: boolean;
+    rounds: { period: number; result_date: string; award_price: number; irr: number | null; npv_eur_kw: number; breakeven_capex: number }[];
+    sensitivities: { case: string; irr: number | null; delta: number | null }[];
+  }[];
+}

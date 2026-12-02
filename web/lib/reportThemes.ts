@@ -99,4 +99,7 @@ export const PAGE_REPORT: Record<string, { series: SeriesId; theme: ThemeId }> =
   "/fr/solar": { series: "france-solar", theme: "full" },
   "/fr/wind": { series: "france-wind", theme: "full" },
   "/fr/tenders": { series: "france-solar", theme: "full" },
+  "/fr/players": { series: "france-wind", theme: "full" },
+  "/fr/economics": { series: "france-wind", theme: "full" },
+  "/fr/pipeline": { series: "france-wind", theme: "full" },
 };

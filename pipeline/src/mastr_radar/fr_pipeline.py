@@ -29,7 +29,7 @@ import requests
 
 log = logging.getLogger(__name__)
 
-CONTRACT = "fr-0.3"
+CONTRACT = "fr-0.4"
 PIPELINE_ROOT = Path(__file__).resolve().parents[2]
 DEPARTMENTS = PIPELINE_ROOT / "assets" / "boundaries" / "fr_departments.geojson"
 SMALL_KW = 36.0
@@ -272,6 +272,8 @@ def build(
     targets: dict | None = None,
     tenders: dict | None = None,
     tender_inputs: dict | None = None,
+    players_inputs: dict | None = None,
+    economics_cfg: dict | None = None,
     today: date | None = None,
 ) -> dict:
     today = today or date.today()
@@ -450,12 +452,36 @@ def build(
         fr_tenders.check(t)
         (out_dir / "tenders.json").write_text(json.dumps(t, ensure_ascii=False))
         tender_rows = len(t["projects"])
+    extra: list[tuple[str, int]] = []
+    if players_inputs is not None:
+        from mastr_radar import fr_players
+
+        pl = fr_players.build(
+            players_inputs.get("icpe"),
+            players_inputs.get("owners"),
+            u,
+            tender_inputs,
+            players_inputs.get("deals"),
+            as_of,
+        )
+        (out_dir / "players.json").write_text(json.dumps(pl, ensure_ascii=False, default=str))
+        extra.append(("players.json", len((pl.get("wind_farms") or {}).get("groups", []))))
+    if economics_cfg and tender_inputs:
+        from mastr_radar import fr_economics
+
+        ec = fr_economics.build(economics_cfg, tender_inputs["rounds"]["periods"], u, as_of)
+        (out_dir / "economics.json").write_text(json.dumps(ec, ensure_ascii=False))
+        extra.append(("economics.json", sum(len(f["rounds"]) for f in ec["families"])))
     files = []
     for name, rows in (
-        ("overview.json", len(dep_rows)),
-        ("sites.json", len(sites)),
-        ("departments.geojson", len(geo["features"])),
-    ) + ((("tenders.json", tender_rows),) if tender_rows is not None else ()):
+        (
+            ("overview.json", len(dep_rows)),
+            ("sites.json", len(sites)),
+            ("departments.geojson", len(geo["features"])),
+        )
+        + ((("tenders.json", tender_rows),) if tender_rows is not None else ())
+        + tuple(extra)
+    ):
         files.append({"name": name, "rows": rows, "bytes": (out_dir / name).stat().st_size})
     manifest = {
         "country": "fr",

@@ -45,7 +45,7 @@ def test_extract_maps_technology_and_keys(built):
 
 def test_build_outputs(built):
     _, out, m = built
-    assert m["as_of"] == "2026-09-29" and m["contract_version"] == "fr-0.3"
+    assert m["as_of"] == "2026-09-29" and m["contract_version"] == "fr-0.4"
     o = json.loads((out / "overview.json").read_text())
     solar = next(t for t in o["totals"] if t["technology"] == "solar")
     assert solar == {
