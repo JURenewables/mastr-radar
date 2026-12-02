@@ -35,3 +35,12 @@ groups:
   - {group: Mirova, pattern: 'MIROVA'}
   - {group: Ardian, pattern: 'ARDIAN'}
   - {group: Econergy, pattern: 'ECONERGY|ESCOFI'}
+  - {group: ERG, pattern: '\bERG\b'}
+  - {group: VSB, pattern: '\bVSB\b'}
+  - {group: CGN Europe Energy, pattern: '\bCGN\b'}
+  - {group: Virya Energy, pattern: 'VIRYA'}
+  - {group: Alterric, pattern: 'ALTERRIC'}
+  - {group: Quaero Capital, pattern: 'QUAERO'}
+  - {group: Eurowatt, pattern: 'EUROWATT'}
+  - {group: SIEDS, pattern: 'SIEDS|DEUX-S[EÈ]VRES'}
+  - {group: Azalée Wind, pattern: 'AZALEE'}

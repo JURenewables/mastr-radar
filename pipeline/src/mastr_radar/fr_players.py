@@ -198,6 +198,7 @@ def resolve_groups(owners: dict | None, patterns: list[dict]) -> dict[str, str]:
         for g, p in pats:
             if p.search(name):
                 return g
+        name = re.sub(r"\s*\([^)]*\)\s*$", "", name).strip()
         return name.title() if name.isupper() else name
 
     out = {}
