@@ -2,7 +2,7 @@
  "country": "fr",
  "contract_version": "fr-0.4",
  "as_of": "2026-09-30",
- "generated_at": "2026-12-02T12:39:02+00:00",
+ "generated_at": "2026-12-02T15:32:09+00:00",
  "units": 143682,
  "sites": 110216,
  "small_area_rows": 33466,
@@ -31,7 +31,7 @@
   {
    "name": "players.json",
    "rows": 60,
-   "bytes": 61343
+   "bytes": 61618
   },
   {
    "name": "economics.json",
