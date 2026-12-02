@@ -132,7 +132,7 @@ export function GridReport({ version, base = "/data", edition }: { version: stri
   ].filter((e) => e.ex > 0);
 
   return (
-    <article className="report mx-auto max-w-5xl">
+    <article className="report mx-auto max-w-5xl xl:max-w-none">
       <ReportCover kicker="Grid · data centres · Germany" title="Power meets demand." headline={`${gw(allKw)} of large renewables, ${int(g.consumers.planned)} new big consumers`} scene="grid:full" edition={edition}
         text={`Where wind, solar and storage connect, what congestion costs, how power flows with the neighbours, and where large consumers and data centres can go. ${shown.size} exhibits, each with a finding and what it means.`}
         stats={[["Congestion cost", congLast ? `€${(congLast.cost_meur / 1000).toFixed(1)}bn` : "–"], ["Renewables curtailed", l12 ? twh(reDown) : "–"], ["Data-centre IT", cap26 != null ? `${(cap26 / 1000).toFixed(1)} GW` : "–"]]}

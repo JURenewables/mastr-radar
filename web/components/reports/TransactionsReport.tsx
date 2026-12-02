@@ -74,7 +74,7 @@ export function TransactionsReport({ version, base = "/data", edition }: { versi
   ].filter((e) => e.ex > 0);
 
   return (
-    <article className="report mx-auto max-w-5xl">
+    <article className="report mx-auto max-w-5xl xl:max-w-none">
       <ReportCover kicker="Transactions · Germany" title="Who buys, who sells." headline={`${de.length} deals since ${years[0] ?? "2023"}`} scene="transactions:full" edition={edition}
         text={`German wind, solar and storage deals: buyers and sellers, stages, corporate moves, entries and exits, prices per MW and developer strategies. ${shown.size} exhibits, each with a finding and what it means.`}
         stats={[["Deals (Germany)", int(de.length)], ["Parks and projects", `${(parkMw / 1000).toLocaleString("en-GB", { maximumFractionDigits: 1 })} GW`], ["Price points", int(pts.length)]]}

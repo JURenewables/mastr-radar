@@ -3,7 +3,7 @@
 // Shared frame for all reports: cover, contents, executive summary, numbered
 // exhibits with a "So what" box, chapter bands and the Wattlas back page.
 // Each report decides its exhibits; this file keeps them looking the same.
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import { HeroScene } from "@/components/home/Illustrations";
 import { Logo, LogoMark } from "@/components/layout/Logo";
@@ -70,28 +70,62 @@ export function Chapter({ n, title, lead }: { n: number; title: string; lead: st
   return <section className="report-chapter"><ChapterBand n={n} title={title} lead={lead} /></section>;
 }
 
-export function Exhibit({ n, kicker, title, children, sowhat, source, note, chapter }: { n: number; kicker: string; title: string; children: ReactNode; sowhat: (string | false | null | undefined)[]; source: string; note?: string; chapter?: { n: number; title: string; lead: string } }) {
+export function Exhibit({ n, kicker, title, children, sowhat, source, note, chapter, wide }: { n: number; kicker: string; title: string; children: ReactNode; sowhat: (string | false | null | undefined)[]; source: string; note?: string; chapter?: { n: number; title: string; lead: string }; wide?: boolean }) {
   const pts = sowhat.filter(Boolean) as string[];
   if (!n) return null;
+  // On wide screens exhibits sit two by two in panels (see .report in globals.css
+  // and ReportFlow); `wide` keeps tables, maps and multi-panel charts full width.
   return (
-    <div className="report-block break-inside-avoid">
-      {chapter && <ChapterBand {...chapter} />}
-      <figure className={`${chapter ? "mt-5" : "mt-10 print:mt-5"} border-t-2 border-ink pt-3`}>
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Exhibit {n} · {kicker}</p>
-        <h3 className="mt-1 max-w-3xl text-[1.35rem] font-extrabold leading-snug tracking-[-0.02em] sm:text-2xl print:text-[17px]">{title}</h3>
-        <div className="mt-3 grid gap-5 lg:grid-cols-[1fr_16rem] print:grid-cols-[1fr_12.5rem] print:gap-4">
+    <>
+      {chapter && <div className="report-band print:hidden"><ChapterBand {...chapter} /></div>}
+      <figure data-wide={wide ? "" : undefined} className={`report-ex report-block @container break-inside-avoid rounded-[20px] border border-rule bg-surface p-4 sm:p-5 print:mt-5 print:rounded-none print:border-0 print:bg-transparent print:p-0 ${chapter ? "" : "print:border-t-2 print:border-ink print:pt-3"}`}>
+        {/* In print the band stays inside the exhibit, so it never ends a page alone. */}
+        {chapter && <div className="mb-5 hidden print:block [&>section]:mt-0"><ChapterBand {...chapter} /></div>}
+        <p className={`text-xs font-bold uppercase tracking-[0.14em] text-accent ${chapter ? "print:border-t-2 print:border-ink print:pt-3" : ""}`}>Exhibit {n} · {kicker}</p>
+        <h3 className="mt-1 max-w-3xl text-[1.25rem] font-extrabold leading-snug tracking-[-0.02em] sm:text-[1.4rem] print:text-[17px]">{title}</h3>
+        <div className="mt-3 grid gap-4 @[54rem]:grid-cols-[1fr_15rem] print:grid-cols-[1fr_12.5rem] print:gap-4">
           <div className="min-w-0">{children}</div>
-          <aside className="rounded-[16px] bg-surface p-4 text-sm leading-relaxed print:p-3 print:text-[11px] print:leading-snug">
+          <aside className="rounded-[14px] bg-paper p-4 text-sm leading-relaxed print:bg-surface print:p-3 print:text-[11px] print:leading-snug">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">So what</p>
-            <ul className="mt-2 space-y-2 print:space-y-1.5">
+            <ul className="mt-2 space-y-1.5 print:space-y-1.5">
               {pts.map((p) => <li key={p} className="flex gap-2"><span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />{p}</li>)}
             </ul>
           </aside>
         </div>
         <figcaption className="mt-2 text-[11px] text-ink-muted">{note && <>{note} </>}Source: {source}</figcaption>
       </figure>
-    </div>
+    </>
   );
+}
+
+/** Pairs exhibits two by two on wide screens. An exhibit with no partner
+ *  before the next full-width block (chapter band, summary, table) spans the
+ *  full row, so no half-empty rows appear. Re-runs as report data loads. */
+export function ReportFlow() {
+  useEffect(() => {
+    const run = () => {
+      for (const art of document.querySelectorAll<HTMLElement>("article.report")) {
+        let pending: HTMLElement | null = null;
+        for (const el of Array.from(art.children) as HTMLElement[]) {
+          const half = el.classList.contains("report-ex") && !el.hasAttribute("data-wide");
+          if (half) {
+            el.classList.remove("report-solo");
+            if (pending) pending = null;
+            else pending = el;
+          } else {
+            pending?.classList.add("report-solo");
+            pending = null;
+          }
+        }
+        pending?.classList.add("report-solo");
+      }
+    };
+    run();
+    const mo = new MutationObserver(() => run());
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
+  return null;
 }
 
 /** Full-page cover in the landing-page look; the last word of the title is lime. */
