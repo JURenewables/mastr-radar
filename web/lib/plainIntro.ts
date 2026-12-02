@@ -31,7 +31,7 @@ export const PLAIN_TEXT: Record<string, string> = {
   "/explore":
     "The full register to explore yourself: filter all 9.6 million units by type, size, region and the date they went online, and see them on a map, in charts and in a table you can download.",
   "/open-data":
-    "Every data file behind this site, free to download and reuse with the source named. For analysts and developers.",
+    "Every data file behind this site, to download and reuse with the source named. For analysts and developers.",
   "/connect":
     "Connect an AI assistant such as Claude to Wattlas, so it can look up the data and answer your questions in plain language, with sources.",
   "/about":
@@ -58,7 +58,7 @@ export const PAGE_ART: Record<string, { short: string; icons: [string, string, s
   "/hubs": { short: "Places where wind, solar, batteries, gas and hydrogen meet.", icons: ["hubs", "battery", "h2"] },
   "/datacentres": { short: "Server halls that need as much power as a small town. Where they go.", icons: ["dc", "grid", "map"] },
   "/explore": { short: "All 9.6 million units: filter, map and download them yourself.", icons: ["explore", "map", "download"] },
-  "/open-data": { short: "Every file behind this site, free to download and reuse.", icons: ["download", "chart", "ai"] },
+  "/open-data": { short: "Every file behind this site, to download and reuse.", icons: ["download", "chart", "ai"] },
   "/connect": { short: "Let your AI assistant look things up here, with sources.", icons: ["ai", "chart", "map"] },
   "/about": { short: "Who made this, and why.", icons: ["person", "wind", "solar"] },
   "/built": { short: "How one person built this with an AI coding assistant.", icons: ["ai", "person", "chart"] },

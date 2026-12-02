@@ -15,7 +15,7 @@ export function Footer() {
             <Link href="/" className="text-brand-ink">
               <Logo />
             </Link>
-            <p className="mt-3 max-w-xs text-sm">{BRAND.tagline}. Free, open and updated every day.</p>
+            <p className="mt-3 max-w-xs text-sm">{BRAND.tagline}. Open data, updated every day.</p>
           </div>
           {NAV.map((g) => (
             <div key={g.id}>

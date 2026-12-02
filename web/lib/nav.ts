@@ -3,7 +3,7 @@ export const BRAND = {
   name: "Wattlas",
   tagline: "The atlas of Germany's energy transition",
   description:
-    "Renewables, auctions, costs, grid and markets in Germany, from official registers and open data. Updated daily, free, with sources and method on every chart.",
+    "Renewables, auctions, costs, grid and markets in Germany, from official registers and open data. Updated daily, with sources and method on every chart.",
 };
 
 export interface NavItem {
@@ -61,7 +61,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: "/reports", title: "Reports", text: "Quarterly reports: wind and solar auctions with topic reports, grid and data centres, transactions. Print or save as PDF." },
       { href: "/explore", title: "Explorer", text: "Filter all 9.6 million units by technology, status, size, region and date. Map, charts, CSV." },
-      { href: "/connect", title: "Connect your AI", text: "A free, read-only MCP server: ask Claude or any MCP client about Germany's renewables." },
+      { href: "/connect", title: "Connect your AI", text: "A read-only MCP server: ask Claude or any MCP client about Germany's renewables." },
       { href: "/sources", title: "Data sources", text: "Every source with a link to the original, its licence and how it feeds into the site." },
       { href: "/downloads", title: "Downloads", text: "Reports (auction report as PDF) and datasheets as CSV: awards, rounds, pipeline, permits, repowering targets." },
       { href: "/about", title: "About", text: "Who built Wattlas and why." },

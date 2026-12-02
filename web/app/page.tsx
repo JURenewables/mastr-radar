@@ -51,7 +51,7 @@ export default async function Home() {
                 <CountrySwitch current="de" />
                 <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-muted">
                   <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden />
-                  Free · updated daily · AI-ready
+                  Updated daily · AI-ready
                 </p>
               </div>
               <h1 className="mt-5 text-[2.6rem] leading-[1.02] sm:text-6xl">
@@ -129,7 +129,7 @@ export default async function Home() {
           <div className="grid gap-3 sm:grid-cols-3">
             <Link href="/connect" className="rounded-[20px] bg-brand-deep p-5 text-brand-ink">
               <p className="font-bold">Connect your AI →</p>
-              <p className="mt-1 text-sm text-brand-muted">Free MCP server, no login.</p>
+              <p className="mt-1 text-sm text-brand-muted">Read-only MCP server, no login.</p>
             </Link>
             <Link href="/methodology" className="rounded-[20px] border border-rule p-5">
               <p className="font-bold">Method and checks →</p>

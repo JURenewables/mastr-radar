@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "About · Wattlas",
-  description: "Who built Wattlas and why: a renewables professional who turned Germany's official energy register into a free, AI-ready atlas of the energy transition.",
+  description: "Who built Wattlas and why: a renewables professional who turned Germany's official energy register into an AI-ready atlas of the energy transition.",
 };
 
 const WHY = [

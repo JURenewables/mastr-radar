@@ -558,7 +558,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
           </div>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-3 border-t border-white/15 pt-4 text-xs text-brand-muted">
             <span>Published by the Bundesnetzagentur {r.published ? day(r.published) : ""} · Data as of {day(version)}</span>
-            <span>mastr-radar.vercel.app · Free, updated daily</span>
+            <span>mastr-radar.vercel.app · Updated daily</span>
           </div>
           <div className="no-print mt-5 flex flex-wrap gap-2">
             <button type="button" onClick={() => window.print()} className="rounded-full bg-lime px-4 py-2 text-sm font-bold text-brand-deep">Download PDF</button>
@@ -605,7 +605,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
           </div>
           <div className="brand-hero rounded-[18px] p-5 text-brand-ink">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-lime">About the data</p>
-            <p className="mt-3 text-[13px] leading-snug text-brand-muted">Bundesnetzagentur round results, award lists and press releases, linked turbine by turbine to the Marktstammdatenregister ({int(r.turbines)} turbines in this round). Wind from the DWD atlas, prices from SMARD, costs from Deutsche WindGuard. Rebuilt every night by Wattlas, the free atlas of Germany&apos;s energy transition.</p>
+            <p className="mt-3 text-[13px] leading-snug text-brand-muted">Bundesnetzagentur round results, award lists and press releases, linked turbine by turbine to the Marktstammdatenregister ({int(r.turbines)} turbines in this round). Wind from the DWD atlas, prices from SMARD, costs from Deutsche WindGuard. Rebuilt every night by Wattlas, the atlas of Germany&apos;s energy transition.</p>
             <p className="mt-3 text-[12px] font-semibold text-lime">mastr-radar.vercel.app/reports/wind-auction</p>
           </div>
         </div>
@@ -1307,7 +1307,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
         <div className="brand-hero rounded-[20px] p-5 text-brand-ink">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-lime">Round in one line</p>
           <p className="mt-2 text-xl font-extrabold leading-snug">{mw(kwOf(r))} at {ct(r.avg_ct)} ct, {over ? `${over.toFixed(1)}× oversubscribed` : "fully subscribed"}, {pct(catNow("citizen"))} citizen-owned, {oemNow[0]?.[0]} {oemNow[0] ? pct(oemNow[0][1] / tot) : ""}.</p>
-          <p className="mt-4 text-sm text-brand-muted">Track every round, winner and turbine live on Wattlas, free and updated daily. Datasheets (CSV) for this report: mastr-radar.vercel.app/downloads.</p>
+          <p className="mt-4 text-sm text-brand-muted">Track every round, winner and turbine live on Wattlas, updated daily. Datasheets (CSV) for this report: mastr-radar.vercel.app/downloads.</p>
           <div className="mt-4 flex items-center gap-2"><LogoMark size={22} /><span className="font-extrabold">Wattlas</span><span className="text-xs text-brand-muted">The atlas of Germany&apos;s energy transition</span></div>
         </div>
       </section>
