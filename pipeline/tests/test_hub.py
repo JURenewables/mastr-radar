@@ -95,6 +95,30 @@ def test_incomplete_day_is_skipped_and_others_written(tmp_path, monkeypatch):
     hub.check_days(tmp_path, settings)
 
 
+def test_thin_weather_holds_back_recent_day_and_drops_on_old(tmp_path, monkeypatch):
+    days = [date(2026, 10, 27), date(2026, 10, 28)]
+    cache = fake_cache(days)
+    monkeypatch.setattr(hub, "load_cache", lambda *a: cache)
+    thin = {
+        "hours": 24,
+        "solar_stations": [1] * 10,
+        "wind_stations": [1] * 10,
+        "radiation_wm2": [],
+        "wind_dms": [],
+    }
+    monkeypatch.setattr(hub, "weather_block", lambda d, w: dict(thin))
+    settings = S.__class__(**{**S.__dict__, "keep_days": 2})
+    # Run early: DWD has not filled the last days yet -> held back, check passes.
+    result = hub.build_days(settings, tmp_path / "cache", tmp_path, today=date(2026, 10, 29))
+    assert result["written"] == 0 and result["skipped"] == ["2026-10-27", "2026-10-28"]
+    # Days later DWD is still thin: written without weather, check passes.
+    settings = S.__class__(**{**S.__dict__, "keep_days": 10})
+    hub.build_days(settings, tmp_path / "cache", tmp_path, today=date(2026, 11, 5))
+    day = json.loads((tmp_path / "days" / "2026-10-27.json").read_text())
+    assert day["weather"] is None
+    hub.check_days(tmp_path, settings)
+
+
 def test_check_catches_broken_files(tmp_path, monkeypatch):
     d = date(2026, 10, 27)
     cache = fake_cache([d])
