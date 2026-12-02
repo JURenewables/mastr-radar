@@ -20,7 +20,7 @@ import json
 import logging
 import math
 import unicodedata
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import numpy as np
@@ -201,7 +201,7 @@ def fetch_market(cache: Path, months: int = 24, today: date | None = None) -> Pa
             s = pd.Series(t["data"], index=g["unix_seconds"], dtype=float)
             gen[t["name"]] = s.groupby(s.index // 3600 * 3600).mean()
 
-        def capture(names: tuple[str, ...]) -> float | None:
+        def capture(names: tuple[str, ...], gen=gen, price=price) -> float | None:
             parts = [gen[n] for n in names if n in gen]
             if not parts:
                 return None
@@ -449,7 +449,7 @@ def build(
         "country": "fr",
         "contract_version": CONTRACT,
         "as_of": str(as_of),
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "units": int(len(u)),
         "sites": int(len(single)),
         "small_area_rows": int(u["is_small_aggregate"].sum()),

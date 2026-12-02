@@ -12,11 +12,11 @@ HEAD = (
     "energieannuelleglissanteinjectee\n"
 )
 ROWS = [
-    "Confidentiel;17W1;01001;Ain-A;01;Ain;84.0;Auvergne-Rhône-Alpes;01/03/2019;15/03/2019;29/09/2026;P1;HTA;Eolien;Terrestre;12000;1;Enedis;26280000",
-    "Confidentiel;17W2;01002;Ain-B;01;Ain;84.0;Auvergne-Rhône-Alpes;01/07/2025;01/07/2025;29/09/2026;P1;HTA;Solaire;Photovoltaïque;5000;1;Enedis;0",
-    "Agrégation;;01002;Ain-B;01;Ain;84.0;Auvergne-Rhône-Alpes;01/07/2025;01/07/2025;29/09/2026;;BT;Solaire;Photovoltaïque;300;40;Enedis;0",
-    "Confidentiel;17W3;44001;Mer;44;Loire-Atlantique;52.0;Pays de la Loire;01/11/2022;01/11/2022;29/09/2026;;HTB;Eolien;En mer posé;480000;1;RTE;0",
-    "Confidentiel;;29001;Brest;29;Finistère;53.0;Bretagne;01/02/2026;01/02/2026;29/09/2026;;HTA;Stockage non hydraulique;Batterie;20000;1;Enedis;0",
+    "Confidentiel;17W1;01001;Ain-A;01;Ain;84.0;Auvergne-Rhône-Alpes;01/03/2019;15/03/2019;29/09/2026;P1;HTA;Eolien;Terrestre;12000;1;Enedis;26280000",  # noqa: E501
+    "Confidentiel;17W2;01002;Ain-B;01;Ain;84.0;Auvergne-Rhône-Alpes;01/07/2025;01/07/2025;29/09/2026;P1;HTA;Solaire;Photovoltaïque;5000;1;Enedis;0",  # noqa: E501
+    "Agrégation;;01002;Ain-B;01;Ain;84.0;Auvergne-Rhône-Alpes;01/07/2025;01/07/2025;29/09/2026;;BT;Solaire;Photovoltaïque;300;40;Enedis;0",  # noqa: E501
+    "Confidentiel;17W3;44001;Mer;44;Loire-Atlantique;52.0;Pays de la Loire;01/11/2022;01/11/2022;29/09/2026;;HTB;Eolien;En mer posé;480000;1;RTE;0",  # noqa: E501
+    "Confidentiel;;29001;Brest;29;Finistère;53.0;Bretagne;01/02/2026;01/02/2026;29/09/2026;;HTA;Stockage non hydraulique;Batterie;20000;1;Enedis;0",  # noqa: E501
 ]
 
 
