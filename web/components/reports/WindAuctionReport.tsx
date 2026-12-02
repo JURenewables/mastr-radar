@@ -212,7 +212,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
   const { prof, risk, out, states, stats, coloc, runup, rep, awards } = d;
   const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "sellhold", "scaling", "financing", "runup", "regwave", "buildtime", "speed", "buildco", "risk", "split", "permits", "grid", "hybrid", "parks", "oem", "size", "oemstrategy", "service", "pipeline", "deals", "prices"];
   const N = (k: string) => ORDER.indexOf(k) + 1;
-  const KICK: Record<string, string> = { financing: "Project vs corporate finance", regwave: "Registration waves", buildtime: "Time to build", buildco: "Speed by company and maker", split: "Bid splitting", service: "O&M and service fleet", target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", method: "How the IRR is built", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs affordable capex", sens: "Sensitivities", market: "Market value", merchant: "EEG, then merchant", hurdles: "Hurdle benchmark", implied: "What bidders price in", sellhold: "Keep or sell", scaling: "Scaling", parks: "One park, several bids", deals: "Transactions", prices: "Price ranges", techcompare: "Wind vs solar", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
+  const KICK: Record<string, string> = { financing: "Project vs corporate finance", regwave: "Registration waves", buildtime: "Time to build", buildco: "Speed by company and maker", split: "Bid splitting", service: "O&M and service fleet", target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", method: "How the IRR is built", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs break-even", sens: "Sensitivities", market: "Market value", merchant: "EEG, then merchant", hurdles: "Hurdle benchmark", implied: "What bidders price in", sellhold: "Keep or sell", scaling: "Scaling", parks: "One park, several bids", deals: "Transactions", prices: "Price ranges", techcompare: "Wind vs solar", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
   const CHAPTERS = [
     { n: 1, title: "Market context, prices and competition", lead: "How far the 2030 target is, how much was on offer, how many wanted it, and what it cost.", keys: ["target", "backlog", "glance", "trend", "competition"] },
     { n: 2, title: "Sites, yield and merit order", lead: "Where the projects are, how windy their sites are, and what the EEG correction adds.", keys: ["merit", "yield", "correction", "breakeven", "winrate", "geo"] },
@@ -373,21 +373,6 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
   const aw3 = [...awardedByYear.entries()].filter(([y]) => Number(y) >= asYear - 2).reduce((s2, [, v]) => s2 + v, 0);
   const built3 = netYears.filter((x) => Number(x.y) >= asYear - 2).reduce((s2, x) => s2 + x.added, 0);
 
-  // ----- bid strategy: break-even award -----
-  const slopeRep = sens && "max_capex" in (sens.cases.price_plus as object) ? ((sens.cases.price_plus as unknown as { max_capex: number }).max_capex - (sens.cases.price_minus as unknown as { max_capex: number }).max_capex) / (2 * sens.steps.price_ct) : null;
-  const be = slopeRep && sens ? proj.map((row) => {
-    const flh = Number(row[col("flh")]), ctv = Number(row[col("ct")]), cap = Number(row[col("capex")]), mx = Number(row[col("max_capex")]);
-    const slope = slopeRep * (flh / sens.representative.flh);
-    return { flh, req: ctv + (cap - mx) / slope, ct: ctv };
-  }).filter((x) => Number.isFinite(x.req) && Number.isFinite(x.flh) && x.req > 0 && x.req < 15) : [];
-  const beMed = median(be.map((x) => x.req));
-  const recMed = median(be.map((x) => x.ct));
-  const fit = (() => {
-    if (be.length < 10) return null;
-    const mx = be.reduce((s2, x) => s2 + x.flh, 0) / be.length, my = be.reduce((s2, x) => s2 + x.req, 0) / be.length;
-    const b = be.reduce((s2, x) => s2 + (x.flh - mx) * (x.req - my), 0) / (be.reduce((s2, x) => s2 + (x.flh - mx) ** 2, 0) || 1);
-    return { b, a: my - b * mx };
-  })();
   const winQ = a.success?.awarded_by_quality ?? [];
   const permitsConv = a.success?.permits_by_year ?? [];
 
@@ -639,7 +624,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
                 ["Received (est.)", `${ct(r.received_ct_est)} ct`, uplift != null ? `${sign(uplift)} ct correction` : ""],
                 ["Full-load hours", `${int(r.full_load_hours_avg)} h`, prev?.full_load_hours_avg && r.full_load_hours_avg ? `${sign(r.full_load_hours_avg - prev.full_load_hours_avg, 0, " h")} vs prev.` : ""],
                 ["Site quality", `${r.quality_pct_avg ?? "–"}%`, "of reference site"],
-                ["Median project IRR", econR ? pct(econR.project_irr.median, 1) : "–", "EEG award only"],
+                ["Median project IRR", econR?.project_irr_merchant ? pct(econR.project_irr_merchant.median, 1) : "–", "EEG, then merchant"],
                 ["Turbines", int(r.turbines), oemNow[0] ? `${oemNow[0][0]} ${pct(oemNow[0][1] / tot)}` : ""],
               ] as [string, string, string][]).map(([k, v, dl]) => (
                 <div key={k} className="flex items-baseline justify-between gap-2 py-1.5">
@@ -755,18 +740,6 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
         ]}>
         <PlotFigure height={0} deps={[corr]} render={(width) => Plot.plot({ width, height: 240, marginLeft: 40, ...axis(), x: { type: "utc", label: null }, y: { label: "ct/kWh", grid: true, domain: [3, 9] }, color: { domain: ["Award value", "Received after correction (est.)"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.line(corr, { x: "d", y: "v", stroke: "k", strokeWidth: 2 }), Plot.dot(corr, { x: "d", y: "v", fill: "k", r: 2.5 })] })} />
       </Exhibit>
-
-      {be.length > 10 && (
-        <Exhibit n={N("breakeven")} chapter={chapterFor("breakeven")} kicker="Bid strategy" title={`To earn the WACC on the award alone, the median project would need about ${ct(beMed)} ct/kWh received, vs ${ct(recMed)} ct it actually gets`} source="Wattlas profitability model; capex Deutsche WindGuard 2024; yields DWD"
-          note="Break-even = received value at which the project NPV at the WACC is zero, scaled from the model's price sensitivity per project; received = award × correction factor."
-          sowhat={[
-            fit ? `Every extra 100 full-load hours lowers the break-even by about ${ct(Math.abs(fit.b * 100))} ct/kWh.` : null,
-            `Gap of ${ct(beMed - recMed)} ct/kWh at the median: winners assume lower capex, cheaper money or market revenue above the award.`,
-            "Use the break-even curve to test your own bid against site quality.",
-          ]}>
-          <PlotFigure height={0} deps={[be]} render={(width) => Plot.plot({ width, height: 260, marginLeft: 44, ...axis(), x: { label: "Full-load hours (est.) →", grid: true }, y: { label: "ct/kWh", grid: true }, color: { domain: ["Break-even (WACC)", "Received"], range: [WIND(), ACCENT()], legend: true }, marks: [Plot.dot(be, { x: "flh", y: "req", r: 2.5, fill: WIND(), fillOpacity: 0.55 }), Plot.dot(be, { x: "flh", y: "ct", r: 2, fill: ACCENT(), fillOpacity: 0.7 }), ...(fit ? [Plot.line([Math.min(...be.map((x) => x.flh)), Math.max(...be.map((x) => x.flh))].map((x) => ({ x, y: fit.a + fit.b * x })), { x: "x", y: "y", stroke: WIND(), strokeWidth: 2 })] : [])] })} />
-        </Exhibit>
-      )}
 
       {winQ.length > 0 && (
         <Exhibit n={N("winrate")} chapter={chapterFor("winrate")} kicker="Win rate" title={`Almost every mature permitted project eventually wins: ${pct(Math.min(...winQ.map((x) => x.awarded_share ?? 0)))}–${pct(Math.max(...winQ.map((x) => x.awarded_share ?? 0)))} across all site-quality bands`} source="Marktstammdatenregister (permits), BNetzA award lists; analysis Wattlas"
@@ -905,7 +878,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
                 note={`We lower or raise the whole future price path until the round's median project earns exactly its hurdle, and show that path's 2030 wind capture price (nominal). If winners bid at their hurdle, this is the market they implicitly expect.${ours ? ` Our path: Ariadne 2030 wholesale price × today's wind capture rate, in 2030 money = ${int(ours)} €/MWh.` : ""} Details in the appendix.`}
                 sowhat={[
                   avgR != null && ours != null && `Rounds since 2025 need on average ${int(avgR)} €/MWh in 2030, ${avgR < ours ? `${pct(1 - avgR / ours)} below` : `${pct(avgR / ours - 1)} above`} our path: ${avgR < ours ? "bidders price in a lower market, higher costs or higher hurdles than we do" : "bidders expect more from the market than our path"}.`,
-                  "In older rounds the award alone nearly covered the hurdle; with awards near 5 ct/kWh the market now carries the case.",
+                  "In older rounds little market value was needed to reach the hurdle; with awards near 5 ct/kWh the market now carries the case.",
                   "Use it as a read-out of competitors' price expectations: a bid below this round's level only works with a more optimistic market view or lower costs.",
                 ]}>
                 <PlotFigure height={0} deps={[pts, ours]} render={(width) => Plot.plot({ width, height: 230, marginLeft: 44, marginRight: 62, ...axis(), x: { type: "utc", label: null, ticks: Math.max(3, Math.floor(width / 110)) }, y: { label: "€/MWh in 2030 (nominal)", grid: true, zero: true }, marks: [
@@ -940,7 +913,6 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
           sowhat={[
             `Top three states average ${int(avgOf(stTop, "flh"))} full-load hours, the bottom three ${int(avgOf(stLow, "flh"))}: yield is the main driver.`,
             `The correction factor pays weaker sites more (received ${ct(avgOf(stLow, "ct"))} vs ${ct(avgOf(stTop, "ct"))} ct/kWh), but only while the award binds. Market revenue is paid per MWh without any correction, so once the market pays more than the award, windy sites pull ahead.`,
-            "On the award alone the picture flips toward the south, which is why older, award-based comparisons showed southern states on top.",
           ]}>
           <PlotFigure height={0} deps={[irrState]} render={(width) => Plot.plot({ width, height: 24 * irrState.length + 30, marginLeft: 150, ...axis(), x: { label: "Median project IRR", tickFormat: "%", grid: true }, y: { label: null, domain: irrState.map((x) => x.s) }, marks: [Plot.barX(irrState, { y: "s", x: "v", fill: WIND(), rx: 3 }), Plot.text(irrState, { y: "s", x: "v", text: (x) => `${pct(x.v, 1)} · ${int(x.flh)} h`, dx: 4, textAnchor: "start" })] })} />
         </Exhibit>
@@ -1283,8 +1255,8 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
         <h3 className="mt-1 text-2xl font-extrabold tracking-[-0.02em]">What this means for developers and IPPs</h3>
         <ul className="mt-4 grid gap-3 text-sm leading-relaxed md:grid-cols-2">
           <li><b>Price:</b> plan bids around {ct(r.avg_ct - 0.2)}–{ct(r.avg_ct + 0.2)} ct for an average site; the cap is irrelevant while the pool is this deep.</li>
-          <li><b>Returns:</b> the EEG award alone {econR && econR.project_irr.median < wacc ? "does not cover a market WACC" : "is close to a market WACC"}; secure PPAs or merchant upside before bidding.</li>
-          <li><b>Capex:</b> {econR ? `close the ~${int(Math.max(0, econR.capex.median - econR.max_capex.median))} €/kW gap through turbine frame deals, BoP and financing.` : "turbine prices and BoP are the main levers."}</li>
+          <li><b>Returns:</b> {econR?.project_irr_merchant && econR.hurdle_merchant ? (econR.project_irr_merchant.median < econR.hurdle_merchant.median ? "the median project falls short of its hurdle even with market upside" : "the median project clears its hurdle only with market upside") : "returns depend on market upside"}; secure PPAs or a merchant strategy before bidding.</li>
+          <li><b>Capex:</b> turbine frame deals, BoP and financing are the main levers on returns.</li>
           <li><b>Sites:</b> weaker sites stay competitive thanks to the correction factor; large rotors make inland sites bankable.</li>
           <li><b>Competition:</b> citizen and municipal bidders with low cost of capital set the pace in many regions; partnering can help.</li>
           <li><b>Execution:</b> {mw(expiring ?? 0)} of awards lapse within a year; delivery capability is a differentiator.</li>
@@ -1331,7 +1303,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
         <ul className="mt-5 list-disc space-y-1 pl-5 text-[12px] leading-snug text-ink-muted print:columns-2 print:gap-6">
           <li>Sources: Bundesnetzagentur round results, award lists and press releases (Datenlizenz Deutschland – Namensnennung); Marktstammdatenregister, © Bundesnetzagentur, DL-DE-BY-2.0; DWD wind atlas (CC BY 4.0); SMARD (CC BY 4.0); Deutsche WindGuard 2024 cost study; BKG boundaries (© GeoBasis-DE / BKG). Data processed by Wattlas.</li>
           <li>Yield, site quality and correction factor are model estimates from DWD wind data and a generic power curve, calibrated against declared site quality.</li>
-          <li>Economics: pre-tax, nominal; base case counts only the EEG award (× correction factor) for 20 years; full-life case adds years 21–{prof?.assumptions.wind.life_years ?? 30} at today&apos;s market value. Capex from the WindGuard formula with turbine price trend; not company figures.</li>
+          <li>Economics: pre-tax, nominal; case EEG, then merchant: the EEG award (× correction factor) as a floor for 20 years with market upside kept, then merchant sales to year {prof?.assumptions.wind.life_years ?? 30}. Capex from the WindGuard formula with turbine price trend; not company figures.</li>
           <li>Company groups: by name, office address (likely), local rule (likely) and hand-checked sources; names only for companies. Awards sold after the award count for the bidder.</li>
           <li>Recent rounds: turbines may be registered late; makers, sites and economics can change. Live version: mastr-radar.vercel.app/reports/wind-auction · method: /methodology.</li>
         </ul>

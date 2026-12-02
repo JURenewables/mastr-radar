@@ -198,7 +198,7 @@ export const TOOLS_V2 = [
   {
     name: "project_economics",
     title: "Project economics of awarded projects",
-    description: "Modelled returns of past onshore wind and solar auction awards (Wattlas model, pre-tax, nominal, per kW): project and equity IRR, NPV, capex, affordable capex, by round and by state, in three cases: EEG award only (20 years), full life (land-lease term, then market), and EEG-then-merchant case (the higher of award and market value in the EEG years). Also the assumptions with sources, the merchant price path (SMARD actuals for past years, then the open Ariadne scenario × today's capture rates) and sensitivities of a representative project. No forecast of EEG or award prices.",
+    description: "Modelled returns of past onshore wind and solar auction awards (Wattlas model, pre-tax, nominal, per kW): project and equity IRR, NPV and capex, by round and by state, in the EEG-then-merchant case (the higher of award and market value in the EEG years, then merchant sales to the end of the land-lease term) and the EEG-then-PPA case. Also the assumptions with sources, the merchant price path (SMARD actuals for past years, then the open Ariadne scenario × today's capture rates) and sensitivities of a representative project. No forecast of EEG or award prices.",
     inputSchema: {
       type: "object",
       properties: {
@@ -432,12 +432,15 @@ export async function callV2(name: string, a: Record<string, unknown>, asOf: str
       if (bd !== undefined && !isDate(bd)) throw new InputError("'bid_date' must be YYYY-MM-DD.");
       const d = readData("costs/profitability.json");
       const b = d[tech];
-      const data: Record<string, unknown> = { as_of: d.as_of, projects_modelled: b.projects.rows.length, skipped: b.skipped, overall: b.overall };
-      if (part === "rounds" || part === "all") data.by_round = bd ? b.by_round.filter((r: { bid_date: string }) => r.bid_date === bd) : b.by_round;
-      if (part === "states" || part === "all") data.by_state = b.by_state;
+      // Only the EEG-then-merchant and EEG-then-PPA cases are published (other cases removed at the user's request).
+      const DROP = new Set(["project_irr", "equity_irr", "npv", "max_capex", "project_irr_full", "project_irr_low_capex"]);
+      const clean = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([k]) => !DROP.has(k)));
+      const data: Record<string, unknown> = { as_of: d.as_of, projects_modelled: b.projects.rows.length, skipped: b.skipped, overall: clean(b.overall) };
+      if (part === "rounds" || part === "all") data.by_round = (bd ? b.by_round.filter((r: { bid_date: string }) => r.bid_date === bd) : b.by_round).map(clean);
+      if (part === "states" || part === "all") data.by_state = b.by_state.map(clean);
       if (part === "merchant" || part === "all") { data.merchant_path = d.merchant; data.market_last_12m = d.market?.last_12m; }
-      if (part === "assumptions" || part === "all") { data.assumptions = d.assumptions[tech]; data.notes = d.assumptions.notes; data.sensitivity = b.sensitivity; }
-      return { files: ["costs/profitability.json"], data, caveats: ["Model estimates with stated assumptions, not company figures or a valuation; yields from a DWD-based model.", "Metrics are p25/median/p75 per group. project_irr = award only (20 years); project_irr_full = award only, then merchant; *_merchant = main case EEG, then merchant (award as floor, upside kept, merchant after the EEG years); *_ppa = EEG, then PPA. npv_* discount each revenue stream at its hurdle (assumptions.hurdles: regulated for the award floor, contracted for PPA, merchant for market revenue); hurdle_* is the IRR the case must clear. project_irr_post_tax = main case after 30 % tax. implied_price (per technology): per round the market price at which the median winner earns its hurdle.", "Merchant path: Ariadne scenario (CC BY 4.0) × today's capture rates; a scenario, not a forecast. Equity IRR assumes the same debt share in every case."] };
+      if (part === "assumptions" || part === "all") { data.assumptions = d.assumptions[tech]; data.notes = d.assumptions.notes; }
+      return { files: ["costs/profitability.json"], data, caveats: ["Model estimates with stated assumptions, not company figures or a valuation; yields from a DWD-based model.", "Metrics are p25/median/p75 per group. *_merchant = main case EEG, then merchant (award as floor, upside kept, merchant after the EEG years); *_ppa = EEG, then PPA. npv_* discount each revenue stream at its hurdle (assumptions.hurdles: regulated for the award floor, contracted for PPA, merchant for market revenue); hurdle_* is the IRR the case must clear. project_irr_post_tax = main case after 30 % tax. implied_price (per technology): per round the market price at which the median winner earns its hurdle.", "Merchant path: Ariadne scenario (CC BY 4.0) × today's capture rates; a scenario, not a forecast. Equity IRR assumes the same debt share in every case."] };
     }
 
     case "competitor_pipeline": {

@@ -38,7 +38,7 @@ const TOOLS: [string, string][] = [
   ["whats_new", "Units registered since a date"],
   ["energy_outlook", "Targets, on-track check, scenarios and demand by sector"],
   ["data_centres", "Data centres: capacity by state, projects, siting, costs, permits"],
-  ["project_economics", "Returns of past wind and solar awards: IRR, NPV, capex; award-only, full-life and EEG-then-merchant case; price path"],
+  ["project_economics", "Returns of past wind and solar awards: IRR, NPV, capex in the EEG-then-merchant case (and EEG, then PPA); price path"],
   ["competitor_pipeline", "Pipeline per company group by stage, planned years, new permits"],
   ["transactions", "German wind, solar and storage deals, price points, keep vs sell, parks from several bids"],
   ["repowering_targets", "Old wind parks per owner with seller signals and repowering potential"],

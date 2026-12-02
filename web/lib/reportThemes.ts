@@ -38,7 +38,7 @@ const WIND_THEMES: Theme[] = [
 const SOLAR_THEMES: Theme[] = [
   { id: "full", title: "Solar auction report", coverTitle: "The solar auction, decoded.", text: "Everything in one report: target and prices, competition and innovation rounds, sites and design, project economics, winners and deals, build-out and outlook.", chapters: [1, 2, 3, 4, 5], icon: "solar" },
   { id: "market", title: "Market, prices and sites", coverTitle: "Prices, competition and sites.", text: "The 2030 gap, award prices and oversubscription, innovation rounds with storage, where the parks go, solar yield, design and grid level.", chapters: [1, 2], icon: "chart" },
-  { id: "economics", title: "Project economics", coverTitle: "What awarded parks earn.", text: "Returns by round against the hurdle, capex vs affordable capex, the falling capture rate, sensitivities and what bidders price in.", chapters: [3], icon: "costs" },
+  { id: "economics", title: "Project economics", coverTitle: "What awarded parks earn.", text: "Returns by round against the hurdle, capex vs break-even, the falling capture rate, sensitivities and what bidders price in.", chapters: [3], icon: "costs" },
   { id: "players", title: "Players, strategies and deals", coverTitle: "Who wins, who sells, who buys.", text: "Winners and owner mix, momentum, portfolios built from several bids, wind players moving into solar, solar transactions and prices.", chapters: [4], icon: "players" },
   { id: "execution", title: "Build-out and outlook", coverTitle: "From award to grid.", text: "Time to registration, awards built and unbuilt, insolvency exposure, and the next bid dates.", chapters: [5], icon: "repower" },
 ];

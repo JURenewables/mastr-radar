@@ -31,7 +31,6 @@ export function ProfitCompare({ version, base = "/data" }: { version: string; ba
     return (
       <p className="rounded-[16px] border border-rule bg-paper p-4 text-sm text-ink-muted">
         The comparison of returns against hurdles is calculated with the next data update and appears here once it has run.
-        Until then, the award-only returns are on the wind and solar tabs below.
       </p>
     );
   }
@@ -46,7 +45,6 @@ export function ProfitCompare({ version, base = "/data" }: { version: string; ba
     const ip = (b.implied_price ?? []).filter((x) => x.eur_mwh_2030 != null).at(-1);
     return {
       last: mon(last.bid_date),
-      award: med(last.project_irr),
       main: med(last.project_irr_merchant),
       hurdle: med(last.hurdle_merchant),
       tax: med(last.project_irr_post_tax),
@@ -65,7 +63,6 @@ export function ProfitCompare({ version, base = "/data" }: { version: string; ba
       ]),
   );
   const lines = [
-    ["Award only (20 years)", (r: ReturnType<typeof row>) => pct(r.award)],
     ["EEG, then merchant (main case)", (r: ReturnType<typeof row>) => pct(r.main)],
     ["Hurdle IRR", (r: ReturnType<typeof row>) => pct(r.hurdle)],
     ["After tax (main case)", (r: ReturnType<typeof row>) => pct(r.tax)],

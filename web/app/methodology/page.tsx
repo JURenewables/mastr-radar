@@ -278,10 +278,8 @@ export default async function Methodology() {
             For every past onshore wind and solar award with the needed data, a cash-flow model estimates
             investment (Deutsche WindGuard 2024 formula for wind; Fraunhofer ISE and the Danish Energy
             Agency for solar), yield (DWD-based model), opex and financing, and computes project IRR,
-            equity IRR and value per kW, pre-tax and nominal. Three cases: the EEG award only for 20
-            years; the full life (30 years wind, 40 years solar, in line with land-lease terms) with the
-            award only in the EEG years and merchant sales afterwards; and the main case, EEG, then
-            merchant. Projects stay in the EEG for all 20 years: the floating market premium pays the award
+            equity IRR and value per kW, pre-tax and nominal, over the full life (30 years wind, 40 years
+            solar, in line with land-lease terms). The main case is EEG, then merchant. Projects stay in the EEG for all 20 years: the floating market premium pays the award
             as a floor, and when the market pays more, the project keeps it. After the EEG years the
             project sells merchant at the market price path. An alternative case, EEG, then PPA, sells
             under a PPA 10 % below the market price instead. Each revenue stream is valued at the hurdle
