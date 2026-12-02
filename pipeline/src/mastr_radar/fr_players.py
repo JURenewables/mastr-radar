@@ -140,9 +140,9 @@ def probe() -> str:
             d = _get(f"{ODRE}/catalog/datasets", {"where": f'search("{q}")', "limit": 10})
             for ds in d.get("results", []):
                 fields = ", ".join(f["name"] for f in ds.get("fields", [])[:40])
-                lines.append(
-                    f"- [{q}] `{ds['dataset_id']}` — {ds['metas']['default'].get('title')} ({ds['metas']['default'].get('records_count')} rows): {fields}"
-                )
+                meta = ds["metas"]["default"]
+                title, n = meta.get("title"), meta.get("records_count")
+                lines.append(f"- [{q}] `{ds['dataset_id']}` — {title} ({n} rows): {fields}")
         except Exception as exc:  # noqa: BLE001 - probe only
             lines.append(f"- [{q}] failed: {exc}")
     try:
