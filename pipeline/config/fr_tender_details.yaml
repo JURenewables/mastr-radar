@@ -1,0 +1,838 @@
+note: Per-period details from the CRE synthesis reports (text and vector charts). Shares are fractions (0–1) except parent shares, which are percent
+  of capacity as printed by CRE. Hand-checked samples; regex-extracted 2 Dec 2026.
+periods:
+  neutral|1:
+    avg_mw: 14.74
+    community_financing:
+      awards: 10
+      awards_share: 0.294
+      bids: 11
+      bids_share: 0.212
+  neutral|2:
+    community_financing:
+      awards: 7
+      awards_share: 0.206
+      bids: 10
+      bids_share: 0.133
+  neutral|3:
+    community_financing:
+      awards: 9
+      awards_share: 0.24
+      bids: 18
+      bids_share: 0.23
+    parents:
+      awards:
+      - - Neoen
+        - 13.0
+      - - Urbasolar
+        - 10.0
+      - - EDF Renouvelables
+        - 7.0
+      - - TSE
+        - 7.0
+      bids:
+      - - EDF Renouvelable
+        - 12.0
+      - - Neoen
+        - 7.0
+      - - Urbasolar
+        - 6.0
+      - - Reden
+        - 5.0
+  neutral|4:
+    community_financing:
+      awards: 13
+      awards_share: 0.36
+      bids: 75
+      bids_share: 0.34
+    land_type_counts:
+      agricultural:
+      - 72
+      - 14
+      degraded:
+      - 84
+      - 14
+      natural:
+      - 18
+      - 7
+      urban:
+      - 18
+      - 1
+    price_spread:
+      awards:
+        median: 76.54
+        q1: 69.55
+        q3: 80.25
+        wavg: 74.13
+      bids:
+        median: 81.5
+        q1: 73.0
+        q3: 84.0
+        wavg: 78.78
+    shared_governance:
+      awards: 2
+      awards_share: 0.06
+      bids: 20
+      bids_share: 0.09
+  solar_ground|1:
+    avg_mw: 9.9
+    community_financing:
+      awards: 37
+      awards_share: 0.52
+      bids: 46
+      bids_share: 0.54
+    shared_governance:
+      awards: 5
+      awards_share: 0.07
+      bids: 5
+      bids_share: 0.06
+  solar_ground|2:
+    avg_mw: 8.92
+    community_financing:
+      awards: 27
+      awards_share: 0.71
+      bids: 34
+      bids_share: 0.59
+    shared_governance:
+      awards: 4
+      awards_share: 0.11
+      bids: 5
+      bids_share: 0.09
+  solar_ground|3:
+    avg_mw: 16.43
+    land_type_counts:
+      agricultural:
+      - 1
+      - 0
+      degraded:
+      - 37
+      - 6
+      natural:
+      - 8
+      - 1
+      urban:
+      - 5
+      - 0
+  solar_ground|4:
+    avg_mw: 11.77
+    community_financing:
+      awards: 59
+      awards_share: 0.46
+      bids: 70
+      bids_share: 0.44
+    land_type_counts:
+      agricultural:
+      - 7
+      - 7
+      degraded:
+      - 111
+      - 90
+      natural:
+      - 15
+      - 12
+      urban:
+      - 23
+      - 18
+    shared_governance:
+      awards: 8
+      awards_share: 0.06
+      bids: 10
+      bids_share: 0.06
+  solar_ground|5:
+    avg_mw: 9.91
+    community_financing:
+      awards: 41
+      awards_share: 0.446
+      bids: 45
+      bids_share: 0.395
+    land_type_counts:
+      agricultural:
+      - 6
+      - 5
+      degraded:
+      - 63
+      - 52
+      natural:
+      - 16
+      - 14
+      urban:
+      - 27
+      - 21
+    land_type_price:
+      awards:
+        agricultural: 80.31
+        degraded: 84.46
+        natural: 78.84
+        urban: 79.21
+      bids:
+        agricultural: 80.03
+        degraded: 85.48
+        natural: 80.25
+        urban: 79.77
+    parents:
+      awards:
+      - - EDF Renouvelables
+        - 19.0
+      - - Neoen
+        - 13.0
+      - - Urbasolar
+        - 9.0
+      bids:
+      - - EDF Renouvelables
+        - 19.0
+      - - Neoen
+        - 18.0
+      - - Urbasolar
+        - 8.0
+    shared_governance:
+      awards: 4
+      awards_share: 0.043
+      bids: 5
+      bids_share: 0.044
+  solar_ground|6:
+    avg_mw: 7.9
+    community_financing:
+      awards: 53
+      awards_share: 0.4417
+      bids: 68
+      bids_share: 0.3317
+    land_type_counts:
+      agricultural:
+      - 41
+      - 13
+      degraded:
+      - 115
+      - 76
+      natural:
+      - 22
+      - 14
+      urban:
+      - 26
+      - 17
+    land_type_price:
+      awards:
+        agricultural: 74.78
+        degraded: 82.88
+        natural: 78.25
+        urban: 77.91
+      bids:
+        agricultural: 78.7
+        degraded: 85.55
+        natural: 79.41
+        urban: 80.12
+    parents:
+      awards:
+      - - Neoen
+        - 17.0
+      - - Urbasolar
+        - 12.0
+      - - TotalEnergies Renouvelables
+        - 7.0
+      bids:
+      - - Neoen
+        - 15.0
+      - - Urbasolar
+        - 9.0
+      - - TotalEnergies Renouvelables
+        - 5.0
+    shared_governance:
+      awards: 12
+      awards_share: 0.1
+      bids: 15
+      bids_share: 0.0732
+  solar_ground|7:
+    avg_mw: 8.62
+    community_financing:
+      awards: 39
+      awards_share: 0.3786
+      bids: 54
+      bids_share: 0.3529
+    land_type_counts:
+      agricultural:
+      - 44
+      - 18
+      degraded:
+      - 70
+      - 54
+      natural:
+      - 17
+      - 14
+      urban:
+      - 22
+      - 17
+    land_type_price:
+      awards:
+        agricultural: 74.18
+        degraded: 82.47
+        natural: 79.42
+        urban: 78.2
+      bids:
+        agricultural: 76.11
+        degraded: 84.19
+        natural: 79.74
+        urban: 79.3
+    parents:
+      awards:
+      - - EDF Renouvelables
+        - 10.0
+      - - wpd
+        - 6.0
+      - - la Compagnie Nationale du Rhône
+        - 5.0
+      bids:
+      - - EDF renouvelables
+        - 9.0
+      - - Reden Group
+        - 7.0
+      - - Innergex
+        - 7.0
+      - - Akuo
+        - 6.0
+    shared_governance:
+      awards: 8
+      awards_share: 0.0777
+      bids: 10
+      bids_share: 0.0654
+  solar_ground|8:
+    avg_mw: 5.88
+    community_financing:
+      awards: 81
+      awards_share: 0.4909
+      bids: 106
+      bids_share: 0.397
+    land_type_counts:
+      agricultural:
+      - 65
+      - 24
+      degraded:
+      - 140
+      - 95
+      natural:
+      - 21
+      - 17
+      urban:
+      - 37
+      - 28
+    parents:
+      awards:
+      - - Générale du Solaire
+        - 9.0
+      - - Urbasolar
+        - 7.0
+      - - Engie
+        - 6.0
+      - - Innergex
+        - 5.0
+      bids:
+      - - Rubus Photosol
+        - 11.0
+      - - Akuo
+        - 6.0
+      - - Neoen
+        - 5.0
+      - - Générale du Solaire
+        - 5.0
+      - - Valeco
+        - 4.0
+    shared_governance:
+      awards: 10
+      awards_share: 0.0606
+      bids: 18
+      bids_share: 0.0674
+  solar_ground|9:
+    avg_mw: 7.45
+    land_type_price:
+      awards:
+        agricultural: 58.51
+        cas4: 63.7
+        degraded: 64.97
+        mixed: 58.58
+        natural: 62.95
+        urban: 63.19
+      bids:
+        agricultural: 68.04
+        cas4: 73.35
+        degraded: 75.97
+        mixed: 73.4
+        natural: 72.4
+        urban: 72.59
+    parents:
+      awards:
+      - - Reden
+        - 20.0
+      - - Mexens
+        - 16.0
+      - - EDF
+        - 15.0
+      - - TSE
+        - 12.0
+      - - Luxel
+        - 12.0
+      bids:
+      - - Rubis Photosol
+        - 6.0
+      - - TSE
+        - 5.0
+      - - JASMINFRA II
+        - 4.0
+      - - EDF
+        - 4.0
+      - - Reden
+        - 4.0
+      - - Neoen
+        - 4.0
+      - - Luxel
+        - 4.0
+  solar_roof|1:
+    avg_mw: 3.02
+    community_financing:
+      awards: 24
+      awards_share: 0.46
+      bids: 47
+      bids_share: 0.7
+  solar_roof|10:
+    avg_mw: 2.6
+    community_financing:
+      awards: 16
+      awards_share: 0.216
+      bids: 28
+      bids_share: 0.231
+    parents:
+      awards:
+      - - Green Yellow
+        - 22.0
+      - - Stone Hedge ENR
+        - 9.0
+      - - Reden Solar
+        - 8.0
+      bids:
+      - - Green Yellow
+        - 14.0
+      - - Urbasolar
+        - 11.0
+      - - JLT Invest
+        - 10.0
+    price_spread:
+      awards:
+        median: 97.8
+        q1: 96.5
+        q3: 98.29
+        wavg: 97.53
+      bids:
+        median: 98.0
+        q1: 97.0
+        q3: 99.93
+        wavg: 98.43
+    shared_governance:
+      awards: 1
+      awards_share: 0.014
+      bids: 2
+      bids_share: 0.017
+  solar_roof|11:
+    avg_mw: 2.3
+    community_financing:
+      awards: 22
+      awards_share: 0.171
+      bids: 43
+      bids_share: 0.188
+    price_spread:
+      awards:
+        median: 96.6
+        q1: 96.0
+        q3: 97.5
+        wavg: 96.48
+      bids:
+        median: 97.0
+        q1: 96.08
+        q3: 98.0
+        wavg: 97.24
+    shared_governance:
+      awards: 6
+      awards_share: 0.047
+      bids: 9
+      bids_share: 0.039
+  solar_roof|12:
+    avg_mw: 0.92
+    community_financing:
+      awards: 45
+      awards_share: 0.138
+      bids: 306
+      bids_share: 0.264
+    parents:
+      awards:
+      - - ARKOLIA ENERGY
+        - 16.0
+      - - JLT Invest
+        - 12.0
+      - - DIMEO
+        - 11.0
+      bids:
+      - - JLT Invest
+        - 12.0
+      - - GreenYellow
+        - 9.0
+      - - ARKOLIA ENERGY
+        - 5.0
+    price_spread:
+      awards:
+        median: 82.89
+        q1: 81.48
+        q3: 84.39
+        wavg: 82.98
+      bids:
+        median: 88.97
+        q1: 84.39
+        q3: 91.88
+        wavg: 90.12
+    shared_governance:
+      awards: 4
+      awards_share: 0.012
+      bids: 13
+      bids_share: 0.011
+  solar_roof|2:
+    avg_mw: 3.07
+    community_financing:
+      awards: 20
+      awards_share: 0.49
+      bids: 23
+      bids_share: 0.55
+  solar_roof|3:
+    avg_mw: 3.46
+    community_financing:
+      awards: 16
+      awards_share: 0.62
+      bids: 20
+      bids_share: 0.53
+  solar_roof|4:
+    avg_mw: 3.6
+  solar_roof|5:
+    avg_mw: 4.27
+    community_financing:
+      awards: 33
+      awards_share: 0.413
+      bids: 67
+      bids_share: 0.411
+    shared_governance:
+      awards: 1
+      awards_share: 0.013
+      bids: 3
+      bids_share: 0.018
+  solar_roof|6:
+    avg_mw: 4.02
+    community_financing:
+      awards: 32
+      awards_share: 0.356
+      bids: 55
+      bids_share: 0.417
+    parents:
+      awards:
+      - - TotalEnergies Renouvelables
+        - 22.0
+      - - RGreen Invest
+        - 7.0
+      - - Reden Group
+        - 5.0
+      - - Urbasolar
+        - 5.0
+    shared_governance:
+      awards: 1
+      awards_share: 0.011
+      bids: 1
+      bids_share: 0.008
+  solar_roof|7:
+    avg_mw: 3.6
+    community_financing:
+      awards: 18
+      awards_share: 0.36
+      bids: 36
+      bids_share: 0.429
+    parents:
+      awards:
+      - - Urbasolar
+        - 17.0
+      - - GreenYellow
+        - 15.0
+      - - Reden Group
+        - 10.0
+  solar_roof|8:
+    avg_mw: 3.5
+    community_financing:
+      awards: 37
+      awards_share: 0.514
+      bids: 46
+      bids_share: 0.434
+    parents:
+      awards:
+      - - JLT Invest
+        - 24.0
+      - - Urbasolar
+        - 16.0
+      - - Sunrock
+        - 8.0
+      bids:
+      - - JLT Invest
+        - 21.0
+      - - UNITe
+        - 14.0
+      - - Urbasolar
+        - 11.0
+  solar_roof|9:
+    avg_mw: 4.1
+    community_financing:
+      awards: 19
+      awards_share: 0.352
+      bids: 33
+      bids_share: 0.375
+    parents:
+      awards:
+      - - Urbasolar
+        - 19.0
+      - - UNITe
+        - 18.0
+      - - GLP
+        - 9.0
+      bids:
+      - - UNITe
+        - 16.0
+      - - Urbasolar
+        - 13.0
+      - - JLT Invest
+        - 12.0
+    shared_governance:
+      awards: 2
+      awards_share: 0.037
+      bids: 2
+      bids_share: 0.023
+  wind|1:
+    avg_mw: 15.9
+    avg_turbines: 4.7
+    community_financing:
+      awards: 7
+      awards_share: 0.22
+      bids: 7
+      bids_share: 0.19
+    repowering_mw: 46.8
+    top_maker:
+    - Nordex
+    - 0.4
+    turbine_mw: 3.45
+  wind|10:
+    avg_mw: 22.7
+    avg_turbines: 4.8
+    community_financing:
+      awards: 1
+      awards_share: 0.02
+      bids: 3
+      bids_share: 0.03
+    price_spread:
+      awards:
+        median: 86.9
+        q1: 86.0
+        q3: 87.0
+        wavg: 86.6
+      bids:
+        median: 87.1
+        q1: 86.9
+        q3: 87.9
+        wavg: 87.3
+    shared_governance:
+      awards: 3
+      awards_share: 0.07
+      bids: 4
+      bids_share: 0.04
+    top_maker:
+    - Vestas
+    - 0.64
+    turbine_mw: 4.07
+  wind|11:
+    avg_mw: 20.7
+    avg_turbines: 4.3
+    community_financing:
+      awards: 1
+      awards_share: 0.03
+      bids: 7
+      bids_share: 0.05
+    price_spread:
+      awards:
+        median: 77.1
+        q1: 74.5
+        q3: 81.97
+        wavg: 77.08
+      bids:
+        median: 83.89
+        q1: 82.0
+        q3: 85.72
+        wavg: 82.99
+    shared_governance:
+      awards: 0
+      awards_share: 0.0
+      bids: 1
+      bids_share: 0.01
+    turbine_mw: 3.85
+  wind|12:
+    avg_mw: 16.0
+    avg_turbines: 3.9
+    community_financing:
+      awards: 4
+      awards_share: 0.06
+      bids: 15
+      bids_share: 0.09
+    makers:
+    - - Vestas
+      - 0.49
+    - - Nordex
+      - 0.44
+    - - Siemens Gamesa
+      - 0.04
+    - - Enercon
+      - 0.03
+    parents:
+      awards:
+      - - Econergy
+        - 10.2
+      - - Q Energy France
+        - 9.3
+      - - wpd GmbH
+        - 9.2
+      - - EDF
+        - 8.1
+      - - WATTS.green Renewable Energy Fund I
+        - 7.0
+      - - VALECO
+        - 6.3
+      - - Compagnie Nationale du Rhône
+        - 5.8
+      - - VSB Énergies Nouvelles
+        - 4.5
+      - - RWE
+        - 4.0
+      - - TotalEnergies Renouvelables France
+        - 3.8
+      - - Brookfield Corporation
+        - 3.5
+      - - AXPO Holding AG
+        - 3.3
+      - - M14
+        - 3.1
+      bids:
+      - - EDF
+        - 8.2
+      - - NASS EXPANSION
+        - 7.0
+      - - VALECO
+        - 6.4
+      - - Compagnie Nationale du Rhône
+        - 4.6
+      - - TotalEnergies Renouvelables France
+        - 4.1
+      - - AXPO Holding AG
+        - 3.9
+      - - WATTS.green Renewable Energy Fund I
+        - 3.8
+      - - Econergy
+        - 3.8
+      - - Q Energy France
+        - 3.4
+      - - wpd GmbH
+        - 3.4
+      - - Brookfield Corporation
+        - 3.1
+    price_spread:
+      awards:
+        median: 79.0
+        q1: 77.9
+        q3: 79.87
+        wavg: 78.57
+      bids:
+        median: 80.98
+        q1: 79.5
+        q3: 82.5
+        wavg: 81.28
+    shared_governance:
+      awards: 1
+      awards_share: 0.02
+      bids: 4
+      bids_share: 0.02
+    turbine_mw: 4.1
+  wind|2:
+    avg_mw: 17.9
+    avg_turbines: 5.1
+    community_financing:
+      awards: 1
+      awards_share: 0.07
+      bids: 1
+      bids_share: 0.06
+    top_maker:
+    - Nordex
+    - 0.66
+  wind|3:
+    avg_mw: 13.5
+  wind|4:
+    avg_mw: 14.9
+    avg_turbines: 4.5
+    community_financing:
+      awards: 3
+      awards_share: 0.05
+      bids: 5
+      bids_share: 0.04
+    turbine_mw: 3.44
+  wind|5:
+    avg_mw: 17.25
+    avg_turbines: 4.8
+    community_financing:
+      awards: 1
+      awards_share: 0.02
+      bids: 2
+      bids_share: 0.02
+    shared_governance:
+      awards: 1
+      awards_share: 0.02
+      bids: 2
+      bids_share: 0.02
+    turbine_mw: 3.35
+  wind|6:
+    avg_mw: 17.7
+    avg_turbines: 5.6
+    turbine_mw: 3.54
+  wind|7:
+    avg_mw: 19.3
+    avg_turbines: 5.1
+    community_financing:
+      awards: 1
+      awards_share: 0.02
+      bids: 1
+      bids_share: 0.01
+    repowering_mw: 203.0
+    shared_governance:
+      awards: 0
+      awards_share: 0.0
+      bids: 1
+      bids_share: 0.01
+    turbine_mw: 3.71
+  wind|8:
+    avg_mw: 15.7
+    community_financing:
+      awards: 0
+      awards_share: 0.0
+      bids: 1
+      bids_share: 0.01
+    shared_governance:
+      awards: 0
+      awards_share: 0.0
+      bids: 1
+      bids_share: 0.01
+    turbine_mw: 3.78
+  wind|9:
+    avg_mw: 18.2
+    avg_turbines: 4.8
+    community_financing:
+      awards: 1
+      awards_share: 0.02
+      bids: 3
+      bids_share: 0.04
+    shared_governance:
+      awards: 1
+      awards_share: 0.02
+      bids: 2
+      bids_share: 0.03
+    turbine_mw: 3.76

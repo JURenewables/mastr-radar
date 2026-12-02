@@ -1363,6 +1363,110 @@ onshore wind fleet by maker brand (`config/wind_brands.yaml`) and age band.
 no longer in business or absorbed; `other` = unknown or small makers. Requested
 by the user ("build everything now").
 
+## France draft (2 Dec 2026, not approved)
+
+Kick-off for a French edition. **Draft only: no French file reaches the
+website until the user approves this section.** The structure mirrors the
+German chain with French sources.
+
+| Station | France | Output |
+|---|---|---|
+| 1 Download | National register of production and storage sites (RTE / ODRÉ, Licence Ouverte 2.0), twice-yearly snapshot; `uv run mastr-radar fr-download` | `data/fr/register.csv` (git-ignored) |
+| Check | `uv run mastr-radar fr-report`; GitHub workflow "France data check" | `data/reports/fr_register_report.{json,md}`: columns, filled shares, rows and capacity by technology, commissioning years |
+| 2 Extract | (next) register → `data/fr/units.parquet` with the same English column names as Germany where a field exists (`unit_id`, `technology`, `status`, `capacity_kw`, `commissioning_date`, `region`, `department`, `municipality_key`, …) | to be fixed after the data check |
+| 3 Build | (next) `web/public/data/fr/`: summaries by technology, region, department and year; manifest with as-of date | to be fixed |
+| 4 Website | `/fr` (live now as a plan page; figures only after approval) | – |
+
+Data check (2 Dec 2026, workflow run on PR #41): snapshot of 30 Sep 2026
+versions, 143,712 rows, 51 columns, lowercase names. Capacity
+`puismaxinstallee` in kW (nuclear sums to 62.99 GW, a sanity check). Onshore
+wind 2,437 sites / 24.8 GW, offshore 10 / 2.2 GW, PV 134,680 rows / 35.8 GW,
+batteries 931 / 2.4 GW. Keys and fields: `codeeicresourceobject` (77 %),
+`filiere` / `technologie` (100 %), `datemiseenservice` and `dateraccordement`
+(100 %), `codeinseecommune` (99 %), department and region (100 %),
+`postesource` (73 %), `tensionraccordement` (100 %), `regime` (77 %),
+`energieannuelleglissanteinjectee` (95 %). Confirmed gaps: one row per site
+(not per turbine), no coordinates, no maker or model, no operator, site names
+often "Confidentiel", sites under 36 kW as area totals, snapshots twice a
+year. Proposed unit key: `codeeicresourceobject` where present, otherwise a
+hash of commune, technology, capacity and commissioning date (to be agreed). Tenders: CRE PPE2 results per period
+(documents), capture prices from ENTSO-E (France bidding zone), yields from
+ERA5.
+
+## v1.23: France v0.1 (2 Dec 2026)
+
+Built on the France draft above. Requested by the user ("build all the sites,
+dashboards, as well as the reports for France"). French files are versioned
+separately (`contract_version: "fr-0.1"` in `fr/manifest.json`); the German
+manifest is unchanged.
+
+**Station 2** `uv run mastr-radar fr-extract`: `data/fr/register.csv` →
+`data/fr/units.parquet` (git-ignored), one row per site or small-site total:
+
+| Column | Type | Meaning |
+|---|---|---|
+| `unit_id` | string | `codeeicresourceobject`, else `FR-` + hash of commune, technology detail, capacity, commissioning date |
+| `technology` | string | `solar`, `wind_onshore`, `wind_offshore` (technologie "En mer …"), `storage`, `hydro`, `biomass`, `nuclear`, `fossil`, `other` |
+| `technology_detail` | string | `technologie` as published |
+| `capacity_kw` | float | `puismaxinstallee` (kW) |
+| `commissioning_date`, `connection_date`, `version_date` | date | `datemiseenservice`, `dateraccordement`, `datedebutversion` |
+| `is_small_aggregate` | bool | total of several sites (`nbinstallations` > 1) or under 36 kW |
+| `site_count` | int | `nbinstallations` |
+| `region`, `region_code`, `department`, `department_code`, `municipality`, `municipality_key` | string | place fields as published |
+| `substation`, `voltage`, `grid_operator` | string | `postesource`, `tensionraccordement`, `gestionnaire` |
+| `energy_injected_kwh` | float | `energieannuelleglissanteinjectee` (rolling 12 months) |
+
+**Station 3** `uv run mastr-radar fr-build` → `web/public/data/fr/`, checked by
+`fr_pipeline.check` (fails loudly):
+
+- `manifest.json`: `country`, `contract_version`, `as_of` (latest version
+  date in the register), `generated_at`, `units`, `sites`, `small_area_rows`,
+  `total_mw`, `files[]`, `sources[]`.
+- `overview.json`: `totals[]` (technology, mw, sites, small_sites, small_mw);
+  `by_year[]` and `by_month[]` (single sites only; months from Jan of as-of
+  year − 3); `departments[]` (code, name, region, area_km2, mw by technology,
+  added_3y_mw); `regions[]`; `size_bands[]`; `voltage[]`;
+  `capacity_factors[]` (fed-in energy ÷ capacity × 8,760 h, sites older than
+  18 months, capacity-weighted, by region and national with `region: null`);
+  `targets` (PPE2, `config/france.yaml`); `market` (nullable: Energy-Charts
+  monthly base, solar and wind capture prices, negative hours, yearly
+  installed GW; `uv run mastr-radar fr-market`).
+- `sites.json`: single sites ≥ 1 MW, renewable or storage, commissioned in the
+  last 5 years: id, technology, mw, commissioned, municipality, department,
+  department_code, region, substation, voltage. **No names, no operators.**
+- `departments.geojson`: IGN Admin Express COG 2018 (Licence Ouverte), mainland
+  and Corsica, rounded to 3 decimals (`pipeline/assets/boundaries/`).
+
+**fr-0.2 (2 Dec 2026): CRE tenders.** `overview.json` → `tenders` (nullable):
+`families` (label, tender name) and `periods[]` with `family` (`wind`,
+`solar_ground`, `solar_roof`, `neutral`), `period`, `bid_deadline`,
+`result_date`, `volume_mw`, `bids`, `bids_mw`, `bids_price`, `awards`,
+`awarded_mw`, `award_price` (capacity-weighted €/MWh), `note`, `source` (CRE
+synthesis report). Hand-checked in `pipeline/config/fr_tenders.yaml`; checked
+by `check_tenders` (price 20–250 €/MWh, awarded ≤ bid, CRE source). Requested
+by the user ("yes" to adding French tender results).
+
+**fr-0.3 (2 Dec 2026): French tender analyses, `fr/tenders.json`.** Built by
+`fr_tenders.build` from `config/fr_tenders.yaml` (rounds), `fr_tender_details.yaml`
+(per-round details CRE reports: price spread, land type counts and prices,
+community financing, shared governance, park/turbine size, makers, parent
+shares), `fr_tender_winners.csv` (winner lists parsed from the CRE reports;
+MW per round checked against the awarded total), `fr_tender_groups.yaml`
+(group patterns), the register units and the market block. Fields:
+`as_of`, `register_as_of`, `families`, `periods[]` (round fields + `list_rows`,
+`list_mw`, `median_mw`, `small_share`, `attributed_share`, `wind_share`,
+`matched_mw`, `matched_awards`, `details`), `groups[]` (family, group, mw,
+share, awards, periods), `projects[]` (≥ 1 MW only: family, period,
+result_date, rank, mw, technology, project, company, group, `match` = register
+site by commune+size or unique size, nullable), `small_projects` (count, mw),
+`support[]` (latest award price, 12-month capture price, top-up = award −
+capture), `name_min_mw`. Checked by `fr_tenders.check`. Requested by the user
+("make the analyses fit the French auction structure … do steps 2 & 3").
+
+Daily workflow: France step after the German extract, `continue-on-error`
+(the last French files stay if it fails). Website: `/fr`, `/fr/solar`,
+`/fr/wind`, report `/reports/live/france/full`; Europe map on the landing page.
+
 ## Version history
 
 | Version | Date | Change |
@@ -1388,5 +1492,8 @@ by the user ("build everything now").
 | 1.19 | 2026-12-01 | Competitor pipeline tracker (`auctions/pipeline.json`): wind and large solar by register stage per company group, new permits of the last 90 days; shown on `/players`. Requested by the user ("develop next product"). |
 | 1.20 | 2026-12-01 | Merchant price path in `costs/profitability.json`: Ariadne wholesale price scenario (open, CC BY 4.0) × today's capture rates; full-life case to year 30 (wind) / 40 (solar) per land-lease terms (was 25/30) on that path; new EEG-then-merchant case (award as floor in the EEG years) per project and in the summaries; new `merchant` block. No EEG or auction forecast. Requested by the user ("do it"). |
 | 1.22 | 2026-12-01 | Service fleet for the O&M view (`outlook/outlook.json` → `repowering.service_fleet`): operating onshore fleet by maker and age band, legacy makers. Requested by the user ("build everything now"). |
+| 1.25 | 2026-12-02 | France fr-0.3: `fr/tenders.json` (winner lists, CRE parent shares, land type, size, commitments, award-to-grid matching, CfD position); `/fr/tenders`; France wind and solar tender reports. Requested by the user. |
+| 1.24 | 2026-12-02 | France fr-0.2: CRE PPE2 tender rounds (37 periods: onshore wind, ground and rooftop solar, technology-neutral) in `fr/overview.json` → `tenders`; shown on `/fr` pages and in the France report. Requested by the user. |
+| 1.23 | 2026-12-02 | France v0.1 (`fr/` files, own version `fr-0.1`): register extract, overview, sites, department map, Energy-Charts prices; `/fr` pages, France report, Europe map on the landing page. Requested by the user. |
 | 1.21 | 2026-12-01 | Parks built from several awards, player strategies (volume, standardisation, keep vs sell, buyers) and a hand-checked list of public German wind and solar deals (`auctions/strategy.json`). Requested by the user. |
 | 1.15 | 2026-11-26 | Renewables segment staff and capacity for utilities (RWE, Vattenfall, EnBW); group vs segment in the lean-vs-heavy matrix; revenue per employee. Approved by the user. |

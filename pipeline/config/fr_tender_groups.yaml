@@ -1,0 +1,40 @@
+# Group attribution of French tender winners from the project-company name.
+# Only patterns where the SPV name itself carries the group name or a naming
+# scheme the group is known to use. Everything else stays "not attributed":
+# most French SPVs are named after the site. Case-insensitive regex, searched
+# in "candidate project". First match wins. CRE's own parent-company shares per
+# round (fr_tender_details.yaml → parents) are the authoritative view.
+groups:
+  - {group: Urbasolar, pattern: '\bURBA ?\d'}
+  - {group: Générale du Solaire, pattern: '\bGDSOL\b|G[EÉ]N[EÉ]RALE DU SOLAIRE'}
+  - {group: Technique Solaire, pattern: 'TECHNIQUE SOLAIRE'}
+  - {group: Photosol, pattern: 'PHOTOSOL'}
+  - {group: Reden, pattern: '\bREDEN\b'}
+  - {group: Arkolia, pattern: 'ARKOLIA'}
+  - {group: TotalEnergies, pattern: 'TOTALENERGIES|TOTAL ?QUADRAN|QUADRAN'}
+  - {group: EDF Renouvelables, pattern: 'EDF RENOUVELABLES|\bEDF EN\b'}
+  - {group: Engie, pattern: 'ENGIE'}
+  - {group: Neoen, pattern: '\bNEOEN\b'}
+  - {group: Boralex, pattern: 'BORALEX'}
+  - {group: Valeco, pattern: 'VALECO'}
+  - {group: Q Energy, pattern: 'Q ?ENERGY'}
+  - {group: Akuo, pattern: '\bAKUO\b'}
+  - {group: Voltalia, pattern: 'VOLTALIA'}
+  - {group: wpd, pattern: '\bWPD\b'}
+  - {group: Enertrag, pattern: 'ENERTRAG'}
+  - {group: EDP Renewables, pattern: '\bEDPR?\b'}
+  - {group: RWE, pattern: '\bRWE\b'}
+  - {group: Iberdrola, pattern: 'IBERDROLA'}
+  - {group: Eni Plenitude, pattern: 'PLENITUDE'}
+  - {group: Qair, pattern: '\bQAIR\b'}
+  - {group: Innergex, pattern: 'INNERGEX'}
+  - {group: Sun'R, pattern: "SUN'?R\\b"}
+  - {group: Sorégies, pattern: 'SOR[EÉ]GIES'}
+  - {group: IEL, pattern: '\bIEL\b'}
+  - {group: GreenYellow, pattern: 'GREEN ?YELLOW'}
+  - {group: JLT Invest, pattern: '\bJLT\b'}
+  - {group: Dimeo, pattern: '\bDIMEO\b'}
+  - {group: Elements, pattern: '\bELEMENTS\b'}
+  - {group: Erelia, pattern: 'ERELIA'}
+  - {group: Compagnie Nationale du Rhône, pattern: 'COMPAGNIE NATIONALE DU RH[OÔ]NE|\bCNR\b'}
+  - {group: Citizen projects, pattern: 'CITOYEN'}

@@ -1,6 +1,6 @@
 # Wattlas: roadmap
 
-**You are here: contract v1.16 (29 Nov 2026): Energy outlook, Data centres, Repowering, landing page with findings and Ask, plain-words intros, /built page, evals (tools 24/24, routing 23/24), transparent Ask box. Open: ANTHROPIC_API_KEY in Vercel for Claude answers (then the weekly Claude eval runs); WP93; MCP registry listings; confidence labels and accessibility (review items 4–5)**
+**You are here: France v0.1 live-ready (contract v1.23, 2 Dec 2026): Europe map on the landing page, /fr pages and France report. Before that: contract v1.16 (29 Nov 2026): Energy outlook, Data centres, Repowering, landing page with findings and Ask, plain-words intros, /built page, evals (tools 24/24, routing 23/24), transparent Ask box. Open: ANTHROPIC_API_KEY in Vercel for Claude answers (then the weekly Claude eval runs); WP93; MCP registry listings; confidence labels and accessibility (review items 4–5)**
 
 Progress: Part 1 done (25 / 25) · Part 2: 16 / 23 · Report depth: 5 / 6
 
@@ -548,6 +548,37 @@ correctly. Design and decisions: `docs/platform-plan.md`.
   units file; the next daily `aggregate` run rebuilds it from the extract.
 - Note: `profit-build` is not in the daily workflow; rerun it after any
   change to `pipeline/config/profitability.yaml`.
+
+## Phase 15: France (kick-off 2 Dec 2026)
+
+- [x] **WP128. Kick-off.** Country switch on the landing page (Germany /
+  France), `/fr` plan page with sources and gaps (no figures), France
+  downloader and data report (`fr-download`, `fr-report`), workflow "France
+  data check", contract draft.
+- [ ] **WP129. Data check result.** Report read (143,712 rows, capacity in kW,
+  onshore wind 24.8 GW, PV 35.8 GW; details in the contract draft). Open:
+  compare totals with RTE's published figures, agree the unit key, user
+  approval of the France contract.
+- [x] **WP130–132, WP134 (first cut, 2 Dec 2026). France v0.1** (contract
+  v1.23): `fr-extract`, `fr-market`, `fr-build`; daily step; `/fr`, `/fr/solar`,
+  `/fr/wind` (build-out, PPE2 targets, months, department map, regions, sizes,
+  grid level, real capacity factors, capture prices, newest large sites with
+  CSV); France market report; Europe map with Germany and France on the
+  landing page. Open: repowering candidates (WP132), CRE tenders (WP133),
+  compare totals with RTE's published figures (WP129).
+- [x] **WP130. Station 2–3 for France.** Extract to `units.parquet`, build
+  `web/public/data/fr/` summaries and manifest; add to the daily or a
+  twice-yearly workflow.
+- [x] **WP131. France monitor and map.** Capacity by technology, region and
+  department, build-out over time, on `/fr`.
+- [ ] **WP132. France wind and solar pages.** Parks by size, year and region;
+  repowering candidates.
+- [x] **WP133a. CRE tender rounds (2 Dec 2026).** 37 PPE2 periods hand-checked from CRE synthesis reports (`config/fr_tenders.yaml`, contract fr-0.2): prices, bids vs volume, on `/fr` pages and in the France report. Next: winner lists by company (WP133b), ENTSO-E capture prices.
+- [x] **WP133b/WP134 (2 Dec 2026). French tender analyses and reports.** Winner lists of all 37 rounds parsed and checked; CRE parent shares, land type, size, commitments; award-to-grid matching (lower bound); CfD position; `/fr/tenders`; France wind and solar tender reports (French structure). Open: parent-share charts that CRE publishes only as images (wind rounds 4–11), PPE3 volumes.
+- [ ] **WP133. CRE tenders.** Results per PPE2 period (volume, bids, winners,
+  prices) from CRE documents; ENTSO-E capture prices.
+- [ ] **WP134. French reports.** Wind and solar tender reports in the German
+  format; country-aware report pages.
 
 ## Follow-ups noted
 

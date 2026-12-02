@@ -671,3 +671,80 @@ def summary() -> None:
 
 if __name__ == "__main__":
     app()
+
+
+@app.command("fr-download")
+def fr_download() -> None:
+    """France (kick-off): download the national register snapshot (RTE / ODRÉ) into data/fr/."""
+    from mastr_radar import fr_register
+
+    s = load_settings()
+    try:
+        p = fr_register.download(s.data_dir / "fr" / "register.csv")
+    except fr_register.FranceCheckError as exc:
+        typer.echo(f"DOWNLOAD FAILED: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"Saved {p}")
+
+
+@app.command("fr-report")
+def fr_report() -> None:
+    """France (kick-off): describe the downloaded register as JSON and Markdown."""
+    from mastr_radar import fr_register
+
+    s = load_settings()
+    try:
+        j, m = fr_register.write_report(s.data_dir / "fr" / "register.csv", s.data_dir / "reports")
+    except (fr_register.FranceCheckError, FileNotFoundError) as exc:
+        typer.echo(f"CHECK FAILED: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(m.read_text())
+
+
+@app.command("fr-extract")
+def fr_extract() -> None:
+    """France station 2: register CSV → data/fr/units.parquet."""
+    from mastr_radar import fr_pipeline
+
+    s = load_settings()
+    df = fr_pipeline.extract(
+        s.data_dir / "fr" / "register.csv", s.data_dir / "fr" / "units.parquet"
+    )
+    typer.echo(f"France units: {len(df):,} rows, {df['capacity_kw'].sum() / 1e6:.1f} GW")
+
+
+@app.command("fr-market")
+def fr_market() -> None:
+    """France: monthly base and capture prices from Energy-Charts → data/fr/market.json."""
+    from mastr_radar import fr_pipeline
+
+    s = load_settings()
+    p = fr_pipeline.fetch_market(s.data_dir / "fr" / "market.json")
+    typer.echo(f"Saved {p}")
+
+
+@app.command("fr-build")
+def fr_build() -> None:
+    """France station 3: units.parquet → web/public/data/fr/, then checked."""
+    from mastr_radar import fr_pipeline, fr_register, fr_tenders
+
+    s = load_settings()
+    cfg = fr_register.load_config()
+    import json
+
+    targets = json.loads(json.dumps(cfg.get("targets") or {}, default=str))
+    try:
+        m = fr_pipeline.build(
+            s.data_dir / "fr" / "units.parquet",
+            s.output_dir / "fr",
+            market_path=s.data_dir / "fr" / "market.json",
+            targets=targets,
+            tenders=fr_pipeline.load_tenders(),
+            tender_inputs=fr_tenders.load_inputs(),
+        )
+    except fr_pipeline.FranceError as exc:
+        typer.echo(f"CHECK FAILED: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(
+        f"France files as of {m['as_of']}: {m['units']:,} rows, {m['total_mw'] / 1000:.1f} GW"
+    )

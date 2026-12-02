@@ -2,7 +2,7 @@
 // lib/reports.ts. A series is one report family (wind auctions, solar
 // auctions, grid & data centres, transactions); each has a full report and,
 // for the auction series, four topic reports.
-export type SeriesId = "wind" | "solar" | "grid" | "transactions";
+export type SeriesId = "wind" | "solar" | "grid" | "transactions" | "france" | "france-wind" | "france-solar";
 export type ThemeId = "full" | "market" | "economics" | "players" | "execution";
 
 export interface Theme {
@@ -44,6 +44,9 @@ export const SERIES: Series[] = [
   { id: "solar", title: "Solar auctions", kicker: "Solar · Germany", text: "Ground-mounted solar and innovation rounds since 2019: prices, sites, returns, winners, deals and build-out.", icon: "solar", themes: SOLAR_THEMES },
   { id: "grid", title: "Grid and data centres", kicker: "Grid · data centres · Germany", text: "Where capacity connects, what congestion costs, flows with the neighbours, large new consumers and where data centres can go.", icon: "grid", themes: [{ id: "full", title: "Grid and data centres report", coverTitle: "Power meets demand.", text: "Grid operators and voltage levels, redispatch and curtailment, cross-border flows, large consumers, data-centre capacity, siting, costs and permits, and battery deals.", chapters: [1, 2, 3, 4, 5], icon: "grid" }] },
   { id: "transactions", title: "Transactions", kicker: "Deals · Germany", text: "Who buys, who sells and at what price: German wind, solar and storage deals, entries and exits, and developer strategies.", icon: "tag", themes: [{ id: "full", title: "Transactions report", coverTitle: "Who buys, who sells.", text: "Deal flow by buyer and seller type, technology and stage, entries and exits, European moves, disclosed prices per MW, keep vs sell strategies and the full deal list.", chapters: [1, 2, 3, 4], icon: "tag" }] },
+  { id: "france", title: "France", kicker: "Solar · wind · batteries · France", text: "France from the national register: build-out against PPE2, where the parks are, sizes, yields, capture prices and the newest large sites.", icon: "map", themes: [{ id: "full", title: "France market report", coverTitle: "France, site by site.", text: "Build-out by technology and year against the PPE2 targets, departments and regions, site sizes and grid levels, real capacity factors, capture prices, the newest large sites, and what the French data cannot show yet.", chapters: [1, 2, 3, 4], icon: "map" }] },
+  { id: "france-wind", title: "France wind tenders", kicker: "Onshore wind tenders · France", text: "Every CRE PPE2 onshore wind round: bids and awards, prices and the CfD, park and turbine size, makers, parent companies, community commitments and what is built.", icon: "wind", themes: [{ id: "full", title: "France onshore wind tender report", coverTitle: "The French wind tender, decoded.", text: "Rounds and competition, award prices and the two-sided CfD, parks and turbines, makers, parent companies (CRE) and groups, community commitments, award to grid.", chapters: [1, 2, 3, 4, 5], icon: "wind" }] },
+  { id: "france-solar", title: "France solar tenders", kicker: "Solar tenders · France", text: "Every CRE PPE2 ground-mounted, rooftop and technology-neutral round: bids and awards, prices and the CfD, land type, project size, parent companies, commitments and what is built.", icon: "solar", themes: [{ id: "full", title: "France solar tender report", coverTitle: "The French solar tenders, decoded.", text: "Rounds and competition, award prices and the CfD, land type (cas 1–3), project size and the reserved small volume, neutral rounds, parent companies (CRE) and groups, community commitments, award to grid.", chapters: [1, 2, 3, 4, 5], icon: "solar" }] },
 ];
 
 /** Kept for the wind report: its themes. */
@@ -92,4 +95,8 @@ export const PAGE_REPORT: Record<string, { series: SeriesId; theme: ThemeId }> =
   "/grid": { series: "grid", theme: "full" },
   "/datacentres": { series: "grid", theme: "full" },
   "/hubs": { series: "grid", theme: "full" },
+  "/fr": { series: "france", theme: "full" },
+  "/fr/solar": { series: "france-solar", theme: "full" },
+  "/fr/wind": { series: "france-wind", theme: "full" },
+  "/fr/tenders": { series: "france-solar", theme: "full" },
 };

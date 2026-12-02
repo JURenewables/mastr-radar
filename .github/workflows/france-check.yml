@@ -1,0 +1,53 @@
+name: France data check
+
+# France kick-off (2 Dec 2026): download the national register snapshot
+# (RTE / ODRÉ) and describe it, so the French contract can be written against
+# the real columns. Writes nothing to the website.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - pipeline/src/mastr_radar/fr_*.py
+      - pipeline/config/france.yaml
+      - .github/workflows/france-check.yml
+  pull_request:
+    paths:
+      - pipeline/src/mastr_radar/fr_*.py
+      - pipeline/config/france.yaml
+      - .github/workflows/france-check.yml
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12
+      - name: Download register
+        run: uv run mastr-radar fr-download
+      - name: Describe register
+        run: |
+          uv run mastr-radar fr-report | tee /tmp/fr_report.md
+          cat /tmp/fr_report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fr-register-report
+          path: "**/fr_register_report.*"
+      - name: "Station 2: extract"
+        run: uv run mastr-radar fr-extract
+      - name: "Market: Energy-Charts prices (optional)"
+        continue-on-error: true
+        run: uv run mastr-radar fr-market
+      - name: "Station 3: build and check"
+        run: uv run mastr-radar fr-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fr-explorer-files
+          path: web/public/data/fr/

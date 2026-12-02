@@ -81,6 +81,27 @@ const SCENES: Record<string, Card[]> = {
     { icon: "map", label: "Entries & exits", x: 6, y: 58, r: 4, mini: "line" },
     { icon: "tag", label: "", x: 36, y: 30, r: 0, size: 1.5 },
   ],
+  "france-tenders:wind": [
+    { icon: "chart", label: "Bids vs volume", x: 4, y: 6, r: -5, mini: "bars" },
+    { icon: "tag", label: "Award €/MWh", x: 54, y: 2, r: 6, mini: "line" },
+    { icon: "players", label: "Parent companies", x: 56, y: 52, r: -4, mini: "bars" },
+    { icon: "wind", label: "Turbines", x: 6, y: 58, r: 4, mini: "pct", value: "4.1 MW", accent: true },
+    { icon: "wind", label: "", x: 36, y: 30, r: 0, size: 1.5 },
+  ],
+  "france-tenders:solar": [
+    { icon: "chart", label: "Bids vs volume", x: 4, y: 6, r: -5, mini: "bars" },
+    { icon: "tag", label: "Award €/MWh", x: 54, y: 2, r: 6, mini: "line" },
+    { icon: "map", label: "Land type", x: 56, y: 52, r: -4, mini: "pct", value: "cas 3", accent: true },
+    { icon: "players", label: "Parent companies", x: 6, y: 58, r: 4, mini: "bars" },
+    { icon: "solar", label: "", x: 36, y: 30, r: 0, size: 1.5 },
+  ],
+  "france:full": [
+    { icon: "solar", label: "Solar build-out", x: 4, y: 6, r: -5, mini: "bars" },
+    { icon: "map", label: "Departments", x: 54, y: 2, r: 6, mini: "line" },
+    { icon: "wind", label: "Capacity factor", x: 56, y: 52, r: -4, mini: "pct", value: "22%", accent: true },
+    { icon: "chart", label: "Capture prices", x: 6, y: 58, r: 4, mini: "line" },
+    { icon: "map", label: "", x: 36, y: 30, r: 0, size: 1.5 },
+  ],
 };
 
 function Mini({ kind, value }: { kind: NonNullable<Card["mini"]>; value?: string }) {
