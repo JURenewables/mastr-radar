@@ -1,0 +1,49 @@
+{
+ "country": "fr",
+ "contract_version": "fr-0.3",
+ "as_of": "2026-09-30",
+ "generated_at": "2026-12-02T07:08:40+00:00",
+ "units": 143682,
+ "sites": 110216,
+ "small_area_rows": 33466,
+ "total_mw": 178092.9,
+ "files": [
+  {
+   "name": "overview.json",
+   "rows": 101,
+   "bytes": 85435
+  },
+  {
+   "name": "sites.json",
+   "rows": 3289,
+   "bytes": 819831
+  },
+  {
+   "name": "departments.geojson",
+   "rows": 96,
+   "bytes": 225701
+  },
+  {
+   "name": "tenders.json",
+   "rows": 2032,
+   "bytes": 520553
+  }
+ ],
+ "sources": [
+  {
+   "name": "Registre national des installations de production et de stockage d'électricité (RTE, Enedis, EDF SEI and local grid operators, via ODRÉ)",
+   "licence": "Licence Ouverte / Open Licence 2.0",
+   "url": "https://www.data.gouv.fr/datasets/5bfcc5a006e3e744e304ccf0"
+  },
+  {
+   "name": "Energy-Charts (Fraunhofer ISE): day-ahead prices and generation, France bidding zone",
+   "licence": "CC BY 4.0",
+   "url": "https://www.energy-charts.info"
+  },
+  {
+   "name": "Department boundaries: IGN Admin Express COG 2018 (via france-geojson)",
+   "licence": "Licence Ouverte / Open Licence 2.0",
+   "url": "https://github.com/gregoiredavid/france-geojson"
+  }
+ ]
+}
