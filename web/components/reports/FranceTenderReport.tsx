@@ -91,7 +91,7 @@ export function FranceTenderReport({ kind, version, base = "/data", edition }: {
   const cover = kind === "wind" ? { kicker: "Onshore wind tenders · France", title: "The French wind tender, decoded.", scene: "france-tenders:wind" } : { kicker: "Solar tenders · France", title: "The French solar tenders, decoded.", scene: "france-tenders:solar" };
 
   return (
-    <article className="report mx-auto max-w-5xl">
+    <article className="report mx-auto max-w-5xl xl:max-w-none">
       <ReportCover kicker={cover.kicker} title={cover.title} headline={p.title} scene={cover.scene} edition={edition}
         text={`${kind === "wind" ? "Every PPE2 onshore wind round" : "Every PPE2 ground-mounted, rooftop and technology-neutral round"} of the energy regulator CRE since 2021, built on what CRE discloses: volumes, bids, awards and prices, ${kind === "wind" ? "park and turbine size, makers" : "land type, project size and the reserved small-project volume"}, parent companies, community commitments and what is built. ${shown.size} exhibits.`}
         stats={[["Rounds", int(rs.length)], ["Awarded", `${n1(awardedGw)} GW`], [`Latest award (${TENDER_LABEL[lead]})`, `${n1(last.award_price)} €/MWh`]]}
@@ -128,27 +128,6 @@ export function FranceTenderReport({ kind, version, base = "/data", edition }: {
         </Exhibit>
       )}
 
-
-      {e0 && eLast && (
-        <Exhibit n={N("irr")} chapter={chapterFor("irr")} kicker={KICK.irr} source="CRE award prices; capacity factors from the national register; costs, tail prices and hurdles are Wattlas assumptions; model Wattlas" title={`${e0.label}: round ${eLast.period} returns about ${pc1(eLast.irr)} against a ${pc1(e0.assumptions.hurdle as number)} hurdle`} note={`Representative project per round: award price for ${e0.assumptions.cfd_years} years, then ${e0.assumptions.tail_price_eur_mwh} €/MWh (2026 money) to year ${e0.assumptions.life_years}; capex ${e0.assumptions.capex_eur_kw} €/kW; capacity factor ${pc1(e0.capacity_factor)}. Pre-tax, nominal, unlevered.`}
-          sowhat={["Falling award prices cut returns faster than costs have fallen.", "With a two-sided CfD, the return is set at bid time: cost discipline and yield decide it.", "Assumptions are shown in full on the France economics page; change them to test your own case."]}>
-          <PlotFigure deps={[kind, "irr"]} render={(width) => Plot.plot({ width, height: 260, style: ax(), x: { label: null }, y: { label: "project IRR", tickFormat: "%", grid: true }, color: { domain: ef.map((x) => x.label), range: ef.map((x) => TENDER_COLOR(x.family)), legend: ef.length > 1 }, marks: [Plot.ruleY([e0.assumptions.hurdle as number], { stroke: "currentColor", strokeDasharray: "4,3" }), ...ef.map((x) => Plot.line(x.rounds, { x: (r) => new Date(`${r.result_date}T00:00:00`), y: "irr", stroke: TENDER_COLOR(x.family), strokeWidth: 2.5 })), ...ef.map((x) => Plot.dot(x.rounds, { x: (r) => new Date(`${r.result_date}T00:00:00`), y: "irr", fill: TENDER_COLOR(x.family), r: 3.5, tip: true, title: (r) => `${x.label} round ${r.period}: ${r.award_price} €/MWh → ${pc1(r.irr)}` }))] })} />
-        </Exhibit>
-      )}
-
-      {e0 && eLast && (
-        <Exhibit n={N("breakeven")} chapter={chapterFor("breakeven")} kicker={KICK.breakeven} source="Wattlas model on CRE award prices" title={`To earn the hurdle at round ${eLast.period}'s price, capex must stay under ${eLast.breakeven_capex.toLocaleString("en-GB")} €/kW`} note="Highest capex per kW at which the representative project still earns the hurdle rate, per round."
-          sowhat={["Where break-even capex falls below typical costs, winners must have cheaper sites, better yield or cheaper capital.", "Rising break-even capex in 2023–24 rounds created room; the latest rounds have squeezed it."]}>
-          <PlotFigure deps={[kind, "be"]} render={(width) => Plot.plot({ width, height: 240, style: ax(), x: { label: null, domain: e0.rounds.map((r) => `R${r.period}`) }, y: { label: "€/kW", grid: true }, marks: [Plot.ruleY([e0.assumptions.capex_eur_kw as number], { stroke: "#94a3b8", strokeDasharray: "4,3" }), Plot.barY(e0.rounds, { x: (r) => `R${r.period}`, y: "breakeven_capex", fill: TENDER_COLOR(e0.family), tip: true })] })} />
-        </Exhibit>
-      )}
-
-      {e0 && (
-        <Exhibit n={N("sens")} chapter={chapterFor("sens")} kicker={KICK.sens} source="Wattlas model" title={`Yield and the price after the CfD move returns most`} note={`Change in project IRR for ${e0.label.toLowerCase()} round ${eLast?.period}.`}
-          sowhat={["A 10 % yield miss costs more than a 10 % capex overrun.", "The merchant years after the CfD matter: 10–20 of the project's years are unhedged."]}>
-          <PlotFigure deps={[kind, "se"]} render={(width) => Plot.plot({ width, height: 30 * e0.sensitivities.length + 40, style: ax(), marginLeft: 150, x: { label: "change in IRR (pp)", grid: true, tickFormat: (v: number) => (v * 100).toFixed(1) }, y: { label: null, domain: e0.sensitivities.map((x) => x.case) }, marks: [Plot.barX(e0.sensitivities.filter((x) => x.delta != null), { y: "case", x: "delta", fill: (x) => ((x.delta ?? 0) >= 0 ? cssVar("--accent") : "#ef4444"), tip: true }), Plot.ruleX([0])] })} />
-        </Exhibit>
-      )}
 
       {land?.hasCounts && (
         <Exhibit n={N("landcount")} chapter={chapterFor("landcount")} kicker={KICK.landcount} source={SRC} title={`Degraded land takes ${pc(land.degradedShare)} of ground-solar awards`} note="Awards by land type per round as reported by CRE (ground-mounted and neutral solar)."
@@ -235,6 +214,27 @@ export function FranceTenderReport({ kind, version, base = "/data", edition }: {
         sowhat={["The register gives no tender ID: a direct link between award and commissioning is not published.", "Recent rounds are still in construction; watch the next register snapshots."]}>
         <PlotFigure deps={[kind, "b"]} render={b.render} />
       </Exhibit>
+
+      {e0 && eLast && (
+        <Exhibit n={N("irr")} chapter={chapterFor("irr")} kicker={KICK.irr} source="CRE award prices; capacity factors from the national register; costs, tail prices and hurdles are Wattlas assumptions; model Wattlas" title={`${e0.label}: round ${eLast.period} returns about ${pc1(eLast.irr)} against a ${pc1(e0.assumptions.hurdle as number)} hurdle`} note={`Representative project per round: award price for ${e0.assumptions.cfd_years} years, then ${e0.assumptions.tail_price_eur_mwh} €/MWh (2026 money) to year ${e0.assumptions.life_years}; capex ${e0.assumptions.capex_eur_kw} €/kW; capacity factor ${pc1(e0.capacity_factor)}. Pre-tax, nominal, unlevered.`}
+          sowhat={["Falling award prices cut returns faster than costs have fallen.", "With a two-sided CfD, the return is set at bid time: cost discipline and yield decide it.", "Assumptions are shown in full on the France economics page; change them to test your own case."]}>
+          <PlotFigure deps={[kind, "irr"]} render={(width) => Plot.plot({ width, height: 260, style: ax(), x: { label: null }, y: { label: "project IRR", tickFormat: "%", grid: true }, color: { domain: ef.map((x) => x.label), range: ef.map((x) => TENDER_COLOR(x.family)), legend: ef.length > 1 }, marks: [Plot.ruleY([e0.assumptions.hurdle as number], { stroke: "currentColor", strokeDasharray: "4,3" }), ...ef.map((x) => Plot.line(x.rounds, { x: (r) => new Date(`${r.result_date}T00:00:00`), y: "irr", stroke: TENDER_COLOR(x.family), strokeWidth: 2.5 })), ...ef.map((x) => Plot.dot(x.rounds, { x: (r) => new Date(`${r.result_date}T00:00:00`), y: "irr", fill: TENDER_COLOR(x.family), r: 3.5, tip: true, title: (r) => `${x.label} round ${r.period}: ${r.award_price} €/MWh → ${pc1(r.irr)}` }))] })} />
+        </Exhibit>
+      )}
+
+      {e0 && eLast && (
+        <Exhibit n={N("breakeven")} chapter={chapterFor("breakeven")} kicker={KICK.breakeven} source="Wattlas model on CRE award prices" title={`To earn the hurdle at round ${eLast.period}'s price, capex must stay under ${eLast.breakeven_capex.toLocaleString("en-GB")} €/kW`} note="Highest capex per kW at which the representative project still earns the hurdle rate, per round."
+          sowhat={["Where break-even capex falls below typical costs, winners must have cheaper sites, better yield or cheaper capital.", "Rising break-even capex in 2023–24 rounds created room; the latest rounds have squeezed it."]}>
+          <PlotFigure deps={[kind, "be"]} render={(width) => Plot.plot({ width, height: 240, style: ax(), x: { label: null, domain: e0.rounds.map((r) => `R${r.period}`) }, y: { label: "€/kW", grid: true }, marks: [Plot.ruleY([e0.assumptions.capex_eur_kw as number], { stroke: "#94a3b8", strokeDasharray: "4,3" }), Plot.barY(e0.rounds, { x: (r) => `R${r.period}`, y: "breakeven_capex", fill: TENDER_COLOR(e0.family), tip: true })] })} />
+        </Exhibit>
+      )}
+
+      {e0 && (
+        <Exhibit n={N("sens")} chapter={chapterFor("sens")} kicker={KICK.sens} source="Wattlas model" title={`Yield and the price after the CfD move returns most`} note={`Change in project IRR for ${e0.label.toLowerCase()} round ${eLast?.period}.`}
+          sowhat={["A 10 % yield miss costs more than a 10 % capex overrun.", "The merchant years after the CfD matter: 10–20 of the project's years are unhedged."]}>
+          <PlotFigure deps={[kind, "se"]} render={(width) => Plot.plot({ width, height: 30 * e0.sensitivities.length + 40, style: ax(), marginLeft: 150, x: { label: "change in IRR (pp)", grid: true, tickFormat: (v: number) => (v * 100).toFixed(1) }, y: { label: null, domain: e0.sensitivities.map((x) => x.case) }, marks: [Plot.barX(e0.sensitivities.filter((x) => x.delta != null), { y: "case", x: "delta", fill: (x) => ((x.delta ?? 0) >= 0 ? cssVar("--accent") : "#ef4444"), tip: true }), Plot.ruleX([0])] })} />
+        </Exhibit>
+      )}
 
       <Implications title="What it means"
         items={[

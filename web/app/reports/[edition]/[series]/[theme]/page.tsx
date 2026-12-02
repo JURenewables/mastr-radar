@@ -10,6 +10,7 @@ import { FranceTenderReport } from "@/components/reports/FranceTenderReport";
 import { GridReport } from "@/components/reports/GridReport";
 import { SolarAuctionReport } from "@/components/reports/SolarAuctionReport";
 import { TransactionsReport } from "@/components/reports/TransactionsReport";
+import { ReportFlow } from "@/components/reports/kit";
 import { WindAuctionReport } from "@/components/reports/WindAuctionReport";
 import { loadExplorerData } from "@/lib/data";
 import { loadFranceManifest } from "@/lib/fr-server";
@@ -45,7 +46,7 @@ export default async function EditionReportPage({ params }: P) {
   return (
     <>
       <div className="no-print"><Header asOf={asOf} wide /></div>
-      <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:py-12 print:p-0">
+      <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:py-12 xl:max-w-[1340px] print:p-0">
         <nav className="no-print mb-3 flex flex-wrap items-center gap-2 text-sm">
           <Link href={`/reports#${s.country}`} className="text-ink-muted hover:underline">← All reports</Link>
           <span className="text-ink-muted">·</span>
@@ -70,6 +71,7 @@ export default async function EditionReportPage({ params }: P) {
           {s.id === "france-solar" && <FranceTenderReport kind="solar" version={e.frozen ? version : (frAsOf ?? version)} base={e.base} edition={edition} />}
           {s.id === "france" && <FranceReport version={e.frozen ? version : (frAsOf ?? version)} base={e.base} edition={edition} />}
         </Suspense>
+        <ReportFlow />
       </main>
     </>
   );

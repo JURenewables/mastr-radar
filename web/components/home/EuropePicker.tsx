@@ -23,7 +23,7 @@ export function EuropePicker({ className = "" }: { className?: string }) {
           const [lx, ly] = EUROPE_LABELS[c.id];
           return (
             <a key={c.id} href={x.href} aria-label={`Open ${x.name}`} className="group outline-none">
-              <path d={c.d} className="fill-lime/80 stroke-white transition-colors group-hover:fill-lime group-focus-visible:fill-lime" strokeWidth={1.2} />
+              <path d={c.d} className="fill-[#8fd4a8] stroke-white transition-colors group-hover:fill-lime group-focus-visible:fill-lime" strokeWidth={1.2} />
               <g className="pointer-events-none">
                 <rect x={lx - 46} y={ly - 15} width={92} height={30} rx={15} fill="#0B3D3A" opacity={0.92} />
                 <text x={lx} y={ly + 5} textAnchor="middle" fontSize={15} fontWeight={800} fill="#fff">{x.name}</text>
@@ -36,7 +36,6 @@ export function EuropePicker({ className = "" }: { className?: string }) {
         {Object.values(LIVE).map((x) => (
           <Link key={x.href} href={x.href} className="rounded-[16px] bg-white/10 px-3 py-2 hover:bg-white/15">
             <span className="block text-sm font-bold"><span aria-hidden>{x.flag}</span> {x.name} →</span>
-            <span className="block text-xs text-brand-muted">{x.note}</span>
           </Link>
         ))}
       </figcaption>

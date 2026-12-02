@@ -152,3 +152,16 @@ html {
   .report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .report figure svg { max-width: 100% !important; height: auto !important; }
 }
+
+/* Reports on screen: exhibits are panels; on wide screens two sit side by
+   side. Everything else (cover, contents, chapter bands, summaries) spans the
+   full row. ReportFlow marks an exhibit without a partner as .report-solo. */
+.report > .report-ex { margin-top: 1.25rem; }
+@media screen and (min-width: 1280px) {
+  .report { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; align-items: stretch; }
+  .report > * { grid-column: 1 / -1; }
+  .report > .report-ex:not([data-wide]):not(.report-solo) { grid-column: auto; }
+}
+@media print {
+  .report-band { break-after: avoid; }
+}

@@ -29,7 +29,7 @@ function render(text: string): ReactNode[] {
   return out;
 }
 
-export function AskBox() {
+export function AskBox({ examples = true }: { examples?: boolean }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<AskEntry[] | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
@@ -93,7 +93,7 @@ export function AskBox() {
           {busy ? "Thinking…" : "Ask"}
         </button>
       </form>
-      {!hits && (
+      {!hits && examples && (
         <div className="mt-3 flex flex-wrap gap-2">
           {EXAMPLES.map((x) => (
             <button key={x} type="button" onClick={() => void ask(x)} className="rounded-full border border-white/20 px-3 py-1 text-xs text-brand-muted hover:bg-white/10 hover:text-brand-ink">

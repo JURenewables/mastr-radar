@@ -91,7 +91,7 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
   ].filter((e): e is { h: string; t: string; ex: number } => !!e && e.ex > 0);
 
   return (
-    <article className="report mx-auto max-w-5xl">
+    <article className="report mx-auto max-w-5xl xl:max-w-none">
       <ReportCover kicker="Solar · wind · batteries · France" title="France, site by site." headline={b.title} scene="france:full" edition={edition}
         text={`France from the national register of production and storage sites: build-out against the PPE2 targets, departments and regions, sizes and grid levels, real capacity factors and capture prices. ${shown.size} exhibits, each with a finding and what it means.`}
         stats={[["Solar", gw(total("solar")?.mw ?? 0)], ["Onshore wind", gw(total("wind_onshore")?.mw ?? 0)], ["Batteries", gw(total("storage")?.mw ?? 0)]]}

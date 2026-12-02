@@ -512,7 +512,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
   const exec = execAll.filter((e) => e.ex > 0);
 
   return (
-    <article className="report mx-auto max-w-5xl">
+    <article className="report mx-auto max-w-5xl xl:max-w-none">
       {/* ===== Cover (full page, landing-page look) ===== */}
       <header className="report-cover brand-hero relative overflow-hidden rounded-[28px] text-brand-ink print:rounded-none">
         <div className="relative z-10 flex min-h-[620px] flex-col p-6 sm:p-10 print:min-h-[265mm]">
@@ -812,7 +812,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
           )}
 
           {sens && (
-            <Exhibit n={N("sens")} chapter={chapterFor("sens")} kicker="Sensitivities" title={swP.length > 1 ? `${merch ? "EEG, then merchant: " : ""}${merch ? swP[0].d.split(" ±")[0].toLowerCase() : swP[0].d.split(" ±")[0]} and ${swP[1].d.split(" ±")[0].toLowerCase()} move the project IRR most; ${swP[0].d.split(" ±")[0].toLowerCase()} alone swings it by ${(swP[0].v * 100).toFixed(1)} pp` : "What moves the return"} source="Wattlas profitability model, representative project"
+            <Exhibit wide n={N("sens")} chapter={chapterFor("sens")} kicker="Sensitivities" title={swP.length > 1 ? `${merch ? "EEG, then merchant: " : ""}${merch ? swP[0].d.split(" ±")[0].toLowerCase() : swP[0].d.split(" ±")[0]} and ${swP[1].d.split(" ±")[0].toLowerCase()} move the project IRR most; ${swP[0].d.split(" ±")[0].toLowerCase()} alone swings it by ${(swP[0].v * 100).toFixed(1)} pp` : "What moves the return"} source="Wattlas profitability model, representative project"
               note={`Representative project = median of awards since 2025: ${int(sens.representative.capex)} €/kW capex, ${ct(sens.representative.ct)} ct/kWh received, ${int(sens.representative.flh)} full-load hours. Each bar changes one input and keeps the rest at base.`}
               sowhat={[
                 swP.length > 1 && `Project IRR: ${swP[0].d.toLowerCase()} (${(swP[0].v * 100).toFixed(1)} pp swing) and ${swP[1].d.toLowerCase()} (${(swP[1].v * 100).toFixed(1)} pp) matter most.`,

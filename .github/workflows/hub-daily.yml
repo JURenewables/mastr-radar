@@ -6,6 +6,7 @@ name: Daily hub update
 on:
   schedule:
     - cron: "23 6 * * *"  # 06:23 UTC; SMARD has filled yesterday by then
+    - cron: "47 15 * * *"  # backup: GitHub sometimes drops or delays scheduled runs; DWD weather is in by then
   workflow_dispatch:
   push:
     paths:

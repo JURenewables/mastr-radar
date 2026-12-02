@@ -3,7 +3,6 @@ import Link from "next/link";
 import { AskBox } from "@/components/home/AskBox";
 import { EuropePicker } from "@/components/home/EuropePicker";
 import { TileIcon } from "@/components/home/Illustrations";
-import { SourceFlow } from "@/components/home/SourceFlow";
 import { CountrySwitch } from "@/components/layout/CountrySwitch";
 import { Header } from "@/components/layout/Header";
 import { VideoCard } from "@/components/ui/VideoCard";
@@ -12,7 +11,6 @@ import { formatDate } from "@/lib/format";
 import { SERIES, editions } from "@/lib/reports";
 
 
-const SOURCES = ["Marktstammdatenregister", "BNetzA auctions", "SMARD", "Deutscher Wetterdienst", "ENTSO-E", "Netztransparenz", "OpenStreetMap", "BKG"];
 
 
 const TILES: { href: string; icon: string; title: string; text: string; tint: string }[] = [
@@ -36,7 +34,6 @@ export default async function Home() {
   const eds = editions();
   const frozen = eds.filter((e) => e.frozen);
   const latest = frozen[0]?.id ?? "live";
-  const latestLabel = frozen[0]?.label ?? "latest";
   const asOf = data.ok ? formatDate(data.manifest.as_of) : undefined;
 
   return (
@@ -47,60 +44,50 @@ export default async function Home() {
         <section className="brand-hero overflow-hidden text-brand-ink">
           <div className="mx-auto grid max-w-6xl gap-6 px-5 pb-10 pt-8 sm:pt-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <CountrySwitch current="de" />
-                <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-muted">
-                  <span className="h-1.5 w-1.5 rounded-full bg-lime" aria-hidden />
-                  Updated daily · AI-ready
-                </p>
-              </div>
+              <CountrySwitch current="de" />
               <h1 className="mt-5 text-[2.6rem] leading-[1.02] sm:text-6xl">
                 The energy transition, <span className="text-lime">at a glance.</span>
               </h1>
-              <p className="mt-4 max-w-md text-base text-brand-muted sm:text-lg">Germany and France: every wind park, solar park and battery, on a map. Pick a country on the map, ask a question or pick a topic.</p>
-              <div className="mt-6"><AskBox /></div>
+              <p className="mt-4 max-w-md text-base text-brand-muted sm:text-lg">Every wind park, solar park and battery in Germany and France.</p>
+              <div className="mt-6"><AskBox examples={false} /></div>
             </div>
             <EuropePicker className="mx-auto w-full max-w-[460px] lg:max-w-none" />
           </div>
         </section>
 
-        {/* Reports, prominent */}
+        {/* Reports: links only */}
         <section className="mx-auto max-w-6xl px-5 pt-12 sm:pt-16">
-          <div className="rounded-[28px] border border-rule bg-surface p-5 sm:p-8">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Reports</p>
-                <h2 className="mt-2 text-3xl sm:text-4xl">Market intelligence, every quarter</h2>
-                <p className="mt-2 max-w-2xl text-ink-muted">Germany: wind and solar auction reports with topic reports, grid and data centres, and transactions. France: market report and wind and solar tender reports. Each finding with a &quot;So what&quot;; print or save as PDF.</p>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-3xl sm:text-4xl">Reports</h2>
+            <Link href="/reports" className="text-sm font-semibold text-accent">All reports →</Link>
+          </div>
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            {(["de", "fr"] as const).map((c) => (
+              <div key={c} className="rounded-[20px] border border-rule p-4">
+                <p className="text-sm font-semibold text-ink-muted"><span aria-hidden>{c === "fr" ? "🇫🇷" : "🇩🇪"}</span> {c === "fr" ? "France" : "Germany"}</p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {SERIES.filter((x) => x.country === c).map((x) => (
+                    <li key={x.id}>
+                      <Link href={`/reports/${c === "fr" ? "live" : latest}/${x.id}/full`} className="inline-block rounded-full bg-surface px-3.5 py-1.5 text-sm font-semibold hover:bg-rule">{x.title} →</Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <Link href="/reports" className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-paper">All reports →</Link>
-            </div>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {SERIES.map((x, i) => (
-                <li key={x.id}>
-                  <Link href={`/reports/${x.country === "fr" ? "live" : latest}/${x.id}/full`} className={`flex h-full flex-col rounded-[18px] p-4 hover:outline hover:outline-2 hover:outline-accent ${i === 0 ? "brand-hero text-brand-ink" : "bg-paper"}`}>
-                    <span className={`text-[11px] font-semibold uppercase tracking-[0.12em] ${i === 0 ? "text-lime" : "text-accent"}`}>{x.country === "fr" ? "🇫🇷 " : "🇩🇪 "}{x.country === "fr" ? "Live" : latestLabel}{x.themes.length > 1 ? ` · ${x.themes.length - 1} topic reports` : ""}</span>
-                    <span className="mt-1 font-extrabold leading-tight">{x.themes[0].title}</span>
-                    <span className={`mt-1 text-[13px] ${i === 0 ? "text-brand-muted" : "text-ink-muted"}`}>{x.text}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            ))}
           </div>
         </section>
 
-        {/* Topics as cartoon tiles */}
+        {/* Topics */}
         <section className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
-          <h2 className="text-3xl sm:text-4xl">What do you want to explore?</h2>
-          <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <h2 className="text-3xl sm:text-4xl">Explore</h2>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {TILES.map((t) => (
               <li key={t.href}>
-                <Link href={t.href} className="group flex h-full flex-col items-start rounded-[24px] border border-rule bg-surface p-5 transition-transform hover:-translate-y-1">
-                  <span className="flex h-20 w-20 items-center justify-center rounded-[22px]" style={{ background: `color-mix(in srgb, ${t.tint} 22%, transparent)` }}>
+                <Link href={t.href} className="group flex h-full items-center gap-3 rounded-[20px] border border-rule p-3 transition-colors hover:bg-surface">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-surface [&_svg]:h-9 [&_svg]:w-9">
                     <TileIcon name={t.icon} />
                   </span>
-                  <span className="mt-4 text-lg font-extrabold tracking-[-0.02em]">{t.title}</span>
-                  <span className="text-sm text-ink-muted">{t.text}</span>
+                  <span className="font-bold tracking-[-0.01em]">{t.title}</span>
                 </Link>
               </li>
             ))}
@@ -108,41 +95,22 @@ export default async function Home() {
         </section>
 
         {/* Videos */}
-        <section className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
+        <section className="mx-auto max-w-6xl px-5 pb-12 sm:pb-16">
           <h2 className="text-3xl sm:text-4xl">Watch</h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            <VideoCard id="intro" />
-            <VideoCard id="wind" />
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            <VideoCard id="intro" brief />
+            <VideoCard id="wind" brief />
           </div>
         </section>
 
-        {/* Where the data comes from */}
-        <section className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
-          <h2 className="text-3xl sm:text-4xl">Where the data comes from</h2>
-          <p className="mt-2 max-w-2xl text-ink-muted">Official registers and open data, collected and checked every night, then turned into what you see here.</p>
-          <div className="mt-8"><SourceFlow /></div>
-          <Link href="/sources" className="mt-5 inline-flex items-center gap-1 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper">All sources, links and how each is used <span aria-hidden>→</span></Link>
-        </section>
-
-        {/* AI + trust, short */}
+        {/* Trust, links only */}
         <section className="mx-auto max-w-6xl px-5 pb-14">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Link href="/connect" className="rounded-[20px] bg-brand-deep p-5 text-brand-ink">
-              <p className="font-bold">Connect your AI →</p>
-              <p className="mt-1 text-sm text-brand-muted">Read-only MCP server, no login.</p>
-            </Link>
-            <Link href="/methodology" className="rounded-[20px] border border-rule p-5">
-              <p className="font-bold">Method and checks →</p>
-              <p className="mt-1 text-sm text-ink-muted">A source and date under every chart.</p>
-            </Link>
-            <Link href="/about" className="rounded-[20px] border border-rule p-5">
-              <p className="font-bold">Who built this →</p>
-              <p className="mt-1 text-sm text-ink-muted">A side project, built with Claude Code.</p>
-            </Link>
+          <div className="flex flex-wrap gap-2">
+            {[["/sources", "Where the data comes from"], ["/methodology", "Method and checks"], ["/connect", "Connect your AI"], ["/about", "Who built this"]].map(([href, label]) => (
+              <Link key={href} href={href} className="rounded-full border border-rule px-4 py-2 text-sm font-semibold hover:bg-surface">{label} →</Link>
+            ))}
           </div>
-          <p className="mt-8 text-xs text-ink-muted">
-            Built on open data from {SOURCES.join(", ")} and more. Source: Marktstammdatenregister{asOf ? `, as of ${asOf}` : ""}. Gross capacity; recent months are incomplete (late registrations).
-          </p>
+          <p className="mt-6 text-xs text-ink-muted">Source: Marktstammdatenregister and other open data{asOf ? `, as of ${asOf}` : ""}. Recent months are incomplete (late registrations).</p>
         </section>
       </main>
     </>

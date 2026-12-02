@@ -316,6 +316,17 @@ def _complete(series: list[int | None]) -> bool:
     return sum(v is None for v in series) <= 0.1 * len(series)
 
 
+MIN_SOLAR_STATIONS, MIN_WIND_STATIONS = 50, 100
+WEATHER_WAIT_DAYS = 3  # DWD fills its daily files later than SMARD
+
+
+def _weather_ok(w: dict | None) -> bool:
+    return bool(w) and (
+        len(w["solar_stations"]) >= MIN_SOLAR_STATIONS
+        and len(w["wind_stations"]) >= MIN_WIND_STATIONS
+    )
+
+
 def _day_complete(day: dict) -> bool:
     """Every series of every region at least 90 % filled (recent days fill up later)."""
     for region in day["regions"]:
@@ -362,6 +373,16 @@ def build_days(settings: HubSettings, cache_dir: Path, out_dir: Path, today: dat
     d = first
     while d < today:  # today is never written: it is not complete yet
         day = build_day(d, cache, settings, weather)
+        if day["weather"] and not _weather_ok(day["weather"]):
+            if (today - d).days <= WEATHER_WAIT_DAYS:
+                # Weather not filled in yet: keep the last good file, retry next run.
+                skipped.append(d.isoformat())
+                d += timedelta(days=1)
+                continue
+            log.warning(
+                "%s: DWD still thin after %d days, written without weather", d, WEATHER_WAIT_DAYS
+            )
+            day["weather"] = None
         if _day_complete(day):
             path = days_dir / f"{d.isoformat()}.json"
             path.write_text(json.dumps(day, separators=(",", ":")))
@@ -421,7 +442,7 @@ def check_days(out_dir: Path, settings: HubSettings) -> None:
         if w:
             if w["hours"] != expected // 4:
                 problems.append(f"{d}: weather has {w['hours']} hours, expected {expected // 4}.")
-            if len(w["solar_stations"]) < 50 or len(w["wind_stations"]) < 100:
+            if not _weather_ok(w):
                 problems.append(f"{d}: too few weather stations.")
             rad = [v for row in w["radiation_wm2"] for v in row if v is not None]
             wind = [v for row in w["wind_dms"] for v in row if v is not None]

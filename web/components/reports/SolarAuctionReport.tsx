@@ -220,7 +220,7 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
   ].filter((e) => e.ex > 0);
 
   return (
-    <article className="report mx-auto max-w-5xl">
+    <article className="report mx-auto max-w-5xl xl:max-w-none">
       <ReportCover kicker="Solar · Germany" title={th.coverTitle} headline={`Round of ${label}`} scene={`solar:${th.id}`} edition={edition}
         text={`${th.text.replace(/\.$/, "")}, in the context of all ${sol.length} ground-mounted rounds since ${sol[0].bid_date.slice(0, 4)} and ${inn.length} innovation rounds. ${shown.size} exhibits, each with a finding and what it means.`}
         stats={[["Awarded", mw(kwOf(r))], ["Average award", `${ct(r.avg_ct)} ct`], ["Bid vs volume", over ? `${over.toFixed(1)}×` : "–"]]}
@@ -394,7 +394,7 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
       )}
 
       {rep && prof && (
-        <Exhibit n={N("sens")} chapter={chapterFor("sens")} kicker={KICK.sens} source="Wattlas profitability model"
+        <Exhibit wide n={N("sens")} chapter={chapterFor("sens")} kicker={KICK.sens} source="Wattlas profitability model"
           title="Yield, capex and the award value move solar returns most; interest rates and opex matter less"
           note="Project and equity IRR of the representative awarded park when one input changes; EEG then merchant unless switched."
           sowhat={[
