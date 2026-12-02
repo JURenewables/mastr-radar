@@ -29,7 +29,7 @@ import requests
 
 log = logging.getLogger(__name__)
 
-CONTRACT = "fr-0.1"
+CONTRACT = "fr-0.2"
 PIPELINE_ROOT = Path(__file__).resolve().parents[2]
 DEPARTMENTS = PIPELINE_ROOT / "assets" / "boundaries" / "fr_departments.geojson"
 SMALL_KW = 36.0
@@ -270,6 +270,7 @@ def build(
     market_path: Path | None = None,
     departments: Path = DEPARTMENTS,
     targets: dict | None = None,
+    tenders: dict | None = None,
     today: date | None = None,
 ) -> dict:
     today = today or date.today()
@@ -408,6 +409,7 @@ def build(
         "voltage": volt,
         "capacity_factors": cf_rows,
         "targets": targets or {},
+        "tenders": tenders_block(tenders),
         "market": market,
     }
     (out_dir / "overview.json").write_text(json.dumps(overview, ensure_ascii=False))
@@ -481,6 +483,65 @@ def build(
     return manifest
 
 
+TENDER_FAMILIES = ("wind", "solar_ground", "solar_roof", "neutral")
+TENDER_FIELDS = (
+    "family",
+    "period",
+    "bid_deadline",
+    "result_date",
+    "volume_mw",
+    "bids",
+    "bids_mw",
+    "bids_price",
+    "awards",
+    "awarded_mw",
+    "award_price",
+    "note",
+    "source",
+)
+
+
+TENDERS_CONFIG = PIPELINE_ROOT / "config" / "fr_tenders.yaml"
+
+
+def load_tenders(path: Path = TENDERS_CONFIG) -> dict | None:
+    import yaml
+
+    return yaml.safe_load(path.read_text()) if path.exists() else None
+
+
+def tenders_block(cfg: dict | None) -> dict | None:
+    """CRE PPE2 tender periods from the hand-checked config (contract fr-0.2)."""
+    if not cfg:
+        return None
+    rows = []
+    for r in cfg.get("periods", []):
+        row = {k: r.get(k) for k in TENDER_FIELDS}
+        for k in ("bid_deadline", "result_date"):
+            row[k] = str(row[k]) if row[k] is not None else None
+        rows.append(row)
+    rows.sort(key=lambda r: (r["family"], r["period"]))
+    return {"families": cfg.get("families", {}), "periods": rows}
+
+
+def check_tenders(t: dict | None) -> None:
+    if t is None:
+        return
+    for r in t["periods"]:
+        where = f"tenders {r['family']} P{r['period']}"
+        if r["family"] not in TENDER_FAMILIES:
+            raise FranceError(f"{where}: unknown family")
+        if not (20 <= (r["award_price"] or 0) <= 250):
+            raise FranceError(f"{where}: award price out of range")
+        if not (r["awarded_mw"] or 0) > 0 or not (r["volume_mw"] or 0) > 0:
+            raise FranceError(f"{where}: capacity missing")
+        if r["bids_mw"] is not None and r["bids_mw"] < r["awarded_mw"]:
+            raise FranceError(f"{where}: awarded more than bid")
+        date.fromisoformat(r["result_date"])
+        if not str(r.get("source", "")).startswith("https://www.cre.fr/"):
+            raise FranceError(f"{where}: source must be a CRE document")
+
+
 def check(out_dir: Path) -> None:
     """Fail loudly when the French explorer files break contract fr-0.1."""
     m = json.loads((out_dir / "manifest.json").read_text())
@@ -496,6 +557,7 @@ def check(out_dir: Path) -> None:
         raise FranceError(f"unknown technologies {techs - set(TECHS)}")
     if any(t["mw"] < 0 for t in o["totals"]):
         raise FranceError("negative capacity")
+    check_tenders(o.get("tenders"))
     s = json.loads((out_dir / "sites.json").read_text())
     if any(x["mw"] < s["min_mw"] for x in s["sites"]):
         raise FranceError("sites.json lists a site below the minimum size")

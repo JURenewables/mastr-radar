@@ -739,6 +739,7 @@ def fr_build() -> None:
             s.output_dir / "fr",
             market_path=s.data_dir / "fr" / "market.json",
             targets=targets,
+            tenders=fr_pipeline.load_tenders(),
         )
     except fr_pipeline.FranceError as exc:
         typer.echo(f"CHECK FAILED: {exc}", err=True)

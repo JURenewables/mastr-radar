@@ -6,7 +6,7 @@ import { useState } from "react";
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import * as C from "@/components/fr/charts";
 import { Loading, Segmented, Stat } from "@/components/monitor/ui";
-import { FOCUS_TECHS, FR_GEO_SOURCE, FR_LABEL, FR_MARKET_SOURCE, FR_SOURCE, type FrData, type FrFocus, type FrSite, type FrTech, frColor, frDate, gw, useFrance } from "@/lib/fr";
+import { FOCUS_TECHS, FOCUS_TENDERS, FR_GEO_SOURCE, FR_LABEL, FR_MARKET_SOURCE, FR_SOURCE, FR_TENDER_SOURCE, type FrData, type FrFocus, type FrSite, type FrTech, TENDER_COLOR, TENDER_LABEL, frColor, frDate, gw, useFrance } from "@/lib/fr";
 
 function FrSection({ id, eyebrow, title, lead, source, note, children }: { id: string; eyebrow: string; title: string; lead?: ReactNode; source: string; note?: string; children: ReactNode }) {
   return (
@@ -107,6 +107,8 @@ function Body({ d, focus }: { d: FrData; focus: FrFocus }) {
         </FrSection>
       )}
 
+      <TenderSection d={d} focus={focus} />
+
       {mk && (
         <FrSection id="market" eyebrow="Market" title={mk.title} lead={`Monthly day-ahead baseload price and the volume-weighted price that ${focus === "all" ? "solar and wind" : focus} captured, France bidding zone. ${mk.negative.toLocaleString("en-GB")} hours with negative prices in the last 12 months.`} source={FR_MARKET_SOURCE} note="Monthly averages of hourly prices.">
           <PlotFigure deps={[focus]} render={mk.render} />
@@ -115,6 +117,49 @@ function Body({ d, focus }: { d: FrData; focus: FrFocus }) {
 
       <SitesSection sites={d.sites.sites.filter((s) => techs.includes(s.technology))} asOf={d.sites.as_of} minMw={d.sites.min_mw} src={src} />
     </div>
+  );
+}
+
+export function TenderTable({ rows }: { rows: C.TenderRow[] }) {
+  return (
+    <div className="overflow-x-auto rounded-[16px] border border-rule bg-paper">
+      <table className="figures w-full text-[13px]">
+        <thead className="bg-surface text-left text-ink-muted">
+          <tr><th className="px-3 py-2">Tender</th><th className="px-3 py-2">Round</th><th className="px-3 py-2">Result</th><th className="px-3 py-2 text-right">Volume MW</th><th className="px-3 py-2 text-right">Bids MW</th><th className="px-3 py-2 text-right">Awarded MW</th><th className="px-3 py-2 text-right">Awards</th><th className="px-3 py-2 text-right">€/MWh</th><th className="px-3 py-2">Report</th></tr>
+        </thead>
+        <tbody>
+          {[...rows].reverse().map((r) => (
+            <tr key={`${r.family}${r.period}`} className="border-t border-rule">
+              <td className="whitespace-nowrap px-3 py-1.5"><span aria-hidden className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: TENDER_COLOR(r.family) }} />{TENDER_LABEL[r.family]}</td>
+              <td className="px-3 py-1.5">{r.period}</td>
+              <td className="whitespace-nowrap px-3 py-1.5">{frDate(r.result_date)}</td>
+              <td className="px-3 py-1.5 text-right">{r.volume_mw.toLocaleString("en-GB")}</td>
+              <td className="px-3 py-1.5 text-right">{r.bids_mw == null ? "–" : Math.round(r.bids_mw).toLocaleString("en-GB")}</td>
+              <td className="px-3 py-1.5 text-right">{Math.round(r.awarded_mw).toLocaleString("en-GB")}</td>
+              <td className="px-3 py-1.5 text-right">{r.awards}</td>
+              <td className="px-3 py-1.5 text-right font-semibold" title={r.note ?? undefined}>{r.award_price.toLocaleString("en-GB", { minimumFractionDigits: 2 })}{r.note ? "*" : ""}</td>
+              <td className="px-3 py-1.5"><a href={r.source} target="_blank" rel="noreferrer" className="text-accent hover:underline">CRE ↗</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function TenderSection({ d, focus }: { d: FrData; focus: FrFocus }) {
+  const [table, setTable] = useState(false);
+  const t = C.tenders(d, FOCUS_TENDERS[focus]);
+  if (!t) return null;
+  return (
+    <FrSection id="tenders" eyebrow="CRE tenders" title={t.title} lead={`Capacity-weighted award price per round of the PPE2 tenders: 20-year contracts for difference on the reference price. ${t.fams.map((f) => `${TENDER_LABEL[f]} ${t.awardedGw(f).toLocaleString("en-GB", { maximumFractionDigits: 1 })} GW`).join(", ")} awarded since 2021.`} source={FR_TENDER_SOURCE} note="* see the note in the CRE report (e.g. bonuses included, or a price worked back from the stated change where CRE redacted it).">
+      <PlotFigure deps={[focus]} render={t.priceRender} />
+      <h3 className="mt-8 text-lg font-extrabold">{t.coverTitle}</h3>
+      <p className="mt-1 text-sm text-ink-muted">Capacity bid ÷ capacity called per round. Below 1× a round cannot fill; {t.under.length} of {t.rows.length} rounds shown awarded less than 95% of the volume.</p>
+      <div className="mt-3"><PlotFigure deps={[focus]} render={t.coverRender} /></div>
+      <button type="button" onClick={() => setTable(!table)} className="mt-4 rounded-full border border-rule px-4 py-1.5 text-sm font-semibold">{table ? "Hide" : "Show"} all {t.rows.length} rounds</button>
+      {table && <div className="mt-3"><TenderTable rows={t.rows} /></div>}
+    </FrSection>
   );
 }
 

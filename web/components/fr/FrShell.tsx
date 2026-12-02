@@ -14,7 +14,7 @@ export const FR_SOURCES: { name: string; what: string; licence: string; rhythm: 
   },
   {
     name: "CRE tenders (PPE2 onshore wind, ground-mounted PV, technology-neutral)",
-    what: "Not yet in Wattlas. Results per tender period: volume called, bids, winners, average prices; 20-year contracts for difference (complément de rémunération).",
+    what: "Used now: round totals per PPE2 period, hand-checked from CRE synthesis reports. Results per tender period: volume called, bids, winners, average prices; 20-year contracts for difference (complément de rémunération).",
     licence: "Public documents",
     rhythm: "Per tender period",
     href: "https://www.cre.fr/",
@@ -100,7 +100,7 @@ export function FrSourcesGaps() {
         <h2 className="text-2xl">Gaps compared with Germany</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-muted">
           {FR_GAPS.map((g) => <li key={g}>{g}</li>)}
-          <li>No tender results yet (CRE publishes them as documents); auction, winner and profitability views exist for Germany only.</li>
+          <li>CRE tenders: round totals (volume, bids, awards, prices) are in; winners by company and profitability models exist for Germany only so far.</li>
         </ul>
         <p className="mt-3 text-xs text-ink-muted">Register data: RTE, Enedis, EDF SEI and local grid operators via ODRÉ, Licence Ouverte 2.0; processed by Wattlas. Boundaries © IGN Admin Express, Licence Ouverte 2.0.</p>
         <Link href="/" className="mt-5 inline-flex rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper">← Germany</Link>

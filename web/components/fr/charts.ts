@@ -4,7 +4,7 @@
 // and the France report, so both always say the same thing.
 import * as Plot from "@observablehq/plot";
 
-import { FR_LABEL, type FrData, type FrFocus, type FrTech, frColor, gw, sum } from "@/lib/fr";
+import { FR_LABEL, type FrData, type FrFocus, type FrTech, type FrTenderFamily, type FrTenderPeriod, TENDER_COLOR, TENDER_LABEL, frColor, gw, sum } from "@/lib/fr";
 import { cssVar } from "@/lib/theme";
 
 const axis = () => ({ fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") });
@@ -267,3 +267,55 @@ export function market(d: FrData, focus: FrFocus) {
   };
   return { avg, rate, negative, title, render, months: m.length };
 }
+
+// ---------- CRE tenders ----------
+export function tenders(d: FrData, fams: FrTenderFamily[]) {
+  const all = d.overview.tenders?.periods ?? [];
+  const rows = all.filter((r) => fams.includes(r.family)).map((r) => ({ ...r, date: new Date(`${r.result_date}T00:00:00`), label: TENDER_LABEL[r.family], cover: r.bids_mw != null ? r.bids_mw / r.volume_mw : null, fill: r.awarded_mw / r.volume_mw }));
+  if (!rows.length) return null;
+  const last = (f: FrTenderFamily) => rows.filter((r) => r.family === f).at(-1);
+  const prev = (f: FrTenderFamily) => rows.filter((r) => r.family === f).at(-2);
+  const f0 = fams.find((f) => last(f)) as FrTenderFamily;
+  const l0 = last(f0)!;
+  const p0 = prev(f0);
+  const peak = Math.max(...rows.filter((r) => r.family === f0).map((r) => r.award_price));
+  const title = `${TENDER_LABEL[f0]} cleared at ${l0.award_price.toLocaleString("en-GB", { maximumFractionDigits: 1 })} €/MWh in round ${l0.period}${p0 ? ` (${l0.award_price >= p0.award_price ? "+" : "−"}${Math.abs(l0.award_price - p0.award_price).toLocaleString("en-GB", { maximumFractionDigits: 1 })} €/MWh vs round ${p0.period})` : ""}${peak - l0.award_price > 3 ? `, ${(peak - l0.award_price).toLocaleString("en-GB", { maximumFractionDigits: 0 })} €/MWh below the peak` : ""}`;
+  const famsShown = fams.filter((f) => rows.some((r) => r.family === f));
+  const colour = { domain: famsShown.map((f) => TENDER_LABEL[f]), range: famsShown.map(TENDER_COLOR), legend: true };
+  const priceRender: R = (width) =>
+    Plot.plot({
+      width,
+      height: 300,
+      style: axis(),
+      y: { label: "€/MWh (award, weighted)", grid: true, domain: [50, 110] },
+      x: { label: null },
+      color: colour,
+      marks: [
+        Plot.line(rows, { x: "date", y: "award_price", z: "label", stroke: "label", strokeWidth: 2 }),
+        Plot.dot(rows, { x: "date", y: "award_price", fill: "label", r: 3.5, tip: true, title: (r: (typeof rows)[number]) => `${r.label} round ${r.period} (${r.result_date})\nAward ${r.award_price} €/MWh, bids ${r.bids_price ?? "–"} €/MWh\n${r.awards} awards, ${Math.round(r.awarded_mw)} of ${r.volume_mw} MW` }),
+      ],
+    });
+  const coverRows = rows.filter((r) => r.cover != null);
+  const coverRender: R = (width) =>
+    Plot.plot({
+      width,
+      height: 280,
+      style: axis(),
+      y: { label: "bids ÷ volume", grid: true, tickFormat: (v: number) => `${v.toFixed(1)}×` },
+      x: { label: null },
+      color: colour,
+      marks: [
+        Plot.ruleY([1], { stroke: "currentColor", strokeDasharray: "4,3" }),
+        Plot.text([1], { x: () => coverRows[0].date, y: (v: number) => v, text: () => "bids = volume", dy: -6, textAnchor: "start", fontSize: 10, fill: "currentColor" }),
+        Plot.line(coverRows, { x: "date", y: "cover", z: "label", stroke: "label", strokeWidth: 2 }),
+        Plot.dot(coverRows, { x: "date", y: "cover", fill: "label", r: 3.5, tip: true, title: (r: (typeof rows)[number]) => `${r.label} round ${r.period}: ${Math.round(r.bids_mw ?? 0)} MW bid for ${r.volume_mw} MW (${(r.cover ?? 0).toFixed(1)}×), ${Math.round(r.awarded_mw)} MW awarded` }),
+      ],
+    });
+  const under = rows.filter((r) => r.fill < 0.95);
+  const lastCover = coverRows.filter((r) => r.family === f0).at(-1);
+  const coverTitle = lastCover ? `Competition is back: round ${lastCover.period} of ${TENDER_LABEL[f0].toLowerCase()} drew ${lastCover.cover!.toFixed(1)}× the volume in bids` : "Bids against volume";
+  const awardedGw = (f: FrTenderFamily) => rows.filter((r) => r.family === f).reduce((t, r) => t + r.awarded_mw, 0) / 1000;
+  return { rows, last, prev, f0, l0, title, priceRender, coverRender, coverTitle, under, awardedGw, fams: famsShown };
+}
+
+export type TenderRow = FrTenderPeriod & { date: Date; label: string; cover: number | null; fill: number };

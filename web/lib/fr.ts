@@ -19,11 +19,34 @@ export interface FrOverview {
   voltage: { technology: FrTech; voltage: string; mw: number; sites: number }[];
   capacity_factors: { technology: FrTech; region: string | null; cf: number; sites: number }[];
   targets: { source?: string; url?: string } & Partial<Record<FrTech, Record<string, number | [number, number]>>>;
+  tenders?: FrTenders | null;
   market: null | {
     monthly: { month: string; base: number | null; solar: number | null; wind: number | null; negative_hours: number }[];
     installed_gw?: { years: string[]; series: { name: string; data: (number | null)[] }[] };
   };
 }
+export type FrTenderFamily = "wind" | "solar_ground" | "solar_roof" | "neutral";
+export interface FrTenderPeriod {
+  family: FrTenderFamily;
+  period: number;
+  bid_deadline: string;
+  result_date: string;
+  volume_mw: number;
+  bids: number | null;
+  bids_mw: number | null;
+  bids_price: number | null;
+  awards: number;
+  awarded_mw: number;
+  award_price: number;
+  note: string | null;
+  source: string;
+}
+export interface FrTenders { families: Record<FrTenderFamily, { label: string; tender: string }>; periods: FrTenderPeriod[] }
+export const TENDER_LABEL: Record<FrTenderFamily, string> = { wind: "Onshore wind", solar_ground: "Ground-mounted solar", solar_roof: "Rooftop solar", neutral: "Technology-neutral" };
+export const TENDER_COLOR = (f: FrTenderFamily) => (f === "wind" ? cssVar("--tech-wind-onshore") : f === "solar_ground" ? cssVar("--tech-solar") : f === "solar_roof" ? "#b45309" : "#0f766e");
+export const FOCUS_TENDERS: Record<FrFocus, FrTenderFamily[]> = { all: ["wind", "solar_ground", "solar_roof", "neutral"], solar: ["solar_ground", "solar_roof", "neutral"], wind: ["wind", "neutral"] };
+export const FR_TENDER_SOURCE = "Source: CRE, synthesis reports per tender period (PPE2), compiled and hand-checked by Wattlas.";
+
 export interface FrSite { id: string; technology: FrTech; mw: number; commissioned: string; municipality: string | null; department: string | null; department_code: string | null; region: string | null; substation: string | null; voltage: string | null }
 export interface FrSites { as_of: string; min_mw: number; sites: FrSite[] }
 export interface FrData { overview: FrOverview; sites: FrSites; geo: GeoJSON.FeatureCollection }

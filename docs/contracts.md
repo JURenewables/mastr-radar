@@ -1437,6 +1437,15 @@ manifest is unchanged.
 - `departments.geojson`: IGN Admin Express COG 2018 (Licence Ouverte), mainland
   and Corsica, rounded to 3 decimals (`pipeline/assets/boundaries/`).
 
+**fr-0.2 (2 Dec 2026): CRE tenders.** `overview.json` → `tenders` (nullable):
+`families` (label, tender name) and `periods[]` with `family` (`wind`,
+`solar_ground`, `solar_roof`, `neutral`), `period`, `bid_deadline`,
+`result_date`, `volume_mw`, `bids`, `bids_mw`, `bids_price`, `awards`,
+`awarded_mw`, `award_price` (capacity-weighted €/MWh), `note`, `source` (CRE
+synthesis report). Hand-checked in `pipeline/config/fr_tenders.yaml`; checked
+by `check_tenders` (price 20–250 €/MWh, awarded ≤ bid, CRE source). Requested
+by the user ("yes" to adding French tender results).
+
 Daily workflow: France step after the German extract, `continue-on-error`
 (the last French files stay if it fails). Website: `/fr`, `/fr/solar`,
 `/fr/wind`, report `/reports/live/france/full`; Europe map on the landing page.
@@ -1466,6 +1475,7 @@ Daily workflow: France step after the German extract, `continue-on-error`
 | 1.19 | 2026-12-01 | Competitor pipeline tracker (`auctions/pipeline.json`): wind and large solar by register stage per company group, new permits of the last 90 days; shown on `/players`. Requested by the user ("develop next product"). |
 | 1.20 | 2026-12-01 | Merchant price path in `costs/profitability.json`: Ariadne wholesale price scenario (open, CC BY 4.0) × today's capture rates; full-life case to year 30 (wind) / 40 (solar) per land-lease terms (was 25/30) on that path; new EEG-then-merchant case (award as floor in the EEG years) per project and in the summaries; new `merchant` block. No EEG or auction forecast. Requested by the user ("do it"). |
 | 1.22 | 2026-12-01 | Service fleet for the O&M view (`outlook/outlook.json` → `repowering.service_fleet`): operating onshore fleet by maker and age band, legacy makers. Requested by the user ("build everything now"). |
+| 1.24 | 2026-12-02 | France fr-0.2: CRE PPE2 tender rounds (37 periods: onshore wind, ground and rooftop solar, technology-neutral) in `fr/overview.json` → `tenders`; shown on `/fr` pages and in the France report. Requested by the user. |
 | 1.23 | 2026-12-02 | France v0.1 (`fr/` files, own version `fr-0.1`): register extract, overview, sites, department map, Energy-Charts prices; `/fr` pages, France report, Europe map on the landing page. Requested by the user. |
 | 1.21 | 2026-12-01 | Parks built from several awards, player strategies (volume, standardisation, keep vs sell, buyers) and a hand-checked list of public German wind and solar deals (`auctions/strategy.json`). Requested by the user. |
 | 1.15 | 2026-11-26 | Renewables segment staff and capacity for utilities (RWE, Vattenfall, EnBW); group vs segment in the lean-vs-heavy matrix; revenue per employee. Approved by the user. |

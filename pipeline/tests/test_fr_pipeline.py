@@ -45,7 +45,7 @@ def test_extract_maps_technology_and_keys(built):
 
 def test_build_outputs(built):
     _, out, m = built
-    assert m["as_of"] == "2026-09-29" and m["contract_version"] == "fr-0.1"
+    assert m["as_of"] == "2026-09-29" and m["contract_version"] == "fr-0.2"
     o = json.loads((out / "overview.json").read_text())
     solar = next(t for t in o["totals"] if t["technology"] == "solar")
     assert solar == {
@@ -76,3 +76,32 @@ def test_check_rejects_small_site_in_list(built):
     (out / "sites.json").write_text(json.dumps(s))
     with pytest.raises(fr_pipeline.FranceError):
         fr_pipeline.check(out)
+
+
+def test_tenders_config_is_valid_and_built(tmp_path, built):
+    _, out, _ = built
+    cfg = fr_pipeline.load_tenders()
+    assert cfg and len(cfg["periods"]) >= 30
+    block = fr_pipeline.tenders_block(cfg)
+    fr_pipeline.check_tenders(block)
+    wind12 = next(r for r in block["periods"] if r["family"] == "wind" and r["period"] == 12)
+    assert wind12["award_price"] == 78.57 and wind12["awards"] == 63
+
+
+def test_check_tenders_rejects_bad_price():
+    bad = {
+        "periods": [
+            {
+                "family": "wind",
+                "period": 1,
+                "award_price": 5,
+                "awarded_mw": 1,
+                "volume_mw": 1,
+                "bids_mw": 2,
+                "result_date": "2022-01-06",
+                "source": "https://www.cre.fr/x.pdf",
+            }
+        ]
+    }  # noqa: E501
+    with pytest.raises(fr_pipeline.FranceError):
+        fr_pipeline.check_tenders(bad)

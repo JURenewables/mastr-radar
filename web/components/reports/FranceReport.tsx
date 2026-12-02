@@ -13,11 +13,12 @@ import { FR_GEO_SOURCE, FR_MARKET_SOURCE, type FrTech, frDate, gw, useFrance } f
 
 const CHAPTERS: ChapterDef[] = [
   { n: 1, title: "Build-out", lead: "How fast France adds solar, wind and batteries, and how far the 2028 targets are.", keys: ["buildout", "targets", "months"] },
+  { n: 5, title: "CRE tenders", lead: "What the PPE2 tenders pay, and how much competition each round draws.", keys: ["tprice", "tcomp"] },
   { n: 2, title: "Where", lead: "Departments and regions: where capacity sits and where it is added.", keys: ["mapsolar", "mapwind", "regions"] },
   { n: 3, title: "Sites and grid", lead: "How big French sites are, where they connect, and the newest large ones.", keys: ["sizes", "grid", "sites"] },
   { n: 4, title: "Yield and market", lead: "What sites really produce and what the market pays for it.", keys: ["yield", "market"] },
 ];
-const KICK: Record<string, string> = { buildout: "Build-out by year", targets: "PPE2 targets", months: "Month by month", mapsolar: "Solar by department", mapwind: "Wind by department", regions: "Regions", sizes: "Site sizes", grid: "Grid level", sites: "Newest large sites", yield: "Capacity factors", market: "Capture prices" };
+const KICK: Record<string, string> = { tprice: "Award prices", tcomp: "Competition", buildout: "Build-out by year", targets: "PPE2 targets", months: "Month by month", mapsolar: "Solar by department", mapwind: "Wind by department", regions: "Regions", sizes: "Site sizes", grid: "Grid level", sites: "Newest large sites", yield: "Capacity factors", market: "Capture prices" };
 const ALL: FrTech[] = ["solar", "wind_onshore", "wind_offshore", "storage"];
 
 export function FranceReport({ version, base = "/data", edition }: { version: string; base?: string; edition?: EditionInfo }) {
@@ -52,12 +53,18 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
   const windCf = yl ? yl.nat("wind_onshore") : 0;
   const solarCf = yl ? yl.nat("solar") : 0;
 
-  const has: Record<string, boolean> = { targets: !!tg, yield: !!yl, market: !!mk, sites: sites.length > 0 };
-  const { shown, chaps, dn, N, chapterFor } = numbering(CHAPTERS, has, [1, 2, 3, 4]);
+  const tt = C.tenders(d, ["wind", "solar_ground", "solar_roof", "neutral"]);
+  const tw = tt?.last("wind");
+  const tsg = tt?.last("solar_ground");
+  const tsr = tt?.last("solar_roof");
+  const has: Record<string, boolean> = { tprice: !!tt, tcomp: !!tt, targets: !!tg, yield: !!yl, market: !!mk, sites: sites.length > 0 };
+  const { shown, chaps, dn, N, chapterFor } = numbering(CHAPTERS, has, [1, 5, 2, 3, 4]);
 
   const exec = [
     { h: b.title, t: `Solar, wind and batteries together: ${gw(total("solar")?.mw ?? 0)} solar, ${gw(total("wind_onshore")?.mw ?? 0)} onshore and ${gw(total("wind_offshore")?.mw ?? 0)} offshore wind, ${gw(total("storage")?.mw ?? 0)} batteries in the register.`, ex: N("buildout") },
     tSolar && { h: `Solar needs ${tSolar.need.toLocaleString("en-GB", { maximumFractionDigits: 1 })} GW a year to reach the PPE2 floor`, t: `${tSolar.last.gw.toLocaleString("en-GB", { maximumFractionDigits: 1 })} GW in ${tSolar.last.year} against ${tSolar.lo}–${tSolar.hi} GW for 2028${tWind ? `; onshore wind needs ${tWind.need.toLocaleString("en-GB", { maximumFractionDigits: 1 })} GW a year for ${tWind.lo}–${tWind.hi} GW` : ""}.`, ex: N("targets") },
+    tt && tw && tsg && { h: `Tenders clear lower: wind ${tw.award_price.toLocaleString("en-GB", { maximumFractionDigits: 1 })}, ground solar ${tsg.award_price.toLocaleString("en-GB", { maximumFractionDigits: 1 })} €/MWh`, t: `Latest rounds (wind ${tw.period}, ground solar ${tsg.period}${tsr ? `, rooftop ${tsr.period} at ${tsr.award_price.toLocaleString("en-GB", { maximumFractionDigits: 1 })} €/MWh` : ""}): prices fell from the 2023–25 plateau as competition returned.`, ex: N("tprice") },
+    tt && tw && tw.bids_mw != null && { h: `Wind round ${tw.period} drew ${(tw.bids_mw / tw.volume_mw).toFixed(1)}× the volume in bids`, t: `${tt.under.length} of ${tt.rows.length} rounds since 2021 awarded less than 95% of the volume called; recent rounds are oversubscribed.`, ex: N("tcomp") },
     { h: `${ys.now > ys.before ? "Solar is ahead of last year" : "Solar is behind last year"}: ${gw(ys.now)} in Jan–${ys.monthName} ${year}`, t: `${gw(ys.before)} in the same months of ${year - 1}; batteries ${gw(yb.now)} vs ${gw(yb.before)}. ${late}`, ex: N("months") },
     { h: ms.title, t: `Solar sits in the south and south-west: ${ms.top.slice(0, 3).map((x) => x.name).join(", ")} lead.`, ex: N("mapsolar") },
     { h: mw.title, t: `Onshore wind sits in the north and east: ${mw.top.slice(0, 3).map((x) => x.name).join(", ")} lead.`, ex: N("mapwind") },
@@ -113,6 +120,29 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
         <PlotFigure deps={[mo.rows]} render={mo.render} />
       </Exhibit>
 
+      {tt && (
+        <Exhibit n={N("tprice")} chapter={chapterFor("tprice")} kicker={KICK.tprice} source="CRE synthesis reports per PPE2 tender period; compiled and hand-checked by Wattlas" title={tt.title} note="Capacity-weighted award price (reference price T of 20-year contracts for difference), by result date. Early rounds include participation bonuses; one recent ground-solar price is worked back from CRE's stated change (weighted average redacted)."
+          sowhat={[
+            tw && `Onshore wind: ${tw.award_price.toLocaleString("en-GB", { maximumFractionDigits: 1 })} €/MWh in round ${tw.period}, about 64 €/MWh in round 1 (2021) and close to 88 €/MWh at the 2024 peak.`,
+            tsg && `Ground solar: ${tsg.award_price.toLocaleString("en-GB", { maximumFractionDigits: 1 })} €/MWh in round ${tsg.period}; a step down from the 79–82 €/MWh plateau as bids flooded in.`,
+            tsr && `Rooftop and canopy solar pays a premium (${tsr.award_price.toLocaleString("en-GB", { maximumFractionDigits: 1 })} €/MWh) for smaller, costlier sites.`,
+            "Under a contract for difference, the award is the revenue: lower clearing prices squeeze margins unless capex and financing costs fall too.",
+          ]}>
+          <PlotFigure deps={["tp"]} render={tt.priceRender} />
+        </Exhibit>
+      )}
+
+      {tt && (
+        <Exhibit n={N("tcomp")} chapter={chapterFor("tcomp")} kicker={KICK.tcomp} source="CRE synthesis reports per PPE2 tender period; compiled and hand-checked by Wattlas" title={tt.coverTitle} note="Capacity of valid bids (excluding duplicates and empty files) divided by the capacity called, per round."
+          sowhat={[
+            `${tt.under.length} of ${tt.rows.length} rounds awarded less than 95% of the volume called, mostly the 2022–23 wind and ground-solar rounds and many rooftop rounds.`,
+            "High oversubscription is what pushed recent prices down: expect continued pressure on bid prices while pipelines stay full.",
+            "Rooftop rounds now draw hundreds of small files; ground solar round 9 had over 700.",
+          ]}>
+          <PlotFigure deps={["tc"]} render={tt.coverRender} />
+        </Exhibit>
+      )}
+
       <Exhibit n={N("mapsolar")} chapter={chapterFor("mapsolar")} kicker={KICK.mapsolar} source={`${SRC}. ${FR_GEO_SOURCE}`} title={ms.title} note="MW per 1,000 km², mainland departments and Corsica; the register has no coordinates."
         sowhat={[`Leaders: ${ms.top.slice(0, 5).map((x) => `${x.name} (${gw(x.mw.solar ?? 0)})`).join(", ")}.`, "Sun and land drive solar south and south-west; grid capacity at the substation decides where the next park goes."]}>
         <PlotFigure height={0} deps={["s"]} render={ms.render} />
@@ -164,6 +194,7 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
           ["Developers", `Solar ${b.record ? "momentum is strong" : "volume is steady"}; site where substations still have room. Wind growth runs through repowering and the west.`],
           ["Investors", "Real capacity factors by region are available: use them to test yield cases. Capture rates are falling, so price merchant tails conservatively."],
           ["Grid and storage", `${gw(total("storage")?.mw ?? 0)} batteries and rising; negative-price hours make the case for storage next to solar.`],
+          ["Bidders", tw ? `Wind clears near ${Math.round(tw.award_price)} €/MWh and rounds are oversubscribed; price discipline decides who wins.` : "Watch the clearing prices per round."],
           ["Watch", "The next register snapshot (twice a year), CRE tender rounds and the PPE3 decree."],
         ]} />
 
@@ -171,9 +202,9 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
         notes={[
           "One row per site (a wind park, not a turbine): no turbine maker, model or hub height.",
           "No coordinates: maps work at department level; sites are listed by commune.",
-          "No operator and mostly withheld names: no player, winner or transaction analysis for France yet.",
+          "No operator and mostly withheld names in the register: no player or transaction analysis for France yet.",
           "Sites under 36 kW only as totals per area (in totals, not in yearly charts or lists).",
-          "CRE tender results are published as documents and not yet in Wattlas; no auction or profitability chapter.",
+          "Tender results: round totals from CRE synthesis reports (hand-checked); winner lists by company are not yet linked to register sites, and there is no profitability model for France.",
           "Snapshots twice a year: the last months before each snapshot are incomplete.",
           "Unit key: the EIC code where given, otherwise a stable hash of commune, technology, capacity and date.",
           "Targets: PPE2 (Décret 2020-456), 2028 range; installed capacity per year from Energy-Charts.",
