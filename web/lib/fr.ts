@@ -223,3 +223,10 @@ export interface FrEconomics {
     sensitivities: { case: string; irr: number | null; delta: number | null }[];
   }[];
 }
+
+export interface FrGrid {
+  constraints?: { count: number; by_region: { region: string; n: number }[]; rows: { region: string; element: string; max_mw: number | null; substations: { name: string; share: number | null }[]; specificity: string | null; occurrence: string | null; duration: string | null; lasting: string | null; lat: number | null; lon: number | null }[] };
+  regional?: { region: string; re_installed_mw: number | null; to_compensate_mw: number | null; not_evacuated_mwh: Record<string, number | null> }[];
+  projects?: { as_of_label: string | null; rows: { region: string; technology: string; grid: string; mw: number | null }[] };
+  substations?: { count: number; share_top20: number; top: { name: string; department_code: string | null; region: string | null; solar: number; wind_onshore: number; storage: number; total: number }[] };
+}
