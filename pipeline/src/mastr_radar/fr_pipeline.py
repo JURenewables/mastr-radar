@@ -196,6 +196,7 @@ def fetch_market(cache: Path, months: int = 24, today: date | None = None) -> Pa
             continue
         price = pd.Series(p.get("price"), index=p.get("unix_seconds"), dtype=float)
         price = price.groupby(price.index // 3600 * 3600).mean()
+        price = price.dropna()
         gen = {}
         for t in g.get("production_types", []):
             s = pd.Series(t["data"], index=g["unix_seconds"], dtype=float)

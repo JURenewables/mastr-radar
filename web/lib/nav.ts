@@ -28,6 +28,7 @@ export const NAV: NavGroup[] = [
       { href: "/wind", title: "Wind & auctions", text: "Who wins onshore wind auctions and at what price, where projects go, turbines and co-location." },
       { href: "/solar", title: "Solar & auctions", text: "Ground-mounted solar auctions, winners, batteries on site, yield, rooftops and balconies." },
       { href: "/outlook", title: "Energy outlook", text: "Targets, scenarios and our trend to 2045; electricity demand by sector: heat pumps, EVs, industry, data centres." },
+      { href: "/fr", title: "France", text: "New: France's solar, wind and batteries from the national register, by year and department; capacity factors and capture prices." },
       { href: "/repowering", title: "Repowering", text: "Where the ageing wind fleet is due for repowering, and what the next auction rounds are likely to bring." },
     ],
   },

@@ -17,6 +17,10 @@ files=(
   grid/grid.json grid/redispatch.json grid/flows.json
   datacentres/sites.json datacentres/economics.json datacentres/siting.json
 )
+# France (optional until the first French run): copied when present.
+for f in fr/overview.json fr/sites.json fr/departments.geojson fr/manifest.json; do
+  [ -f "$src/$f" ] && files+=("$f")
+done
 for f in "${files[@]}"; do
   [ -f "$src/$f" ] || { echo "missing $src/$f" >&2; exit 1; }
   mkdir -p "$dst/$(dirname "$f")"

@@ -3,8 +3,8 @@ import Link from "next/link";
 // Country switch (France kick-off, 2 Dec 2026). A native <details> dropdown:
 // works without JavaScript, on phones and with the keyboard.
 export const COUNTRIES = [
-  { id: "de", href: "/", flag: "🇩🇪", name: "Germany", status: "live" },
-  { id: "fr", href: "/fr", flag: "🇫🇷", name: "France", status: "in preparation" },
+  { id: "de", href: "/", flag: "🇩🇪", name: "Germany", status: "Daily register, auctions, reports" },
+  { id: "fr", href: "/fr", flag: "🇫🇷", name: "France", status: "New: register, map, report" },
 ] as const;
 
 export type CountryId = (typeof COUNTRIES)[number]["id"];

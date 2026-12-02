@@ -1,6 +1,6 @@
 # Wattlas: roadmap
 
-**You are here: contract v1.16 (29 Nov 2026): Energy outlook, Data centres, Repowering, landing page with findings and Ask, plain-words intros, /built page, evals (tools 24/24, routing 23/24), transparent Ask box. Open: ANTHROPIC_API_KEY in Vercel for Claude answers (then the weekly Claude eval runs); WP93; MCP registry listings; confidence labels and accessibility (review items 4–5)**
+**You are here: France v0.1 live-ready (contract v1.23, 2 Dec 2026): Europe map on the landing page, /fr pages and France report. Before that: contract v1.16 (29 Nov 2026): Energy outlook, Data centres, Repowering, landing page with findings and Ask, plain-words intros, /built page, evals (tools 24/24, routing 23/24), transparent Ask box. Open: ANTHROPIC_API_KEY in Vercel for Claude answers (then the weekly Claude eval runs); WP93; MCP registry listings; confidence labels and accessibility (review items 4–5)**
 
 Progress: Part 1 done (25 / 25) · Part 2: 16 / 23 · Report depth: 5 / 6
 
@@ -559,10 +559,17 @@ correctly. Design and decisions: `docs/platform-plan.md`.
   onshore wind 24.8 GW, PV 35.8 GW; details in the contract draft). Open:
   compare totals with RTE's published figures, agree the unit key, user
   approval of the France contract.
-- [ ] **WP130. Station 2–3 for France.** Extract to `units.parquet`, build
+- [x] **WP130–132, WP134 (first cut, 2 Dec 2026). France v0.1** (contract
+  v1.23): `fr-extract`, `fr-market`, `fr-build`; daily step; `/fr`, `/fr/solar`,
+  `/fr/wind` (build-out, PPE2 targets, months, department map, regions, sizes,
+  grid level, real capacity factors, capture prices, newest large sites with
+  CSV); France market report; Europe map with Germany and France on the
+  landing page. Open: repowering candidates (WP132), CRE tenders (WP133),
+  compare totals with RTE's published figures (WP129).
+- [x] **WP130. Station 2–3 for France.** Extract to `units.parquet`, build
   `web/public/data/fr/` summaries and manifest; add to the daily or a
   twice-yearly workflow.
-- [ ] **WP131. France monitor and map.** Capacity by technology, region and
+- [x] **WP131. France monitor and map.** Capacity by technology, region and
   department, build-out over time, on `/fr`.
 - [ ] **WP132. France wind and solar pages.** Parks by size, year and region;
   repowering candidates.

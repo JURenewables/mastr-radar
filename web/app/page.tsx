@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import { AskBox } from "@/components/home/AskBox";
-import { HeroScene, TileIcon } from "@/components/home/Illustrations";
+import { EuropePicker } from "@/components/home/EuropePicker";
+import { TileIcon } from "@/components/home/Illustrations";
 import { SourceFlow } from "@/components/home/SourceFlow";
 import { CountrySwitch } from "@/components/layout/CountrySwitch";
 import { Header } from "@/components/layout/Header";
@@ -42,7 +43,7 @@ export default async function Home() {
     <>
       <Header asOf={asOf} wide />
       <main className="w-full">
-        {/* Hero: one line, the Ask box, a cartoon Germany */}
+        {/* Hero: one line, the Ask box, Europe with the covered countries */}
         <section className="brand-hero overflow-hidden text-brand-ink">
           <div className="mx-auto grid max-w-6xl gap-6 px-5 pb-10 pt-8 sm:pt-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
             <div>
@@ -54,12 +55,12 @@ export default async function Home() {
                 </p>
               </div>
               <h1 className="mt-5 text-[2.6rem] leading-[1.02] sm:text-6xl">
-                Germany&rsquo;s energy transition, <span className="text-lime">at a glance.</span>
+                The energy transition, <span className="text-lime">at a glance.</span>
               </h1>
-              <p className="mt-4 max-w-md text-base text-brand-muted sm:text-lg">Every wind turbine, solar park and battery, on a map. Ask a question or pick a topic.</p>
+              <p className="mt-4 max-w-md text-base text-brand-muted sm:text-lg">Germany and France: every wind park, solar park and battery, on a map. Pick a country on the map, ask a question or pick a topic.</p>
               <div className="mt-6"><AskBox /></div>
             </div>
-            <HeroScene className="mx-auto w-full max-w-[460px] lg:max-w-none" />
+            <EuropePicker className="mx-auto w-full max-w-[460px] lg:max-w-none" />
           </div>
         </section>
 
