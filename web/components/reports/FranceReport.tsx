@@ -4,12 +4,15 @@
 // departments and regions, site sizes and grid levels, real capacity factors,
 // capture prices and the newest large sites. Reads data/fr/* only. Sections
 // without data are left out and the exhibits renumber.
+import * as Plot from "@observablehq/plot";
+
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import * as C from "@/components/fr/charts";
 import { SitesTable } from "@/components/fr/FranceDashboard";
 import { Loading } from "@/components/monitor/ui";
 import { Appendix, BackPage, Exhibit, ExecSummary, Implications, ReportContents, ReportCover, day, int, numbering, type ChapterDef, type EditionInfo } from "@/components/reports/kit";
-import { FR_GEO_SOURCE, FR_MARKET_SOURCE, type FrTech, frDate, gw, useFrance } from "@/lib/fr";
+import { FR_GEO_SOURCE, FR_MARKET_SOURCE, type FrGrid, type FrPlayers, type FrTech, frColor, frDate, gw, useFrJson, useFrance } from "@/lib/fr";
+import { cssVar } from "@/lib/theme";
 
 const CHAPTERS: ChapterDef[] = [
   { n: 1, title: "Build-out", lead: "How fast France adds solar, wind and batteries, and how far the 2028 targets are.", keys: ["buildout", "targets", "months"] },
@@ -17,13 +20,17 @@ const CHAPTERS: ChapterDef[] = [
   { n: 2, title: "Where", lead: "Departments and regions: where capacity sits and where it is added.", keys: ["mapsolar", "mapwind", "regions"] },
   { n: 3, title: "Sites and grid", lead: "How big French sites are, where they connect, and the newest large ones.", keys: ["sizes", "grid", "sites"] },
   { n: 4, title: "Yield and market", lead: "What sites really produce and what the market pays for it.", keys: ["yield", "market"] },
+  { n: 6, title: "Players and deals", lead: "Who operates French wind, who converts bids into awards, and who buys.", keys: ["operators", "deals"] },
+  { n: 7, title: "Pipeline, repowering and grid", lead: "What comes next, which parks are due for renewal, and where the grid gets tight.", keys: ["devpipe", "repower", "constraints"] },
 ];
-const KICK: Record<string, string> = { tprice: "Award prices", tcomp: "Competition", buildout: "Build-out by year", targets: "PPE2 targets", months: "Month by month", mapsolar: "Solar by department", mapwind: "Wind by department", regions: "Regions", sizes: "Site sizes", grid: "Grid level", sites: "Newest large sites", yield: "Capacity factors", market: "Capture prices" };
+const KICK: Record<string, string> = { tprice: "Award prices", tcomp: "Competition", buildout: "Build-out by year", targets: "PPE2 targets", months: "Month by month", mapsolar: "Solar by department", mapwind: "Wind by department", regions: "Regions", sizes: "Site sizes", grid: "Grid level", sites: "Newest large sites", yield: "Capacity factors", market: "Capture prices", operators: "Wind operators", deals: "Transactions", devpipe: "Projects in development", repower: "Repowering", constraints: "Grid constraints" };
 const ALL: FrTech[] = ["solar", "wind_onshore", "wind_offshore", "storage"];
 
 export function FranceReport({ version, base = "/data", edition }: { version: string; base?: string; edition?: EditionInfo }) {
   const d = useFrance(version, base);
-  if (d === null) return <Loading height={700} />;
+  const pl = useFrJson<FrPlayers>("players.json", version, base);
+  const grid = useFrJson<FrGrid>("grid.json", version, base);
+  if (d === null || pl === null || grid === null) return <Loading height={700} />;
   if (d === false) return <p className="py-10 text-ink-muted">French data is not in this edition. The live edition has it once the nightly run has built the French files.</p>;
 
   const o = d.overview;
@@ -57,8 +64,16 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
   const tw = tt?.last("wind");
   const tsg = tt?.last("solar_ground");
   const tsr = tt?.last("solar_roof");
-  const has: Record<string, boolean> = { tprice: !!tt, tcomp: !!tt, targets: !!tg, yield: !!yl, market: !!mk, sites: sites.length > 0 };
-  const { shown, chaps, dn, N, chapterFor } = numbering(CHAPTERS, has, [1, 5, 2, 3, 4]);
+  const ax = () => ({ fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") });
+  const ops = pl ? (pl.wind_farms?.groups ?? []).filter((g) => g.mw_est > 0).slice(0, 12) : [];
+  const deals = pl ? (pl.deals?.deals ?? []) : [];
+  const rep = pl ? pl.repowering : undefined;
+  const gProj = grid ? (grid.projects?.rows ?? []).filter((r) => (r.mw ?? 0) > 0) : [];
+  const gTot = (reg: string) => gProj.filter((x) => x.region === reg).reduce((a, b) => a + (b.mw ?? 0), 0);
+  const gOrder = [...new Set(gProj.map((x) => x.region))].sort((a, b) => gTot(b) - gTot(a));
+  const cons = grid ? grid.constraints : undefined;
+  const has: Record<string, boolean> = { operators: ops.length > 0, deals: deals.length > 0, devpipe: gProj.length > 0, repower: !!rep, constraints: !!cons?.count, tprice: !!tt, tcomp: !!tt, targets: !!tg, yield: !!yl, market: !!mk, sites: sites.length > 0 };
+  const { shown, chaps, dn, N, chapterFor } = numbering(CHAPTERS, has, [1, 5, 2, 3, 4, 6, 7]);
 
   const exec = [
     { h: b.title, t: `Solar, wind and batteries together: ${gw(total("solar")?.mw ?? 0)} solar, ${gw(total("wind_onshore")?.mw ?? 0)} onshore and ${gw(total("wind_offshore")?.mw ?? 0)} offshore wind, ${gw(total("storage")?.mw ?? 0)} batteries in the register.`, ex: N("buildout") },
@@ -189,6 +204,42 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
         </Exhibit>
       )}
 
+
+      {ops.length > 0 && (
+        <Exhibit n={N("operators")} chapter={chapterFor("operators")} kicker={KICK.operators} source="Géorisques ICPE (wind farms); owners from the Annuaire des entreprises; capacity from the national register; analysis Wattlas" title={`${ops[0].group} operates the most onshore wind we can attribute: about ${Math.round(ops[0].mw_est).toLocaleString("en-GB")} MW`} note="Operating wind farms in the permit register linked to their top legal-entity parent; capacity estimated from the register by commune (shared evenly where several farms operate in one commune)."
+          sowhat={["The French fleet is split between utilities (Engie, EDF, TotalEnergies), independents and funds; no one holds a dominant share.", "Operators with many farms past 15 years are natural repowering and acquisition targets."]}>
+          <PlotFigure deps={[ops.length]} render={(width) => Plot.plot({ width, height: 24 * ops.length + 40, style: ax(), marginLeft: width < 520 ? 120 : 170, x: { label: "operating MW (estimate)", grid: true }, y: { label: null, domain: ops.map((g) => g.group) }, marks: [Plot.barX(ops, { y: "group", x: "mw_est", fill: frColor("wind_onshore"), tip: true }), Plot.ruleX([0])] })} />
+        </Exhibit>
+      )}
+
+      {deals.length > 0 && (
+        <Exhibit n={N("deals")} chapter={chapterFor("deals")} kicker={KICK.deals} source="Company, adviser and trade-press releases as linked on the France players page; compiled by Wattlas" title={`${deals.length} public French deals since 2023, from single parks to whole platforms`} note="Hand-checked public announcements; a selection, not a complete list."
+          sowhat={[`Exits: ${deals.filter((x) => x.flow === "exit").map((x) => x.seller).join(", ") || "–"}; entries: ${deals.filter((x) => x.flow === "entry").map((x) => x.buyer).join(", ") || "–"}.`, "Funds buy stakes in operating portfolios from utilities and public investors; utilities and IPPs buy developers and pipelines."]}>
+          <ul className="grid gap-1 text-[13px] sm:grid-cols-2">{deals.slice().reverse().slice(0, 12).map((x) => <li key={x.id} className="rounded-[12px] border border-rule px-3 py-1.5"><b>{x.buyer}</b> ← {x.seller ?? "–"} <span className="text-ink-muted">· {x.date} · {x.mw ? `${x.mw} MW` : x.stage}</span></li>)}</ul>
+        </Exhibit>
+      )}
+
+      {gProj.length > 0 && (
+        <Exhibit n={N("devpipe")} chapter={chapterFor("devpipe")} kicker={KICK.devpipe} source="RTE via ODRÉ (projects in development, Licence Ouverte 2.0)" title={`${gw(gProj.reduce((a, b) => a + (b.mw ?? 0), 0))} of renewable projects are in development; ${gOrder[0]} leads`} note="Projects in the connection process by region and technology (transmission and distribution)."
+          sowhat={["The development pipeline is several times the yearly build-out: grid connection, not project supply, sets the pace.", "Regions with the largest pipelines are where connection queues and S3REnR capacity get contested first."]}>
+          <PlotFigure deps={[gProj.length]} render={(width) => Plot.plot({ width, height: 24 * gOrder.length + 50, style: ax(), marginLeft: width < 520 ? 140 : 180, x: { label: "GW", grid: true, tickFormat: (v: number) => (v / 1000).toLocaleString("en-GB") }, y: { label: null, domain: gOrder }, color: { legend: true }, marks: [Plot.barX(gProj, Plot.groupY({ x: "sum" }, { y: "region", x: "mw", fill: "technology", tip: true })), Plot.ruleX([0])] })} />
+        </Exhibit>
+      )}
+
+      {rep && (
+        <Exhibit n={N("repower")} chapter={chapterFor("repower")} kicker={KICK.repower} source="National register (RTE/ODRÉ); analysis Wattlas" title={`${gw(rep.mw)} of onshore wind is ${pl ? pl.repower_years : 20} years or older: ${Math.round(rep.fleet_share * 100)}% of the fleet`} note="Wind sites by commissioning year, 20+ years before the register snapshot."
+          sowhat={["The first feed-in contracts (15 years) have expired: these parks run on market prices or are being renewed.", `${rep.by_region[0]?.region ?? "The north"} holds the most old capacity.`]}>
+          <PlotFigure deps={["rep"]} render={(width) => Plot.plot({ width, height: 24 * rep.by_region.length + 40, style: ax(), marginLeft: width < 520 ? 140 : 180, x: { label: "MW", grid: true }, y: { label: null, domain: rep.by_region.map((x) => x.region) }, marks: [Plot.barX(rep.by_region, { y: "region", x: "mw", fill: frColor("wind_onshore"), tip: true }), Plot.ruleX([0])] })} />
+        </Exhibit>
+      )}
+
+      {cons && cons.count > 0 && (
+        <Exhibit n={N("constraints")} chapter={chapterFor("constraints")} kicker={KICK.constraints} source="RTE via ODRÉ (residual constraints 3–5 years, Licence Ouverte 2.0)" title={`RTE expects ${cons.count} transmission constraints within 3–5 years; ${cons.by_region[0]?.region} has the most`} note="Grid elements where RTE's outlook shows residual constraints after planned reinforcements."
+          sowhat={["New generation behind these elements faces curtailment or slower connection.", "Check the constraint map on the France grid page before committing to a site."]}>
+          <PlotFigure deps={["cons"]} render={(width) => Plot.plot({ width, height: 24 * cons.by_region.length + 40, style: ax(), marginLeft: width < 520 ? 140 : 180, x: { label: "constraints", grid: true }, y: { label: null, domain: cons.by_region.map((x) => x.region) }, marks: [Plot.barX(cons.by_region, { y: "region", x: "n", fill: "#ef4444", tip: true }), Plot.ruleX([0])] })} />
+        </Exhibit>
+      )}
+
       <Implications title="What it means"
         items={[
           ["Developers", `Solar ${b.record ? "momentum is strong" : "volume is steady"}; site where substations still have room. Wind growth runs through repowering and the west.`],
@@ -202,9 +253,9 @@ export function FranceReport({ version, base = "/data", edition }: { version: st
         notes={[
           "One row per site (a wind park, not a turbine): no turbine maker, model or hub height.",
           "No coordinates: maps work at department level; sites are listed by commune.",
-          "No operator and mostly withheld names in the register: no player or transaction analysis for France yet.",
+          "No operator in the register: wind operators come from the permit register (ICPE) and the company directory; solar operators only through CRE winner lists.",
           "Sites under 36 kW only as totals per area (in totals, not in yearly charts or lists).",
-          "Tender results: round totals from CRE synthesis reports (hand-checked); winner lists by company are not yet linked to register sites, and there is no profitability model for France.",
+          "Tender results and winner lists from CRE synthesis reports (hand-checked); winners are linked to register sites where commune and size match (a lower bound). Economics per round use Wattlas assumptions (see the France economics page).",
           "Snapshots twice a year: the last months before each snapshot are incomplete.",
           "Unit key: the EIC code where given, otherwise a stable hash of commune, technology, capacity and date.",
           "Targets: PPE2 (Décret 2020-456), 2028 range; installed capacity per year from Energy-Charts.",
