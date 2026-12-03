@@ -3,9 +3,9 @@ export const VIDEOS = {
   intro: {
     src: "/video/wattlas-intro.mp4",
     poster: "/video/wattlas-intro.jpg",
-    title: "Wattlas in under two minutes",
-    text: "What it is, where the data comes from, and how AI agents plug in.",
-    duration: "1:47",
+    title: "Wattlas in under three minutes",
+    text: "What it is, how we read a wind auction, the competition, and how it was built.",
+    duration: "2:37",
   },
   wind: {
     src: "/video/wattlas-wind-deep-dive.mp4",
