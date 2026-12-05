@@ -3,9 +3,10 @@ import Link from "next/link";
 import { Logo } from "@/components/layout/Logo";
 import { PlainIntro } from "@/components/layout/PlainIntro";
 import { ReportCta } from "@/components/layout/ReportCta";
+import { SectionTabs } from "@/components/layout/SectionTabs";
 import { NAV } from "@/lib/nav";
 
-// Brand bar: logo, the site index in four groups, and the as-of date (always visible).
+// Brand bar: logo, the site index in three groups (ten pages), and the as-of date (always visible).
 // Desktop: menus open on hover or keyboard focus. Phone: one "Menu" disclosure.
 export function Header({ asOf, wide = false }: { asOf?: string; wide?: boolean }) {
   return (
@@ -81,6 +82,7 @@ export function Header({ asOf, wide = false }: { asOf?: string; wide?: boolean }
       </div>
       <div className="brand-line h-[3px]" aria-hidden />
     </header>
+    <SectionTabs />
     <PlainIntro />
     <ReportCta />
     </>

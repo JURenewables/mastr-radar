@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="mt-auto bg-brand-deep text-brand-muted">
       <div className="brand-line h-[3px]" aria-hidden />
       <div className="mx-auto max-w-6xl px-5 py-10">
-        <div className="grid gap-8 md:grid-cols-[1.3fr_repeat(4,1fr)]">
+        <div className="grid gap-8 md:grid-cols-[1.3fr_repeat(3,1fr)]">
           <div>
             <Link href="/" className="text-brand-ink">
               <Logo />

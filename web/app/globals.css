@@ -165,3 +165,14 @@ html {
 @media print {
   .report-band { break-after: avoid; }
 }
+
+/* Landing: sources flowing into Wattlas */
+@keyframes sf-pulse { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.8); opacity: 0; } }
+@keyframes sf-dash { to { stroke-dashoffset: -60; } }
+.sf-pulse { animation: sf-pulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.sf-beam { stroke-dasharray: 1 14; animation: sf-dash 1.5s linear infinite; }
+.sf-hand { animation: w-spin 4s linear infinite; transform-box: view-box; transform-origin: -95px 0; }
+@media (prefers-reduced-motion: reduce) {
+  .sf-pulse, .sf-beam, .sf-hand { animation: none; }
+  .sf-particle { display: none; }
+}
