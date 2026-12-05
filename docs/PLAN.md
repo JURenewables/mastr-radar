@@ -1,6 +1,6 @@
 # Wattlas: roadmap
 
-**You are here: France fr-0.4 (contract v1.26, 2 Dec 2026): Europe map, /fr overview, solar, wind, tenders, players & deals, economics, pipeline, grid; France market, wind tender and solar tender reports. Before that: contract v1.16 (29 Nov 2026): Energy outlook, Data centres, Repowering, landing page with findings and Ask, plain-words intros, /built page, evals (tools 24/24, routing 23/24), transparent Ask box. Open: ANTHROPIC_API_KEY in Vercel for Claude answers (then the weekly Claude eval runs); WP93; MCP registry listings; confidence labels and accessibility (review items 4–5)**
+**You are here: Simplification S1–S2 done (5 Dec 2026): economics in its own report; menu cut to ten entries with tabs; sources graphic on the landing page; next S3 (three takeaways on top, details folded). Before that: France fr-0.4 (contract v1.26, 2 Dec 2026): Europe map, /fr overview, solar, wind, tenders, players & deals, economics, pipeline, grid; France market, wind tender and solar tender reports. Before that: contract v1.16 (29 Nov 2026): Energy outlook, Data centres, Repowering, landing page with findings and Ask, plain-words intros, /built page, evals (tools 24/24, routing 23/24), transparent Ask box. Open: ANTHROPIC_API_KEY in Vercel for Claude answers (then the weekly Claude eval runs); WP93; MCP registry listings; confidence labels and accessibility (review items 4–5)**
 
 Progress: Part 1 done (25 / 25) · Part 2: 16 / 23 · Report depth: 5 / 6
 
@@ -624,6 +624,29 @@ Each becomes its own phase once the explorer is live.
   energy, full-load hours and EEG site quality for winning turbines; possibly
   calibrated with netztransparenz.de actual output.
 - **Change tracking:** daily snapshots (GitHub Release assets) and diffs.
+
+## Simplification (Dec 2026, user request)
+
+Goal: a board member or consultant gets the key insights fast. Fewer pages,
+fewer analyses up front; nothing deleted, details folded away.
+
+- [x] **S1 Economics out of the auction analysis** (5 Dec 2026): wind and
+  solar auction reports keep market, sites, players, execution; IRR, capex,
+  opex, market value and financing form one **Project economics** report
+  (`/reports/live/economics/full`). France tender reports drop their
+  economics chapter (stays on /fr/economics). Guard in `removed.test.ts`.
+- [x] **S2 Menu to ten entries** (5 Dec 2026): three groups (Build-out;
+  Economics & grid; Data & AI). Related pages are tabs under one entry
+  (`tabs` in `web/lib/nav.ts`, `SectionTabs`): Economics = returns + wind and
+  solar costs; Players & deals; Grid & data centres = grid, hubs, data
+  centres; Wind = auctions + repowering; Data & method = method, sources,
+  open data, downloads, connect, about, how it's built. No route removed.
+  Landing page ends with the "16 public sources, one atlas" graphic from the
+  intro video (user request).
+  Follow-up: merge the Data & method pages' text into fewer, shorter pages.
+- [ ] **S3 Three takeaways on top of every page;** less important sections
+  folded into "More detail".
+- [ ] **S4 Condense France** into fewer pages.
 
 ## Decisions
 

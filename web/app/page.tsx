@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { AskBox } from "@/components/home/AskBox";
 import { EuropePicker } from "@/components/home/EuropePicker";
+import { SourcesFlow } from "@/components/home/SourcesFlow";
 import { TileIcon } from "@/components/home/Illustrations";
 import { CountrySwitch } from "@/components/layout/CountrySwitch";
 import { Header } from "@/components/layout/Header";
@@ -103,10 +104,11 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Trust, links only */}
+        {/* Trust: the sources graphic, then links */}
         <section className="mx-auto max-w-6xl px-5 pb-14">
-          <div className="flex flex-wrap gap-2">
-            {[["/sources", "Where the data comes from"], ["/methodology", "Method and checks"], ["/connect", "Connect your AI"], ["/about", "Who built this"]].map(([href, label]) => (
+          <SourcesFlow />
+          <div className="mt-6 flex flex-wrap gap-2">
+            {[["/methodology", "Method and checks"], ["/connect", "Connect your AI"], ["/about", "Who built this"]].map(([href, label]) => (
               <Link key={href} href={href} className="rounded-full border border-rule px-4 py-2 text-sm font-semibold hover:bg-surface">{label} →</Link>
             ))}
           </div>

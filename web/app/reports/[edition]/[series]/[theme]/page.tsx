@@ -65,6 +65,13 @@ export default async function EditionReportPage({ params }: P) {
         <Suspense fallback={<Loading height={600} />}>
           {s.id === "wind" && <WindAuctionReport version={version} base={e.base} themeId={t.id} edition={edition} />}
           {s.id === "solar" && <SolarAuctionReport version={version} base={e.base} themeId={t.id} edition={edition} />}
+          {s.id === "economics" && (
+            <>
+              <WindAuctionReport version={version} base={e.base} themeId="economics" edition={edition} />
+              <div className="my-16 border-t border-rule" />
+              <SolarAuctionReport version={version} base={e.base} themeId="economics" edition={edition} />
+            </>
+          )}
           {s.id === "grid" && <GridReport version={version} base={e.base} edition={edition} />}
           {s.id === "transactions" && <TransactionsReport version={version} base={e.base} edition={edition} />}
           {s.id === "france-wind" && <FranceTenderReport kind="wind" version={e.frozen ? version : (frAsOf ?? version)} base={e.base} edition={edition} />}

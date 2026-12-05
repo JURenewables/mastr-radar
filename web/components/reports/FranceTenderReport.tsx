@@ -73,7 +73,7 @@ export function FranceTenderReport({ kind, version, base = "/data", edition }: {
   const pc1 = (v: number | null | undefined) => (v == null ? "–" : `${(v * 100).toLocaleString("en-GB", { maximumFractionDigits: 1 })}%`);
   const ax = () => ({ fontFamily: "var(--font-sans)", fontSize: "11px", color: cssVar("--ink-muted") });
   const has: Record<string, boolean> = { irr: !!e0, breakeven: !!e0, sens: !!e0, cfd: !!cf, turbines: kind === "wind" && s.hasTurb, makers: !!mk, landcount: !!land?.hasCounts, landprice: !!land?.hasPrice, small: true, neutral: !!nm, parents: !!pa, parentsroof: !!par, groups: !!g, commitments: !!cm };
-  const { shown, chaps, dn, N, chapterFor } = numbering(CHAPTERS[kind], has, [1, 2, 6, 3, 4, 5]);
+  const { shown, chaps, dn, N, chapterFor } = numbering(CHAPTERS[kind], has, [1, 2, 3, 4, 5]) // economics: /fr/economics, not the tender report;
 
   const exec = [
     { h: c.title, t: `${rs.length} rounds since 2021, ${n1(awardedGw)} GW awarded. Short rounds: ${shortBy}${shortYears.length ? ` (${shortYears[0]}–${shortYears.at(-1)})` : ""}.`, ex: N("competition") },

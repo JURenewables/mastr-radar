@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { Costs } from "@/components/costs/Costs";
 import { Header } from "@/components/layout/Header";
@@ -22,11 +21,6 @@ export default async function CostsPage() {
         <section className="py-10 sm:py-14">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Germany · Costs</p>
           <h1 className="mt-4 max-w-4xl text-[2.4rem] leading-[1.04] sm:text-6xl">What solar PV costs</h1>
-          <nav className="mt-6 flex gap-2 text-sm font-semibold">
-            <Link href="/costs/wind" className="rounded-full border border-rule px-4 py-1.5 hover:text-ink">Onshore wind</Link>
-            <Link href="/costs/solar" className="rounded-full border border-rule px-4 py-1.5 hover:text-ink">Solar PV</Link>
-            <Link href="/profitability" className="rounded-full bg-ink px-4 py-1.5 text-paper">Profitability →</Link>
-          </nav>
         </section>
         <Fold mode="main" ids={["trend", "compare", "method"]}>
         <Costs tech="solar" version={data.ok ? data.manifest.as_of : "0"} />

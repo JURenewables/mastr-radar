@@ -17,7 +17,7 @@ const REPORTS = [
     href: "/reports",
     icon: "wind",
     title: "Quarterly reports",
-    text: "Onshore wind and solar auction reports (each a full report plus four topic reports), a grid and data centres report and a transactions report. Each finding with a \"So what\"; print or save as PDF.",
+    text: "Onshore wind and solar auction reports (each a full report plus three topic reports), a project economics report, a grid and data centres report and a transactions report. Each finding with a \"So what\"; print or save as PDF.",
     tag: "Updated with every round",
   },
 ];
