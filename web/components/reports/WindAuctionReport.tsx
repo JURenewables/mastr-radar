@@ -17,7 +17,7 @@ import { THEMES, THEME_KEYS, theme, type ThemeId } from "@/lib/reportThemes";
 import { MerchantPath } from "@/components/costs/MerchantPath";
 import { ReportScene } from "@/components/reports/ReportScene";
 import { ProfitCompare } from "@/components/costs/ProfitCompare";
-import { DealsByBuyer, DealsTable, HoldSell, ParksPanel, PriceRanges, Scaling, modelRefs, scalingStats, type StrategyFile } from "@/components/players/Transactions";
+import { DealsByBuyer, DealsTable, HoldSell, ParksPanel, PriceRanges, Scaling, scalingStats, type StrategyFile } from "@/components/players/Transactions";
 import { HurdleBenchmark, suggestHurdles, type Benchmarks } from "@/components/costs/HurdleBenchmark";
 import { CATEGORY_COLOR, CATEGORY_ORDER } from "@/components/monitor/Auctions";
 import { Logo, LogoMark } from "@/components/layout/Logo";
@@ -210,14 +210,14 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
   if (!d || !m) return <Loading height={700} />;
   const { a, rounds, r, prev, ra, pa, tot, market, econRound, econR, proj, col, profRounds, avg4 } = m;
   const { prof, risk, out, states, stats, coloc, runup, rep, awards } = d;
-  const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate", "winners", "mix", "concentration", "momentum", "benchmark", "sellhold", "scaling", "financing", "runup", "regwave", "buildtime", "speed", "buildco", "risk", "split", "permits", "grid", "hybrid", "parks", "oem", "size", "oemstrategy", "service", "pipeline", "deals", "prices"];
+  const ORDER_ALL = ["target", "backlog", "glance", "trend", "competition", "merit", "yield", "correction", "breakeven", "winrate", "geo", "method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate", "financing", "winners", "mix", "concentration", "momentum", "benchmark", "sellhold", "scaling", "runup", "regwave", "buildtime", "speed", "buildco", "risk", "split", "permits", "grid", "hybrid", "parks", "oem", "size", "oemstrategy", "service", "pipeline", "deals", "prices"];
   const N = (k: string) => ORDER.indexOf(k) + 1;
   const KICK: Record<string, string> = { financing: "Project vs corporate finance", regwave: "Registration waves", buildtime: "Time to build", buildco: "Speed by company and maker", split: "Bid splitting", service: "O&M and service fleet", target: "2030 target gap", backlog: "Awards vs construction", glance: "Round at a glance", trend: "Price and volume trend", competition: "Competition", merit: "Merit order", yield: "Wind yield", correction: "Correction factor", breakeven: "Break-even award", winrate: "Win rate by site quality", geo: "Geography", method: "How the IRR is built", irr: "Project returns", irrtrend: "Return trend", capex: "Capex vs break-even", sens: "Sensitivities", market: "Market value", merchant: "EEG, then merchant", hurdles: "Hurdle benchmark", implied: "What bidders price in", sellhold: "Keep or sell", scaling: "Scaling", parks: "One park, several bids", deals: "Transactions", prices: "Price ranges", techcompare: "Wind vs solar", irrstate: "Returns by state", winners: "Winners", mix: "Owner mix", concentration: "Concentration", momentum: "Momentum", benchmark: "Player benchmark", speed: "Speed to operation", risk: "Build-out risk", runup: "Permit timing", permits: "Permit conversion", grid: "Grid connection", hybrid: "Hybrid sites", oem: "OEM share", size: "Turbine size", oemstrategy: "OEM strategy", pipeline: "Pipeline" };
   const CHAPTERS = [
     { n: 1, title: "Market context, prices and competition", lead: "How far the 2030 target is, how much was on offer, how many wanted it, and what it cost.", keys: ["target", "backlog", "glance", "trend", "competition"] },
     { n: 2, title: "Sites, yield and merit order", lead: "Where the projects are, how windy their sites are, and what the EEG correction adds.", keys: ["merit", "yield", "correction", "breakeven", "winrate", "geo"] },
-    { n: 3, title: "Project economics", lead: "What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures.", keys: ["method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate"] },
-    { n: 4, title: "Winners and competitive landscape", lead: "Who won this round, how the owner mix is shifting, and which players gain or lose ground.", keys: ["winners", "mix", "concentration", "momentum", "benchmark", "sellhold", "scaling", "financing"] },
+    { n: 3, title: "Project economics", lead: "What a typical awarded project earns: IRR, capex, opex and market value. Model estimates, not company figures.", keys: ["method", "irr", "irrtrend", "capex", "sens", "market", "merchant", "hurdles", "implied", "techcompare", "irrstate", "financing"] },
+    { n: 4, title: "Winners and competitive landscape", lead: "Who won this round, how the owner mix is shifting, and which players gain or lose ground.", keys: ["winners", "mix", "concentration", "momentum", "benchmark", "sellhold", "scaling"] },
     { n: 5, title: "Execution and project development", lead: "Permit timing, registration waves, how fast awards get built and by whom, build-out risk, bid splitting, permits, grid connection and hybrid sites.", keys: ["runup", "regwave", "buildtime", "speed", "buildco", "risk", "split", "permits", "grid", "hybrid", "parks"] },
     { n: 6, title: "Technology, OEM strategy and service", lead: "Which turbines win, how big they get, how the main bidders buy, and who services the fleet.", keys: ["oem", "size", "oemstrategy", "service"] },
     { n: 7, title: "Outlook and implications", lead: "How much is waiting to bid, and what it means for developers and IPPs.", keys: ["pipeline", "deals", "prices"] },
@@ -445,7 +445,6 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
   const sf = d.rep?.service_fleet ?? null;
   const sfMakers = sf ? sf.makers.filter((x) => x.mw >= 150) : [];
   const sfRows = sf ? sfMakers.flatMap((x) => sf.bands.map((b, k) => ({ maker: x.maker, kind: x.kind, band: b, v: x.mw_by_band[k] / 1000 }))) : [];
-  const opex = prof?.assumptions.wind.opex_eur_kw ?? null;
   const VOLT: Record<string, string> = { "Höchstspannung": "Extra-high voltage", Hochspannung: "High voltage", "Umspannebene Hochspannung/Mittelspannung": "HV/MV substation", Mittelspannung: "Medium voltage" };
   const VOLTS = ["Extra-high voltage", "High voltage", "HV/MV substation", "Medium voltage", "Low / other"];
   const voltRows = Object.entries(a.success?.voltage_by_category ?? {}).flatMap(([c, v]) => {
@@ -525,7 +524,7 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-lime">Onshore wind · Germany</p>
               <h1 className="mt-4 text-[2.6rem] leading-[1.0] sm:text-6xl">{th.id === "full" ? <>The wind auction, <span className="text-lime">decoded.</span></> : (() => { const w = th.coverTitle.split(" "); return <>{w.slice(0, -1).join(" ")} <span className="text-lime">{w.at(-1)}</span></>; })()}</h1>
               <p className="mt-5 text-2xl font-extrabold sm:text-3xl">Round of {label}</p>
-              <p className="mt-4 max-w-md text-brand-muted">{th.id === "full" ? "Prices, competition, sites, project economics, winners, execution and turbines" : th.text.replace(/\.$/, "")}, in the context of all {rounds.length} rounds since May 2019. {ORDER.length} exhibits, each with a finding and what it means.</p>
+              <p className="mt-4 max-w-md text-brand-muted">{th.id === "full" ? "Prices, competition, sites, winners, execution and turbines" : th.text.replace(/\.$/, "")}, in the context of all {rounds.length} rounds since May 2019. {ORDER.length} exhibits, each with a finding and what it means.</p>
               <div className="mt-6 grid max-w-md grid-cols-3 gap-2">
                 {[
                   ["Awarded", mw(kwOf(r))],
@@ -624,7 +623,6 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
                 ["Received (est.)", `${ct(r.received_ct_est)} ct`, uplift != null ? `${sign(uplift)} ct correction` : ""],
                 ["Full-load hours", `${int(r.full_load_hours_avg)} h`, prev?.full_load_hours_avg && r.full_load_hours_avg ? `${sign(r.full_load_hours_avg - prev.full_load_hours_avg, 0, " h")} vs prev.` : ""],
                 ["Site quality", `${r.quality_pct_avg ?? "–"}%`, "of reference site"],
-                ["Median project IRR", econR?.project_irr_merchant ? pct(econR.project_irr_merchant.median, 1) : "–", "EEG, then merchant"],
                 ["Turbines", int(r.turbines), oemNow[0] ? `${oemNow[0][0]} ${pct(oemNow[0][1] / tot)}` : ""],
               ] as [string, string, string][]).map(([k, v, dl]) => (
                 <div key={k} className="flex items-baseline justify-between gap-2 py-1.5">
@@ -918,6 +916,31 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
         </Exhibit>
       )}
 
+      {econR?.project_irr_merchant && econR.equity_irr_merchant && (
+        <Exhibit n={N("financing")} chapter={chapterFor("financing")} kicker={KICK.financing} title={`Project-financed developers and IPPs win most capacity (${pct(catNow("developer"))} of this round); ${pct(prof!.assumptions.wind.debt_share)} non-recourse debt turns a ${pct(econR.project_irr_merchant.median, 1)} project IRR into ${pct(econR.equity_irr_merchant.median, 1)} on equity`} source="Wattlas profitability model (debt terms: Deutsche WindGuard 2024); qualitative comparison: Wattlas"
+          note="The register does not record how a park is financed. Owner types are a proxy: developers and IPPs mostly use non-recourse project finance per park; utilities often fund from the balance sheet. Leverage figures: median project of the latest modelled round, debt terms as in the appendix; an upper bound, because lenders size debt on the award floor and lend less against merchant revenue. Strengths and weaknesses are a general comparison, not company-specific."
+          sowhat={[
+            "Project finance lets a lean developer win many parks with little equity: the bank's due diligence enforces a structured path to FID (permits, grid, turbine contract, yield report, insurance) that also makes the park easy to sell.",
+            "Corporate finance is faster and more flexible (no lender approvals, cheaper documentation, portfolio-level risk), but ties up the balance sheet and competes with every other use of group capital.",
+            "In tight auctions the cheaper money wins: project finance is cheap while the EEG floor makes revenue bankable; as more revenue becomes merchant, lenders size less debt and the balance-sheet players' advantage grows.",
+          ]}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              { t: "Project finance (non-recourse, per park)", plus: ["High leverage (often 70–80 %) lifts equity returns", "Risk ring-fenced in the project company", "Lender due diligence forces a disciplined, documented route to FID", "Park is ready to sell or refinance (clean SPV, bankable contracts)", "Lets lean developers scale with little equity"], minus: ["Slower: term sheets, technical and legal advisers, credit approval", "Higher transaction costs per park; small parks carry the same fixed effort", "Covenants (DSCR, reserve accounts, cash sweeps) limit flexibility", "Debt sized on contracted revenue; merchant exposure cuts debt capacity"] },
+              { t: "Corporate finance (balance sheet)", plus: ["Speed and flexibility: no lender approvals per park", "Low transaction cost; refinance later as a portfolio", "Can carry merchant and technology risk lenders avoid", "Group's credit rating can mean cheap debt at company level"], minus: ["Ties up group equity and rating headroom", "Capital competes with other group priorities and hurdle rates", "Less external discipline: FID quality depends on internal governance", "Lower leverage per park means lower equity IRR on the same project"] },
+            ].map((c) => (
+              <div key={c.t} className="rounded-[14px] border border-rule bg-paper p-3 text-[12px] leading-snug">
+                <p className="text-sm font-extrabold">{c.t}</p>
+                <p className="mt-2 font-semibold text-accent">Strengths</p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-ink-muted">{c.plus.map((x) => <li key={x}>{x}</li>)}</ul>
+                <p className="mt-2 font-semibold text-[#b45309]">Weaknesses</p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-ink-muted">{c.minus.map((x) => <li key={x}>{x}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </Exhibit>
+      )}
+
       {/* ===== Chapter 4 ===== */}
       {inTheme(4) && !firstOf(4) && <Chapter n={dn(4)} title="Winners and competitive landscape" lead="Who won this round, how the owner mix is shifting, and which players gain or lose ground." />}
 
@@ -1002,31 +1025,6 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
           </>
         );
       })()}
-
-      {econR?.project_irr_merchant && econR.equity_irr_merchant && (
-        <Exhibit n={N("financing")} chapter={chapterFor("financing")} kicker={KICK.financing} title={`Project-financed developers and IPPs win most capacity (${pct(catNow("developer"))} of this round); ${pct(prof!.assumptions.wind.debt_share)} non-recourse debt turns a ${pct(econR.project_irr_merchant.median, 1)} project IRR into ${pct(econR.equity_irr_merchant.median, 1)} on equity`} source="Wattlas profitability model (debt terms: Deutsche WindGuard 2024); qualitative comparison: Wattlas"
-          note="The register does not record how a park is financed. Owner types are a proxy: developers and IPPs mostly use non-recourse project finance per park; utilities often fund from the balance sheet. Leverage figures: median project of the latest modelled round, debt terms as in the appendix; an upper bound, because lenders size debt on the award floor and lend less against merchant revenue. Strengths and weaknesses are a general comparison, not company-specific."
-          sowhat={[
-            "Project finance lets a lean developer win many parks with little equity: the bank's due diligence enforces a structured path to FID (permits, grid, turbine contract, yield report, insurance) that also makes the park easy to sell.",
-            "Corporate finance is faster and more flexible (no lender approvals, cheaper documentation, portfolio-level risk), but ties up the balance sheet and competes with every other use of group capital.",
-            "In tight auctions the cheaper money wins: project finance is cheap while the EEG floor makes revenue bankable; as more revenue becomes merchant, lenders size less debt and the balance-sheet players' advantage grows.",
-          ]}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              { t: "Project finance (non-recourse, per park)", plus: ["High leverage (often 70–80 %) lifts equity returns", "Risk ring-fenced in the project company", "Lender due diligence forces a disciplined, documented route to FID", "Park is ready to sell or refinance (clean SPV, bankable contracts)", "Lets lean developers scale with little equity"], minus: ["Slower: term sheets, technical and legal advisers, credit approval", "Higher transaction costs per park; small parks carry the same fixed effort", "Covenants (DSCR, reserve accounts, cash sweeps) limit flexibility", "Debt sized on contracted revenue; merchant exposure cuts debt capacity"] },
-              { t: "Corporate finance (balance sheet)", plus: ["Speed and flexibility: no lender approvals per park", "Low transaction cost; refinance later as a portfolio", "Can carry merchant and technology risk lenders avoid", "Group's credit rating can mean cheap debt at company level"], minus: ["Ties up group equity and rating headroom", "Capital competes with other group priorities and hurdle rates", "Less external discipline: FID quality depends on internal governance", "Lower leverage per park means lower equity IRR on the same project"] },
-            ].map((c) => (
-              <div key={c.t} className="rounded-[14px] border border-rule bg-paper p-3 text-[12px] leading-snug">
-                <p className="text-sm font-extrabold">{c.t}</p>
-                <p className="mt-2 font-semibold text-accent">Strengths</p>
-                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-ink-muted">{c.plus.map((x) => <li key={x}>{x}</li>)}</ul>
-                <p className="mt-2 font-semibold text-[#b45309]">Weaknesses</p>
-                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-ink-muted">{c.minus.map((x) => <li key={x}>{x}</li>)}</ul>
-              </div>
-            ))}
-          </div>
-        </Exhibit>
-      )}
 
       {/* ===== Chapter 5 ===== */}
       {inTheme(5) && !firstOf(5) && <Chapter n={dn(5)} title="Execution and project development" lead="Permit timing, registration waves, how fast awards get built and by whom, build-out risk, bid splitting, permits, grid connection and hybrid sites." />}
@@ -1200,11 +1198,11 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
 
       {sf && sfMakers.length > 3 && (
         <Exhibit n={N("service")} chapter={chapterFor("service")} kicker={KICK.service} title={`${mw(sf.older_mw * 1000)} of the onshore fleet (${pct(sf.older_share)}) is ${sf.older_than_years}+ years old, and ${mw(sf.legacy_mw * 1000)} comes from makers that no longer exist`} source={`Marktstammdatenregister (operating units, maker, commissioning year); opex: Deutsche WindGuard (2024), Kostensituation der Windenergie an Land; analysis Wattlas`}
-          note={`Operating onshore capacity (GW) by maker and age (years since the commissioning year). Legacy makers: brands no longer in business or absorbed into another group (e.g. Senvion/REpower, NEG Micon, Fuhrländer, Tacke). The register records the operator, not the service provider, so who maintains each turbine is not shown.${opex ? ` Opex benchmark: ${int(opex.years_1_10)} €/kW a year in years 1–10, ${int(opex.years_11_20)} €/kW in years 11–20 (maintenance, lease, commercial and technical management, insurance).` : ""}`}
+          note={`Operating onshore capacity (GW) by maker and age (years since the commissioning year). Legacy makers: brands no longer in business or absorbed into another group (e.g. Senvion/REpower, NEG Micon, Fuhrländer, Tacke). The register records the operator, not the service provider, so who maintains each turbine is not shown.`}
           sowhat={[
             "New turbines usually come with the maker's long-term service contract; as fleets age and contracts end, owners can retender service to independents or bring it in-house.",
             `Legacy fleets (${pct(sf.legacy_share)} of capacity) have no original maker to service them: that work goes to successors and independent service providers.`,
-            opex ? `Opex rises with age (${int(opex.years_1_10)} → ${int(opex.years_11_20)} €/kW a year in the WindGuard benchmark): for older parks the service contract and technical management matter more for returns.` : null,
+            "Older parks need more service: for them the service contract and technical management matter most.",
           ]}>
           <PlotFigure height={0} deps={[sfRows]} render={(width) => Plot.plot({ width, height: 26 * sfMakers.length + 60, marginLeft: 130, ...axis(), x: { label: "operating GW", grid: true }, y: { label: null, domain: sfMakers.map((x) => x.maker), tickFormat: (m: string) => (sfMakers.find((x) => x.maker === m)?.kind === "legacy" ? `${m} †` : m) }, color: { domain: sf.bands, range: ["#dbeafe", "#93c5fd", "#3b82f6", "#1d4ed8", "#1e3a8a"], legend: true }, marks: [Plot.barX(sfRows, { y: "maker", x: "v", fill: "band", order: sf.bands, inset: 0.5 }), Plot.ruleX([0])] })} />
           <p className="mt-2 text-xs text-ink-muted">† maker no longer in business or absorbed. Age bands in years.</p>
@@ -1240,13 +1238,12 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
 
       {d.strat && (d.strat.public_deals.price_points?.length ?? 0) > 0 && (
         <Exhibit n={N("prices")} chapter={chapterFor("prices")} kicker="Price ranges" title="Disclosed prices are rare: operating wind at about €1.2–1.7m per MW, battery rights at about €0.15m" source="Deal announcements, Energiekontor results, Enerdatics, Voltpark; model values Wattlas"
-          note="€m per MW. Dots: disclosed deal prices and a listed developer's sales revenue per MW sold; grey bars: published ranges; dashed: our model value (estimate, not a market price)."
+          note="€m per MW. Dots: disclosed deal prices and a listed developer's sales revenue per MW sold; grey bars: published ranges."
           sowhat={[
             "Use disclosed prices as orientation: they mix countries, turbine ages and stages.",
             "Ready-to-build rights are worth a fraction of a built park; the premium depends on grid access, permit quality and the award.",
-            "Our model values a newly built park above disclosed deals; given its market path, treat it as an upper reference.",
           ]}>
-          <PriceRanges points={d.strat.public_deals.price_points ?? []} model={modelRefs(d.prof)} />
+          <PriceRanges points={d.strat.public_deals.price_points ?? []} />
         </Exhibit>
       )}
 
@@ -1255,8 +1252,8 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
         <h3 className="mt-1 text-2xl font-extrabold tracking-[-0.02em]">What this means for developers and IPPs</h3>
         <ul className="mt-4 grid gap-3 text-sm leading-relaxed md:grid-cols-2">
           <li><b>Price:</b> plan bids around {ct(r.avg_ct - 0.2)}–{ct(r.avg_ct + 0.2)} ct for an average site; the cap is irrelevant while the pool is this deep.</li>
-          <li><b>Returns:</b> {econR?.project_irr_merchant && econR.hurdle_merchant ? (econR.project_irr_merchant.median < econR.hurdle_merchant.median ? "the median project falls short of its hurdle even with market upside" : "the median project clears its hurdle only with market upside") : "returns depend on market upside"}; secure PPAs or a merchant strategy before bidding.</li>
-          <li><b>Capex:</b> turbine frame deals, BoP and financing are the main levers on returns.</li>
+          {inTheme(3) && <li><b>Returns:</b> {econR?.project_irr_merchant && econR.hurdle_merchant ? (econR.project_irr_merchant.median < econR.hurdle_merchant.median ? "the median project falls short of its hurdle even with market upside" : "the median project clears its hurdle only with market upside") : "returns depend on market upside"}; secure PPAs or a merchant strategy before bidding.</li>}
+          {inTheme(3) && <li><b>Capex:</b> turbine frame deals, BoP and financing are the main levers on returns.</li>}
           <li><b>Sites:</b> weaker sites stay competitive thanks to the correction factor; large rotors make inland sites bankable.</li>
           <li><b>Competition:</b> citizen and municipal bidders with low cost of capital set the pace in many regions; partnering can help.</li>
           <li><b>Execution:</b> {mw(expiring ?? 0)} of awards lapse within a year; delivery capability is a differentiator.</li>
@@ -1303,12 +1300,12 @@ export function WindAuctionReport({ version, base = "/data", themeId = "full", e
         <ul className="mt-5 list-disc space-y-1 pl-5 text-[12px] leading-snug text-ink-muted print:columns-2 print:gap-6">
           <li>Sources: Bundesnetzagentur round results, award lists and press releases (Datenlizenz Deutschland – Namensnennung); Marktstammdatenregister, © Bundesnetzagentur, DL-DE-BY-2.0; DWD wind atlas (CC BY 4.0); SMARD (CC BY 4.0); Deutsche WindGuard 2024 cost study; BKG boundaries (© GeoBasis-DE / BKG). Data processed by Wattlas.</li>
           <li>Yield, site quality and correction factor are model estimates from DWD wind data and a generic power curve, calibrated against declared site quality.</li>
-          <li>Economics: pre-tax, nominal; case EEG, then merchant: the EEG award (× correction factor) as a floor for 20 years with market upside kept, then merchant sales to year {prof?.assumptions.wind.life_years ?? 30}. Capex from the WindGuard formula with turbine price trend; not company figures.</li>
+          {inTheme(3) && <li>Economics: pre-tax, nominal; case EEG, then merchant: the EEG award (× correction factor) as a floor for 20 years with market upside kept, then merchant sales to year {prof?.assumptions.wind.life_years ?? 30}. Capex from the WindGuard formula with turbine price trend; not company figures.</li>}
           <li>Company groups: by name, office address (likely), local rule (likely) and hand-checked sources; names only for companies. Awards sold after the award count for the bidder.</li>
-          <li>Recent rounds: turbines may be registered late; makers, sites and economics can change. Live version: mastr-radar.vercel.app/reports/wind-auction · method: /methodology.</li>
+          <li>Recent rounds: turbines may be registered late; makers and sites can change. Live version: mastr-radar.vercel.app/reports/wind-auction · method: /methodology.</li>
         </ul>
       </section>
-      {econR && prof && (
+      {inTheme(3) && econR && prof && (
         <section id="assumptions" className="mt-12 scroll-mt-20 print:mt-6">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">Appendix</p>
           <h2 className="mt-1 text-3xl">Assumptions and methods</h2>

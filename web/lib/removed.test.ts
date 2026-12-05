@@ -31,3 +31,20 @@ describe("removed content stays removed", () => {
     });
   }
 });
+
+// Project economics (IRR, capex, opex, LCOE) moved out of the auction reports
+// into their own "Project economics" report (user, 5 Dec 2026).
+import { SERIES } from "./reportThemes";
+
+describe("auction reports carry no project economics", () => {
+  for (const id of ["wind", "solar"]) {
+    it(`${id} series has no economics theme or chapter`, () => {
+      const s = SERIES.find((x) => x.id === id)!;
+      expect(s.themes.map((t) => t.id)).not.toContain("economics");
+      expect(s.themes.flatMap((t) => t.chapters)).not.toContain(3);
+    });
+  }
+  it("economics has its own series", () => {
+    expect(SERIES.find((x) => x.id === "economics")?.themes[0].chapters).toEqual([3]);
+  });
+});

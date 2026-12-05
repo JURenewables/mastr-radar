@@ -14,7 +14,7 @@ import { IrrTornado } from "@/components/costs/IrrTornado";
 import { PlotFigure } from "@/components/explorer/PlotFigure";
 import { CATEGORY_COLOR, CATEGORY_ORDER } from "@/components/monitor/Auctions";
 import { Loading } from "@/components/monitor/ui";
-import { DealsTable, PriceRanges, modelRefs, type StrategyFile } from "@/components/players/Transactions";
+import { DealsTable, PriceRanges, type StrategyFile } from "@/components/players/Transactions";
 import { ACCENT, Appendix, BackPage, Exhibit, ExecSummary, GREY, Implications, MiniTable, ReportContents, ReportCover, axis, ct, day, int, mon, mw, numbering, pct, sign, sumBy, type ChapterDef, type EditionInfo } from "@/components/reports/kit";
 import type { Merchant } from "@/lib/irrModel";
 import type { AuctionCategory, SolarAuctions, SolarRound, TechRisk } from "@/lib/monitor";
@@ -205,6 +205,7 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
     speed: run.length > 2, regwave: solWeeks.length > 20, buildout: buildRows.length > 0, exposure: exp.length > 0, outlook: !!out,
   };
   const { shown, chaps, dn, N, chapterFor } = numbering(CHAPTERS, has, th.chapters);
+  const econOn = dn(3) > 0; // project economics: own report only
 
   const exec = [
     ...(needPerYear != null && target != null ? [{ h: `2030 target needs ~${(needPerYear / 1000).toFixed(0)} GW of solar a year`, t: `${int((target - (installed ?? 0)) / 1000)} GW left to ${int(target / 1000)} GW${addedLast ? `; ${asYear - 1} added ${(addedLast / 1000).toFixed(1)} GW` : ""}. Ground-mounted auctions award about ${(aw12 / 1e6).toFixed(1)} GW a year.`, ex: N("target") }] : []),
@@ -242,7 +243,6 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
           ["Oversubscription", over ? `${over.toFixed(2)}×` : "–", mNow ? `${int(mNow.submitted_mw)} MW bid` : ""],
           ["Specific yield", r.specific_yield_avg ? `${int(r.specific_yield_avg)}` : "–", "kWh/kWp (est.)"],
           ["Battery on site", pct(r.co_located_share), "of linked parks"],
-          ["Median project IRR", econR?.project_irr_merchant ? pct(econR.project_irr_merchant.median, 1) : "–", "EEG, then merchant"],
           ["Largest award", mw(r.max_award_kw), "cap per bid"],
         ]} />
 
@@ -487,7 +487,7 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
             "Whole solar developers are bought too (Vattenfall–Solizer, TotalEnergies–VSB).",
           ]}>
           <DealsTable deals={deals} limit={10} />
-          {solarPts.length > 0 && <div className="mt-4"><PriceRanges points={solarPts} model={modelRefs(prof).filter((x) => x.technology === "solar")} /></div>}
+          {solarPts.length > 0 && <div className="mt-4"><PriceRanges points={solarPts} /></div>}
         </Exhibit>
       )}
 
@@ -556,17 +556,17 @@ export function SolarAuctionReport({ version, base = "/data", themeId = "full", 
 
       <Implications title="What this means for developers, IPPs and investors" items={[
         ["Price", `plan bids around ${ct((r.avg_ct ?? 5) - 0.15)}–${ct((r.avg_ct ?? 5) + 0.15)} ct for an average site; the cap does not bind.`],
-        ["Returns", "parks are bid close to their hurdle; secure PPAs or batteries before bidding, and test the merchant tail."],
+        ...(econOn ? [["Returns", "parks are bid close to their hurdle; secure PPAs or batteries before bidding, and test the merchant tail."] as [string, string]] : []),
         ["Design", "co-locate batteries and consider east–west layouts: capture rates keep falling."],
         ["Sites", "the pool moves north and east; grid connection at medium voltage is the bottleneck to watch."],
-        ["Competition", "fragmented and fast: scale in procurement and EPC decides who wins at the hurdle."],
+        ["Competition", "fragmented and fast: scale in procurement and EPC decides who wins."],
         ["Deals", "awards are liquid: ready-to-build and operating solar trades; distressed portfolios offer entry points."],
       ]} />
 
       <Appendix title="Largest awards and method" notes={[
         "Sources: Bundesnetzagentur round results and award lists (Datenlizenz Deutschland – Namensnennung); Marktstammdatenregister, © Bundesnetzagentur, DL-DE-BY-2.0; DWD radiation (CC BY 4.0); SMARD (CC BY 4.0); IRENA and DEA cost data; Ariadne PyPSA-DE (CC BY 4.0). Data processed by Wattlas.",
         "Yield: DWD 1 km radiation × performance ratio 0.85 × design factor (fixed south 1.12, east–west 1.0, tracker 1.3).",
-        `Economics: pre-tax and nominal unless marked; EEG award for 20 years, then merchant on the Ariadne-based path to year ${prof?.assumptions.solar.life_years ?? 40}; hurdles regulated ${pct(hr.regulated, 1)}, contracted ${pct(hr.contracted, 1)}, merchant ${pct(hr.merchant, 1)}. Not company figures.`,
+        ...(econOn ? [        `Economics: pre-tax and nominal unless marked; EEG award for 20 years, then merchant on the Ariadne-based path to year ${prof?.assumptions.solar.life_years ?? 40}; hurdles regulated ${pct(hr.regulated, 1)}, contracted ${pct(hr.contracted, 1)}, merchant ${pct(hr.merchant, 1)}. Not company figures.`] : []),
         "Company groups: by name, office address (likely) and hand-checked sources; names only for companies. Natural persons are never shown.",
         "Recent rounds: parks may be registered late; links, batteries and yields can still change. Method: /methodology.",
       ]}>
