@@ -168,16 +168,6 @@
       "bytes": 8860
     },
     {
-      "name": "grid/redispatch.json",
-      "rows": 72,
-      "bytes": 16198
-    },
-    {
-      "name": "grid/flows.json",
-      "rows": 16,
-      "bytes": 2678
-    },
-    {
       "name": "grid/grid.json",
       "rows": 401,
       "bytes": 35319
@@ -191,6 +181,16 @@
       "name": "dictionary.json",
       "rows": 36,
       "bytes": 51806
+    },
+    {
+      "name": "grid/redispatch.json",
+      "rows": 72,
+      "bytes": 16198
+    },
+    {
+      "name": "grid/flows.json",
+      "rows": 16,
+      "bytes": 2682
     }
   ]
 }
