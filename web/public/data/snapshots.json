@@ -3,6 +3,27 @@
  "format": "tar + zstd archive with the explorer files of that day (without days/)",
  "snapshots": [
   {
+   "date": "2026-12-05",
+   "tag": "data-2026-12-05",
+   "name": "Data 2026-12-05 (contract 1.16)",
+   "published": "2026-12-05T14:56:11Z",
+   "url": "https://github.com/JURenewables/mastr-radar/releases/download/data-2026-12-05/data-2026-12-05.tar.zst"
+  },
+  {
+   "date": "2026-12-04",
+   "tag": "data-2026-12-04",
+   "name": "Data 2026-12-04 (contract 1.16)",
+   "published": "2026-12-04T06:45:58Z",
+   "url": "https://github.com/JURenewables/mastr-radar/releases/download/data-2026-12-04/data-2026-12-04.tar.zst"
+  },
+  {
+   "date": "2026-12-02",
+   "tag": "data-2026-12-02",
+   "name": "Data 2026-12-02 (contract 1.16)",
+   "published": "2026-12-02T09:22:31Z",
+   "url": "https://github.com/JURenewables/mastr-radar/releases/download/data-2026-12-02/data-2026-12-02.tar.zst"
+  },
+  {
    "date": "2026-12-01",
    "tag": "data-2026-12-01",
    "name": "Data 2026-12-01 (contract 1.16)",

@@ -1,31 +1,31 @@
 {
   "contract_version": "1.16",
-  "as_of": "2026-12-02",
-  "generated_at": "2026-12-02T16:08:27+00:00",
+  "as_of": "2026-12-05",
+  "generated_at": "2026-12-05T14:55:58+00:00",
   "pipeline_version": "0.1.0",
   "incomplete_after": {
-    "biomass": "2026-07-10",
-    "hydro": "2026-10-03",
-    "solar": "2026-10-01",
-    "storage": "2026-09-22",
-    "wind_offshore": "2026-11-17",
-    "wind_onshore": "2026-11-07"
+    "biomass": "2026-07-13",
+    "hydro": "2026-10-06",
+    "solar": "2026-10-04",
+    "storage": "2026-09-25",
+    "wind_offshore": "2026-11-20",
+    "wind_onshore": "2026-11-10"
   },
   "files": [
     {
       "name": "kpis.json",
       "rows": 6,
-      "bytes": 1145
+      "bytes": 1144
     },
     {
       "name": "units.parquet",
-      "rows": 157669,
-      "bytes": 7903764
+      "rows": 157800,
+      "bytes": 7912505
     },
     {
       "name": "summary.parquet",
-      "rows": 454909,
-      "bytes": 2629692
+      "rows": 455811,
+      "bytes": 2631857
     },
     {
       "name": "boundaries/states.geojson",
@@ -40,12 +40,12 @@
     {
       "name": "monitor/buildout.json",
       "rows": 37,
-      "bytes": 181261
+      "bytes": 181253
     },
     {
       "name": "monitor/points.json",
-      "rows": 37773,
-      "bytes": 721862
+      "rows": 37807,
+      "bytes": 722386
     },
     {
       "name": "monitor/stats.json",
@@ -55,22 +55,22 @@
     {
       "name": "auctions/onshore.json",
       "rows": 35,
-      "bytes": 337645
+      "bytes": 337671
     },
     {
       "name": "auctions/awards.json",
       "rows": 5446,
-      "bytes": 3412720
+      "bytes": 3412947
     },
     {
       "name": "auctions/solar.json",
       "rows": 40,
-      "bytes": 152453
+      "bytes": 152484
     },
     {
       "name": "auctions/solar_awards.json",
       "rows": 2875,
-      "bytes": 1759831
+      "bytes": 1759996
     },
     {
       "name": "auctions/company_facts.json",
@@ -95,7 +95,7 @@
     {
       "name": "outlook/supply.json",
       "rows": 181,
-      "bytes": 18814
+      "bytes": 18813
     },
     {
       "name": "outlook/demand.json",
@@ -104,38 +104,38 @@
     },
     {
       "name": "costs/profitability.json",
-      "rows": 7896,
-      "bytes": 1693708
+      "rows": 7897,
+      "bytes": 1694008
     },
     {
       "name": "auctions/runup.json",
       "rows": 35,
-      "bytes": 97929
+      "bytes": 97912
     },
     {
       "name": "outlook/outlook.json",
       "rows": 309,
-      "bytes": 226845
+      "bytes": 226763
     },
     {
       "name": "outlook/targets.json",
-      "rows": 2846,
-      "bytes": 567936
+      "rows": 2848,
+      "bytes": 568296
     },
     {
       "name": "auctions/pipeline.json",
-      "rows": 341,
-      "bytes": 77338
+      "rows": 348,
+      "bytes": 78344
     },
     {
       "name": "auctions/strategy.json",
       "rows": 67,
-      "bytes": 80939
+      "bytes": 80789
     },
     {
       "name": "auctions/colocation.json",
       "rows": 570,
-      "bytes": 237467
+      "bytes": 237395
     },
     {
       "name": "hubs/infrastructure.json",
@@ -144,13 +144,13 @@
     },
     {
       "name": "hubs/hubs.json",
-      "rows": 359,
-      "bytes": 191348
+      "rows": 362,
+      "bytes": 192872
     },
     {
       "name": "hubs/siting.json",
       "rows": 401,
-      "bytes": 145485
+      "bytes": 145481
     },
     {
       "name": "datacentres/sites.json",
@@ -160,7 +160,7 @@
     {
       "name": "datacentres/siting.json",
       "rows": 401,
-      "bytes": 148398
+      "bytes": 148393
     },
     {
       "name": "datacentres/economics.json",
@@ -168,14 +168,14 @@
       "bytes": 8860
     },
     {
-      "name": "snapshots.json",
-      "rows": 0,
-      "bytes": 1721
-    },
-    {
       "name": "grid/grid.json",
       "rows": 401,
-      "bytes": 35065
+      "bytes": 35319
+    },
+    {
+      "name": "snapshots.json",
+      "rows": 9,
+      "bytes": 2510
     },
     {
       "name": "dictionary.json",
@@ -190,7 +190,7 @@
     {
       "name": "grid/flows.json",
       "rows": 16,
-      "bytes": 2678
+      "bytes": 2682
     }
   ]
 }
