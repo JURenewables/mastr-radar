@@ -1,6 +1,6 @@
 {
- "run_at": "2026-12-07T15:23:59.521Z",
- "data_as_of": "2026-12-06",
+ "run_at": "2026-12-14T20:55:02.181Z",
+ "data_as_of": "2026-12-13",
  "cases": 24,
  "tool_correct": 24,
  "router_correct": 23,
@@ -316,8 +316,8 @@
    "id": "solar-installed",
    "question": "How much solar capacity is installed in Germany?",
    "tool": "get_kpis",
-   "truth": 134.26944823300002,
-   "got": 134.26944823300002,
+   "truth": 134.82544739300002,
+   "got": 134.82544739300002,
    "tool_ok": true,
    "router_top3": [
     "/monitor",
@@ -330,8 +330,8 @@
    "id": "won-ytd",
    "question": "How much onshore wind capacity went online in Germany this year so far?",
    "tool": "get_kpis",
-   "truth": 5.17403128,
-   "got": 5.17403128,
+   "truth": 5.39191128,
+   "got": 5.39191128,
    "tool_ok": true,
    "router_top3": [
     "/monitor",
