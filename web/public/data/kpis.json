@@ -1,44 +1,44 @@
 [
   {
     "technology": "biomass",
-    "installed_capacity_kw": 9052458.08,
-    "installed_units": 21682,
-    "planned_capacity_kw": 668482.44,
-    "added_capacity_kw_ytd": 158674.3
+    "installed_capacity_kw": 9052585.08,
+    "installed_units": 21686,
+    "planned_capacity_kw": 669271.44,
+    "added_capacity_kw_ytd": 158774.3
   },
   {
     "technology": "hydro",
-    "installed_capacity_kw": 5394350.019,
-    "installed_units": 8596,
+    "installed_capacity_kw": 5394385.019,
+    "installed_units": 8595,
     "planned_capacity_kw": 25712.3,
-    "added_capacity_kw_ytd": 23207.8
+    "added_capacity_kw_ytd": 23225.8
   },
   {
     "technology": "solar",
-    "installed_capacity_kw": 134985501.438,
-    "installed_units": 6596488,
-    "planned_capacity_kw": 9909569.494,
-    "added_capacity_kw_ytd": 17026350.901
+    "installed_capacity_kw": 135073629.913,
+    "installed_units": 6602218,
+    "planned_capacity_kw": 9899851.558,
+    "added_capacity_kw_ytd": 17114006.226
   },
   {
     "technology": "storage",
-    "installed_capacity_kw": 33549236.662,
-    "installed_units": 2987098,
-    "planned_capacity_kw": 14245144.178,
-    "added_capacity_kw_ytd": 6683157.591
+    "installed_capacity_kw": 33676351.262,
+    "installed_units": 2992019,
+    "planned_capacity_kw": 14339015.972,
+    "added_capacity_kw_ytd": 6795986.015
   },
   {
     "technology": "wind_offshore",
-    "installed_capacity_kw": 11763743.0,
-    "installed_units": 1826,
-    "planned_capacity_kw": 1245000.0,
-    "added_capacity_kw_ytd": 2030250.0
+    "installed_capacity_kw": 11838743.0,
+    "installed_units": 1831,
+    "planned_capacity_kw": 1170000.0,
+    "added_capacity_kw_ytd": 2105250.0
   },
   {
     "technology": "wind_onshore",
-    "installed_capacity_kw": 72689851.217,
-    "installed_units": 30597,
-    "planned_capacity_kw": 53662030.62,
-    "added_capacity_kw_ytd": 5450711.28
+    "installed_capacity_kw": 72735171.217,
+    "installed_units": 30602,
+    "planned_capacity_kw": 53712510.62,
+    "added_capacity_kw_ytd": 5501331.28
   }
 ]
