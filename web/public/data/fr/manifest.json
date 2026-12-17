@@ -1,22 +1,22 @@
 {
  "country": "fr",
  "contract_version": "fr-0.4",
- "as_of": "2026-09-30",
- "generated_at": "2026-12-16T01:48:57+00:00",
- "units": 143682,
- "sites": 110216,
- "small_area_rows": 33466,
- "total_mw": 178092.9,
+ "as_of": "2026-10-31",
+ "generated_at": "2026-12-17T12:45:07+00:00",
+ "units": 145243,
+ "sites": 111927,
+ "small_area_rows": 33316,
+ "total_mw": 179236.2,
  "files": [
   {
    "name": "overview.json",
    "rows": 101,
-   "bytes": 86695
+   "bytes": 87414
   },
   {
    "name": "sites.json",
-   "rows": 3289,
-   "bytes": 819831
+   "rows": 3351,
+   "bytes": 835230
   },
   {
    "name": "departments.geojson",
@@ -26,22 +26,22 @@
   {
    "name": "tenders.json",
    "rows": 2032,
-   "bytes": 520553
+   "bytes": 523471
   },
   {
    "name": "players.json",
    "rows": 60,
-   "bytes": 61630
+   "bytes": 61631
   },
   {
    "name": "economics.json",
    "rows": 33,
-   "bytes": 6773
+   "bytes": 6772
   },
   {
    "name": "grid.json",
    "rows": 407,
-   "bytes": 182683
+   "bytes": 182677
   }
  ],
  "sources": [
