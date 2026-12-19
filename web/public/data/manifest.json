@@ -1,31 +1,31 @@
 {
   "contract_version": "1.16",
-  "as_of": "2026-12-18",
-  "generated_at": "2026-12-18T12:22:18+00:00",
+  "as_of": "2026-12-19",
+  "generated_at": "2026-12-19T11:51:35+00:00",
   "pipeline_version": "0.1.0",
   "incomplete_after": {
-    "biomass": "2026-07-26",
-    "hydro": "2026-10-19",
-    "solar": "2026-10-17",
-    "storage": "2026-10-08",
-    "wind_offshore": "2026-11-30",
-    "wind_onshore": "2026-11-23"
+    "biomass": "2026-07-27",
+    "hydro": "2026-10-20",
+    "solar": "2026-10-18",
+    "storage": "2026-10-09",
+    "wind_offshore": "2026-12-01",
+    "wind_onshore": "2026-11-24"
   },
   "files": [
     {
       "name": "kpis.json",
       "rows": 6,
-      "bytes": 1144
+      "bytes": 1142
     },
     {
       "name": "units.parquet",
-      "rows": 158561,
-      "bytes": 7950279
+      "rows": 158719,
+      "bytes": 7954313
     },
     {
       "name": "summary.parquet",
-      "rows": 457569,
-      "bytes": 2646135
+      "rows": 457733,
+      "bytes": 2650950
     },
     {
       "name": "boundaries/states.geojson",
@@ -40,12 +40,12 @@
     {
       "name": "monitor/buildout.json",
       "rows": 37,
-      "bytes": 181275
+      "bytes": 181273
     },
     {
       "name": "monitor/points.json",
-      "rows": 37993,
-      "bytes": 725537
+      "rows": 38040,
+      "bytes": 726217
     },
     {
       "name": "monitor/stats.json",
@@ -55,22 +55,22 @@
     {
       "name": "auctions/onshore.json",
       "rows": 35,
-      "bytes": 337668
+      "bytes": 337665
     },
     {
       "name": "auctions/awards.json",
       "rows": 5446,
-      "bytes": 3413113
+      "bytes": 3413137
     },
     {
       "name": "auctions/solar.json",
       "rows": 40,
-      "bytes": 152572
+      "bytes": 152570
     },
     {
       "name": "auctions/solar_awards.json",
       "rows": 2875,
-      "bytes": 1760757
+      "bytes": 1760918
     },
     {
       "name": "auctions/company_facts.json",
@@ -105,37 +105,37 @@
     {
       "name": "costs/profitability.json",
       "rows": 7903,
-      "bytes": 1695068
+      "bytes": 1695082
     },
     {
       "name": "auctions/runup.json",
       "rows": 35,
-      "bytes": 97866
+      "bytes": 97838
     },
     {
       "name": "outlook/outlook.json",
       "rows": 309,
-      "bytes": 226542
+      "bytes": 226401
     },
     {
       "name": "outlook/targets.json",
       "rows": 2847,
-      "bytes": 568241
+      "bytes": 568240
     },
     {
       "name": "auctions/pipeline.json",
-      "rows": 340,
-      "bytes": 77039
+      "rows": 347,
+      "bytes": 78020
     },
     {
       "name": "auctions/strategy.json",
       "rows": 67,
-      "bytes": 81089
+      "bytes": 81095
     },
     {
       "name": "auctions/colocation.json",
-      "rows": 572,
-      "bytes": 238138
+      "rows": 573,
+      "bytes": 238527
     },
     {
       "name": "hubs/infrastructure.json",
@@ -144,13 +144,13 @@
     },
     {
       "name": "hubs/hubs.json",
-      "rows": 371,
-      "bytes": 197496
+      "rows": 373,
+      "bytes": 198409
     },
     {
       "name": "hubs/siting.json",
       "rows": 401,
-      "bytes": 145490
+      "bytes": 145493
     },
     {
       "name": "datacentres/sites.json",
@@ -160,7 +160,7 @@
     {
       "name": "datacentres/siting.json",
       "rows": 401,
-      "bytes": 148400
+      "bytes": 148402
     },
     {
       "name": "datacentres/economics.json",
@@ -180,12 +180,12 @@
     {
       "name": "grid/grid.json",
       "rows": 401,
-      "bytes": 35430
+      "bytes": 35496
     },
     {
       "name": "snapshots.json",
-      "rows": 22,
-      "bytes": 5929
+      "rows": 23,
+      "bytes": 6192
     },
     {
       "name": "dictionary.json",
