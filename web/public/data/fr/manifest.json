@@ -2,7 +2,7 @@
  "country": "fr",
  "contract_version": "fr-0.4",
  "as_of": "2026-10-31",
- "generated_at": "2026-12-23T13:26:03+00:00",
+ "generated_at": "2026-12-24T12:59:55+00:00",
  "units": 145243,
  "sites": 111927,
  "small_area_rows": 33316,
@@ -11,7 +11,7 @@
   {
    "name": "overview.json",
    "rows": 101,
-   "bytes": 84014
+   "bytes": 83438
   },
   {
    "name": "sites.json",
@@ -26,7 +26,7 @@
   {
    "name": "tenders.json",
    "rows": 2032,
-   "bytes": 523474
+   "bytes": 523463
   },
   {
    "name": "players.json",
