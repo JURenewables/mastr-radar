@@ -1,6 +1,6 @@
 {
- "run_at": "2026-12-21T11:51:47.990Z",
- "data_as_of": "2026-12-20",
+ "run_at": "2026-12-28T13:08:48.169Z",
+ "data_as_of": "2026-12-27",
  "cases": 24,
  "tool_correct": 24,
  "router_correct": 23,
@@ -288,8 +288,8 @@
    "id": "uka-total",
    "question": "How much onshore wind capacity has UKA won in German auctions in total?",
    "tool": "auction_winners",
-   "truth": 2745.2,
-   "got": 2745.2,
+   "truth": 2738.4,
+   "got": 2738.4,
    "tool_ok": true,
    "router_top3": [
     "/wind#winners",
@@ -316,8 +316,8 @@
    "id": "solar-installed",
    "question": "How much solar capacity is installed in Germany?",
    "tool": "get_kpis",
-   "truth": 136.010088102,
-   "got": 136.010088102,
+   "truth": 136.74787966800002,
+   "got": 136.74787966800002,
    "tool_ok": true,
    "router_top3": [
     "/monitor",
@@ -330,8 +330,8 @@
    "id": "won-ytd",
    "question": "How much onshore wind capacity went online in Germany this year so far?",
    "tool": "get_kpis",
-   "truth": 5.72431128,
-   "got": 5.72431128,
+   "truth": 5.95627268,
+   "got": 5.95627268,
    "tool_ok": true,
    "router_top3": [
     "/monitor",
