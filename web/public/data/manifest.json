@@ -185,12 +185,12 @@
     {
       "name": "grid/redispatch.json",
       "rows": 72,
-      "bytes": 16180
+      "bytes": 16182
     },
     {
       "name": "grid/flows.json",
       "rows": 16,
-      "bytes": 2683
+      "bytes": 2686
     }
   ]
 }
