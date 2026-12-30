@@ -1,44 +1,44 @@
 [
   {
     "technology": "biomass",
-    "installed_capacity_kw": 9052063.88,
-    "installed_units": 21688,
-    "planned_capacity_kw": 683242.44,
-    "added_capacity_kw_ytd": 152141.3
+    "installed_capacity_kw": 9053277.985,
+    "installed_units": 21683,
+    "planned_capacity_kw": 657860.44,
+    "added_capacity_kw_ytd": 170316.03
   },
   {
     "technology": "hydro",
-    "installed_capacity_kw": 5394110.619,
-    "installed_units": 8592,
-    "planned_capacity_kw": 25712.3,
-    "added_capacity_kw_ytd": 22930.9
+    "installed_capacity_kw": 5394364.519,
+    "installed_units": 8596,
+    "planned_capacity_kw": 25717.8,
+    "added_capacity_kw_ytd": 23400.8
   },
   {
     "technology": "solar",
-    "installed_capacity_kw": 134250196.534,
-    "installed_units": 6560338,
-    "planned_capacity_kw": 10089666.832,
-    "added_capacity_kw_ytd": 16300783.633
+    "installed_capacity_kw": 136747879.668,
+    "installed_units": 6646640,
+    "planned_capacity_kw": 9458417.059,
+    "added_capacity_kw_ytd": 18718837.477
   },
   {
     "technology": "storage",
-    "installed_capacity_kw": 33156962.313,
-    "installed_units": 2956194,
-    "planned_capacity_kw": 13565154.969,
-    "added_capacity_kw_ytd": 6300135.226
+    "installed_capacity_kw": 34304121.327,
+    "installed_units": 3028557,
+    "planned_capacity_kw": 14846687.284,
+    "added_capacity_kw_ytd": 7417720.938
   },
   {
     "technology": "wind_offshore",
-    "installed_capacity_kw": 11763743.0,
-    "installed_units": 1826,
-    "planned_capacity_kw": 1245000.0,
-    "added_capacity_kw_ytd": 2030250.0
+    "installed_capacity_kw": 11838743.0,
+    "installed_units": 1831,
+    "planned_capacity_kw": 1170000.0,
+    "added_capacity_kw_ytd": 2105250.0
   },
   {
     "technology": "wind_onshore",
-    "installed_capacity_kw": 72430556.217,
-    "installed_units": 30560,
-    "planned_capacity_kw": 53824492.2,
-    "added_capacity_kw_ytd": 5174031.28
+    "installed_capacity_kw": 73188653.617,
+    "installed_units": 30681,
+    "planned_capacity_kw": 54285707.62,
+    "added_capacity_kw_ytd": 5956272.68
   }
 ]
