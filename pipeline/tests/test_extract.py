@@ -351,3 +351,35 @@ def test_operator_register(tmp_path):
     ex.check_operator_register(out, 1)
     with pytest.raises(ex.UnitsCheckError):
         ex.check_operator_register(out, 5)
+
+
+def test_clean_xml_chunks_drops_invalid_char_refs_and_survives_chunk_edges():
+    import io
+    from xml.etree.ElementTree import XMLPullParser
+
+    from mastr_radar.extract import clean_xml_chunks
+
+    xml = (
+        "<?xml version='1.0' encoding='UTF-16'?>"
+        "<R><E><Name>A&#x1F;B &#31;C &amp; D&#228;\x01</Name></E></R>"
+    )
+    for size in (7, 8, 9, 64, 1 << 20):
+        p = XMLPullParser(events=("end",))
+        for chunk in clean_xml_chunks(io.BytesIO(xml.encode("utf-16")), size=size):
+            p.feed(chunk)
+        names = [el.text for _, el in p.read_events() if el.tag == "Name"]
+        assert names == ["A B  C & Dä "], size
+
+
+def test_iter_records_reads_export_with_invalid_char_ref():
+    import io
+
+    from mastr_radar.extract import iter_records
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        doc = "<?xml version='1.0' encoding='UTF-16'?><Xs><X><Id>1</Id><N>a&#x0B;b</N></X>"
+        zf.writestr("X_1.xml", (doc + "<X><Id>2</Id></X></Xs>").encode("utf-16"))
+    with zipfile.ZipFile(buf) as zf:
+        recs = list(iter_records(zf, "X_*.xml", "X"))
+    assert recs == [{"Id": "1", "N": "a b"}, {"Id": "2"}]

@@ -201,3 +201,17 @@ def test_dwd_parsing_and_weather_block(tmp_path):
     assert block["solar_stations"] == ["44"]
     assert block["radiation_wm2"][0][12] == 1000  # 12:00 local = 10:00 UTC
     assert block["wind_stations"] == []  # wind station has 50 % gaps: left out
+
+
+def test_dwd_impossible_values_count_as_missing(tmp_path):
+    from datetime import UTC, datetime, timedelta
+
+    start = datetime(2026, 11, 16, 0, tzinfo=UTC)
+    rows = [
+        f"183;{(start + timedelta(hours=h)):%Y%m%d%H};10;{99.9 if h == 30 else 5.0};270;eor\n"
+        for h in range(48)
+    ]
+    write_dwd(tmp_path, "wind", {"183": rows})
+    write_dwd(tmp_path, "solar", {"44": []})
+    w = hub.read_dwd_series(tmp_path, "wind", int(start.timestamp() * 1000), 48)
+    assert np.isnan(w["183"][30]) and w["183"][29] == 5.0

@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from xml.etree.ElementTree import iterparse
+from xml.etree.ElementTree import XMLPullParser
 
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -146,12 +146,87 @@ def iter_records(zf: zipfile.ZipFile, pattern: str, record_tag: str) -> Iterator
     if not names:
         raise UnitsCheckError(f"No file matching {pattern!r} in the export.")
     for name in names:
-        context = iterparse(zf.open(name), events=("start", "end"))
-        _, root = next(context)
-        for event, el in context:
-            if event == "end" and el.tag == record_tag:
-                yield {child.tag: child.text for child in el}
-                root.clear()  # free parsed records
+        parser = XMLPullParser(events=("start", "end"))
+        root = None
+        with zf.open(name) as f:
+            for chunk in clean_xml_chunks(f):
+                parser.feed(chunk)
+                for event, el in parser.read_events():
+                    if root is None:
+                        root = el
+                    elif event == "end" and el.tag == record_tag:
+                        yield {child.tag: child.text for child in el}
+                        root.clear()  # free parsed records
+        parser.close()
+
+
+# XML 1.0 allows only tab, newline, carriage return and U+0020 upwards (no
+# surrogates, no U+FFFE/U+FFFF). The BNetzA export sometimes holds character
+# references or raw characters outside that range (e.g. &#x1F; from a pasted
+# operator name), which stops a strict parser (daily run, 30 Dec 2026).
+_BAD_RAW = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+_CHAR_REF = re.compile(r"&#(x[0-9a-fA-F]+|[0-9]+);")
+
+
+def _valid_xml_char(cp: int) -> bool:
+    return (
+        cp in (0x9, 0xA, 0xD)
+        or 0x20 <= cp <= 0xD7FF
+        or 0xE000 <= cp <= 0xFFFD
+        or 0x10000 <= cp <= 0x10FFFF
+    )
+
+
+def _fix_refs(text: str) -> str:
+    def repl(m: re.Match) -> str:
+        v = m.group(1)
+        cp = int(v[1:], 16) if v[0] in "xX" else int(v)
+        return m.group(0) if _valid_xml_char(cp) else " "
+
+    return _CHAR_REF.sub(repl, _BAD_RAW.sub(" ", text))
+
+
+def _detect_encoding(head: bytes) -> str:
+    if head.startswith(b"\xff\xfe"):
+        return "utf-16"
+    if head.startswith(b"\xfe\xff"):
+        return "utf-16"
+    if head.startswith(b"\xef\xbb\xbf"):
+        return "utf-8-sig"
+    if head.startswith(b"<\x00"):
+        return "utf-16-le"
+    if head.startswith(b"\x00<"):
+        return "utf-16-be"
+    m = re.match(rb"<\?xml[^>]*encoding=[\"']([A-Za-z0-9._-]+)", head)
+    return m.group(1).decode() if m else "utf-8"
+
+
+def clean_xml_chunks(f, size: int = 1 << 20) -> Iterator[str]:
+    """Decode an XML byte stream and drop characters XML 1.0 does not allow.
+
+    Yields text chunks for XMLPullParser.feed (text input ignores the
+    declared encoding). A character reference cut at a chunk end is kept
+    back until the next chunk.
+    """
+    import codecs
+
+    first = f.read(size)
+    dec = codecs.getincrementaldecoder(_detect_encoding(first[:200]))(errors="replace")
+    pending = dec.decode(first)
+    while True:
+        data = f.read(size)
+        text = pending + dec.decode(data, final=not data)
+        amp = text.rfind("&")
+        if data and amp != -1 and ";" not in text[amp:] and len(text) - amp < 16:
+            text, pending = text[:amp], text[amp:]
+        else:
+            pending = ""
+        if text:
+            yield _fix_refs(text)
+        if not data:
+            if pending:
+                yield _fix_refs(pending)
+            return
 
 
 def read_catalog(zf: zipfile.ZipFile) -> dict[str, str]:
