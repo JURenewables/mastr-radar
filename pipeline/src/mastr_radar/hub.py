@@ -184,6 +184,12 @@ def read_stations(path: Path) -> dict[str, tuple[float, float, str]]:
     return out
 
 
+# Physically impossible station values count as missing, so one faulty
+# sensor never blocks the day files: wind above 60 m/s (hourly mean), and
+# 10-minute radiation above 1500 W/m² (90 J/cm²).
+MAX_RAW = {"wind": 60.0, "solar": 90.0}
+
+
 def read_dwd_series(cache_dir: Path, kind: str, start_ms: int, hours: int) -> dict[str, np.ndarray]:
     """Station id → hourly array (UTC hours from start_ms), NaN where missing.
 
@@ -215,6 +221,8 @@ def read_dwd_series(cache_dir: Path, kind: str, start_ms: int, hours: int) -> di
                     continue
                 raw = float(parts[4] if kind == "solar" else parts[3])
                 if raw < 0:  # -999: missing
+                    continue
+                if raw > MAX_RAW[kind]:  # sensor glitch (e.g. one station on 17 Nov 2026)
                     continue
                 sums[i] += raw * 10_000 / 600 if kind == "solar" else raw
                 counts[i] += 1

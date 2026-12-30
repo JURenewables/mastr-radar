@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import os
 import time
 import xml.etree.ElementTree as ET
@@ -39,6 +40,9 @@ NEIGHBOURS = {
     "SE4": "10Y1001A1001A47J",
 }
 REFETCH_MONTHS = 2  # recent months are corrected later, so fetch them again
+
+
+log = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
@@ -138,19 +142,32 @@ def read_redispatch(cache_dir: Path) -> pd.DataFrame:
 # --- ENTSO-E ------------------------------------------------------------------
 
 
-def entsoe_xml(params: dict) -> str | None:
-    """One ENTSO-E query; None when the platform has no data for it."""
-    r = requests.get(
-        ENTSOE_BASE, params={**params, "securityToken": _secret("ENTSOE_TOKEN")}, timeout=120
-    )
-    if r.status_code == 200:
-        return r.text
-    if "No matching data found" in r.text or r.status_code == 400 and "Acknowledgement" in r.text:
-        return None
-    if r.status_code in (429, 500, 502, 503):
-        time.sleep(10)
-        return entsoe_xml(params)
-    raise ApiError(f"ENTSO-E answered {r.status_code}")
+def entsoe_xml(params: dict, tries: int = 5) -> str | None:
+    """One ENTSO-E query; None when the platform has no data for it.
+
+    Busy or timed-out answers (429, 5xx and ENTSO-E's 599) and dropped
+    connections are retried with a growing pause; then ApiError.
+    """
+    status = ""
+    for i in range(tries):
+        try:
+            query = {**params, "securityToken": _secret("ENTSOE_TOKEN")}
+            r = requests.get(ENTSOE_BASE, params=query, timeout=120)
+        except requests.RequestException as exc:
+            # Never include the URL: it carries the token.
+            status = type(exc).__name__
+        else:
+            if r.status_code == 200:
+                return r.text
+            empty = r.status_code == 400 and "Acknowledgement" in r.text
+            if "No matching data found" in r.text or empty:
+                return None
+            if r.status_code != 429 and r.status_code < 500:
+                raise ApiError(f"ENTSO-E answered {r.status_code}")
+            status = str(r.status_code)
+        if i < tries - 1:
+            time.sleep(min(10 * 2**i, 120))
+    raise ApiError(f"ENTSO-E answered {status} ({tries} tries)")
 
 
 def parse_series(xml: str) -> list[tuple[str, float]]:
@@ -180,7 +197,7 @@ def fetch_flows(cache_dir: Path, today: date, days: int = 400) -> int:
     cache_dir.mkdir(parents=True, exist_ok=True)
     first = (today - timedelta(days=days)).replace(day=1)
     recent = _months(first, today)[-REFETCH_MONTHS:]
-    n = 0
+    n, kept, missing = 0, 0, []
     for m in _months(first, today):
         a = datetime(m.year, m.month, 1, tzinfo=UTC)
         b = datetime.combine(min(_month_end(m), today), datetime.min.time(), UTC)
@@ -189,19 +206,33 @@ def fetch_flows(cache_dir: Path, today: date, days: int = 400) -> int:
             if path.exists() and m not in recent:
                 continue
             out = {}
-            for key, (src, dst) in {"import": (eic, DE_LU), "export": (DE_LU, eic)}.items():
-                xml = entsoe_xml(
-                    {
-                        "documentType": "A11",
-                        "in_Domain": dst,
-                        "out_Domain": src,
-                        "periodStart": f"{a:%Y%m%d%H%M}",
-                        "periodEnd": f"{b:%Y%m%d%H%M}",
-                    }
-                )
-                out[key] = parse_series(xml) if xml else []
+            try:
+                for key, (src, dst) in {"import": (eic, DE_LU), "export": (DE_LU, eic)}.items():
+                    xml = entsoe_xml(
+                        {
+                            "documentType": "A11",
+                            "in_Domain": dst,
+                            "out_Domain": src,
+                            "periodStart": f"{a:%Y%m%d%H%M}",
+                            "periodEnd": f"{b:%Y%m%d%H%M}",
+                        }
+                    )
+                    out[key] = parse_series(xml) if xml else []
+            except ApiError as exc:
+                # A recent month already on file stays as it is (a day or two
+                # behind); only a month we have never had fails the run.
+                if path.exists():
+                    log.warning("Flows %s %s kept from last run: %s", code, f"{m:%Y-%m}", exc)
+                    kept += 1
+                    continue
+                missing.append(f"{code} {m:%Y-%m}")
+                continue
             path.write_text(json.dumps(out), encoding="utf-8")
             n += 1
+    if kept:
+        log.warning("Flows: %d recent files kept from the last run (ENTSO-E busy).", kept)
+    if missing:
+        raise ApiError(f"ENTSO-E flows missing and not cached: {', '.join(missing[:6])}")
     return n
 
 

@@ -65,3 +65,38 @@ def test_parse_series():
     <Point><position>3</position><quantity>30</quantity></Point></Period></TimeSeries></Publication_MarketDocument>"""
     pts = gridapis.parse_series(xml)
     assert pts == [("2026-01-01T00:00:00+00:00", 10.0), ("2026-01-01T00:30:00+00:00", 30.0)]
+
+
+class _Resp:
+    def __init__(self, code, text=""):
+        self.status_code, self.text = code, text
+
+
+def test_entsoe_retries_599_then_succeeds(monkeypatch):
+    from mastr_radar import gridapis as ga
+
+    answers = iter([_Resp(599), _Resp(503), _Resp(200, "<ok/>")])
+    monkeypatch.setenv("ENTSOE_TOKEN", "x")
+    monkeypatch.setattr(ga.requests, "get", lambda *a, **k: next(answers))
+    monkeypatch.setattr(ga.time, "sleep", lambda s: None)
+    assert ga.entsoe_xml({}) == "<ok/>"
+
+
+def test_flows_keep_cached_month_when_entsoe_stays_busy(tmp_path, monkeypatch):
+    from datetime import date
+
+    import pytest
+
+    from mastr_radar import gridapis as ga
+
+    monkeypatch.setenv("ENTSOE_TOKEN", "x")
+    monkeypatch.setattr(ga.requests, "get", lambda *a, **k: _Resp(599))
+    monkeypatch.setattr(ga.time, "sleep", lambda s: None)
+    today = date(2026, 12, 30)
+    for m in ga._months(date(2026, 12, 1), today):
+        for code in ga.NEIGHBOURS:
+            (tmp_path / f"flows_{code}_{m:%Y-%m}.json").write_text("{}")
+    assert ga.fetch_flows(tmp_path, today, days=20) == 0  # all kept, no failure
+    (tmp_path / f"flows_{next(iter(ga.NEIGHBOURS))}_2026-12.json").unlink()
+    with pytest.raises(ga.ApiError, match="missing"):
+        ga.fetch_flows(tmp_path, today, days=20)
